@@ -475,10 +475,13 @@
     .eq-pill.mega { transform: scale(1.36) rotate(-2deg); box-shadow: 0 0 26px rgba(251, 113, 133, 0.95); }
     .eq-b { background: #2563eb; color: #fff; } .eq-m { background: #e11d48; color: #fff; } .eq-t { background: #f59e0b; color: #191106; }
     .eq-streak-tag { font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: linear-gradient(90deg, #f59e0b, #e11d48); color: #fff; animation: popIn 0.22s ease; white-space: nowrap; }
-    .spot-highlight { position: relative; z-index: 95 !important; box-shadow: 0 0 0 4px #facc15, 0 0 32px rgba(250, 204, 21, 0.95) !important; border-radius: 13px; }
-    .spot-dim { position: fixed; inset: 0; background: rgba(4, 10, 14, 0.62); z-index: 90; pointer-events: auto; }
-    .spot-card { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(94vw, 480px); z-index: 105; background: var(--surface); border: 2.5px solid #facc15; border-radius: 15px; padding: 13px 15px; box-shadow: 0 20px 54px rgba(0,0,0,0.85); display: flex; flex-direction: column; gap: 9px; }
-    .spot-card.top-pos { bottom: auto; top: 64px; }
+    .spot-highlight { position: relative; z-index: 96 !important; box-shadow: 0 0 0 4px #facc15, 0 0 32px rgba(250, 204, 21, 0.95) !important; border-radius: 13px; background-color: var(--surface); }
+    body.spot-active .felt { overflow: visible !important; }
+    .spot-dim { position: fixed; inset: 0; background: rgba(4, 10, 14, 0.66); z-index: 90; pointer-events: auto; }
+    .spot-card { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(94vw, 500px); z-index: 105; background: var(--surface); border: 2.5px solid #facc15; border-radius: 15px; padding: 13px 15px; box-shadow: 0 20px 54px rgba(0,0,0,0.88); display: flex; flex-direction: column; gap: 9px; }
+    .spot-card.top-pos { bottom: auto; top: 58px; }
+    .riaf-float { position: absolute; left: 50%; top: -16px; transform: translateX(-50%); background: #22c55e; color: #052e16; font-weight: 900; font-size: 11px; padding: 1px 7px; border-radius: 999px; box-shadow: 0 4px 10px rgba(0,0,0,0.65); pointer-events: none; white-space: nowrap; z-index: 30; animation: jFloat 1.05s ease forwards; }
+    .riaf-float.lvl { background: #facc15; color: #1c1104; font-size: 12px; }
     .eq-cap { font-size: 13px; color: var(--muted); flex: 1; text-align: right; min-width: 160px; }
     body.mobile-mode .eq-cap { text-align: center; }
 
@@ -935,9 +938,9 @@
       <div class="monitor-topbar px">
         <div style="display:flex; align-items:center; gap:10px;">
           <div class="monitor-dots"><span></span><span></span><span></span></div>
-          <span>🖥️ HEILBRIGÐISKERFI FÆRIBANDSINS • INNHÓLF TILVÍSANA</span>
+          <span id="ref-mon-title">🖥️ HEILBRIGÐISKERFI FÆRIBANDSINS • INNHÓLF TILVÍSANA</span>
         </div>
-        <span style="color:#94a3b8;">VAKT 1/1</span>
+        <span id="ref-shift-tag" style="color:#94a3b8;">VAKT 1/1</span>
       </div>
       <div class="monitor-body">
         <div class="ref-grid">
@@ -948,14 +951,14 @@
           </div>
           <div class="ref-sheet">
             <div id="ref-meta" class="ref-meta-row"></div>
-            <div class="px" style="font-size:11.5px; color:#5eead4; margin-bottom:6px;">KLÍNÍSK TILVÍSUN (LÆKNABRÉF):</div>
+            <div id="ref-jargon-lbl" class="px" style="font-size:11.5px; color:#5eead4; margin-bottom:6px;">KLÍNÍSK TILVÍSUN (LÆKNABRÉF):</div>
             <div id="ref-jargon" class="ref-jargon"></div>
           </div>
         </div>
         <div id="ref-reject-msg" class="ref-reject-msg hidden"></div>
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-          <button onclick="acceptReferral()" class="choice-btn gold px" style="text-align:center; padding:13px;">✓ SAMÞYKKJA TILVÍSUN (HEFJA VIÐTAL)</button>
-          <button onclick="rejectReferral()" class="choice-btn crimson px" style="text-align:center; padding:13px;">✖ HAFNA TILVÍSUN</button>
+          <button id="btn-ref-acc" onclick="acceptReferral()" class="choice-btn gold px" style="text-align:center; padding:13px;">✓ SAMÞYKKJA TILVÍSUN (HEFJA VIÐTAL)</button>
+          <button id="btn-ref-rej" onclick="rejectReferral()" class="choice-btn crimson px" style="text-align:center; padding:13px;">✖ HAFNA TILVÍSUN</button>
         </div>
       </div>
     </section>
@@ -967,7 +970,7 @@
       <div class="clinic-left">
         <div class="clinic-window-bg">
           <div class="clinic-traits-head" style="font-size:11px; color:var(--muted); margin-bottom:5px; display:flex; align-items:center;">
-            <span class="px">EINKENNISKORT</span>
+            <span id="lbl-dlg-traits" class="px">EINKENNISKORT</span>
             <button onclick="openHelp('einkenniskort')" class="q-help">?</button>
           </div>
           <div id="dlg-traits" class="trait-rack" style="margin-bottom:4px;"></div>
@@ -977,7 +980,7 @@
             <div id="dlg-pwrap-right" class="portrait-wrap hidden"><canvas id="dlg-port-right" width="64" height="64" style="width:100%; height:100%;"></canvas></div>
           </div>
           <div class="mob-only" style="flex-direction:column; align-items:flex-end; gap:4px;">
-            <span class="px" style="color:var(--accent); font-size:12px;">JÓNAS • 34 ÁRA</span>
+            <span id="dlg-client-age-mob" class="px" style="color:var(--accent); font-size:12px;">JÓNAS • 34 ÁRA</span>
             <span id="dlg-trust-mob" style="font-size:12px; font-weight:800; color:#10b981;">🤝 Traust: 50%</span>
             <button id="btn-mob-clues" onclick="toggleMobClues()" class="mini-btn hidden" style="border-color:#14b8a6; color:#2dd4bf; padding:3px 7px; font-size:11px;">📝 Athugasemdir (0)</button>
           </div>
@@ -985,7 +988,7 @@
         </div>
         <div class="clinic-left-foot">
           <div class="mob-hide" style="display:flex; justify-content:space-between; align-items:center; font-size:13px;">
-            <span class="px" style="color:var(--accent);">JÓNAS • 34 ÁRA</span>
+            <span id="dlg-client-age-pc" class="px" style="color:var(--accent);">JÓNAS • 34 ÁRA</span>
             <span style="display:inline-flex; align-items:center; font-weight:800; color:#10b981;">
               <span id="dlg-trust">🤝 Traust: 50%</span>
               <button onclick="openHelp('trust')" class="q-help">?</button>
@@ -1000,11 +1003,11 @@
           <div class="dlg-meta">
             <span id="dlg-speaker" class="speaker-pill px">JÓNAS (34)</span>
             <span class="dlg-fr-bar" style="font-size:12px; color:var(--muted); display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
-              Fræði:
+              <span id="lbl-dlg-theory">Fræði:</span>
               <button onclick="openHelp('moho')" class="mini-btn" style="padding:3px 8px; font-size:11.5px;">MOHO ?</button>
               <button onclick="openHelp('ocean')" class="mini-btn" style="padding:3px 8px; font-size:11.5px;">OCEAN ?</button>
               <button onclick="openHelp('riasec')" class="mini-btn" style="padding:3px 8px; font-size:11.5px;">RIASEC ?</button>
-              <button onclick="openHelp('role')" class="mini-btn" style="padding:3px 8px; font-size:11.5px;">Hlutverk ?</button>
+              <button id="btn-dlg-role" onclick="openHelp('role')" class="mini-btn" style="padding:3px 8px; font-size:11.5px;">Hlutverk ?</button>
             </span>
           </div>
           <div id="dlg-text" class="dlg-speech-card"></div>
@@ -1024,7 +1027,7 @@
       <div id="tbl-top-row" class="table-top-row">
         <div>
           <div style="font-size:11.5px; color:var(--muted); margin-bottom:5px; display:flex; align-items:center;">
-            <span class="px">EINKENNISKORT (OCEAN &amp; RIASEC)</span>
+            <span id="lbl-tbl-traits" class="px">EINKENNISKORT (OCEAN &amp; RIASEC)</span>
             <button onclick="openHelp('einkenniskort')" class="q-help">?</button>
           </div>
           <div id="tbl-traits" class="trait-rack"></div>
@@ -1043,7 +1046,7 @@
         <div id="jrc-box" class="jrc-box">
           <div>
             <div class="jrc-head">
-              <span class="px" style="display:flex; align-items:center;">🔥 JUST-RIGHT ÁLAG <button onclick="openHelp('jrc')" class="q-help">?</button></span>
+              <span class="px" style="display:flex; align-items:center;"><span id="lbl-jrc-head">🔥 JUST-RIGHT ÁLAG</span> <button onclick="openHelp('jrc')" class="q-help">?</button></span>
               <span id="jrc-status" class="px">20%</span>
             </div>
             <div class="jrc-track">
@@ -1054,9 +1057,9 @@
             </div>
           </div>
           <div class="jrc-foot-labels" style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--muted); margin-top:7px;">
-            <span>0% Rólegt</span>
-            <span style="color:#22c55e; font-weight:800;">55–85% = ×2.0 FLÆÐI!</span>
-            <span style="color:#e11d48; font-weight:800;">100% 💥BAKSLAG</span>
+            <span id="lbl-jrc-calm">0% Rólegt</span>
+            <span id="lbl-jrc-flow" style="color:#22c55e; font-weight:800;">55–85% = ×2.0 FLÆÐI!</span>
+            <span id="lbl-jrc-relapse" style="color:#e11d48; font-weight:800;">100% 💥BAKSLAG</span>
           </div>
         </div>
 
@@ -1065,7 +1068,7 @@
             <div class="mini-port"><canvas id="tbl-port" width="64" height="64" style="width:100%; height:100%;"></canvas></div>
             <div class="goal-mini">
               <div style="display:flex; justify-content:space-between; align-items:center; font-size:12.5px; gap:6px;">
-                <span class="px" style="color:var(--accent); display:flex; align-items:center;">★ DAGSMARKMIÐ <button onclick="openHelp('dagsmarkmid')" class="q-help">?</button></span>
+                <span class="px" style="color:var(--accent); display:flex; align-items:center;"><span id="lbl-daily-goal">★ DAGSMARKMIÐ</span> <button onclick="openHelp('dagsmarkmid')" class="q-help">?</button></span>
                 <span id="tbl-trust" style="font-size:11.5px; font-weight:800; color:#10b981;">🤝 50%</span>
                 <span id="goal-txt" class="px">0 / 115</span>
               </div>
@@ -1129,7 +1132,7 @@
     <!-- SCREEN 5: CLINICAL INTERVENTION (OT ROLEPLAY) -->
     <section id="scr-ws" class="velvet hidden">
       <div class="px" style="color:#14b8a6; font-size:19px; margin-bottom:6px; display:flex; align-items:center; justify-content:center;">
-        🩺 ÍHLUTUN &amp; MEÐFERÐARÁÆTLUN <button onclick="openHelp('osa')" class="q-help">?</button>
+        <span id="lbl-ws-title">🩺 ÍHLUTUN &amp; MEÐFERÐARÁÆTLUN</span> <button onclick="openHelp('osa')" class="q-help">?</button>
       </div>
       <div id="ws-sub" style="font-size:14px; color:var(--muted); margin-bottom:12px;"></div>
       <div id="ws-client-box" class="clinical-log hidden" style="margin-top:0;"></div>
@@ -1153,7 +1156,7 @@
       <div id="end-port-wrap" style="width:128px; height:128px; margin:0 auto 10px;"><canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas></div>
       <div id="end-title" class="px" style="font-size:22px; margin-bottom:10px;"></div>
       <div id="end-body" class="clinical-log"></div>
-      <button onclick="restart()" class="choice-btn gold">🔄 SPILA AFTUR</button>
+      <button id="btn-end-restart" onclick="restart()" class="choice-btn gold">🔄 SPILA AFTUR</button>
     </section>
   </div>
 
@@ -1165,7 +1168,7 @@
       <p id="help-text" style="margin:0 0 10px; font-size:14px; line-height:1.58;"></p>
       <ul id="help-bullets" class="help-bullets hidden"></ul>
       <div id="help-game" style="background:var(--surface-2); border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:9px; padding:10px 12px; font-size:13px; line-height:1.48; margin-bottom:14px;"></div>
-      <button onclick="closeHelp()" class="choice-btn gold" style="padding:9px;">Skil — loka</button>
+      <button id="btn-help-close" onclick="closeHelp()" class="choice-btn gold" style="padding:9px;">Skil — loka</button>
     </div>
   </div>
 
@@ -1174,11 +1177,11 @@
   <div id="spot-card" class="spot-card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
       <span id="spot-step-lbl" class="px" style="font-size:11.5px; color:#facc15;">🧭 LEIÐSÖGN • SKREF 1/4</span>
-      <button onclick="disableSpotlightTutorial()" class="mini-btn" style="padding:3px 8px; font-size:11px;">✖ Slökkva</button>
+      <button id="btn-spot-off" onclick="disableSpotlightTutorial()" class="mini-btn" style="padding:3px 8px; font-size:11px;">✖ Slökkva</button>
     </div>
     <div id="spot-text" style="font-size:13.5px; line-height:1.45;"></div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
-      <button onclick="closeSpotlight()" class="mini-btn" style="padding:7px 12px;">Sleppa</button>
+      <button id="btn-spot-skip" onclick="closeSpotlight()" class="mini-btn" style="padding:7px 12px;">Sleppa</button>
       <button id="spot-next-btn" onclick="nextSpotlightStep()" class="choice-btn gold" style="width:auto; padding:7px 16px; font-size:13px;">Næsta ▶</button>
     </div>
   </div>
@@ -1186,18 +1189,18 @@
   <!-- LEIÐSÖGN (SHORT CONTEXTUAL TUTORIAL POPUP) -->
   <div id="tut-pop" class="pop-backdrop hidden" onclick="closeTutorial()">
     <div class="pop-card" onclick="event.stopPropagation()" style="max-width:500px;">
-      <div class="pop-tag px">🧭 LEIÐSÖGN</div>
+      <div id="tut-pop-tag" class="pop-tag px">🧭 LEIÐSÖGN</div>
       <h3 id="tut-title" class="px" style="margin:0 0 12px; font-size:16.5px; color:var(--accent);"></h3>
       <div class="tut-box">
-        <div class="px" style="font-size:11px; color:#2dd4bf; margin-bottom:4px;">🎯 HVAÐ GERIR ÞÚ HÉR?</div>
+        <div id="tut-do-head" class="px" style="font-size:11px; color:#2dd4bf; margin-bottom:4px;">🎯 HVAÐ GERIR ÞÚ HÉR?</div>
         <div id="tut-do"></div>
       </div>
       <div class="tut-box ot">
-        <div class="px" style="font-size:11px; color:var(--accent); margin-bottom:4px;">🩺 TENGING VIÐ IÐJUÞJÁLFUN</div>
+        <div id="tut-ot-head" class="px" style="font-size:11px; color:var(--accent); margin-bottom:4px;">🩺 TENGING VIÐ IÐJUÞJÁLFUN</div>
         <div id="tut-ot"></div>
       </div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-        <button onclick="closeTutorial()" class="choice-btn gold" style="text-align:center; padding:10px;">✓ Loka</button>
+        <button id="btn-tut-close" onclick="closeTutorial()" class="choice-btn gold" style="text-align:center; padding:10px;">✓ Loka</button>
         <button id="tut-off-btn" onclick="disableTutorial()" class="choice-btn" style="text-align:center; padding:10px;">✖ Slökkva á Leiðsögn</button>
       </div>
     </div>
@@ -1205,58 +1208,58 @@
 
   <!-- CHEAT / DEV JUMP MODAL -->
   <div id="cheat-pop" class="pop-backdrop hidden" onclick="closeCheatModal()">
-    <div class="pop-card" onclick="event.stopPropagation()">
-      <div class="pop-tag px" style="border-color:#fb7185; color:#fb7185; background:rgba(225,29,72,0.14);">⚡ PRÓFUNAR- &amp; SVINDLVALMYND</div>
-      <h3 class="px" style="margin:0 0 10px; font-size:16px; color:var(--accent);">Hoppa á milli daga &amp; útkomna</h3>
+    <div id="cheat-pop-card" class="pop-card" onclick="event.stopPropagation()">
+      <div id="ch-tag" class="pop-tag px" style="border-color:#fb7185; color:#fb7185; background:rgba(225,29,72,0.14);">⚡ PRÓFUNAR- &amp; SVINDLVALMYND</div>
+      <h3 id="ch-title" class="px" style="margin:0 0 10px; font-size:16px; color:var(--accent);">Hoppa á milli daga &amp; útkomna</h3>
 
-      <div style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">0. HOPPA BEINT Í AÐ SPILA DAG 1 (SLEPPA VIÐTALI):</div>
+      <div id="ch-h0" style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">0. HOPPA BEINT Í AÐ SPILA DAG 1 (SLEPPA VIÐTALI):</div>
       <div class="cheat-grid">
-        <button onclick="cheatStartDay1(true)" class="choice-btn teal" style="padding:9px; font-size:12.5px; text-align:center;">✅ Dagur 1 — Allt RÉTT valið</button>
-        <button onclick="cheatStartDay1(false)" class="choice-btn crimson" style="padding:9px; font-size:12.5px; text-align:center;">❌ Dagur 1 — Allt RANGT valið</button>
+        <button id="ch-d1-ok" onclick="cheatStartDay1(true)" class="choice-btn teal" style="padding:9px; font-size:12.5px; text-align:center;">✅ Dagur 1 — Allt RÉTT valið</button>
+        <button id="ch-d1-bad" onclick="cheatStartDay1(false)" class="choice-btn crimson" style="padding:9px; font-size:12.5px; text-align:center;">❌ Dagur 1 — Allt RANGT valið</button>
       </div>
 
-      <div style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">1. KLÁRA NÚVERANDI DAG STRAX:</div>
+      <div id="ch-h1" style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">1. KLÁRA NÚVERANDI DAG STRAX:</div>
       <div class="cheat-grid">
-        <button onclick="cheatFinishDay('zone_win')" class="choice-btn teal" style="padding:9px; font-size:12.5px;">🔥 Stóð sig vel (Just-Right)</button>
-        <button onclick="cheatFinishDay('relapse')" class="choice-btn crimson" style="padding:9px; font-size:12.5px; text-align:center;">💥 Stóð sig illa (Bakslag)</button>
-        <button onclick="cheatFinishDay('safe_fail')" class="choice-btn" style="padding:9px; font-size:12.5px; text-align:center;">⏳ Of varlegt (Stöðnun)</button>
-        <button onclick="cheatBoostStats()" class="choice-btn gold" style="padding:9px; font-size:12.5px;">⭐ Bústa tölur + opna kort</button>
+        <button id="ch-win" onclick="cheatFinishDay('zone_win')" class="choice-btn teal" style="padding:9px; font-size:12.5px;">🔥 Stóð sig vel (Just-Right)</button>
+        <button id="ch-rel" onclick="cheatFinishDay('relapse')" class="choice-btn crimson" style="padding:9px; font-size:12.5px; text-align:center;">💥 Stóð sig illa (Bakslag)</button>
+        <button id="ch-safe" onclick="cheatFinishDay('safe_fail')" class="choice-btn" style="padding:9px; font-size:12.5px; text-align:center;">⏳ Of varlegt (Stöðnun)</button>
+        <button id="ch-boost" onclick="cheatBoostStats()" class="choice-btn gold" style="padding:9px; font-size:12.5px;">⭐ Bústa tölur + opna kort</button>
       </div>
 
-      <div style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">2. HOPPA BEINT Á SPILABORÐ DAGS (7 DAGA VIKA):</div>
+      <div id="ch-h2" style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">2. HOPPA BEINT Á SPILABORÐ DAGS (7 DAGA VIKA):</div>
       <div class="cheat-grid" style="grid-template-columns: repeat(4, 1fr);">
-        <button onclick="cheatJumpDay(1)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 1</button>
-        <button onclick="cheatJumpDay(2)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 2</button>
-        <button onclick="cheatJumpDay(3)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 3</button>
-        <button onclick="cheatJumpDay(4)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 4</button>
-        <button onclick="cheatJumpDay(5)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 5</button>
-        <button onclick="cheatJumpDay(6)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 6</button>
-        <button onclick="cheatJumpDay(7)" class="choice-btn gold" style="padding:7px; font-size:12px; text-align:center; grid-column: span 2;">Dagur 7 (Lokadagur)</button>
+        <button id="ch-day1" onclick="cheatJumpDay(1)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 1</button>
+        <button id="ch-day2" onclick="cheatJumpDay(2)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 2</button>
+        <button id="ch-day3" onclick="cheatJumpDay(3)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 3</button>
+        <button id="ch-day4" onclick="cheatJumpDay(4)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 4</button>
+        <button id="ch-day5" onclick="cheatJumpDay(5)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 5</button>
+        <button id="ch-day6" onclick="cheatJumpDay(6)" class="choice-btn" style="padding:7px; font-size:12px; text-align:center;">Dagur 6</button>
+        <button id="ch-day7" onclick="cheatJumpDay(7)" class="choice-btn gold" style="padding:7px; font-size:12px; text-align:center; grid-column: span 2;">Dagur 7 (Lokadagur)</button>
       </div>
 
-      <div style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">3. HOPPA BEINT Í SAMTALSSENUR (VEL / ILLA):</div>
+      <div id="ch-h3" style="font-size:12px; color:var(--muted); font-weight:800; margin-bottom:6px;">3. HOPPA BEINT Í SAMTALSSENUR (VEL / ILLA):</div>
       <div class="cheat-grid">
-        <button onclick="cheatJumpScene(1, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">💬 D1: Skömm/Vilji (Vel)</button>
-        <button onclick="cheatJumpScene(1, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">💬 D1: Skömm/Vilji (Illa)</button>
-        <button onclick="cheatJumpScene(2, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📞 D2: Gylfi hringir (Vel)</button>
-        <button onclick="cheatJumpScene(2, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📞 D2: Gylfi hringir (Illa)</button>
-        <button onclick="cheatJumpScene(3, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📐 D3: Heimili &amp; borð (Vel)</button>
-        <button onclick="cheatJumpScene(3, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📐 D3: Heimili &amp; borð (Illa)</button>
-        <button onclick="cheatJumpScene(4, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📻 D4: Útvarp afa (Vel)</button>
-        <button onclick="cheatJumpScene(4, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📻 D4: Útvarp afa (Illa)</button>
-        <button onclick="cheatJumpScene(5, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📞 D5: Svara Gylfa (Vel)</button>
-        <button onclick="cheatJumpScene(5, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📞 D5: Svara Gylfa (Illa)</button>
-        <button onclick="cheatJumpScene(6, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">🧭 D6: Fyrir lokadag (Vel)</button>
-        <button onclick="cheatJumpScene(6, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">🧭 D6: Fyrir lokadag (Illa)</button>
-        <button onclick="cheatJumpScene(7, 'grad')" class="choice-btn teal" style="padding:7px; font-size:11.5px;">🎓 D7: Útskriftarsena!</button>
-        <button onclick="cheatJumpScene(7, 'drop')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">✖ Brottfallssena</button>
-        <button onclick="cheatJumpCopm('pick')" class="choice-btn gold" style="padding:7px; font-size:11.5px;">📋 COPM: Velja markmið</button>
-        <button onclick="cheatJumpCopm('reassess')" class="choice-btn teal" style="padding:7px; font-size:11.5px;">📈 COPM: Endurmat (1–10)</button>
-        <button onclick="cheatUnlockCoreProject()" class="choice-btn gold" style="padding:7px; font-size:11.5px;">📻 Opna Kjarnaverkefni</button>
-        <button onclick="cheatJumpCrisis()" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">🚨 3. bakslag (Krísa!)</button>
+        <button id="ch-s1w" onclick="cheatJumpScene(1, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">💬 D1: Skömm/Vilji (Vel)</button>
+        <button id="ch-s1r" onclick="cheatJumpScene(1, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">💬 D1: Skömm/Vilji (Illa)</button>
+        <button id="ch-s2w" onclick="cheatJumpScene(2, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📞 D2: Gylfi hringir (Vel)</button>
+        <button id="ch-s2r" onclick="cheatJumpScene(2, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📞 D2: Gylfi hringir (Illa)</button>
+        <button id="ch-s3w" onclick="cheatJumpScene(3, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📐 D3: Heimili &amp; borð (Vel)</button>
+        <button id="ch-s3r" onclick="cheatJumpScene(3, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📐 D3: Heimili &amp; borð (Illa)</button>
+        <button id="ch-s4w" onclick="cheatJumpScene(4, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📻 D4: Útvarp afa (Vel)</button>
+        <button id="ch-s4r" onclick="cheatJumpScene(4, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📻 D4: Útvarp afa (Illa)</button>
+        <button id="ch-s5w" onclick="cheatJumpScene(5, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">📞 D5: Svara Gylfa (Vel)</button>
+        <button id="ch-s5r" onclick="cheatJumpScene(5, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">📞 D5: Svara Gylfa (Illa)</button>
+        <button id="ch-s6w" onclick="cheatJumpScene(6, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11.5px;">🧭 D6: Fyrir lokadag (Vel)</button>
+        <button id="ch-s6r" onclick="cheatJumpScene(6, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">🧭 D6: Fyrir lokadag (Illa)</button>
+        <button id="ch-s7g" onclick="cheatJumpScene(7, 'grad')" class="choice-btn teal" style="padding:7px; font-size:11.5px;">🎓 D7: Útskriftarsena!</button>
+        <button id="ch-s7d" onclick="cheatJumpScene(7, 'drop')" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">✖ Brottfallssena</button>
+        <button id="ch-cpk" onclick="cheatJumpCopm('pick')" class="choice-btn gold" style="padding:7px; font-size:11.5px;">📋 COPM: Velja markmið</button>
+        <button id="ch-cre" onclick="cheatJumpCopm('reassess')" class="choice-btn teal" style="padding:7px; font-size:11.5px;">📈 COPM: Endurmat (1–10)</button>
+        <button id="ch-core" onclick="cheatUnlockCoreProject()" class="choice-btn gold" style="padding:7px; font-size:11.5px;">📻 Opna Kjarnaverkefni</button>
+        <button id="ch-cri" onclick="cheatJumpCrisis()" class="choice-btn crimson" style="padding:7px; font-size:11.5px;">🚨 3. bakslag (Krísa!)</button>
       </div>
 
-      <button onclick="closeCheatModal()" class="choice-btn" style="text-align:center; padding:8px;">Loka svindlglugga</button>
+      <button id="ch-close" onclick="closeCheatModal()" class="choice-btn" style="text-align:center; padding:8px;">Loka svindlglugga</button>
     </div>
   </div>
 
@@ -1268,7 +1271,7 @@
           <div class="monitor-dots"><span></span><span></span><span></span></div>
           <span id="ehr-header-txt" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🖥️ HEILBRIGÐISKERFI FÆRIBANDSINS • SJÚKRASKRÁ</span>
         </div>
-        <button onclick="closeEhrModal()" class="mini-btn" style="padding:4px 10px; background:#14262f; border-color:#2dd4bf; color:#5eead4;">✖ Loka</button>
+        <button id="btn-ehr-close" onclick="closeEhrModal()" class="mini-btn" style="padding:4px 10px; background:#14262f; border-color:#2dd4bf; color:#5eead4;">✖ Loka</button>
       </div>
       <div id="ehr-tabs" class="ehr-tabs"></div>
       <div id="ehr-body" class="ehr-body"></div>
@@ -1282,7 +1285,7 @@
       <h3 id="core-pop-title" class="px" style="margin:0 0 8px; font-size:18px; color:var(--accent);"></h3>
       <div id="core-pop-card" style="display:flex; justify-content:center; margin:12px 0;"></div>
       <div id="core-pop-body" class="clinical-log" style="margin:8px 0 14px; border-left-color:#facc15;"></div>
-      <button onclick="closeCorePop()" class="choice-btn gold px" style="padding:11px;">✓ FRÁBÆRT!</button>
+      <button id="btn-core-ok" onclick="closeCorePop()" class="choice-btn gold px" style="padding:11px;">✓ FRÁBÆRT!</button>
     </div>
   </div>
 
@@ -1291,10 +1294,10 @@
     <div class="lib-card" onclick="event.stopPropagation()">
       <div class="lib-head">
         <div>
-          <div class="px" style="color:var(--accent); font-size:17px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
-          <div style="font-size:12px; color:var(--muted);">Almenn OCEAN/RIASEC spil (endurnýtanleg fyrir alla skjólstæðinga) + einstaklingsbundnar kjarnaiðjur. Smelltu á spil til að sjá meta-rök!</div>
+          <div id="lib-title" class="px" style="color:var(--accent); font-size:17px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
+          <div id="lib-sub" style="font-size:12px; color:var(--muted);">Almenn OCEAN/RIASEC spil (endurnýtanleg fyrir alla skjólstæðinga) + einstaklingsbundnar kjarnaiðjur. Smelltu á spil til að sjá meta-rök!</div>
         </div>
-        <button onclick="closeLibrary()" class="mini-btn" style="padding:7px 14px;">✖ Loka</button>
+        <button id="btn-lib-close" onclick="closeLibrary()" class="mini-btn" style="padding:7px 14px;">✖ Loka</button>
       </div>
       <div id="lib-tabs" class="lib-tabs"></div>
       <div class="lib-body">
@@ -2089,7 +2092,7 @@ const CLIENT_JONAS = {
       ]
     },
     {
-      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: 'Útivera', fit: 'ok', initP: 4, initS: 3,
+      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: 'Útivera', fit: 'ok', initP: 3, initS: 3,
       title: 'Fara einn í reglulegan kvöldgöngutúr í rólegheitum',
       reactPick: '„Jájá, ókei — ég hef alveg gott af því að labba einn út í loftið þegar hausinn verður þungur.“',
       stages: [
@@ -2646,7 +2649,7 @@ function init() {
     tblBubble: null, // { text, calm } live chat bubble on Card Table
     lastDeckSwaps: [],
     fuScene: null, fuLineIdx: 0, fuChoiceDone: false, fuReactionText: '', fuSub: null,
-    mood: 'tired', trust: 50, relapses: 0, copmInit: ACTIVE_CLIENT.copmInit, copm: ACTIVE_CLIENT.copmInit,
+    mood: 'tired', trust: 50, relapses: 0, copmInit: ACTIVE_CLIENT.copmInit, copmInitPerf: ACTIVE_CLIENT.copmInit, copmInitSat: ACTIVE_CLIENT.copmInit, copm: ACTIVE_CLIENT.copmInit,
     copmPerf: ACTIVE_CLIENT.copmInit, copmSat: ACTIVE_CLIENT.copmInit,
     copmActiveGoals: [], // Active chosen COPM Goal Cards [{ id, initP, initS, p, s, prevP, prevS, plays, flowPlays, stage, dayAdded }]
     copmMode: 'pick', copmPickSel: [], copmPickOrder: [], copmLastResult: null, copmJustEvolvedIds: [],
@@ -2833,10 +2836,13 @@ function syncCopmAvg() {
   if (!S) return;
   const list = S.copmActiveGoals || [];
   if (list.length > 0) {
-    const initAvg = list.reduce((a, g) => a + (g.initP + g.initS) / 2, 0) / list.length;
+    const initP = list.reduce((a, g) => a + g.initP, 0) / list.length;
+    const initS = list.reduce((a, g) => a + g.initS, 0) / list.length;
     const avgP = list.reduce((a, g) => a + g.p, 0) / list.length;
     const avgS = list.reduce((a, g) => a + g.s, 0) / list.length;
-    S.copmInit = +initAvg.toFixed(1);
+    S.copmInitPerf = +initP.toFixed(1);
+    S.copmInitSat = +initS.toFixed(1);
+    S.copmInit = +(((initP + initS) / 2)).toFixed(1);
     S.copmPerf = +avgP.toFixed(1);
     S.copmSat = +avgS.toFixed(1);
     S.copm = +(((avgP + avgS) / 2)).toFixed(1);
@@ -2844,7 +2850,10 @@ function syncCopmAvg() {
     S.copm = +(((S.copmPerf + S.copmSat) / 2)).toFixed(1);
   }
 }
+function copmGainPerf() { return +(S.copmPerf - (S.copmInitPerf ?? S.copmInit)).toFixed(1); }
+function copmGainSat() { return +(S.copmSat - (S.copmInitSat ?? S.copmInit)).toFixed(1); }
 function copmGain() { return Math.max(0, +(S.copm - S.copmInit).toFixed(1)); }
+function copmGradOk() { return copmGainPerf() >= 2.0 && copmGainSat() >= 2.0; }
 function currentThreat() { const list = DAY_THREATS[S.day] || DAY_THREATS[1]; return list[Math.min(S.turn - 1, list.length - 1)]; }
 function allDiagConfirmed() {
   return Object.values(S.oceanRev).every(Boolean) && ACTIVE_CLIENT.trueRiasec.every(r => S.riasecRev.includes(r));
@@ -3563,7 +3572,7 @@ function startTable() {
   S.target = targets[Math.min(S.day - 1, targets.length - 1)];
   S.load = 20; S.turn = 1; S.energy = S.maxEnergy; S.prepBuff = false; S.threatDefused = false;
   S.hitZoneCount = 0; S.flowStreak = 0; S.selUid = null; S.busy = false;
-  S.usedToolsToday = []; S.tblBubble = null;
+  S.usedToolsToday = []; S.tblBubble = null; S.lastPlayReceipt = '';
   S.drawPile = [...S.deck].sort(() => Math.random() - 0.5); S.discard = []; S.hand = [];
   drawCards(4);
   document.getElementById('eq-b').textContent = '0'; document.getElementById('eq-m').textContent = '1.0'; document.getElementById('eq-t').textContent = '0';
@@ -3755,24 +3764,36 @@ function renderTable() {
   pb.className = 'play-btn px';
   if (!sel) {
     dTitle.textContent = S.load < 55 ? '🎯 Ýttu álagi upp í 55–85% (×2.0 FLÆÐI)!' : inZone ? '🔥 Í ×2.0 FLÆÐI! Spilaðu sterku spili eða kældu!' : '⚠️ HÆTTA (>85%): Kældu með Teygju / Hvíld!';
-    dPills.innerHTML = ''; dDesc.textContent = 'Smelltu á spil til að sjá nákvæmlega hvaða Einkenniskort og stig það gefur.';
+    dPills.innerHTML = '';
+    dDesc.innerHTML = S.lastPlayReceipt
+      ? `<strong style="color:#5eead4;">${S.lastPlayReceipt}</strong>`
+      : 'Smelltu einu sinni á spil til að sjá nákvæmlega hvað hækkar (Dagsmarkmið, MOHOST, Álag & varnir) áður en þú spilar.';
     pb.disabled = true; pb.textContent = 'SPILA ▶';
   } else if (CARDS[sel.id].type === 'curse') {
-    dTitle.textContent = `🚫 ${CARDS[sel.id].name}`; dPills.innerHTML = `<span class="ppill bad">Óspilanleg hindrun</span>`;
+    dTitle.textContent = `🚫 ${CARDS[sel.id].name}`; dPills.innerHTML = `<span class="ppill bad">Óspilanleg hindrun (brenndu með OSA)</span>`;
     dDesc.textContent = CARDS[sel.id].desc; pb.disabled = true; pb.textContent = 'HINDRUN';
   } else {
     const def = CARDS[sel.id], st = pv.st || getCardStats(sel);
-    dTitle.textContent = `${st.name} (${pv.cost}⚡) • [${def.tag}]`;
-    const pills = [`<span class="ppill ${pv.willRelapse ? 'bad' : pv.inZone ? 'good' : ''}">Álag: ${S.load}% → ${pv.nextLoad}%</span>`];
-    if (def.isCopmGoal) pills.push(`<span class="ppill good">COPM Markmið • Stig ${['I','II','III'][Math.max(0, (st.stage || 1) - 1)]}</span>`);
-    if (ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId) {
-      pills.push(`<span class="ppill gold">${S.coreProjectDone ? '★ Kjarnaverkefni lokið!' : `★ Kjarnaverkefni ${S.coreProjectSteps}/${ACTIVE_CLIENT.coreProject.maxSteps} (Flæði!)`}</span>`);
+    dTitle.textContent = `EF ÞÚ SPILAR: ${st.name} (${pv.cost}⚡)`;
+    const pills = [];
+    if (!pv.willRelapse) pills.push(`<span class="ppill gold">★ Dagsmarkmið +${pv.total} (${S.score + pv.total}/${S.target})</span>`);
+    pills.push(`<span class="ppill ${pv.willRelapse ? 'bad' : pv.inZone ? 'good' : ''}">Álag: ${S.load}% → ${pv.nextLoad}%${pv.willRelapse ? ' 💥' : pv.inZone ? ' 🔥×2!' : ''}</span>`);
+    if (pv.domain && DOM_META[pv.domain] && !pv.mismatchKnown && !pv.willRelapse) {
+      const domGain = (pv.inZone ? 6 : 4) + (st.adaptType === 'env' && pv.domain === 'env' ? 3 : 0);
+      const oldL = riaf(Math.round(S.mohost[pv.domain]));
+      const newL = riaf(Math.round(Math.min(100, S.mohost[pv.domain] + domGain)));
+      const lvlTxt = newL !== oldL ? ` ⬆ ${oldL}→${newL}!` : '';
+      pills.push(`<span class="ppill good">${DOM_META[pv.domain].icon} MOHOST ${DOM_META[pv.domain].short} +${domGain}${lvlTxt}</span>`);
     }
-    if (pv.domain && DOM_META[pv.domain] && !pv.mismatchKnown) pills.push(`<span class="ppill good">${DOM_META[pv.domain].icon} +${DOM_META[pv.domain].full}</span>`);
-    if (pv.mismatchKnown) pills.push(`<span class="ppill bad">⚠️ Hentaði ${ACTIVE_CLIENT.name} illa (-6% Traust!)</span>`);
-    pv.triggers.forEach(t => pills.push(`<span class="ppill gold">${t.label}</span>`));
-    if (pv.defusesThreat) pills.push(`<span class="ppill good">🛡️ Ver gegn árás!</span>`);
-    if (st.setsPrep) pills.push(`<span class="ppill gold">⚡ Næsta spil ×1.5</span>`);
+    if (def.isCopmGoal && !pv.willRelapse) pills.push(`<span class="ppill good">🎯 Æfir COPM Markmið (Stig ${['I','II','III'][Math.max(0, (st.stage || 1) - 1)]})</span>`);
+    if (ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId) {
+      pills.push(`<span class="ppill gold">${S.coreProjectDone ? '★ Kjarnaverkefni lokið!' : pv.inZone ? `📻 Útvarpið → ${S.coreProjectSteps + 1}/${ACTIVE_CLIENT.coreProject.maxSteps}!` : `📻 Þarf 55–85% Flæði fyrir skref ${S.coreProjectSteps + 1}/3`}</span>`);
+    }
+    if (pv.mismatchKnown) pills.push(`<span class="ppill bad">⚠️ Passar illa (-6% Traust, +15% álag!)</span>`);
+    pv.triggers.forEach(t => { if (t.id !== 'zone') pills.push(`<span class="ppill gold">${t.label}</span>`); });
+    if (pv.defusesThreat) pills.push(`<span class="ppill good">🛡️ Ver gegn árás í lok lotu!</span>`);
+    if (st.setsPrep) pills.push(`<span class="ppill gold">⚡ Næsta spil fær ×1.5</span>`);
+    if (st.draw) pills.push(`<span class="ppill good">🃏 Dregur +${st.draw} spil</span>`);
     dPills.innerHTML = pills.join(''); dDesc.textContent = st.desc;
     const ok = pv.cost <= S.energy && !S.busy; pb.disabled = !ok;
     if (!ok) pb.textContent = 'VANTAR ⚡';
@@ -3797,10 +3818,17 @@ function popTrait(id, txt, cls = '', step = 0) {
   SFX.trait(step); setTimeout(() => fl.remove(), 860);
 }
 function bump(id, val, mega = false) { const el = document.getElementById(id); if (!el) return; el.textContent = val; el.classList.remove('bump', 'mega'); void el.offsetWidth; el.classList.add(mega ? 'mega' : 'bump'); setTimeout(() => el.classList.remove('bump', 'mega'), 260); }
-function popMohost(domainKey) {
+function popMohost(domainKey, label = '', isLevelUp = false) {
   const el = document.getElementById(`riaf-pill-${domainKey}`); if (!el) return;
   el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
-  setTimeout(() => el.classList.remove('pop'), 480);
+  if (label) {
+    const fl = document.createElement('div');
+    fl.className = `riaf-float px ${isLevelUp ? 'lvl' : ''}`;
+    fl.textContent = label;
+    el.appendChild(fl);
+    setTimeout(() => fl.remove(), 1080);
+  }
+  setTimeout(() => el.classList.remove('pop'), 520);
 }
 
 function takeQuickRest() {
@@ -3906,12 +3934,21 @@ async function playSelected() {
   const felt = document.getElementById('scr-tbl'); felt.classList.remove('shake'); void felt.offsetWidth; felt.classList.add('shake');
   SFX.trait(Math.min(4, S.flowStreak + 2));
 
+  const receiptParts = [`★ +${tot} í Dagsmarkmið`];
   if (def.domain && !mismatch) {
     const domGain = (S.load >= 55 && S.load <= 85 ? 6 : 4) + (st.adaptType === 'env' && def.domain === 'env' ? 3 : 0);
+    const oldL = riaf(Math.round(S.mohost[def.domain]));
     S.mohost[def.domain] = Math.min(100, S.mohost[def.domain] + domGain);
+    const newL = riaf(Math.round(S.mohost[def.domain]));
+    const lvlUp = newL !== oldL;
     if (st.adaptType === 'env' && def.domain !== 'env') S.mohost.env = Math.min(100, S.mohost.env + 3);
-    popMohost(def.domain);
+    popMohost(def.domain, lvlUp ? `⬆ ${oldL}→${newL}!` : `+${domGain}`, lvlUp);
+    receiptParts.push(`${DOM_META[def.domain].icon} ${DOM_META[def.domain].short} +${domGain}${lvlUp ? ` (⬆ ${oldL}→${newL}!)` : ''}`);
   }
+  if (st.counters === thr.id && S.threatDefused) receiptParts.push('🛡️ Varið gegn árás');
+  if (def.isCopmGoal) receiptParts.push('🎯 COPM æft');
+  S.lastPlayReceipt = `✓ ${st.name}: ${receiptParts.join(' • ')}`;
+  document.getElementById('eq-cap').innerHTML = `<strong style="color:#5eead4;">${S.lastPlayReceipt}</strong>`;
   const wasInFlow = S.load >= 55 && S.load <= 85 && !mismatch;
   if (def.isCopmGoal) {
     const gSt = getGoalState(def.goalId);
@@ -3960,7 +3997,7 @@ async function playSelected() {
     SFX.win(); await wait(340);
     if (S.day >= S.maxDays && mohostGradCheck().ok) {
       applyCopmReassessmentNumbers();
-      if (copmGain() >= 2.0) {
+      if (copmGradOk()) {
         S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null;
         applyFollowUpLine(); render(); return;
       }
@@ -4598,7 +4635,7 @@ function renderCopmScreen() {
 
   if (S.copmMode === 'reassess') {
     titleEl.textContent = `📈 COPM ENDURMAT (DAGUR ${S.day}) • 1–10 ÞRÓUN`;
-    subEl.innerHTML = `${ACTIVE_CLIENT.name} metur sjálfur hvernig markmiðin hans ganga núna á <strong>1–10 kvarða</strong>. Þegar <strong>Framkvæmd</strong> fer yfir <strong>4</strong> eða <strong>7</strong> þróast Markmiðsspilið upp um stig!`;
+    subEl.innerHTML = `${ACTIVE_CLIENT.name} metur sjálfur hvernig markmiðin hans ganga núna á <strong>1–10 kvarða</strong>. Þegar <strong>Framkvæmd</strong> nær <strong>4</strong> eða <strong>7</strong> þróast Markmiðsspilið upp um stig!`;
 
     const cardsWrap = document.createElement('div');
     (S.copmActiveGoals || []).forEach(gSt => {
@@ -4651,7 +4688,7 @@ function renderCopmScreen() {
       <div class="copm-goal-card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
           <div style="font-weight:800; font-size:13.5px;">${gDef.title}</div>
-          <span class="copm-stage-pill px">STIG I</span>
+          <span class="copm-stage-pill px">${['STIG I', 'STIG II', 'STIG III'][Math.max(0, (gSt.stage || 1) - 1)]}</span>
         </div>
         <div class="copm-bar-row"><span>Framkvæmd</span>${renderCopmPips(gSt.p, gSt.p, 'p-on')}<strong>${gSt.p}/10</strong></div>
         <div class="copm-bar-row"><span>Ánægja</span>${renderCopmPips(gSt.s, gSt.s, 's-on')}<strong>${gSt.s}/10</strong></div>
@@ -4698,7 +4735,7 @@ function finishCopmScreen() {
 function startNextDay() {
   if (S.day >= S.maxDays) {
     applyCopmReassessmentNumbers();
-    if (mohostGradCheck().ok && copmGain() >= 2.0) {
+    if (mohostGradCheck().ok && copmGradOk()) {
       S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null;
       applyFollowUpLine(); render(); return;
     }
@@ -4783,18 +4820,20 @@ function renderEhrModal() {
   const body = document.getElementById('ehr-body');
   if (ehrTab === 'mat') {
     const mGrad = mohostGradCheck();
-    const cg = copmGain();
+    const gP = copmGainPerf(), gS = copmGainSat(), cOk = copmGradOk();
+    const fmtD = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
     const goals = S.copmActiveGoals || [];
     const copmRows = goals.length
       ? goals.map((g, i) => {
           const def = getGoalDef(g.id);
           const dP = +(g.p - g.initP).toFixed(1), dS = +(g.s - g.initS).toFixed(1);
-          const dAvg = +(((dP + dS) / 2)).toFixed(1);
+          const colP = dP >= 2 ? '#4ade80' : dP > 0 ? '#facc15' : '#94a3b8';
+          const colS = dS >= 2 ? '#4ade80' : dS > 0 ? '#facc15' : '#94a3b8';
           return `<tr>
             <td>${i + 1}. ${def ? def.title : g.id}<br><span style="color:#5eead4; font-size:10.5px;">${def ? def.area : ''} • Stig ${['I','II','III'][Math.max(0, (g.stage || 1) - 1)]} (Spilað ${g.plays || 0}×)</span></td>
             <td>${g.initP} / ${g.initS}</td>
             <td><strong>${g.p} / ${g.s}</strong></td>
-            <td style="color:${dAvg >= 2 ? '#4ade80' : dAvg > 0 ? '#facc15' : '#94a3b8'};"><strong>${dAvg >= 0 ? '+' : ''}${dAvg}</strong></td>
+            <td><strong style="color:${colP};">${fmtD(dP)}</strong> / <strong style="color:${colS};">${fmtD(dS)}</strong></td>
           </tr>`;
         }).join('')
       : `<tr><td colspan="4" style="color:#94a3b8; font-style:italic;">Engin COPM-markmið skráð ennþá (veljast eftir 1. viðtal).</td></tr>`;
@@ -4812,16 +4851,16 @@ function renderEhrModal() {
     body.innerHTML = `
       <div class="ehr-panel">
         <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📋 COPM – 1–10 SKRÁNING (FRAMKVÆMD / ÁNÆGJA)</div>
-        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;">Meðaltal upphafs: <strong>${S.copmInit.toFixed(1)}</strong> • Núna: <strong>${S.copm.toFixed(1)}</strong> (F: ${S.copmPerf.toFixed(1)} / Á: ${S.copmSat.toFixed(1)}) • Heildarbati: <strong style="color:${cg >= 2 ? '#4ade80' : '#facc15'};">+${cg} / +2.0</strong></div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;">Framkvæmd: <strong>${(S.copmInitPerf ?? S.copmInit).toFixed(1)} → ${S.copmPerf.toFixed(1)}</strong> (<strong style="color:${gP >= 2 ? '#4ade80' : '#facc15'};">ΔF ${fmtD(gP)}</strong>) • Ánægja: <strong>${(S.copmInitSat ?? S.copmInit).toFixed(1)} → ${S.copmSat.toFixed(1)}</strong> (<strong style="color:${gS >= 2 ? '#4ade80' : '#facc15'};">ΔÁ ${fmtD(gS)}</strong>)</div>
         <table class="ehr-table">
-          <thead><tr><th>Markmið (Iðja sem lokamarkmið)</th><th>Upphaf (F/Á)</th><th>Núna (F/Á)</th><th>Breyting</th></tr></thead>
+          <thead><tr><th>Markmið (Iðja sem lokamarkmið)</th><th>Upphaf (F/Á)</th><th>Núna (F/Á)</th><th>Breyting (ΔF / ΔÁ)</th></tr></thead>
           <tbody>${copmRows}</tbody>
         </table>
       </div>
       <div class="ehr-panel">
         <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📊 MOHOST SKIMUN (R / I / A / F)</div>
         <table class="ehr-table">
-          <thead><tr><th>Svið</th><th>Staða</th><th>Túlkan</th></tr></thead>
+          <thead><tr><th>Svið</th><th>Staða</th><th>Túlkun</th></tr></thead>
           <tbody>${mohostRows}</tbody>
         </table>
       </div>
@@ -4829,7 +4868,7 @@ function renderEhrModal() {
         <div class="px" style="font-size:12px; color:#facc15; margin-bottom:4px;">🎓 ÚTSKRIFTARSKILYRÐI FÆRIBANDSINS</div>
         <div class="ehr-check-grid">
           <div class="ehr-check ${mGrad.ok ? 'ok' : ''}">${mGrad.ok ? '✅' : '⏳'} MOHOST: ${mGrad.label}</div>
-          <div class="ehr-check ${cg >= 2.0 ? 'ok' : ''}">${cg >= 2.0 ? '✅' : '⏳'} COPM bati: +${cg} / +2.0</div>
+          <div class="ehr-check ${cOk ? 'ok' : ''}">${cOk ? '✅' : '⏳'} COPM (≥+2.0): ΔF ${fmtD(gP)} / ΔÁ ${fmtD(gS)}</div>
           <div class="ehr-check ${S.trust >= 50 ? 'ok' : ''}">🤝 Traust: ${S.trust}% • Bakslög: ${S.relapses}/${S.maxRelapses}</div>
           <div class="ehr-check">⏳ Dagar eftir: ${S.maxDays - S.day + 1} af ${S.maxDays}</div>
         </div>
@@ -4906,7 +4945,7 @@ function renderEnd() {
   const summaryHtml = `<div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:13px;">
     <strong>📊 Samantekt meðferðar (${ACTIVE_CLIENT.name}):</strong><br>
     • <strong>MOHOST:</strong> ${mSum}<br>
-    • <strong>COPM (1–10):</strong> Framkvæmd <strong>${S.copmPerf.toFixed(1)}</strong> • Ánægja <strong>${S.copmSat.toFixed(1)}</strong> (Bati: <strong>+${copmGain()}</strong> / +2.0)<br>
+    • <strong>COPM (1–10):</strong> Framkvæmd <strong>${S.copmPerf.toFixed(1)}</strong> (${copmGainPerf() >= 0 ? '+' : ''}${copmGainPerf()}) • Ánægja <strong>${S.copmSat.toFixed(1)}</strong> (${copmGainSat() >= 0 ? '+' : ''}${copmGainSat()}) (Markmið: ≥ +2.0 á báðum)<br>
     • <strong>Kjarnaverkefni (Bónussaga):</strong> ${cpSum}<br>
     • <strong>Umhverfisaðlaganir:</strong> ${adapts}<br>
     • <strong>Hindranir unnar burt (OSA):</strong> ${burns}<br>
@@ -5206,13 +5245,15 @@ function getCurrentTutorialKey() {
   return TUTORIALS[S.phase] ? S.phase : 'title';
 }
 const SPOTLIGHT_STEPS = [
-  { sel: '.riaf-box', pos: 'bottom', text: '<strong>1. Hvað ertu að þjálfa til útskriftar?</strong> Komdu öllum 4 <strong>MOHOST</strong>-sviðunum upp í <strong>A eða F</strong> (og minnst 2 í F) yfir vikuna. Spilin eru litakóðuð eins og þessi 4 svið!' },
-  { sel: '#jrc-box', pos: 'bottom', text: '<strong>2. Galdurinn (55–85% Flæði):</strong> Spilaðu verkefnum sem halda álaginu á græna svæðinu! Hvert spil í röð í Flæði stigmagnar margfaldarann (<strong>×2.0 → ×2.5 → ×3.0!</strong>) — en <strong>farðu ekki í 100%</strong> (bakslag)!' },
-  { sel: '#hand-fan', pos: 'top', text: '<strong>3. Litakóðuð spil:</strong> Smelltu á spil til að sjá strax hvaða MOHOST-svið, Einkenniskort og stig lýsast upp á borðinu. Ekkert spilar út fyrr en þú smellir á <strong>SPILA</strong>!' },
-  { sel: '.eq-turn-bar', pos: 'top', text: '<strong>4. Orka, Pása &amp; Stigajafna:</strong> Þú færð <strong>3⚡ á lotu</strong> (3 lotur) til að fylla Dagsmarkmiðið. Ef álagið verður of hátt geturðu alltaf ýtt á <strong>😮‍💨 Pása (1⚡)</strong> til að kæla um -20%!' }
+  { sel: '.riaf-box', pos: 'bottom', text: '<strong>1. HVAÐ ERTU AÐ HÆKKA TIL ÚTSKRIFTAR?</strong> Þú hefur 7 daga til að koma öllum 4 <strong>MOHOST</strong>-sviðunum (🔥 Vilji, 🔄 Mynst, 💪 Hreyf, 🏠 Umhv) upp í <strong>A eða F</strong> (minnst 2 í F) + ná +2,0 í COPM. <strong>Litur hvers spils sýnir hvaða svið það hækkar (+4 til +6)!</strong>' },
+  { sel: '#jrc-box', pos: 'bottom', text: '<strong>2. HVAÐ GERIR ÁLAGSMÆLIRINN (55–85%)?</strong> Spil með <strong>🔥+%</strong> hækka álag og <strong>❄️-%</strong> kæla. Ef spilið lendir á <strong>græna svæðinu (55–85%)</strong> færðu <strong>×2.0 Flæði</strong> (stigmagnast ×2.5 → ×3.0!) og <strong>hraðari MOHOST-bata</strong>. <strong>100% = Bakslag</strong> (dagurinn klikkar & Traust fellur)!' },
+  { sel: '.client-goal-row', pos: 'bottom', text: '<strong>3. DAGSMARKMIÐ &amp; ÓGNIR:</strong> Stigin (★) af hverju spili fylla <strong>★ Dagsmarkmiðið</strong> — ef þú nærð því á 3 lotum vinnurðu daginn og færð nýtt spil! Rauði borðinn (<strong>Ógn</strong>) bætir álagi í lok lotu nema þú spilir varnarspili.' },
+  { sel: '#tbl-traits', pos: 'bottom', text: '<strong>4. EINKENNISKORT (OCEAN &amp; RIASEC):</strong> Eiginleikar skjólstæðings úr viðtalinu — þeir gefa sjálfkrafa aukastig á spil sem passa honum (t.d. R/I, Einvera, Skipulag). Ef spil passar honum illa kvartar hann og missir Traust!' },
+  { sel: '#hand-fan', pos: 'top', text: '<strong>5. SJÁÐU ÁHRIF ÁÐUR EN ÞÚ SPILAR (+ 🖥️ SJÚKRASKRÁ):</strong> Smelltu einu sinni á spil til að sjá <strong>nákvæmlega hvað hækkar</strong> í kassanum neðst áður en þú ýtir á <strong>SPILA</strong>. Smelltu á <strong>🖥️ Sjúkraskrá</strong> efst hvenær sem er til að sjá COPM (1–10) &amp; útskriftarstöðu!' }
 ];
 let spotIdx = -1;
 function clearSpotlightHighlight() {
+  document.body.classList.remove('spot-active');
   document.querySelectorAll('.spot-highlight').forEach(el => el.classList.remove('spot-highlight'));
 }
 function startTableSpotlight() {
@@ -5227,9 +5268,13 @@ function renderSpotlightStep() {
     if (card) card.classList.add('hidden');
     return;
   }
+  document.body.classList.add('spot-active');
   const st = SPOTLIGHT_STEPS[spotIdx];
   const target = document.querySelector(st.sel);
-  if (target) target.classList.add('spot-highlight');
+  if (target) {
+    target.classList.add('spot-highlight');
+    if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
   if (dim) dim.classList.remove('hidden');
   if (card) {
     card.classList.remove('hidden');
