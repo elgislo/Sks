@@ -172,8 +172,18 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
     p(15, 15, 48, 42, '#435b6b');
     for (let y = 18; y < 56; y += 7) p(15, y, 48, 2, '#2d3f4a');
 
+    // Korktafla ef skrifstofan er breið (PC)
+    if (W >= 360) {
+      const cx = Math.round(W * 0.19);
+      p(cx, 16, 48, 34, '#141210');
+      p(cx + 2, 18, 44, 30, '#8f613b');
+      p(cx + 6, 22, 14, 10, '#ece4cf');
+      p(cx + 24, 24, 16, 12, '#fef08a');
+      p(cx + 10, 35, 18, 9, '#ccfbf1');
+    }
+
     // Bókahilla / hjálpartækjaskápur í miðju
-    const sx = Math.round(W * 0.36);
+    const sx = Math.round(W * 0.48 - 44);
     p(sx, 10, 88, floorY - 12, '#141210');
     p(sx + 3, 13, 82, floorY - 18, '#4a3524');
     p(sx + 6, 30, 76, 3, '#261a11');
@@ -186,6 +196,15 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
     p(sx + 10, 36, 18, 16, '#d9c598');
     p(sx + 34, 38, 14, 14, '#7848a8');
     p(sx + 54, 35, 24, 17, '#ece4cf');
+
+    // Klukka & veggspjald hægra megin við hillu ef breitt (PC)
+    if (W >= 440) {
+      const kx = Math.round(W * 0.68);
+      p(kx, 18, 22, 22, '#141210');
+      p(kx + 2, 20, 18, 18, '#ece4cf');
+      p(kx + 10, 23, 2, 7, '#141210');
+      p(kx + 10, 29, 6, 2, '#b52b2b');
+    }
 
     // Pappírstætari hægra megin (fyrir OSA / hindranir)
     const tx = W - 62, ty = floorY - 46;
@@ -273,13 +292,16 @@ function drawVnScene(cv, opts = {}) {
   }
 }
 
-// Skrifstofuborðs-banner fyrir Umbun og Íhlutun (OSA)
+// Skrifstofuborðs-banner fyrir Umbun og Íhlutun (OSA) — 1:1 ferningapixlar!
 function drawOfficeBanner(cv, roomType = 'ot_office') {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const W = pc ? 420 : (tab ? 320 : 240);
-  const H = pc ? 110 : (tab ? 96 : 82);
+  const rect = cv.getBoundingClientRect();
+  const cssW = rect.width > 40 ? rect.width : (pc ? 1100 : tab ? 680 : 390);
+  const cssH = rect.height > 30 ? rect.height : (pc ? 132 : tab ? 120 : 86);
+  const H = pc ? 88 : (tab ? 88 : 78);
+  const W = Math.max(220, Math.round(H * (cssW / cssH)));
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
   const c = cv.getContext('2d');
@@ -455,12 +477,39 @@ function redrawActiveScenes(blink = false) {
     });
   } else if (S.phase === 'reward') {
     const cv = document.getElementById('rew-canvas');
+    const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};
     if (S.lastOutcome === 'relapse') {
-      drawVnScene(cv, { room: 'clinic', mood: S.relapseDone ? S.mood : 'anxious', blink, width: 240, height: 110 });
+      const sc = typeof getRelapseScenario === 'function' ? getRelapseScenario() : null;
+      drawVnScene(cv, {
+        room: vis.vnRoom || 'clinic',
+        mood: S.relapseDone ? S.mood : ((sc && sc.mood) || 'anxious'),
+        blink
+      });
+    } else if (getSceneViewMode() === 'pc') {
+      const rewMood = S.rewMode === 'tool_talk'
+        ? (S.mood || 'thinking')
+        : S.lastOutcome === 'safe_fail'
+        ? 'tired'
+        : 'interested';
+      drawVnScene(cv, {
+        room: vis.copmRoom || 'sunset',
+        mood: rewMood,
+        blink
+      });
     } else {
       drawOfficeBanner(cv, 'ot_office');
     }
   } else if (S.phase === 'workshop') {
-    drawOfficeBanner(document.getElementById('ws-canvas'), 'ot_office');
+    const cv = document.getElementById('ws-canvas');
+    if (getSceneViewMode() === 'pc') {
+      const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};
+      drawVnScene(cv, {
+        room: vis.vnRoom || 'clinic',
+        mood: S.wsDone ? 'interested' : (S.mood || 'thinking'),
+        blink
+      });
+    } else {
+      drawOfficeBanner(cv, 'ot_office');
+    }
   }
 }

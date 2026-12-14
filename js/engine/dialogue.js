@@ -1,4 +1,6 @@
-// 9. MASTER RENDER
+// ============================================================================
+// 9. MASTER RENDER & 10. VIÐTAL + MOHOST SKIMUN & MOHO ÁHUGALISTI
+// ============================================================================
 function render(skipHist = false) {
   ['scr-title', 'scr-referral', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ws', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
   document.body.classList.toggle('phase-table', S.phase === 'table');
@@ -40,7 +42,16 @@ function render(skipHist = false) {
   if (mobMemo) { mobMemo.textContent = curMemo; mobMemo.classList.remove('hidden'); }
   document.body.classList.remove('in-deduce');
 
-  const labels = { init_dlg:`DAGUR ${S.day} • 1. VIÐTAL`, copm:`DAGUR ${S.day} • COPM MAT`, table:`DAGUR ${S.day} • 2. SPILABORÐ`, reward:`DAGUR ${S.day} • 3. UMBUN`, fu_dlg:`DAGUR ${S.day} • 4. VIÐTAL`, workshop:`DAGUR ${S.day} • 5. ÍHLUTUN`, crisis:`🚨 KRÍSUSAMTAL`, end:`NIÐURSTAÐA` };
+  const labels = {
+    init_dlg:`DAGUR ${S.day} • 1. VIÐTAL`,
+    copm:`DAGUR ${S.day} • COPM MAT`,
+    table:`DAGUR ${S.day} • SPILABORÐ`,
+    reward:`DAGUR ${S.day} • UPPGJÖR`,
+    fu_dlg:`DAGUR ${S.day} • KVÖLDSAMTAL`,
+    workshop:`DAGUR ${S.day} • EFLINGARTÍMI`,
+    crisis:`🚨 KRÍSUSAMTAL`,
+    end:`NIÐURSTAÐA`
+  };
   document.getElementById('phase-lbl').textContent = labels[S.phase] || 'FÆRIBANDIÐ';
 
   if (S.phase === 'init_dlg' || S.phase === 'fu_dlg') { document.getElementById('scr-dlg').classList.remove('hidden'); renderDlg(skipHist); return; }
@@ -54,31 +65,18 @@ function render(skipHist = false) {
 }
 
 function renderTraits(cid, highlightIds = []) {
-  document.getElementById(cid).innerHTML = S.traits.map(t => {
+  const el = document.getElementById(cid);
+  if (!el) return;
+  el.innerHTML = S.traits.map(t => {
     if (!t.revealed) return `<div id="tr-${cid}-${t.id}" onclick="openHelp('${t.help}')" class="trait-card mystery" title="Smelltu fyrir útskýringu"><div class="t-code px">? ? ?</div><div class="t-rule">Greindu í viðtali</div></div>`;
     if (t.locked) return `<div id="tr-${cid}-${t.id}" onclick="openHelp('einkenniskort')" class="trait-card locked"><div class="t-code px">🔒 ${t.code}</div><div class="t-rule">Læst (traust!)</div></div>`;
     return `<div id="tr-${cid}-${t.id}" onclick="openHelp('${t.help}')" class="trait-card ${t.kind} ${highlightIds.includes(t.id) ? 'will-trigger' : ''}" title="Smelltu fyrir útskýringu"><div class="t-code px">${t.code}</div><div class="t-rule">${t.rule}</div></div>`;
   }).join('');
-  const o5Id = cid === 'dlg-traits' ? 'dlg-ocean5' : 'tbl-ocean5';
-  const o5El = document.getElementById(o5Id);
-  if (o5El) {
-    const tips = {
-      O: 'O (Víðsýni): Mið → +4 aukastig á aðlöguð spil þegar staðfest',
-      C: 'C (Samviskusemi): Hátt → Skipulag gefur ×1.5 á næsta spil!',
-      E: 'E (Úthverfa): Lágt → Einveruspil gefa +10!',
-      A: 'A (Samvinnuþýði): Mið → +1 auka Traust í góðum samtölum',
-      N: 'N (Næmi): Mið → -4% vægari ógnaráhrif í lok lotu'
-    };
-    o5El.innerHTML = ['O','C','E','A','N'].map(k => {
-      const rev = S.oceanRev[k];
-      const shown = rev ? S.oceanTrue[k] : (S.guessOcean[k] ? `${S.guessOcean[k]}?` : '?');
-      const isActiveCard = (k === 'C' || k === 'E') && rev;
-      return `<div onclick="openHelp('ocean')" class="o5-pill ${rev ? 'rev' : ''} ${isActiveCard ? 'hi' : ''}" title="${rev ? tips[k] : `OCEAN ${k}: Óstaðfest (þitt val: ${S.guessOcean[k] || 'ekkert'})`}">${k}: ${shown}</div>`;
-    }).join('');
-  }
 }
 
-// 10. DIALOGUE & HIDDEN-DECKBUILDER ASSESSMENT ENGINE
+// ============================================================================
+// 10. DIALOGUE & MOHOST + ÁHUGALISTI ASSESSMENT ENGINE
+// ============================================================================
 function renderDlg(skipHist = false) {
   renderTraits('dlg-traits');
   drawClientPortrait(document.getElementById('dlg-port-left'), S.mood, false);
@@ -129,21 +127,25 @@ function renderDlg(skipHist = false) {
       const order = (S.activeReplyOrder && S.activeReplyOrder.length === activeQ.replies.length) ? S.activeReplyOrder : activeQ.replies.map((_, i) => i);
       chEl.innerHTML = `<div class="reply-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (sama umræða — veldu 1 af 4):</span>
-          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur réttasta svarið">⚡ Rétt svar</button>
+          <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (veldu 1 af 4):</span>
+          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>
         </div>
         ${order.map(origIdx => `<button onclick="answerInterviewReply(${origIdx})" class="choice-btn reply-opt">${activeQ.replies[origIdx].label}</button>`).join('')}
       </div>`;
     } else if (S.interviewSub === 'deduce') {
       renderDeductionPanel(false);
       if (S.diagConfirmed) {
-        chEl.innerHTML = `<button onclick="openCopmScreen('pick')" class="choice-btn gold px" style="font-size:14px; padding:12px;">🎯 VELJA 1. COPM-MARKMIÐ &amp; HEFJA DAG 1 ▶</button>`;
+        chEl.innerHTML = `<button onclick="openCopmScreen('pick')" class="choice-btn gold px" style="font-size:14px; padding:12px;">🎯 ÁFRAM Í COPM MARKMIÐAVAL ▶</button>`;
       } else {
         chEl.innerHTML = `<button onclick="setInterviewSub('qa')" class="choice-btn">◀ Til baka í viðtalsspurningar</button>`;
       }
     } else {
       const askedCount = S.askedIds.length;
-      let html = `<div style="font-size:12.5px; color:var(--muted);">Veldu spurningar í fyrsta viðtali til að kynnast ${clientName('dat')}:</div>`;
+      const unaskedCount = INTERVIEW_QS.filter(q => !S.askedIds.includes(q.id)).length;
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+        <span style="font-size:12.5px; color:var(--muted);">Aðal-matsviðtal: spurðu spurninga til að meta <strong>MOHOST</strong>, <strong>Áhugamál</strong> og <strong>COPM</strong>:</span>
+        ${unaskedCount > 0 ? `<button onclick="cheatFinishInitInterview()" class="dev-quick-btn" title="Prófunartakki: svarar öllum spurningum rétt og fer á matsblaðið">⚡ Svara öllu rétt</button>` : ''}
+      </div>`;
       html += INTERVIEW_QS.map(q => {
         const asked = S.askedIds.includes(q.id);
         const solved = S.solvedIds.includes(q.id);
@@ -152,7 +154,7 @@ function renderDlg(skipHist = false) {
         return `<button onclick="askInitQ('${q.id}')" class="choice-btn ${cls}" ${asked ? 'disabled' : ''}>${pre}${q.q}</button>`;
       }).join('');
       if (askedCount >= 2) {
-        html += `<button onclick="setInterviewSub('deduce')" class="choice-btn gold">📋 SKRÁ OCEAN &amp; RIASEC MAT ▶</button>`;
+        html += `<button onclick="setInterviewSub('deduce')" class="choice-btn gold">📋 SKRÁ MOHOST &amp; ÁHUGALISTA ▶</button>`;
       }
       chEl.innerHTML = html;
     }
@@ -184,12 +186,13 @@ function askInitQ(qid) {
   renderDlg();
 }
 
-// 4-TIER ANSWER SYSTEM: very_wrong (-big trust + Vantraust curse), wrong (-small trust), good (+small trust, NO clue), best (+big trust + CLUE!)
+// 4-TIER ANSWER SYSTEM + Therapeutic Use of Self + 'Efi' hindrance on very_wrong!
 function answerInterviewReply(idx) {
   const q = getActiveQ(); if (!q) return;
   const rep = q.replies[idx];
-  const aBonus = (S.oceanRev.A && rep.trust > 0) ? 1 : 0;
-  S.trust = Math.max(5, Math.min(100, S.trust + rep.trust + aBonus));
+  recordUseOfSelf(rep.tier);
+  const uosBonus = (rep.tier === 'best' && S.useOfSelf.collaborative >= 3) ? 1 : 0;
+  S.trust = Math.max(5, Math.min(100, S.trust + rep.trust + uosBonus));
   S.mood = rep.mood; S.dlgText = rep.resp;
 
   if (rep.tier === 'best') {
@@ -199,20 +202,18 @@ function answerInterviewReply(idx) {
     }
     S.missedIds = S.missedIds.filter(id => id !== q.id);
     const triggeredCore = q.unlocksCoreProject && !S.coreProjectUnlocked;
-    S.dlgFb = { kind: 'pos', text: `${rep.fb}${aBonus ? ' (+1 A:Mið)' : ''} • 📝 Athugasemd skráð!${triggeredCore ? ' • ✨ Kjarnaverkefni opnað!' : ''}` };
+    S.dlgFb = { kind: 'pos', text: `${rep.fb}${uosBonus ? ' (+1 Hlustun)' : ''} • 📝 Athugasemd skráð!${triggeredCore ? ' • ✨ Andleg vídd / Kjarnaverkefni opnað!' : ''}` };
     SFX.trait(1);
-    if (triggeredCore) {
-      unlockCoreProject(false);
-    }
+    if (triggeredCore) unlockCoreProject(false);
   } else if (rep.tier === 'good') {
     if (!S.missedIds.includes(q.id) && !S.solvedIds.includes(q.id)) S.missedIds.push(q.id);
-    S.dlgFb = { kind: 'pos', text: `${rep.fb}${aBonus ? ' (+1 A:Mið)' : ''}` };
+    S.dlgFb = { kind: 'pos', text: rep.fb };
     SFX.tap();
   } else if (rep.tier === 'very_wrong') {
     if (!S.missedIds.includes(q.id) && !S.solvedIds.includes(q.id)) S.missedIds.push(q.id);
-    if (S.deck.length > 0) S.deck.push({ uid: `cur_dis_${Date.now()}`, id: 'curse_distrust', adapted: false });
-    else S.pendingCurses.push('curse_distrust');
-    S.dlgFb = { kind: 'neg', text: `${rep.fb} • ⚠️ Vantraust myndaðist í meðferðarsambandinu!` };
+    if (S.deck.length > 0) S.deck.push({ uid: `cur_efi_${Date.now()}`, id: 'curse_efi', adapted: false });
+    else S.pendingCurses.push('curse_efi');
+    S.dlgFb = { kind: 'neg', text: `${rep.fb} • ⚠️ Hindrunin „Efi“ bætist í stokkinn!` };
     SFX.crash();
   } else {
     if (!S.missedIds.includes(q.id) && !S.solvedIds.includes(q.id)) S.missedIds.push(q.id);
@@ -228,89 +229,24 @@ function answerInterviewReply(idx) {
 
 function setInterviewSub(sub) { S.interviewSub = sub; S.dlgFb = null; S.deduceAttempted = false; SFX.tap(); renderDlg(); }
 
-function getMissingDiagnosisItems() {
-  const missingOcean = ['O','C','E','A','N'].filter(k => !S.guessOcean[k]);
-  const missingRiasec = Math.max(0, 2 - (S.guessRiasec ? S.guessRiasec.length : 0));
-  return { missingOcean, missingRiasec, ok: missingOcean.length === 0 && missingRiasec === 0 };
-}
-
-// Stuttar, markvissar útskýringar fyrir ?-takka á klíníska matsblaðinu (OCEAN & RIASEC)
+// Stuttar, bókarnákvæmar ?-útskýringar á MOHOST & Áhugalista matsblaðinu
 const CLIPBOARD_HELP = {
-  ocean: {
-    tag: 'STUÐNINGSTÆKI • PERSÓNULEIKI',
-    title: 'OCEAN — Hvað er það og af hverju?',
-    text: 'OCEAN (Big Five) lýsir 5 grunneiginleikum persónuleika. Iðjuþjálfinn notar það sem stuðningsverkfæri ofan á MOHO til að meta hvers konar skipulag, félagsskap og álag hentar skjólstæðingnum best.',
-    bullets: [],
-    game: '<strong>Á matsblaðinu:</strong> Smelltu á <strong>?</strong> við hvern einasta staf (O, C, E, A, N) til að sjá hvað hann þýðir. Valið þitt ræður hvaða verkefni passa í dagskrá skjólstæðingsins.'
-  },
-  riasec: {
-    tag: 'STUÐNINGSTÆKI • ÁHUGASVIÐ',
-    title: 'RIASEC — Hvað er það og af hverju?',
-    text: 'RIASEC (Holland-áhugasvið) flokkar hvers konar viðfangsefni kveikja áhuga og innri drifkraft hjá fólki (t.d. verklegt, greinandi, listrænt eða félagslegt).',
+  mohost: {
+    tag: 'MOHO SKIMUNARTÆKI • 6 SVIÐ (FAIR)',
+    title: 'MOHOST — Skimun á 6 sviðum (R/I vs. A/F)',
+    text: 'MOHOST (Model of Human Occupation Screening Tool, Parkinson et al.) skimar 6 svið út frá tilvísun, viðtali og áhorfi. Á matsblaðinu flokkarðu hvert svið í annan af tveimur hópum:',
     bullets: [
-      '<strong>R – Verklegt:</strong> Handavinna, verkfæri, viðgerðir, útivera.',
-      '<strong>I – Greinandi:</strong> Rannsaka, skilja hvernig hlutir virka, þrautir.',
-      '<strong>A – Listrænt:</strong> Sköpun, tónlist, teikning, hönnun.',
-      '<strong>S – Félagslegt:</strong> Hjálpa, kenna, vinna með fólki.',
-      '<strong>E – Frumkvæði:</strong> Stjórna, leiða, sannfæra.',
-      '<strong>C – Skipulag:</strong> Kerfi, gátlistar, nákvæm skráning.'
+      '<strong>R/I • Hindrar (Restricts / Inhibits):</strong> Kemur í veg fyrir eða krefst mikillar fyrirhafnar — fær létt, verndandi byrjunarspil.',
+      '<strong>A/F • Styður (Allows / Facilitates):</strong> Styður eða auðveldar daglega þátttöku — þolir öflugra byrjunarspil.'
     ],
-    game: '<strong>Af hverju hér?</strong> Þegar verkefni hitta á 2 helstu áhugasvið skjólstæðingsins vex vilji og árangur miklu hraðar!'
+    game: '<strong>Í leiknum:</strong> Þegar svið er staðfest skráist nákvæma FAIR-staðan (R / I / A / F) í Sjúkraskrá og á spilaborðið! Þú mátt skilja óviss svið eftir óákveðin og uppfæra seinna.'
   },
-  O: {
-    tag: 'OCEAN • O',
-    title: 'O – Víðsýni (Openness)',
-    text: 'Mælir hversu opin manneskjan er fyrir nýjum hugmyndum, skapandi tilraunum og breytingum á venjum.',
-    bullets: [
-      '<strong>Lágt:</strong> Kýs kunnuglegt, hagnýtt og beint að efninu.',
-      '<strong>Mið:</strong> Tekur nýjungum ef þær eru hagnýtar og skýrar.',
-      '<strong>Hátt:</strong> Forvitin, hugmyndarík og elskar að prófa nýjar leiðir.'
-    ],
-    game: '<strong>Vísbending í viðtali:</strong> Hlustaðu eftir hvort skjólstæðingur vilji prófa nýtt eða halda sig við traustar, kunnuglegar lausnir.'
-  },
-  C: {
-    tag: 'OCEAN • C',
-    title: 'C – Samviskusemi (Conscientiousness)',
-    text: 'Mælir þörf fyrir skipulag, röð og reglu, nákvæmni og að klára verkefni samviskusamlega.',
-    bullets: [
-      '<strong>Lágt:</strong> Kýs frelsi og sveigjanleika fremur en stífa ramma.',
-      '<strong>Mið:</strong> Jafnvægi milli skipulags og sveigjanleika.',
-      '<strong>Hátt:</strong> Elskar skýra röð, gátlista og verður stopp í óreiðu.'
-    ],
-    game: '<strong>Vísbending í viðtali:</strong> Nefnir manneskjan óreiðu, gátlista, nákvæmni eða að allt þurfi að vera á sínum stað?'
-  },
-  E: {
-    tag: 'OCEAN • E',
-    title: 'E – Úthverfa (Extraversion)',
-    text: 'Mælir hvort manneskjan fær orku í félagsskap og fjöri eða þarf ró og einveru til að hlaða batteríin.',
-    bullets: [
-      '<strong>Lágt (Innhverf):</strong> Hleður í einveru og ró — þreytist hratt í margmenni og hávaða.',
-      '<strong>Mið:</strong> Nýtur hóflegrar samveru en þarf hvíld inn á milli.',
-      '<strong>Hátt (Úthverf):</strong> Fær orku af fólki, hópverkefnum og spjalli.'
-    ],
-    game: '<strong>Vísbending í viðtali:</strong> Hvernig talar skjólstæðingur um hópa, kaffihús, rólegheit eða að vinna einn?'
-  },
-  A: {
-    tag: 'OCEAN • A',
-    title: 'A – Samvinnuþýði (Agreeableness)',
-    text: 'Mælir hlýju, traust, tillitssemi og hversu auðveldlega manneskjan mætir öðrum á miðri leið.',
-    bullets: [
-      '<strong>Lágt:</strong> Beinskeytt, efasemdargjörn og ver sín mörk fast.',
-      '<strong>Mið:</strong> Sanngjörn og samvinnufús ef hún finnur virðingu.',
-      '<strong>Hátt:</strong> Mjög tillitssöm, forðast árekstra og vill þóknast öðrum.'
-    ],
-    game: '<strong>Vísbending í viðtali:</strong> Hvernig bregst hún við kröfum frá öðrum og samstarfi við þig?'
-  },
-  N: {
-    tag: 'OCEAN • N',
-    title: 'N – Næmi (Neuroticism)',
-    text: 'Mælir hversu næm manneskjan er fyrir streitu, kvíða, áhyggjum og ytri pressu.',
-    bullets: [
-      '<strong>Lágt:</strong> Mjög róleg undir álagi og lætur lítið slá sig út af laginu.',
-      '<strong>Mið:</strong> Finna fyrir streitu undir raunverulegri pressu en ná jafnvægi.',
-      '<strong>Hátt:</strong> Mikill kvíði, ofhugsun og áhyggjur þegar eitthvað fer úrskeiðis.'
-    ],
-    game: '<strong>Vísbending í viðtali:</strong> Hvernig lýsir hún svefni, áhyggjum, skömm eða streitu?'
+  interests: {
+    tag: 'MOHO • MODIFIED INTEREST CHECKLIST',
+    title: 'MOHO Áhugalisti & Félagsþörf',
+    text: 'Áhugalistinn (Kielhofner & Neville) kortleggur raunveruleg dagleg áhugamál skjólstæðingsins (5 flokkar) og hvort hann hleður betur í einveru eða félagsskap.',
+    bullets: Object.values(INTEREST_META).map(m => `<strong>${m.icon} ${m.name}:</strong> ${m.desc}`),
+    game: '<strong>Í leiknum:</strong> Veldu 2 áhugamál + Einveru/Hóp. Það ræður hvaða áhugaspil fara í byrjunarstokkinn og birtast í verðlaunum!'
   }
 };
 
@@ -332,91 +268,176 @@ function openClipboardHelp(key) {
   SFX.tap();
 }
 
-// HIDDEN DECKBUILDER: Looks purely like a clinical OCEAN & RIASEC assessment (vertical A4 Clipboard!)
+// KLÍNÍSKT MATSBLAÐ: 6 SVIÐ MOHOST (R/I/A/F eða ?) + 5 MOHO ÁHUGAFLOKKAR + FÉLAGSÞÖRF
+function renderDeductionNotesSheet() {
+  const sheet = document.getElementById('deduce-notes-sheet');
+  if (!sheet) return;
+  const clues = S.clues || [];
+  const ref = ACTIVE_CLIENT.referral || {};
+  const cluesHtml = clues.length
+    ? clues.map(c => `<div class="ded-note-item">${c}</div>`).join('')
+    : `<div class="ded-note-empty">Engar staðfestar athugasemdir ennþá — spurðu opinna spurninga í viðtalinu til að safna vísbendingum!</div>`;
+  const isMobile = document.body.classList.contains('mobile-mode');
+  sheet.innerHTML = `
+    <details class="ded-notes-details" ${isMobile ? '' : 'open'}>
+      <summary class="ded-notes-head px">
+        <span>📝 VÍSBENDINGAR &amp; ATHUGASEMDIR (${clues.length})</span>
+        <span class="ded-notes-toggle">▾</span>
+      </summary>
+      <div class="ded-notes-body">
+        <div class="ded-notes-sub mono">ÚR VIÐTALI VIÐ ${clientName('acc').toUpperCase()}:</div>
+        <div class="ded-notes-list">${cluesHtml}</div>
+        ${ref.jargon ? `
+          <details class="ded-ref-sub">
+            <summary class="mono">📄 Skoða læknatilvísun (${ref.icd || 'Tilvísun'})</summary>
+            <div class="ded-ref-txt">${ref.jargon}</div>
+          </details>
+        ` : ''}
+      </div>
+    </details>
+  `;
+}
+
 function renderDeductionPanel(isFollowUp = false) {
+  renderDeductionNotesSheet();
   const el = document.getElementById('dlg-deduce'); el.classList.remove('hidden');
   const lockedForDay = isFollowUp ? (S.fuDiagDoneDay >= S.day || allDiagConfirmed()) : S.diagConfirmed;
-  const oceanDefs = [
-    { k:'O', n:'Víðsýni', full:'Víðsýni' },
-    { k:'C', n:'Samviskusemi', full:'Samviskusemi' },
-    { k:'E', n:'Úthverfa', full:'Úthverfa' },
-    { k:'A', n:'Samvinnuþýði', full:'Samvinnuþýði' },
-    { k:'N', n:'Næmi', full:'Næmi' }
-  ];
-  const riasecList = [
-    { k:'R', n:'R Verklegt' }, { k:'I', n:'I Greinandi' }, { k:'A', n:'A Listrænt' },
-    { k:'S', n:'S Félagslegt' }, { k:'E', n:'E Frumkvæði' }, { k:'C', n:'C Skipulag' }
-  ];
-  const miss = getMissingDiagnosisItems();
-  const missingParts = [];
-  if (miss.missingOcean.length) missingParts.push(`OCEAN: ${miss.missingOcean.join(', ')}`);
-  if (miss.missingRiasec > 0) missingParts.push(`${miss.missingRiasec} RIASEC (${S.guessRiasec.length}/2 valin)`);
-  const btnText = miss.ok ? '✓ STAÐFESTA MAT' : `✓ STAÐFESTA MAT (vantar: ${missingParts.join(' & ')})`;
+  const filledM = MOHOST_KEYS.filter(k => !!S.guessMohost[k]).length;
 
   el.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; border-bottom:3px solid var(--ink-black); padding-bottom:5px;">
-      <div class="px" style="font-size:12px; color:var(--paper-ink);">${isFollowUp ? 'UPPFÆRA KLÍNÍSKT MAT' : 'KLÍNÍSKT MATSBLAÐ'}</div>
-      <div style="display:flex; gap:5px; align-items:center;">
-        ${!lockedForDay ? `<button onclick="cheatFillCorrectDiag(${isFollowUp})" class="dev-quick-btn" title="Prófunartakki: velur öll réttu svörin">Rétt mat</button>` : ''}
-        <span class="mono" style="background:var(--ink-black); color:var(--brass-hi); padding:1px 6px; font-size:9.5px;">OT-04</span>
+      <div class="px" style="font-size:12px; color:var(--paper-ink);">${isFollowUp ? 'UPPFÆRA MOHOST & ÁHUGAMAT' : 'KLÍNÍSKT MATSBLAÐ • MOHOST'}</div>
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        ${!lockedForDay ? `<button onclick="cheatFillCorrectDiag(${isFollowUp})" class="dev-quick-btn" title="Prófunartakki: velur og staðfestir allt rétt strax">⚡ Velja allt rétt</button>` : ''}
+        <span class="mono" style="background:var(--ink-black); color:var(--brass-hi); padding:1px 6px; font-size:9.5px;">MOHOST-6</span>
       </div>
     </div>
 
     <div class="clip-sec-head mono">
-      <span>OCEAN • PERSÓNULEIKAPROFÍLL (5)</span>
-      <button onclick="openClipboardHelp('ocean')" class="q-help q-mini" title="Hvað er OCEAN og af hverju?">?</button>
+      <span>MOHOST • 6 SVIÐ (R/I vs. A/F • ${filledM}/6)</span>
+      <button onclick="openClipboardHelp('mohost')" class="q-help q-mini" title="Útskýring á MOHOST skimun">?</button>
     </div>
+    <div style="font-size:10.5px; color:var(--paper-muted); margin-bottom:5px;">R/I = Hindrar (þarf stuðning) • A/F = Styður (styrkleiki) — má skilja óviss svið eftir óákveðin!</div>
 
     <div>
-      ${oceanDefs.map(o => {
-        const rev = S.oceanRev[o.k], tv = S.oceanTrue[o.k], gv = S.guessOcean[o.k];
-        const isMiss = !lockedForDay && S.deduceAttempted && !gv;
-        const dot = rev ? '<span class="ded-status-dot" style="color:var(--stamp-green);">✓</span>' : gv ? '<span class="ded-status-dot" style="color:var(--brass-lo);">✓</span>' : `<span class="ded-status-dot" style="color:${isMiss ? 'var(--stamp-red)' : 'var(--paper-muted)'};">•</span>`;
-        return `<div class="deduce-row ${isMiss ? 'missing' : ''}">
-          <span class="mono" style="font-weight:700; display:inline-flex; align-items:center; gap:3px;">
-            ${dot}<strong>${o.k}</strong> ${o.full}
-            <button onclick="openClipboardHelp('${o.k}')" class="q-help q-mini" title="Útskýring á ${o.k} (${o.full})">?</button>
+      ${MOHOST_KEYS.map(k => {
+        const dm = DOM_META[k];
+        const rev = S.mohostRev[k], tv = S.mohostTrue[k], trueBand = mohostBand(tv);
+        const gv = S.guessMohost[k] ? mohostBand(S.guessMohost[k]) : null;
+        const dot = rev ? '<span class="ded-status-dot" style="color:var(--stamp-green);">✓</span>' : gv ? '<span class="ded-status-dot" style="color:var(--brass-lo);">✓</span>' : '<span class="ded-status-dot" style="color:var(--paper-muted);">?</span>';
+        const bandOpts = [
+          { val:'RI', lbl: (rev && trueBand === 'RI') ? `✓ R/I (${tv})` : 'R/I • Hindrar' },
+          { val:'AF', lbl: (rev && trueBand === 'AF') ? `✓ A/F (${tv})` : 'A/F • Styður' }
+        ];
+        return `<div class="deduce-row">
+          <span class="mono" style="font-weight:700; display:inline-flex; align-items:center; gap:3px; font-size:11.5px;">
+            ${dot}${dm.icon} ${dm.short}
+            <button onclick="openHelp('${k}')" class="q-help q-mini" title="${dm.full}">?</button>
           </span>
-          <div class="deduce-btns">${['Lágt','Mið','Hátt'].map(v => {
-            const isGreen = rev && v === tv;
-            const isSel = !isGreen && gv === v;
-            return `<button onclick="setDed('${o.k}','${v}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(rev || lockedForDay) ? 'disabled' : ''}>${v}</button>`;
+          <div class="deduce-btns">${bandOpts.map(o => {
+            const isGreen = rev && o.val === trueBand;
+            const isSel = !isGreen && gv === o.val;
+            return `<button onclick="setMohostGuess('${k}','${o.val}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(rev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
           }).join('')}</div>
         </div>`;
       }).join('')}
     </div>
 
-    <div class="clip-sec-head mono" style="margin-top:11px;">
-      <span>${S.guessRiasec.length === 2 ? '✓ ' : ''}RIASEC • ÁHUGASVIÐ (${S.guessRiasec.length}/2)</span>
-      <button onclick="openClipboardHelp('riasec')" class="q-help q-mini" title="Hvað er RIASEC og af hverju?">?</button>
+    <div class="clip-sec-head mono" style="margin-top:10px;">
+      <span>MOHO ÁHUGALISTI (${S.guessInterests.length}/2) &amp; FÉLAGSÞÖRF</span>
+      <button onclick="openClipboardHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalistann">?</button>
     </div>
 
-    <div class="deduce-row ${(!lockedForDay && S.deduceAttempted && miss.missingRiasec > 0) ? 'missing' : ''}" style="border-bottom:none; padding:4px 0 2px;">
-      <div class="deduce-btns" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px; width:100%;">
-        ${riasecList.map(r => {
-          const isGreen = S.riasecRev.includes(r.k);
-          const isSel = !isGreen && S.guessRiasec.includes(r.k);
-          return `<button onclick="toggleRiasec('${r.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" style="padding:7px 7px; text-align:left;" ${(isGreen || lockedForDay) ? 'disabled' : ''}>${isGreen || isSel ? '✓ ' : ''}${r.n}</button>`;
+    <div class="deduce-row" style="border-bottom:none; padding:4px 0 2px;">
+      <div class="deduce-btns" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; width:100%;">
+        ${Object.values(INTEREST_META).map(m => {
+          const isGreen = S.interestsRev.includes(m.id);
+          const isSel = !isGreen && S.guessInterests.includes(m.id);
+          return `<button onclick="toggleInterestGuess('${m.id}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" style="padding:6px 7px; text-align:left; font-size:11px;" ${(isGreen || lockedForDay) ? 'disabled' : ''}>${isGreen || isSel ? '✓ ' : ''}${m.icon} ${m.short}</button>`;
         }).join('')}
       </div>
     </div>
 
-    ${(!lockedForDay && S.deduceAttempted && !miss.ok) ? `<div class="ded-err-box">Vantar að velja: <strong>${missingParts.join(' og ')}</strong>.</div>` : ''}
-    ${!lockedForDay ? `<button onclick="confirmDiagnosis(${isFollowUp})" class="cta-brass ${miss.ok ? '' : 'incomplete'}" style="margin-top:11px;">${btnText}</button>` : ''}
+    <div class="deduce-row" style="border-bottom:none; margin-top:4px;">
+      <span class="mono" style="font-weight:700; font-size:11px;">Félagsþörf:</span>
+      <div class="deduce-btns">
+        ${[{k:'solo', lbl:'🧘 Einvera / ró'}, {k:'group', lbl:'👥 Hópur / félagssk.'}].map(o => {
+          const isGreen = S.socialPrefRev && ACTIVE_CLIENT.trueSocialPref === o.k;
+          const isSel = !isGreen && S.guessSocialPref === o.k;
+          return `<button onclick="setSocialPrefGuess('${o.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(S.socialPrefRev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    ${!lockedForDay ? `<button onclick="confirmDiagnosis(${isFollowUp})" class="cta-brass" style="margin-top:10px;">✓ STAÐFESTA KLÍNÍSKT MAT</button>` : ''}
   `;
 }
 
-function setDed(k, v) {
+function setMohostGuess(k, v) {
   const isFu = S.phase === 'fu_dlg';
-  if (S.oceanRev[k] || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
-  S.guessOcean[k] = v; SFX.tap(); renderDeductionPanel(isFu);
+  if (S.mohostRev[k] || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
+  S.guessMohost[k] = S.guessMohost[k] === v ? null : v;
+  SFX.tap(); renderDeductionPanel(isFu);
 }
 
-// DEV QUICK-FILL HELPERS (For fast review/testing!)
+function toggleInterestGuess(intKey) {
+  const isFu = S.phase === 'fu_dlg';
+  if (S.interestsRev.includes(intKey) || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
+  const idx = S.guessInterests.indexOf(intKey);
+  if (idx >= 0) S.guessInterests.splice(idx, 1);
+  else if (S.guessInterests.length < 2) S.guessInterests.push(intKey);
+  else {
+    const unconfIdx = S.guessInterests.findIndex(k => !S.interestsRev.includes(k));
+    if (unconfIdx >= 0) S.guessInterests.splice(unconfIdx, 1, intKey);
+  }
+  SFX.tap(); renderDeductionPanel(isFu);
+}
+
+function setSocialPrefGuess(val) {
+  const isFu = S.phase === 'fu_dlg';
+  if (S.socialPrefRev || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
+  S.guessSocialPref = S.guessSocialPref === val ? null : val;
+  SFX.tap(); renderDeductionPanel(isFu);
+}
+
+// DEV QUICK-FILL HELPERS
+function cheatFinishInitInterview() {
+  let trustGain = 0;
+  let unlockedCore = false;
+  INTERVIEW_QS.forEach(q => {
+    if (!S.askedIds.includes(q.id)) S.askedIds.push(q.id);
+    const best = (q.replies || []).find(r => r.tier === 'best');
+    if (best && !S.solvedIds.includes(q.id)) {
+      S.solvedIds.push(q.id);
+      if (q.clue && !S.clues.includes(q.clue)) S.clues.push(q.clue);
+      recordUseOfSelf('best');
+      trustGain += (best.trust || 4);
+      if (q.unlocksCoreProject && !S.coreProjectUnlocked) {
+        unlockCoreProject(true);
+        unlockedCore = true;
+      }
+    }
+    S.missedIds = S.missedIds.filter(id => id !== q.id);
+  });
+  if (trustGain > 0) S.trust = Math.min(100, S.trust + trustGain);
+  S.mood = 'interested';
+  S.activeQId = null;
+  S.interviewSub = 'deduce';
+  S.dlgFb = { kind: 'pos', text: `⚡ Öllum viðtalsspurningum svarað rétt (+${trustGain}% Traust • ${S.clues.length} vísbendingar skráðar${unlockedCore ? ' • ✨ Kjarnaverkefni opnað!' : ''}).` };
+  SFX.win();
+  renderDlg();
+}
+
 function cheatPickBestReply() {
   const q = getActiveQ(); if (!q) return;
   const bestIdx = q.replies.findIndex(r => r.tier === 'best');
   if (bestIdx >= 0) answerInterviewReply(bestIdx);
+}
+function cheatSkipAndPickBestFu() {
+  const sc = getFuScript(); if (!sc) return;
+  S.fuLineIdx = Math.max(0, (sc.lines || []).length - 1);
+  applyFollowUpLine();
+  cheatPickBestFu();
 }
 function cheatPickBestFu() {
   const sc = getFuScript(); if (!sc || !sc.choices) return;
@@ -428,85 +449,53 @@ function cheatPickBestFu() {
   pickFuChoice(bestIdx);
 }
 function cheatFillCorrectDiag(isFollowUp) {
-  ['O','C','E','A','N'].forEach(k => { S.guessOcean[k] = S.oceanTrue[k]; });
-  S.guessRiasec = [...ACTIVE_CLIENT.trueRiasec];
+  MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]); });
+  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+  S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
   confirmDiagnosis(isFollowUp);
-}
-function openCluesPopup() {
-  if (!S.clues.length) return;
-  document.getElementById('help-tag').textContent = 'ATHUGASEMDIR ÚR VIÐTÖLUM';
-  document.getElementById('help-title').textContent = `📝 Vísbendingar um ${ACTIVE_CLIENT.name} (${S.clues.length})`;
-  document.getElementById('help-text').textContent = 'Notaðu þessar athugasemdir til að meta OCEAN og RIASEC:';
-  const bEl = document.getElementById('help-bullets');
-  bEl.innerHTML = S.clues.map(c => `<li>${c}</li>`).join('');
-  bEl.classList.remove('hidden');
-  document.getElementById('help-game').innerHTML = 'Smelltu á <strong>Skil — loka</strong> til að halda áfram í matinu.';
-  document.getElementById('help-pop').classList.remove('hidden');
-  SFX.tap();
-}
-
-function toggleRiasec(letter) {
-  const isFu = S.phase === 'fu_dlg';
-  if (S.riasecRev.includes(letter) || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
-  const idx = S.guessRiasec.indexOf(letter);
-  if (idx >= 0) {
-    S.guessRiasec.splice(idx, 1);
-  } else if (S.guessRiasec.length < 2) {
-    S.guessRiasec.push(letter);
-  } else {
-    const unconfIdx = S.guessRiasec.findIndex(l => !S.riasecRev.includes(l));
-    if (unconfIdx >= 0) S.guessRiasec.splice(unconfIdx, 1, letter);
-  }
-  SFX.tap(); renderDeductionPanel(isFu);
 }
 
 function confirmDiagnosis(isFollowUp) {
-  const miss = getMissingDiagnosisItems();
-  if (!miss.ok) {
-    S.deduceAttempted = true;
-    const parts = [];
-    if (miss.missingOcean.length) parts.push(`OCEAN: ${miss.missingOcean.join(', ')}`);
-    if (miss.missingRiasec > 0) parts.push(`${miss.missingRiasec} RIASEC (${S.guessRiasec.length}/2)`);
-    S.dlgFb = { kind:'neg', text:`⚠️ Vantar að velja: ${parts.join(' og ')}.` };
-    SFX.crash();
-    renderDlg(true);
-    const firstMiss = document.querySelector('#dlg-deduce .deduce-row.missing');
-    if (firstMiss && firstMiss.scrollIntoView) firstMiss.scrollIntoView({ behavior:'smooth', block:'center' });
-    return;
-  }
-  S.deduceAttempted = false;
-
   let newHits = 0;
-  ['O','C','E','A','N'].forEach(k => {
-    if (!S.oceanRev[k] && S.guessOcean[k] === S.oceanTrue[k]) {
-      S.oceanRev[k] = true; newHits++;
-      if (k === 'C') S.traits.find(j => j.id === 'c_high').revealed = true;
-      if (k === 'E') S.traits.find(j => j.id === 'e_low').revealed = true;
+  MOHOST_KEYS.forEach(k => {
+    if (!S.mohostRev[k] && S.guessMohost[k] && mohostBand(S.guessMohost[k]) === mohostBand(S.mohostTrue[k])) {
+      S.mohostRev[k] = true; newHits++;
     }
   });
-  S.guessRiasec.forEach(l => {
-    if (ACTIVE_CLIENT.trueRiasec.includes(l) && !S.riasecRev.includes(l)) {
-      S.riasecRev.push(l); newHits++;
+  (S.guessInterests || []).forEach(i => {
+    if ((ACTIVE_CLIENT.trueInterests || []).includes(i) && !S.interestsRev.includes(i)) {
+      S.interestsRev.push(i); newHits++;
     }
   });
-  if (ACTIVE_CLIENT.trueRiasec.every(r => S.riasecRev.includes(r))) {
-    S.traits.find(j => j.id === 'ri').revealed = true;
+  if (!S.socialPrefRev && S.guessSocialPref && S.guessSocialPref === ACTIVE_CLIENT.trueSocialPref) {
+    S.socialPrefRev = true; newHits++;
   }
 
-  syncDeckFromDiagnosis(); // Silently updates deck behind the scenes!
+  // Afhjúpa Einkenniskort ef viðeigandi hluti var staðfestur
+  const tInt = S.traits.find(t => t.id === 'interests');
+  if (tInt && (ACTIVE_CLIENT.trueInterests || []).every(i => S.interestsRev.includes(i))) tInt.revealed = true;
+  const tStr = S.traits.find(t => t.id === 'strength');
+  if (tStr && tStr.domainKey && S.mohostRev[tStr.domainKey]) tStr.revealed = true;
+  const tSoc = S.traits.find(t => t.id === 'social');
+  if (tSoc && S.socialPrefRev) tSoc.revealed = true;
+
+  syncDeckFromDiagnosis();
   S.diagConfirmed = true;
   if (isFollowUp) S.fuDiagDoneDay = S.day;
 
-  const totalGreen = Object.values(S.oceanRev).filter(Boolean).length + S.riasecRev.length;
-  if (newHits > 0) { S.trust = Math.min(100, S.trust + newHits * 2); SFX.win(); }
+  const totalGreen = MOHOST_KEYS.filter(k => S.mohostRev[k]).length + S.interestsRev.length + (S.socialPrefRev ? 1 : 0);
+  if (newHits > 0) { S.trust = Math.min(100, S.trust + Math.min(8, newHits * 2)); SFX.win(); }
   else SFX.tap();
 
-  S.dlgFb = { kind: 'pos', text: `✓ Mat skráð (${totalGreen}/7 atriði staðfest í grænu).` };
+  const swapNote = (isFollowUp && S.lastDeckSwaps && S.lastDeckSwaps.length)
+    ? ` • Stokkur uppfærður (${S.lastDeckSwaps.join(', ')})`
+    : '';
+  S.dlgFb = { kind: 'pos', text: `✓ MOHOST & Áhugamat skráð (${totalGreen}/9 atriði staðfest í grænu)${swapNote}.` };
   renderDlg();
 }
 
 // ============================================================================
-// 11. FOLLOW-UP SCENES + SECOND-ROUND QUESTIONS + OT INTERVENTION CHOICES
+// 11. FOLLOW-UP SCENES + SECOND-ROUND QUESTIONS + LINK TO EFLINGARTÍMI
 // ============================================================================
 function startFollowUpScene() {
   S.phase = 'fu_dlg'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.fuReactionText = ''; S.fuSub = null; S.dlgFb = null; S.showGylfi = false;
@@ -541,8 +530,8 @@ function renderFollowUpScene(chEl) {
       const order = (S.activeReplyOrder && S.activeReplyOrder.length === activeQ.replies.length) ? S.activeReplyOrder : activeQ.replies.map((_, i) => i);
       chEl.innerHTML = `<div class="reply-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (sama umræða — veldu 1 af 4):</span>
-          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur réttasta svarið">⚡ Rétt svar</button>
+          <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (veldu 1 af 4):</span>
+          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>
         </div>
         ${order.map(origIdx => `<button onclick="answerInterviewReply(${origIdx})" class="choice-btn reply-opt">${activeQ.replies[origIdx].label}</button>`).join('')}
       </div>`;
@@ -550,72 +539,60 @@ function renderFollowUpScene(chEl) {
     }
     if (S.fuSub === 'deduce') {
       renderDeductionPanel(true);
-      chEl.innerHTML = `<button onclick="startNextDay()" class="choice-btn gold px" style="padding:12px;">☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶</button>`;
+      chEl.innerHTML = S.lastOutcome === 'relapse'
+        ? `<button onclick="startNextDay()" class="choice-btn gold px" style="padding:12px;">☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶</button>`
+        : `<button onclick="openWs('hub')" class="choice-btn gold px" style="padding:12px;">🩺 ÁFRAM Í EFLINGARTÍMA (CMOP-E) ▶</button>`;
       return;
     }
     if (S.fuSub === 'retry_list') {
-      let html = `<div style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og endurskoðaðu svo klínískt mat þitt:</div>`;
+      let html = `<div style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og uppfærðu svo MOHOST &amp; Áhugamat:</div>`;
       html += availQs.slice(0, 3).map(q => `<button onclick="askFollowUpClueQ('${q.id}')" class="choice-btn">💬 ${q.q}</button>`).join('');
       if (canRediagnose) {
-        html += `<button onclick="S.fuSub='deduce'; S.dlgFb=null; renderDlg();" class="choice-btn teal">📋 Endurskoða OCEAN &amp; RIASEC mat ▶</button>`;
+        html += `<button onclick="S.fuSub='deduce'; S.dlgFb=null; renderDlg();" class="choice-btn teal">📋 Uppfæra MOHOST &amp; Áhugalista ▶</button>`;
       }
-      html += `<button onclick="startNextDay()" class="choice-btn gold">☀️ LJÚKA DEGI &amp; HEFJA DAG ${S.day + 1} ▶</button>`;
+      html += S.lastOutcome === 'relapse'
+        ? `<button onclick="startNextDay()" class="choice-btn gold">☀️ LJÚKA DEGI &amp; HEFJA DAG ${S.day + 1} ▶</button>`
+        : `<button onclick="openWs('hub')" class="choice-btn gold">🩺 ÁFRAM Í EFLINGARTÍMA (CMOP-E) ▶</button>`;
       chEl.innerHTML = html;
       return;
     }
 
     document.getElementById('dlg-text').textContent = S.fuReactionText;
     const isRelapse = S.lastOutcome === 'relapse';
-    const hasCurses = S.deck.some(d => CARDS[d.id].type === 'curse');
     const canInterview = availQs.length > 0 || canRediagnose;
+    const nextCh = typeof getDailyChallenge === 'function' ? getDailyChallenge(Math.min(S.maxDays, S.day + 1)) : null;
+    const previewLine = (nextCh && S.day < S.maxDays)
+      ? `<div class="dlg-feedback pos" style="text-align:left; margin-bottom:6px;">📅 <strong>Viðvörun fyrir Dag ${S.day + 1}:</strong> ${nextCh.previewHint || nextCh.name}</div>`
+      : '';
+
     if (isRelapse) {
-      let html = `<div class="int-section-head" style="color:#fb7185;">⚠️ Vegna bakslags í dag lokast aðlögun og OSA — þú þarft að hlusta aftur og endurskoða matið:</div>`;
+      let html = `${previewLine}<div class="int-section-head" style="color:#fb7185;">⚠️ Vegna bakslags í dag er Eflingartími takmarkaður — hlustaðu og endurskoðaðu MOHOST/Áhugamat fyrir morgundaginn:</div>`;
       if (canInterview) {
         html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Okei… ef þú ætlar í alvörunni að hlusta núna, hvað viltu vita?“'; renderDlg();" class="choice-btn teal">
-          💬 Kafa dýpra í samtal &amp; endurskoða mat ▶
-          <span class="choice-sub">Ræða nánar við ${clientName('acc')} og laga persónuleika- og áhugasviðsmat fyrir morgundaginn.</span>
+          💬 Kafa dýpra í samtal &amp; uppfæra MOHOST mat ▶
+          <span class="choice-sub">Ræða nánar við ${clientName('acc')} og laga MOHOST &amp; Áhugalista fyrir morgundaginn.</span>
         </button>`;
-      } else {
-        html += `<button onclick="startNextDay()" class="choice-btn gold">☀️ HEFJA DAG ${S.day + 1} (Allt mat þegar staðfest) ▶</button>`;
       }
-      html += `
-        <button class="choice-btn" disabled>🔒 Aðlaga aðstæður &amp; vinnulag (Lokað eftir bakslag)</button>
-        <button class="choice-btn" disabled>🔒 Forgangsraða &amp; ryðja hindrun úr vegi (Lokað eftir bakslag)</button>
-      `;
+      html += `<button onclick="startNextDay()" class="choice-btn gold">☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶</button>`;
       chEl.innerHTML = html;
       return;
     }
-    const hasPreventative = S.trust >= 75 && ACTIVE_CLIENT.relapseScenarios.some(sc => {
-      const bestOpt = sc.options.find(o => o.tier === 'best');
-      return bestOpt && bestOpt.cardId && !S.deck.some(d => d.id === bestOpt.cardId);
-    });
-    let html = `<div class="int-section-head">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:</div>`;
-    if (hasPreventative) {
-      html += `<button onclick="grantPreventativeCoping()" class="choice-btn teal">
-        🧰 Semja um fyrirbyggjandi bjargráð (Hátt Traust ≥ 75%!) ▶
-        <span class="choice-sub">${ACTIVE_CLIENT.name} treystir þér — setjið upp persónulegt bjargráð &amp; 0⚡ bjargráðaspil án þess að bíða eftir bakslagi!</span>
-      </button>`;
-    }
+
+    let html = `${previewLine}<div class="int-section-head">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:</div>`;
     if (canInterview) {
       html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Hvað viltu ræða nánar við mig í dag? Ég er alveg til í að svara.“'; renderDlg();" class="choice-btn teal">
-        💬 Kafa dýpra í samtal &amp; endurskoða mat ▶
-        <span class="choice-sub">Ræða nánar um daglegt líf og endurmeta persónuleika og áhugasvið ${clientName('gen')}.</span>
+        💬 Kafa dýpra í samtal &amp; uppfæra MOHOST/Áhugamat ▶
+        <span class="choice-sub">Spyrja nýrrar spurningar eða uppfæra MOHOST &amp; Áhugalista áður en Eflingartími hefst.</span>
       </button>`;
     }
-    html += `
-      <button onclick="openWs('adapt')" class="choice-btn gold">
-        🔧 Aðlaga aðstæður &amp; vinnulag (Umhverfisaðlögun) ▶
-        <span class="choice-sub">Breyta umhverfi eða stigbreyta verkefni svo morgundagurinn reyni minna á.</span>
-      </button>
-      <button onclick="openWs('burn')" class="choice-btn crimson" ${hasCurses ? '' : 'disabled'}>
-        🧭 Forgangsraða &amp; ryðja hindrun úr vegi (OSA) ▶
-        <span class="choice-sub">${hasCurses ? `Fara yfir með ${clientName('dat')} hvað stendur helst í vegi fyrir honum/henni og losa um það.` : 'Engar virkar hindranir skráðar í augnablikinu.'}</span>
-      </button>
-    `;
+    html += `<button onclick="openWs('hub')" class="choice-btn gold">
+      🩺 Fara í Eflingartíma (CMOP-E) ▶
+      <span class="choice-sub">Stingdu upp á 2 eflingarleiðum og leyfðu ${clientName('dat')} að velja fyrir morgundaginn!</span>
+    </button>`;
     chEl.innerHTML = html;
     return;
   }
-  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="nextFuLine()" class="choice-btn gold">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
+  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button><button onclick="nextFuLine()" class="choice-btn gold">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
   else chEl.innerHTML = (sc.choices.length > 1 ? `<button onclick="cheatPickBestFu()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>` : '') +
     sc.choices.map((ch, idx) => `<button onclick="pickFuChoice(${idx})" class="choice-btn ${ch.gold ? 'gold' : ''}">${ch.label}</button>`).join('');
 }
@@ -632,19 +609,30 @@ function nextFuLine() { S.fuLineIdx++; const ln = getFuScript().lines[S.fuLineId
 function pickFuChoice(idx) {
   const ch = getFuScript().choices[idx];
   if (ch.finishGrad) { S.phase = 'end'; S.endResult = 'graduated'; SFX.win(); render(); return; }
-  const aBonus = (S.oceanRev.A && (ch.trust || 0) > 0) ? 1 : 0;
-  const trustDelta = (ch.trust || 0) + aBonus;
+  const trustDelta = ch.trust || 0;
+  if (trustDelta >= 6) recordUseOfSelf('best');
+  else if (trustDelta > 0) recordUseOfSelf('good');
+  else if (trustDelta <= -8) recordUseOfSelf('very_wrong');
+  else if (trustDelta < 0) recordUseOfSelf('wrong');
+
   S.trust = Math.max(0, Math.min(100, S.trust + trustDelta));
   if (ch.vol) S.mohost.vol = Math.max(10, Math.min(100, S.mohost.vol + ch.vol));
   if (ch.env) S.mohost.env = Math.min(100, S.mohost.env + ch.env);
   if (ch.pat) S.mohost.pat = Math.min(100, S.mohost.pat + ch.pat);
   if (ch.mot) S.mohost.mot = Math.min(100, S.mohost.mot + ch.mot);
-  if (ch.copm) S.copm = +(S.copm + ch.copm).toFixed(1);
+  if (ch.comm) S.mohost.comm = Math.min(100, S.mohost.comm + ch.comm);
+  if (ch.proc) S.mohost.proc = Math.min(100, S.mohost.proc + ch.proc);
+  if (ch.copm) {
+    (S.copmActiveGoals || []).forEach(g => { g.s = Math.min(10, +(g.s + ch.copm).toFixed(1)); });
+    syncCopmAvg();
+  }
   if (ch.unlockTraits) S.traits.forEach(t => t.locked = false);
   if (ch.addPressureCurse) S.deck.push({ uid:`press_${Date.now()}`, id:'curse_pressure', adapted:false });
+  if (trustDelta <= -10) S.deck.push({ uid:`efi_${Date.now()}`, id:'curse_efi', adapted:false });
   S.mood = ch.mood || 'thinking'; S.fuReactionText = ch.resp; S.fuChoiceDone = true;
-  S.dlgFb = (ch.trust || 0) >= 0 ? { kind:'pos', text:`✓ +${trustDelta}% Traust${aBonus ? ' (þ.m.t. +1 A:Mið)' : ''}` } : { kind:'neg', text:`⚠️ ${ch.trust}% Traust!` };
-  if ((ch.trust || 0) >= 0) SFX.trait(2); else SFX.crash();
+  S.dlgFb = trustDelta >= 0
+    ? { kind:'pos', text:`✓ +${trustDelta}% Traust` }
+    : { kind:'neg', text:`⚠️ ${trustDelta}% Traust!${trustDelta <= -10 ? ' • Hindrunin „Efi“ bætist í stokkinn!' : ''}` };
+  if (trustDelta >= 0) SFX.trait(2); else SFX.crash();
   renderDlg();
 }
-

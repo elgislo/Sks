@@ -14,6 +14,7 @@
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
   <canvas id="fx-cv"></canvas>
   <div id="danger-vignette"></div>
+  <div id="tv2-combo-banner" class="combo-slam hidden"></div>
   <div id="jonas-toast" class="jonas-toast" onclick="hideClientToast()">
     <div class="jt-port"><canvas id="jt-cv" width="64" height="64" style="width:100%;height:100%;"></canvas></div>
     <div class="jt-body">
@@ -35,6 +36,20 @@
       </div>
       <div id="lvl-sub" class="lvl-sub">Nýtt þrep opnað!</div>
       <button id="lvl-close-btn" class="cta-brass" style="margin-top:8px;">▶ HALDA ÁFRAM</button>
+    </div>
+  </div>
+  <div id="relapse-overlay" class="rel-overlay hidden">
+    <canvas id="rel-bg-cv" class="rel-bg-cv"></canvas>
+    <div class="rel-vignette"></div>
+    <div id="rel-flash" class="rel-flash"></div>
+    <div id="rel-banner" class="rel-banner" onclick="event.stopPropagation()">
+      <div class="rel-hazard"></div>
+      <div class="rel-kicker px">⚠ 100% OFÁLAG — BAKSLAG ⚠</div>
+      <div id="rel-title" class="rel-title px">OF MIKIÐ ÁLAG!</div>
+      <div id="rel-sub" class="rel-sub"></div>
+      <div id="rel-effects" class="rel-effects mono"></div>
+      <button id="rel-close-btn" class="cta-crimson">▶ RÆÐA VIÐ SKJÓLSTÆÐING</button>
+      <div class="rel-hazard"></div>
     </div>
   </div>
   <div id="tv2-win-pop" class="pop-backdrop hidden">
@@ -244,18 +259,19 @@
               <span id="dlg-speaker" class="speaker-pill px">JÓNAS (34)</span>
               <span class="dlg-fr-bar">
                 <span id="lbl-dlg-theory" class="mob-hide" style="opacity:0.75;">Fræði:</span>
-                <button onclick="openHelp('moho')" class="fr-chip">MOHO?</button>
-                <button onclick="openHelp('ocean')" class="fr-chip">OCEAN?</button>
-                <button onclick="openHelp('riasec')" class="fr-chip">RIASEC?</button>
-                <button id="btn-dlg-role" onclick="openHelp('role')" class="fr-chip">Hlutv?</button>
+                <button onclick="openHelp('mohost')" class="fr-chip">MOHOST?</button>
+                <button onclick="openHelp('cmope')" class="fr-chip">CMOP-E?</button>
+                <button onclick="openHelp('copm')" class="fr-chip">COPM?</button>
+                <button id="btn-dlg-role" onclick="openHelp('interests')" class="fr-chip">Áhugi?</button>
               </span>
             </div>
             <div id="dlg-text" class="dlg-speech-text"></div>
             <div id="dlg-fb" class="dlg-feedback hidden"></div>
           </div>
 
-          <!-- Klínískt mat (OCEAN & RIASEC) birtist inni í pixel-art Tré-Clipboard þegar in-deduce er virkt -->
+          <!-- Klínískt mat (MOHOST & Áhugalisti) + Minnisblað úr viðtali á skrifborði þegar in-deduce er virkt -->
           <div id="dlg-deduce-shell" class="clipboard-wrap">
+            <div id="deduce-notes-sheet" class="deduce-notes-sheet"></div>
             <div class="px-clipboard">
               <div class="px-clip-metal"></div>
               <div id="dlg-deduce" class="px-clip-paper deduce-box hidden"></div>
@@ -329,7 +345,7 @@
                   </div>
                   <div class="flow-legend px">
                     <span>0% RÓ</span>
-                    <span style="color:var(--brass-hi);">50–99% FLÆÐI (2× MOHO)</span>
+                    <span style="color:var(--brass-hi);">50–99% FLÆÐI (2× MOHOST)</span>
                     <span style="color:#f87171;">100%</span>
                   </div>
                   <div id="tv2-flow-delta" class="flow-delta">50–99% = 2× MOHO bati • 100% = Bakslag</div>
@@ -340,19 +356,29 @@
             <!-- HÆGRI DÁLKUR: EINKENNISKORT + MOHO + COMBO + VERKEFNAMIÐAR + BJARGRÁÐ -->
             <div class="tv2-col-right">
               <div class="tv2-work-area">
-                <!-- EINKENNISKORT (GLÓA ÞEGAR SPIL VIRKJAR ÞAU) -->
-                <div id="tv2-traits-bar" class="tv2-traits-bar"></div>
+                <!-- SÍMASKÚFFA FYRIR MOHO & EINKENNISKORT (1 LÍNA Á SÍMA, ALLTAF OPIN Á PC/TABLET!) -->
+                <div id="tv2-status-drawer" class="tv2-status-drawer">
+                  <button id="tv2-mob-status-toggle" class="mob-status-toggle px" onclick="toggleMobStatusDrawerV2()" type="button">
+                    <span id="tv2-mob-status-lbl">MOHO: 0/2 Eflandi</span>
+                    <span id="tv2-mob-status-arrow">▾ SÝNA</span>
+                  </button>
+                  <div class="tv2-status-body">
+                    <!-- EINKENNISKORT (GLÓA ÞEGAR SPIL VIRKJAR ÞAU) -->
+                    <div id="tv2-traits-bar" class="tv2-traits-bar"></div>
 
-                <!-- MOHO 4-PILLAR PIXEL XP BARS -->
-                <div class="tv2-moho-panel">
-                  <div id="tv2-moho-goal" class="mohost-goal-bar px"></div>
-                  <div id="tv2-moho-row" class="mohost-row"></div>
+                    <!-- MOHO 4-PILLAR PIXEL XP BARS -->
+                    <div class="tv2-moho-panel">
+                      <div id="tv2-moho-goal" class="mohost-goal-bar px"></div>
+                      <div id="tv2-moho-row" class="mohost-row"></div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- COMBO PREVIEW & PLAY BUTTON BAR -->
                 <div class="mid-bar">
                   <div id="tv2-mid-info" class="mid-info"></div>
                   <div class="play-actions">
+                    <button id="tv2-mob-tools-btn" onclick="toggleToolsDrawerV2()" class="mob-tools-btn px" title="Bjargráð" type="button">🧰 1</button>
                     <button id="tv2-clear-btn" onclick="clearSelectionV2()" class="clr-btn px" title="Hreinsa val" disabled>↩</button>
                     <button id="tv2-run-btn" onclick="playComboV2()" class="run-btn px" disabled>▶ SPILA</button>
                   </div>
@@ -383,8 +409,11 @@
         <div class="office-banner">
           <canvas id="rew-canvas" width="240" height="82"></canvas>
           <div class="hud-top mono">
-            <span class="plaque">SKRIFSTOFA IÐJUÞJÁLFANS • UPPGJÖR</span>
-            <button class="folder-btn" onclick="openEhrModal()">SJÚKRASKRÁ</button>
+            <span id="rew-hud-lbl" class="plaque">SKRIFSTOFA IÐJUÞJÁLFANS • UPPGJÖR</span>
+            <div class="hud-top-grp">
+              <span id="rew-trust-plaque" class="plaque trust hidden">Traust: 50%</span>
+              <button class="folder-btn" onclick="openEhrModal()">SJÚKRASKRÁ</button>
+            </div>
           </div>
         </div>
         <div class="office-desk-body">
@@ -414,8 +443,8 @@
         <div class="office-desk-body">
           <div class="paper-card office-paper">
             <div class="mono office-title" style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <span id="lbl-ws-title">🩺 ÍHLUTUN &amp; MEÐFERÐARÁÆTLUN</span>
-              <button onclick="openHelp('osa')" class="q-help">?</button>
+              <span id="lbl-ws-title">🩺 EFLINGARTÍMI (CMOP-E)</span>
+              <button onclick="openHelp('enablement')" class="q-help">?</button>
             </div>
             <div id="ws-sub" class="office-sub"></div>
             <div id="ws-client-box" class="clinical-log hidden" style="margin-top:0;"></div>
@@ -619,7 +648,7 @@
       <div class="lib-head">
         <div>
           <div id="lib-title" class="px" style="color:var(--brass-hi); font-size:16px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
-          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn OCEAN/RIASEC spil (endurnýtanleg fyrir alla skjólstæðinga) + einstaklingsbundnar kjarnaiðjur. Smelltu á spil til að sjá meta-rök!</div>
+          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn MOHOST &amp; MOHO Áhugalista-spil (endurnýtanleg fyrir alla skjólstæðinga) + COPM markmið &amp; Kjarnaverkefni. Smelltu á spil til að sjá rök!</div>
         </div>
         <button id="btn-lib-close" onclick="closeLibrary()" class="mini-btn" style="padding:6px 12px;">✖ Loka</button>
       </div>

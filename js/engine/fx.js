@@ -37,7 +37,7 @@
 
 // --- FULL-SCREEN PIXEL PARTICLE, AFTERIMAGE & FLYING XP ORB ENGINE ---
 const FX = (() => {
-  let cv = null, ctx = null, parts = [], orbs = [], afterimages = [], running = false;
+  let cv = null, ctx = null, parts = [], orbs = [], rockets = [], afterimages = [], running = false;
 
   function ensureCanvas() {
     if (!cv) {
@@ -99,6 +99,39 @@ const FX = (() => {
     burst(r.left + r.width / 2, r.top + r.height / 2, color, count, speed, big, kind);
   }
 
+  // Þungt brotagler / fallandi pixlakubbar fyrir 100% ofálag (ENGIR fagnaðar-flugeldar!)
+  function shatterFall(x, y, count = 36, spreadW = 140) {
+    if (!ensureCanvas()) return;
+    const cols = ['#dc2626', '#991b1b', '#450a0a', '#3f3f46', '#18181b', '#7f1d1d', '#fca5a5'];
+    for (let i = 0; i < count; i++) {
+      const ox = (Math.random() - 0.5) * spreadW;
+      const oy = (Math.random() - 0.5) * 44;
+      const isSpark = i % 9 === 0;
+      parts.push({
+        x: x + ox,
+        y: y + oy,
+        vx: (ox / Math.max(24, spreadW)) * (3.2 + Math.random() * 4.5) + (Math.random() - 0.5) * 3.8,
+        vy: isSpark ? (-2.2 - Math.random() * 2.2) : (-1.6 + Math.random() * 3.4),
+        g: isSpark ? 0.28 : (0.42 + Math.random() * 0.22),
+        size: isSpark ? 4 : (5 + Math.random() * 7),
+        rw: isSpark ? 4 : (4 + Math.round(Math.random() * 8)),
+        rh: isSpark ? 4 : (4 + Math.round(Math.random() * 7)),
+        shard: !isSpark,
+        col: isSpark ? '#fca5a5' : cols[i % (cols.length - 1)],
+        life: 1,
+        decay: 0.012 + Math.random() * 0.011,
+        star: false
+      });
+    }
+    startLoop();
+  }
+
+  function shatterFallEl(el, count = 26) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    shatterFall(r.left + r.width / 2, r.top + r.height / 2, count, Math.max(40, r.width * 0.9));
+  }
+
   function firework(x, y, primaryCol = '#ecc26c', kind = 'burst') {
     if (!ensureCanvas()) return;
     if (kind === 'xp') {
@@ -148,15 +181,159 @@ const FX = (() => {
     startLoop();
   }
 
+  const VIVID_COLS = ['#fde047', '#ff2e63', '#00f5d4', '#38bdf8', '#c084fc', '#4ade80', '#ff7b00', '#f472b6'];
+
+  function burstWithTrails(x, y, col1, col2, count = 42, speed = 12.5) {
+    if (!ensureCanvas()) return;
+    spawnAfterimage(x - 54, y - 54, 108, 108, col1);
+    for (let i = 0; i < count; i++) {
+      const ring = i < Math.floor(count * 0.65) ? 1 : 0.56;
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.22;
+      const sp = (0.72 + Math.random() * 0.52) * speed * ring;
+      const col = i % 5 === 0 ? '#ffffff' : (ring === 1 ? col1 : col2);
+      parts.push({
+        x, y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 1.2,
+        g: 0.12,
+        drag: 0.968,
+        size: ring === 1 ? (6 + Math.random() * 5) : (5 + Math.random() * 4),
+        col,
+        life: 1,
+        decay: 0.011 + Math.random() * 0.008,
+        star: i % 3 === 0,
+        trail: [],
+        maxTrail: ring === 1 ? 12 : 9,
+        crackle: ring === 1 && i % 4 === 0
+      });
+    }
+    startLoop();
+  }
+
+  function launchFireworkShell(sx, sy, tx, ty, col1, col2, dur = 0.44, mxOff = 0, myOff = -45) {
+    if (!ensureCanvas()) return;
+    const mx = (sx + tx) * 0.5 + mxOff;
+    const my = Math.min(sy, ty) + myOff;
+    rockets.push({
+      sx, sy, mx, my, tx, ty,
+      t: 0,
+      dur,
+      col: col1,
+      trailMax: 18,
+      trail: [],
+      done: () => {
+        burstWithTrails(tx, ty, col1, col2, 48, 13.5);
+        if (typeof SFX !== 'undefined' && SFX.star) SFX.star(Math.floor(Math.random() * 3));
+      }
+    });
+    startLoop();
+  }
+
+  // Flugeldar sem skjóta upp Í BLÆVÆNG beint undan spilunum 3 sem voru opnuð!
+  function cardFanFireworks(cardEls) {
+    if (!ensureCanvas()) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const rects = (cardEls || []).map(el => el.getBoundingClientRect()).filter(r => r.width > 10);
+    if (!rects.length) {
+      megaFireworks(W * 0.68, H * 0.36);
+      return;
+    }
+    const rL = rects[0];
+    const rM = rects[Math.min(1, rects.length - 1)];
+    const rR = rects[rects.length - 1];
+
+    const cLx = rL.left + rL.width * 0.5, cLy = rL.top + rL.height * 0.52;
+    const cMx = rM.left + rM.width * 0.5, cMy = rM.top + rM.height * 0.48;
+    const cRx = rR.left + rR.width * 0.5, cRy = rR.top + rR.height * 0.52;
+
+    const clampX = (x) => Math.max(55, Math.min(W - 55, x));
+    const clampY = (y) => Math.max(70, Math.min(H - 90, y));
+
+    const shells = [
+      // 1. Vinstra spilið -> sveigja út til vinstri (lágt)
+      { sx: rL.left + 8, sy: cLy + 12, tx: clampX(rL.left - Math.min(165, W * 0.14)), ty: clampY(rL.top + 28), c1: '#ff2e63', c2: '#fde047', dl: 40, dur: 0.42, mxOff: -25, myOff: -35 },
+      // 2. Vinstra spilið -> hátt upp og til vinstri í fallegum boga
+      { sx: cLx, sy: rL.top + 10, tx: clampX(rL.left - Math.min(105, W * 0.08)), ty: clampY(rL.top - Math.min(265, H * 0.32)), c1: '#fde047', c2: '#ff7b00', dl: 90, dur: 0.52, mxOff: -30, myOff: -55 },
+      // 3. Miðjuspilið -> beint upp í loftið yfir stiku-gluggann!
+      { sx: cMx, sy: rM.top + 8, tx: clampX(cMx - 12), ty: clampY(rM.top - Math.min(315, H * 0.38)), c1: '#00f5d4', c2: '#38bdf8', dl: 140, dur: 0.54, mxOff: 12, myOff: -40 },
+      // 4. Hægra spilið -> hátt upp og örlítið til hægri
+      { sx: cRx, sy: rR.top + 10, tx: clampX(cRx + Math.min(48, W * 0.04)), ty: clampY(rR.top - Math.min(275, H * 0.33)), c1: '#c084fc', c2: '#f472b6', dl: 190, dur: 0.52, mxOff: -16, myOff: -55 },
+      // 5. Hægra spilið -> sveigja út til hægri (lágt)
+      { sx: rR.right - 8, sy: cRy + 8, tx: clampX(rR.right + Math.min(145, W * 0.12)), ty: clampY(rR.top + 22), c1: '#4ade80', c2: '#fde047', dl: 230, dur: 0.42, mxOff: 25, myOff: -45 }
+    ];
+
+    shells.forEach(s => {
+      setTimeout(() => {
+        launchFireworkShell(s.sx, s.sy, s.tx, s.ty, s.c1, s.c2, s.dur, s.mxOff, s.myOff);
+      }, s.dl);
+    });
+  }
+
+  function megaFireworks(cx, cy) {
+    if (!ensureCanvas()) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const baseX = cx || W * 0.5;
+    const baseY = cy || H * 0.36;
+    const targets = [
+      { x: baseX - Math.min(260, W * 0.26), y: Math.max(85, baseY - 50), c1: '#ff2e63', c2: '#fde047', dl: 0 },
+      { x: baseX + Math.min(260, W * 0.26), y: Math.max(85, baseY - 35), c1: '#00f5d4', c2: '#38bdf8', dl: 90 },
+      { x: baseX,                           y: Math.max(75, baseY - 85), c1: '#fde047', c2: '#ff7b00', dl: 190 },
+      { x: baseX - Math.min(165, W * 0.17), y: Math.max(100, baseY + 25), c1: '#c084fc', c2: '#f472b6', dl: 320 },
+      { x: baseX + Math.min(175, W * 0.18), y: Math.max(100, baseY + 20), c1: '#4ade80', c2: '#fde047', dl: 430 },
+      { x: baseX - Math.min(310, W * 0.32), y: Math.max(95, baseY - 10), c1: '#38bdf8', c2: '#c084fc', dl: 560 },
+      { x: baseX + Math.min(310, W * 0.32), y: Math.max(95, baseY - 15), c1: '#ff7b00', c2: '#ff2e63', dl: 650 }
+    ];
+    targets.forEach((t, i) => {
+      setTimeout(() => {
+        const sx = t.x + (Math.random() - 0.5) * 140;
+        const sy = H + 12;
+        launchFireworkShell(sx, sy, t.x, t.y, t.c1, t.c2, 0.36 + (i % 3) * 0.05);
+      }, t.dl);
+    });
+  }
+
   function fireworks(cx, cy, color = '#facc15') {
-    const palette = [color, '#fde047', '#48b8b0', '#4ade80', '#ffffff'];
+    const palette = [color, ...VIVID_COLS];
     for (let b = 0; b < 5; b++) {
       setTimeout(() => {
-        const ox = cx + (Math.random() - 0.5) * Math.min(340, window.innerWidth * 0.65);
-        const oy = cy + (Math.random() - 0.5) * Math.min(200, window.innerHeight * 0.35);
-        burst(ox, oy, palette[b % palette.length], 28, 7.6, true, 'lvl');
-      }, b * 130);
+        const ox = cx + (Math.random() - 0.5) * Math.min(380, window.innerWidth * 0.68);
+        const oy = Math.max(75, cy + (Math.random() - 0.5) * Math.min(220, window.innerHeight * 0.38));
+        const c1 = palette[b % palette.length];
+        const c2 = palette[(b + 3) % palette.length];
+        launchFireworkShell(ox + (Math.random() - 0.5) * 90, window.innerHeight + 10, ox, oy, c1, c2, 0.36);
+      }, b * 140);
     }
+  }
+
+  function launchRocket(fromEl, toEl, color = '#fde047', curveDir = 1, onImpact = null) {
+    if (!fromEl || !toEl || !ensureCanvas()) {
+      if (onImpact) onImpact();
+      return;
+    }
+    const r1 = fromEl.getBoundingClientRect();
+    const r2 = toEl.getBoundingClientRect();
+    const sx = r1.left + r1.width * 0.5;
+    const sy = r1.top + r1.height * 0.35;
+    const tx = r2.left + r2.width * (0.3 + Math.random() * 0.4);
+    const ty = r2.top + r2.height * 0.68;
+    const mx = (sx + tx) * 0.5 + curveDir * (55 + Math.random() * 55);
+    const my = Math.min(sy, ty) + (sy - ty) * 0.35 - 35;
+
+    burst(sx, sy, color, 12, 4.6, false, 'xp');
+    rockets.push({
+      sx, sy, mx, my, tx, ty,
+      t: 0,
+      dur: 0.42,
+      col: color,
+      trail: [],
+      done: () => {
+        spawnAfterimage(tx - 38, ty - 16, 76, 32, color);
+        burst(tx, ty, color, 34, 8.8, true, 'lvl');
+        burst(tx, ty, '#ffffff', 12, 5.2, true, 'xp');
+        if (onImpact) onImpact();
+      }
+    });
+    startLoop();
   }
 
   function spawnXpOrbs(fromEl, toEl, color = '#facc15', count = 5, onArrive = null) {
@@ -173,12 +350,12 @@ const FX = (() => {
     let arrived = 0;
 
     for (let i = 0; i < count; i++) {
-      const mx = (sx + tx) / 2 + (Math.random() - 0.5) * 140;
-      const my = Math.min(sy, ty) - 55 - Math.random() * 75;
+      const mx = (sx + tx) / 2 + (Math.random() - 0.5) * 160;
+      const my = Math.min(sy, ty) - 70 - Math.random() * 85;
       orbs.push({
         sx, sy, mx, my, tx, ty,
-        t: -i * 0.075,
-        dur: 0.44 + Math.random() * 0.12,
+        t: -i * 0.11,
+        dur: 0.62 + Math.random() * 0.16,
         col: color,
         trail: [],
         done: () => {
@@ -253,35 +430,153 @@ const FX = (() => {
       ctx.fillRect(rx - 1, ry - 1, 2, 2);
     }
 
-    // 3. Pixel particles & cross-stars
+    // 2.5 Flying firework rockets from played cards straight into Boss Lifebar!
+    for (let i = rockets.length - 1; i >= 0; i--) {
+      const r = rockets[i];
+      r.t += 0.016 / r.dur;
+      if (r.t >= 1) {
+        const cb = r.done;
+        rockets.splice(i, 1);
+        if (cb) cb();
+        continue;
+      }
+      const ease = r.t * r.t * (3 - 2 * r.t);
+      const u = 1 - ease;
+      const x = u * u * r.sx + 2 * u * ease * r.mx + ease * ease * r.tx;
+      const y = u * u * r.sy + 2 * u * ease * r.my + ease * ease * r.ty;
+
+      r.trail.push({ x, y });
+      const tMax = r.trailMax || 10;
+      if (r.trail.length > tMax) r.trail.shift();
+
+      // Shed glittering sparks behind the rocket every frame
+      parts.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 1.8,
+        vy: 0.6 + Math.random() * 1.4,
+        g: 0.08,
+        size: 3 + Math.random() * 3.5,
+        col: Math.random() > 0.45 ? r.col : '#ffffff',
+        life: 0.85,
+        decay: 0.045,
+        star: Math.random() > 0.65
+      });
+
+      r.trail.forEach((pt, idx) => {
+        const frac = (idx + 1) / r.trail.length;
+        ctx.globalAlpha = frac * 0.85;
+        ctx.fillStyle = idx > r.trail.length - 4 ? '#ffffff' : r.col;
+        const ts = Math.max(3, Math.round(9 * frac));
+        ctx.fillRect(Math.round(pt.x - ts * 0.5), Math.round(pt.y - ts * 0.5), ts, ts);
+      });
+      ctx.globalAlpha = 1;
+
+      const rx = Math.round(x), ry = Math.round(y);
+      ctx.fillStyle = '#141210';
+      ctx.fillRect(rx - 7, ry - 7, 14, 14);
+      ctx.fillStyle = r.col;
+      ctx.fillRect(rx - 5, ry - 5, 10, 10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(rx - 2, ry - 2, 4, 4);
+    }
+
+    // 3. Pixel particles, long comet trails, secondary crackle & cross-stars
     for (let i = parts.length - 1; i >= 0; i--) {
       const p = parts[i];
+      if (p.maxTrail) {
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > p.maxTrail) p.trail.shift();
+      }
       p.x += p.vx;
       p.y += p.vy;
       p.vy += p.g;
-      p.vx *= 0.985;
+      p.vx *= (p.drag || 0.985);
+      if (p.drag) p.vy *= (p.drag + 0.015);
       p.life -= p.decay;
+      if (p.crackle && !p.crackled && p.life < 0.34) {
+        p.crackled = true;
+        for (let k = 0; k < 5; k++) {
+          const ca = Math.random() * Math.PI * 2;
+          const csp = 2.2 + Math.random() * 3.4;
+          parts.push({
+            x: p.x, y: p.y,
+            vx: Math.cos(ca) * csp, vy: Math.sin(ca) * csp,
+            g: 0.08, size: 3.5, col: k % 2 === 0 ? '#ffffff' : p.col,
+            life: 0.65, decay: 0.032, star: true
+          });
+        }
+      }
       if (p.life <= 0) { parts.splice(i, 1); continue; }
+      if (p.trail && p.trail.length > 1) {
+        for (let ti = 0; ti < p.trail.length; ti++) {
+          const frac = (ti + 1) / p.trail.length;
+          const tsz = Math.max(2, Math.round(p.size * frac * 0.85 * Math.min(1, p.life + 0.25)));
+          ctx.globalAlpha = Math.max(0, frac * p.life * 0.78);
+          ctx.fillStyle = ti === p.trail.length - 1 ? '#ffffff' : p.col;
+          ctx.fillRect(Math.round(p.trail[ti].x - tsz * 0.5), Math.round(p.trail[ti].y - tsz * 0.5), tsz, tsz);
+        }
+      }
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.col;
-      const sz = Math.max(2, Math.round(p.size * p.life));
+      const sz = Math.max(2, Math.round(p.size * Math.min(1, p.life + 0.18)));
       if (p.star) {
-        ctx.fillRect(Math.round(p.x - sz), Math.round(p.y - 1), sz * 2, 2);
-        ctx.fillRect(Math.round(p.x - 1), Math.round(p.y - sz), 2, sz * 2);
+        ctx.fillRect(Math.round(p.x - sz), Math.round(p.y - 1.5), sz * 2, 3);
+        ctx.fillRect(Math.round(p.x - 1.5), Math.round(p.y - sz), 3, sz * 2);
+      } else if (p.shard) {
+        const w = Math.max(2, Math.round(p.rw * (0.45 + 0.55 * p.life)));
+        const h = Math.max(2, Math.round(p.rh * (0.45 + 0.55 * p.life)));
+        ctx.fillStyle = '#0c0a09';
+        ctx.fillRect(Math.round(p.x - w * 0.5) - 1, Math.round(p.y - h * 0.5) - 1, w + 2, h + 2);
+        ctx.fillStyle = p.col;
+        ctx.fillRect(Math.round(p.x - w * 0.5), Math.round(p.y - h * 0.5), w, h);
       } else {
         ctx.fillRect(Math.round(p.x - sz * 0.5), Math.round(p.y - sz * 0.5), sz, sz);
       }
     }
     ctx.globalAlpha = 1;
 
-    if (parts.length > 0 || orbs.length > 0 || afterimages.length > 0) {
+    if (parts.length > 0 || orbs.length > 0 || rockets.length > 0 || afterimages.length > 0) {
       requestAnimationFrame(tick);
     } else {
       running = false;
     }
   }
 
-  return { burst, burstEl, firework, spawnAfterimage, shatterElement, fireworks, spawnXpOrbs };
+  function haptic(pattern = 12) {
+    try { if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern); } catch (e) {}
+  }
+
+  let _comboTimer = null;
+  function comboBanner(name, mult, dmg, isFlow = false) {
+    const el = document.getElementById('tv2-combo-banner');
+    if (!el) return;
+    const isMega = mult >= 1.7 || isFlow;
+    el.className = `combo-slam px ${isMega ? 'mega' : ''}`;
+    el.innerHTML = `<div class="cs-kicker">${isFlow ? '★ 2× MOHO FLÆÐI ★' : '★ COMBO! ★'}</div><div class="cs-title">${name} ×${mult.toFixed(1)}</div><div class="cs-sub">−${dmg} HP</div>`;
+    el.classList.remove('hidden');
+    void el.offsetWidth;
+    el.classList.add('show');
+
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.34;
+    const spread = Math.min(135, window.innerWidth * 0.3);
+    burst(cx, cy, '#fde047', 44, 10.5, true, 'lvl');
+    setTimeout(() => burst(cx - spread, cy - 30, isMega ? '#48b8b0' : '#f97316', 38, 9.4, true, 'lvl'), 150);
+    setTimeout(() => burst(cx + spread, cy - 24, '#fb7185', 38, 9.4, true, 'lvl'), 310);
+    if (isMega) {
+      setTimeout(() => burst(cx, cy - 60, '#ffffff', 42, 11, true, 'lvl'), 470);
+    }
+    haptic(isMega ? [18, 26, 42] : [14, 20]);
+
+    clearTimeout(_comboTimer);
+    _comboTimer = setTimeout(() => {
+      el.classList.remove('show');
+      el.classList.add('hidden');
+    }, 1680);
+  }
+
+  return { burst, burstEl, shatterFall, shatterFallEl, firework, spawnAfterimage, shatterElement, fireworks, megaFireworks, cardFanFireworks, launchFireworkShell, burstWithTrails, spawnXpOrbs, launchRocket, comboBanner, haptic };
 })();
 
 // --- CLIENT TOAST (SLEPPT Á SPILABORÐI SKV. ÓSK NOTANDA — HALDIÐ SEM NO-OP SVO EKKERT BROTNI) ---
@@ -298,10 +593,12 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
     if (!ov) { resolve(); return; }
     const dm = (typeof DOM_META !== 'undefined' && DOM_META[domainKey]) || { icon: '★', short: domainKey, full: domainKey };
     const colMap = {
-      vol: { col: '#fbbf24', soft: 'rgba(251,191,36,0.25)', glow: 'rgba(251,191,36,0.75)' },
-      pat: { col: '#c084fc', soft: 'rgba(192,132,252,0.25)', glow: 'rgba(192,132,252,0.75)' },
-      mot: { col: '#34d399', soft: 'rgba(52,211,153,0.25)', glow: 'rgba(52,211,153,0.75)' },
-      env: { col: '#38bdf8', soft: 'rgba(56,189,248,0.25)', glow: 'rgba(56,189,248,0.75)' }
+      vol:  { col: '#fbbf24', soft: 'rgba(251,191,36,0.25)',  glow: 'rgba(251,191,36,0.75)' },
+      pat:  { col: '#c084fc', soft: 'rgba(192,132,252,0.25)', glow: 'rgba(192,132,252,0.75)' },
+      comm: { col: '#f472b6', soft: 'rgba(244,114,182,0.25)', glow: 'rgba(244,114,182,0.75)' },
+      proc: { col: '#2dd4bf', soft: 'rgba(45,212,191,0.25)',  glow: 'rgba(45,212,191,0.75)' },
+      mot:  { col: '#34d399', soft: 'rgba(52,211,153,0.25)',  glow: 'rgba(52,211,153,0.75)' },
+      env:  { col: '#38bdf8', soft: 'rgba(56,189,248,0.25)',  glow: 'rgba(56,189,248,0.75)' }
     };
     const palette = colMap[domainKey] || colMap.vol;
     ov.style.setProperty('--lvl-col', palette.col);
@@ -345,5 +642,201 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
     ov.onclick = finish;
     const btn = document.getElementById('lvl-close-btn');
     if (btn) btn.onclick = finish;
+  });
+}
+
+// --- 16-BITA SPRUNGINN SKJÁR + CRT GLITCH BAKGRUNNUR FYRIR BAKSLAG ---
+function drawRelapseCrackBackdrop(cv, stage = 3, withGlitch = false) {
+  if (!cv) return;
+  const pxScale = window.innerWidth <= 500 ? 2.5 : 3;
+  const W = Math.max(140, Math.round(window.innerWidth / pxScale));
+  const H = Math.max(100, Math.round(window.innerHeight / pxScale));
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.clearRect(0, 0, W, H);
+
+  // Skarpur Bresenham pixel-línuteiknari (engin óskýr línuteikning!)
+  const pixLine = (x0, y0, x1, y1, col, thick = 1) => {
+    x0 = Math.round(x0); y0 = Math.round(y0);
+    x1 = Math.round(x1); y1 = Math.round(y1);
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0);
+    const sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    c.fillStyle = col;
+    while (true) {
+      c.fillRect(x0, y0, thick, thick);
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x0 += sx; }
+      if (e2 < dx) { err += dx; y0 += sy; }
+    }
+  };
+
+  const cx = Math.round(W * 0.5);
+  const cy = Math.round(H * 0.48);
+  const maxR = Math.hypot(W, H) * 0.58;
+
+  // 9 skarpar, óreglulegar sprungugeislar út frá miðjuhöggi (fastir vinklar svo það flökti ekki illa)
+  const rayDefs = [
+    { ang: -2.85, zig: [0.06, -0.09, 0.08, -0.05, 0.04], len: 1.02 },
+    { ang: -2.18, zig: [-0.07, 0.11, -0.06, 0.09, -0.04], len: 0.96 },
+    { ang: -1.42, zig: [0.08, -0.07, 0.05, -0.09, 0.06], len: 0.92 },
+    { ang: -0.68, zig: [-0.09, 0.07, -0.08, 0.05, -0.06], len: 1.05 },
+    { ang: -0.14, zig: [0.05, -0.11, 0.09, -0.06, 0.05], len: 1.0 },
+    { ang:  0.46, zig: [-0.06, 0.09, -0.07, 0.08, -0.04], len: 1.04 },
+    { ang:  1.18, zig: [0.09, -0.06, 0.08, -0.07, 0.05], len: 0.94 },
+    { ang:  1.92, zig: [-0.08, 0.08, -0.09, 0.06, -0.05], len: 0.98 },
+    { ang:  2.58, zig: [0.07, -0.08, 0.06, -0.07, 0.04], len: 1.01 }
+  ];
+
+  const reachFrac = stage <= 1 ? 0.34 : stage === 2 ? 0.68 : 1.0;
+  const ringPts = [[], [], []];
+
+  rayDefs.forEach((ray, rIdx) => {
+    let px = cx, py = cy;
+    const steps = 5;
+    for (let s = 0; s < steps; s++) {
+      const f = ((s + 1) / steps) * ray.len * reachFrac;
+      const dist = f * maxR;
+      const a = ray.ang + ray.zig[s];
+      const nx = cx + Math.cos(a) * dist;
+      const ny = cy + Math.sin(a) * dist;
+
+      // Dökk skuggabrún undir sprungunni
+      pixLine(px + 1, py + 1, nx + 1, ny + 1, '#090506', s < 2 ? 2 : 1);
+      // Sjálf sprungan: skær rauð við miðju, dimmrauð/kaldgrá út á brúnir
+      const col = s === 0 ? '#fca5a5' : s === 1 ? '#dc2626' : s === 2 ? '#7f1d1d' : '#4a1d24';
+      pixLine(px, py, nx, ny, col, s === 0 ? 2 : 1);
+
+      // Geyma punkta fyrir köngulóarvefs-þversprungur
+      if (s === 0) ringPts[0].push({ x: nx, y: ny });
+      if (s === 1) ringPts[1].push({ x: nx, y: ny });
+      if (s === 2) ringPts[2].push({ x: nx, y: ny });
+
+      // Lítil hliðarsprunga (fork) á skrefi 2 og 3
+      if (stage >= 2 && (s === 1 || (stage >= 3 && s === 2 && rIdx % 2 === 0))) {
+        const forkAng = a + (rIdx % 2 === 0 ? 0.42 : -0.44);
+        const forkLen = maxR * (s === 1 ? 0.14 : 0.12);
+        const fx = nx + Math.cos(forkAng) * forkLen;
+        const fy = ny + Math.sin(forkAng) * forkLen;
+        pixLine(nx + 1, ny + 1, fx + 1, fy + 1, '#090506', 1);
+        pixLine(nx, ny, fx, fy, s === 1 ? '#991b1b' : '#3f1d22', 1);
+      }
+
+      px = nx; py = ny;
+    }
+  });
+
+  // Þversprungur (spiderweb rings) milli geisla á stigi 2 & 3
+  const ringsToDraw = stage >= 3 ? [0, 1, 2] : stage === 2 ? [0, 1] : [];
+  ringsToDraw.forEach(ri => {
+    const pts = ringPts[ri];
+    for (let i = 0; i < pts.length; i++) {
+      if (ri === 2 && i % 2 === 1) continue;
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      pixLine(a.x + 1, a.y + 1, b.x + 1, b.y + 1, '#090506', 1);
+      pixLine(a.x, a.y, b.x, b.y, ri === 0 ? '#b91c1c' : ri === 1 ? '#6b161d' : '#38151a', 1);
+    }
+  });
+
+  // Láréttar CRT glitch-rifur fyrstu millisekúndurnar við árekstur!
+  if (withGlitch) {
+    const bars = stage === 1 ? 9 : 6;
+    for (let i = 0; i < bars; i++) {
+      const gy = Math.floor(((i + 0.5) / bars) * H + (Math.random() - 0.5) * 18);
+      const gh = 1 + Math.floor(Math.random() * 3);
+      const gx = Math.floor(Math.random() * W * 0.35);
+      const gw = Math.floor(W * (0.35 + Math.random() * 0.55));
+      c.fillStyle = i % 3 === 0 ? 'rgba(239, 68, 68, 0.42)' : i % 3 === 1 ? 'rgba(255, 241, 242, 0.24)' : 'rgba(10, 4, 6, 0.65)';
+      c.fillRect(gx, gy, gw, gh);
+    }
+  }
+}
+
+// --- 100% OFÁLAG / BAKSLAG CRASH OVERLAY (STRAUMROF + SPRUNGINN SKJÁR + GLITCH) ---
+function showRelapseCrashOverlay(opts = {}) {
+  return new Promise(resolve => {
+    const ov = document.getElementById('relapse-overlay');
+    if (!ov) { resolve(); return; }
+
+    const cName = opts.clientName || (typeof ACTIVE_CLIENT !== 'undefined' && ACTIVE_CLIENT ? ACTIVE_CLIENT.name : 'Skjólstæðingur');
+    const cAcc = typeof clientName === 'function' ? clientName('acc') : cName;
+    const trustDelta = typeof opts.trustDelta === 'number' ? opts.trustDelta : -22;
+    const lockedTrait = opts.lockedTrait || null;
+    const relapseNum = opts.relapseNum || (typeof S !== 'undefined' && S ? S.relapses : 1);
+
+    const titleEl = document.getElementById('rel-title');
+    const subEl = document.getElementById('rel-sub');
+    const effEl = document.getElementById('rel-effects');
+    const btnEl = document.getElementById('rel-close-btn');
+    const bgCv = document.getElementById('rel-bg-cv');
+    const bannerEl = document.getElementById('rel-banner');
+
+    if (titleEl) titleEl.textContent = relapseNum >= 3 ? 'ALVARLEGT BAKSLAG!' : 'OF MIKIÐ ÁLAG (100%)!';
+    if (subEl) subEl.textContent = `Álagið fór yfir þolmörk — ${cName} bugaðist í miðri lotu og spilaborðið stöðvast.`;
+    if (effEl) {
+      const pills = [
+        `<span class="rel-pill bad">${trustDelta}% TRAUST</span>`,
+        `<span class="rel-pill bad">+ „Get þetta ekki“ í stokk</span>`,
+        lockedTrait ? `<span class="rel-pill warn">🔒 ${lockedTrait} læst</span>` : '',
+        `<span class="rel-pill mute">Íhlutun / OSA lokast í dag</span>`
+      ].filter(Boolean);
+      effEl.innerHTML = pills.join('');
+    }
+    if (btnEl) btnEl.textContent = `▶ RÆÐA VIÐ ${cAcc.toUpperCase()}`;
+
+    const fl = document.getElementById('rel-flash');
+    if (fl) {
+      fl.style.animation = 'none';
+      void fl.offsetWidth;
+      fl.style.animation = '';
+    }
+    if (bannerEl) {
+      bannerEl.style.animation = 'none';
+      void bannerEl.offsetWidth;
+      bannerEl.style.animation = '';
+    }
+
+    ov.classList.remove('hidden');
+    if (SFX && SFX.crash) SFX.crash();
+    if (FX && FX.haptic) FX.haptic([45, 25, 80]);
+
+    // 3-skrefa pixla-sprungustækkun + 2-3 stutt CRT glitch-hökt sem kyrrast svo í þungu myrkri!
+    const timers = [];
+    drawRelapseCrackBackdrop(bgCv, 1, true);
+    timers.push(setTimeout(() => drawRelapseCrackBackdrop(bgCv, 2, true), 75));
+    timers.push(setTimeout(() => drawRelapseCrackBackdrop(bgCv, 3, true), 165));
+    timers.push(setTimeout(() => drawRelapseCrackBackdrop(bgCv, 3, false), 300));
+
+    // Þungt brotagler / pixlakubbar sem hrynja NIÐUR í stað flugelda!
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.44;
+    FX.shatterFall(cx, cy, 42, Math.min(340, window.innerWidth * 0.72));
+    timers.push(setTimeout(() => FX.shatterFall(cx, cy - 20, 26, Math.min(420, window.innerWidth * 0.85)), 120));
+
+    const onResize = () => drawRelapseCrackBackdrop(bgCv, 3, false);
+    window.addEventListener('resize', onResize);
+
+    let canClose = false;
+    timers.push(setTimeout(() => { canClose = true; }, 420));
+
+    let closed = false;
+    const finish = (e) => {
+      if (e) e.stopPropagation();
+      if (!canClose || closed) return;
+      closed = true;
+      timers.forEach(t => clearTimeout(t));
+      window.removeEventListener('resize', onResize);
+      ov.classList.add('hidden');
+      ov.onclick = null;
+      if (btnEl) btnEl.onclick = null;
+      if (SFX && SFX.tap) SFX.tap();
+      resolve();
+    };
+    ov.onclick = finish;
+    if (btnEl) btnEl.onclick = finish;
   });
 }

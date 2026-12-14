@@ -1,55 +1,103 @@
 // ============================================================================
-// 6. GAME STATE, HISTORY ARROWS (TEMP REVIEW TOOL) & HIDDEN DECKBUILDER
+// 6. GAME STATE, HISTORY ARROWS, MOHOST (6 SVIÐ) & MOHO ÁHUGALISTI DECKBUILDER
 // ============================================================================
 let S = null;
 let HIST = [];
 let histIdx = -1;
 
+const DOM_META = {
+  vol:  { icon:'🔥', short:'Hvatning',  full:'Hvatning til iðju (Motivation)',             cls:'dom-vol',  col:'#f59e0b' },
+  pat:  { icon:'🔄', short:'Mynstur',   full:'Iðjumynstur (Pattern of Occupation)',        cls:'dom-pat',  col:'#a855f7' },
+  comm: { icon:'💬', short:'Samskipti', full:'Samskiptafærni (Communication)',             cls:'dom-comm', col:'#f472b6' },
+  proc: { icon:'🧩', short:'Úrvinnsla', full:'Úrvinnslufærni (Process Skills)',            cls:'dom-proc', col:'#2dd4bf' },
+  mot:  { icon:'💪', short:'Hreyfing',  full:'Hreyfifærni (Motor Skills)',                 cls:'dom-mot',  col:'#10b981' },
+  env:  { icon:'🏠', short:'Umhverfi',  full:'Umhverfi (Environment)',                     cls:'dom-env',  col:'#38bdf8' }
+};
+
+const ADAPT_META = {
+  env:    { stamp:'🏠 UMHV.', name:'Umhverfisaðlögun',  cmopLens:'env',    desc:'−10% álag & +20% kraftur á 🏠 Umhverfis-degi' },
+  occ:    { stamp:'🛠️ IÐJA',  name:'Stigbreytt iðja',   cmopLens:'occ',    desc:'+6 kraftur, −5% álag & +20% á 🛠️ Iðju-degi' },
+  person: { stamp:'🧠 FÆRNI', name:'Færni- & orkuvernd',cmopLens:'person', desc:'−8% álag, +1 spil & +20% á 🧠 Manneskju-degi' }
+};
+
+function buildClientTraits() {
+  const c = ACTIVE_CLIENT || {};
+  const ints = (c.trueInterests || ['manual', 'quiet']).map(k => INTEREST_META[k]?.short || k).join('/');
+  const socLbl = c.trueSocialPref === 'group' ? 'HÓPUR' : 'EINVERA';
+  const socRule = c.trueSocialPref === 'group' ? 'Hópspil: +6' : 'Einvera: +6';
+  // Finna sterkasta MOHOST-svið skjólstæðings (t.d. proc hjá Jónasi) — 100% almennt!
+  const initM = c.mohostInit || {};
+  const bestKey = MOHOST_KEYS.reduce((a, b) => ((initM[b] || 0) > (initM[a] || 0) ? b : a), 'proc');
+  const bestDm = DOM_META[bestKey] || DOM_META.proc;
+  return [
+    { id:'interests', code:`ÁHUGI: ${ints.toUpperCase()}`, rule:'Áhugaspil: +8', kind:'riasec', help:'interests', revealed:false, locked:false },
+    { id:'strength',  code:`STYRKUR: ${bestDm.short.toUpperCase()}`, rule:`${bestDm.short}: +6`, kind:'ocean', help:'mohost', revealed:false, locked:false, domainKey: bestKey },
+    { id:'social',    code:`STÍLL: ${socLbl}`, rule:socRule, kind:'ocean', help:'mohost', revealed:false, locked:false }
+  ];
+}
+
 function init() {
   HIST = []; histIdx = -1;
+  const initM = { vol: 36, pat: 34, comm: 40, proc: 48, mot: 30, env: 30, ...(ACTIVE_CLIENT.mohostInit || {}) };
+  const trueM = {};
+  MOHOST_KEYS.forEach(k => {
+    trueM[k] = (ACTIVE_CLIENT.trueMohost && ACTIVE_CLIENT.trueMohost[k]) || riaf(initM[k]);
+  });
+
   S = {
     playerName: 'Iðjuþjálfi', day: 1, maxDays: ACTIVE_CLIENT.maxDays, maxRelapses: ACTIVE_CLIENT.maxRelapses, phase: 'title',
     refRejected: false,
     interviewSub: 'qa', askedIds: [], solvedIds: [], missedIds: [], clues: [], activeQId: null, activeReplyOrder: [0,1,2,3],
     dlgSpeaker: `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age})`, dlgSpeakerCls: '', dlgText: '', dlgFb: null, showGylfi: false,
-    guessOcean: { O: null, C: null, E: null, A: null, N: null },
-    oceanTrue: { ...ACTIVE_CLIENT.trueOcean },
-    oceanRev: { O: false, C: false, E: false, A: false, N: false },
-    guessRiasec: [],
-    riasecRev: [], // Individual confirmed green RIASEC letters
-    diagConfirmed: false, // Day 1 initial assessment confirmed
-    fuDiagDoneDay: 0, // Tracks follow-up assessment update per day (separate from Day 1 initial!)
-    deduceAttempted: false, // Highlights missing rows if user taps Staðfesta before finishing
-    pendingCurses: [], // Curses earned in Day 1 interview before deck is built
-    testedMismatches: [], // Card IDs already tested and discovered to clash with client!
-    unlockedTools: (ACTIVE_CLIENT.copingTools || []).filter(t => t.starter).map(t => t.id), // Starts with 1 character-specific starter bjargráð!
+
+    // 6-sviða MOHOST skimun + MOHO Áhugalisti (5 flokkar) + Félagsþörf
+    mohost: { ...initM },
+    mohostTrue: { ...trueM },
+    guessMohost: { vol: null, pat: null, comm: null, proc: null, mot: null, env: null },
+    mohostRev: { vol: false, pat: false, comm: false, proc: false, mot: false, env: false },
+    mohostDayStartCode: { vol: riaf(initM.vol), pat: riaf(initM.pat), comm: riaf(initM.comm), proc: riaf(initM.proc), mot: riaf(initM.mot), env: riaf(initM.env) },
+
+    guessInterests: [],
+    interestsRev: [],
+    guessSocialPref: null,
+    socialPrefRev: false,
+
+    diagConfirmed: false,
+    fuDiagDoneDay: 0,
+    deduceAttempted: false,
+    pendingCurses: [],
+    testedMismatches: [],
+    unlockedTools: (ACTIVE_CLIENT.copingTools || []).filter(t => t.starter).map(t => t.id),
     usedToolsToday: [],
     winStreak: 0, totalStars: 0, momentumNext: false, tv2: null,
+    enablementNextDay: { loadReduction: 0, firstHandBonus: 0 },
+    advocacyDone: [],
+    useOfSelf: { collaborative: 0, empathetic: 0, prescriptive: 0, directive: 0 },
+    dayHistory: [],
+
     relapseScenarioIdx: 0, relapseOptOrder: [0,1,2], relapseRejectedIdxs: [], relapseFb: null, relapseDone: false, relapseRewardCardId: null,
     crisisUsed: false, crisisStep: 0, crisisOptOrder: [0,1,2], crisisSaved: false,
-    tblBubble: null, // { text, calm } live chat bubble on Card Table
+    tblBubble: null,
     lastDeckSwaps: [],
     fuScene: null, fuLineIdx: 0, fuChoiceDone: false, fuReactionText: '', fuSub: null,
-    mood: 'tired', trust: 50, relapses: 0, copmInit: ACTIVE_CLIENT.copmInit, copmInitPerf: ACTIVE_CLIENT.copmInit, copmInitSat: ACTIVE_CLIENT.copmInit, copm: ACTIVE_CLIENT.copmInit,
+    mood: 'tired', trust: 50, relapses: 0,
+    copmInit: ACTIVE_CLIENT.copmInit, copmInitPerf: ACTIVE_CLIENT.copmInit, copmInitSat: ACTIVE_CLIENT.copmInit, copm: ACTIVE_CLIENT.copmInit,
     copmPerf: ACTIVE_CLIENT.copmInit, copmSat: ACTIVE_CLIENT.copmInit,
-    copmActiveGoals: [], // Active chosen COPM Goal Cards [{ id, initP, initS, p, s, prevP, prevS, plays, flowPlays, stage, dayAdded }]
-    copmMode: 'pick', copmPickSel: [], copmPickOrder: [], copmLastResult: null, copmJustEvolvedIds: [],
+    copmActiveGoals: [], // [{ id, importance, initP, initS, p, s, prevP, prevS, plays, flowPlays, xp, stage, forced, dayAdded }]
+    copmMode: 'pick', copmStep: 'listen', copmPickSel: [], copmPickOrder: [], copmNegoTargetId: null, copmLastResult: null, copmJustEvolvedIds: [],
     copmPickDaysDone: [], copmReassessDaysDone: [], relapsesAtLastCopm: 0,
     coreProjectUnlocked: false, coreProjectSteps: 0, coreProjectDone: false, corePlaysCount: 0,
-    mohost: { ...ACTIVE_CLIENT.mohostInit },
-    traits: [
-      { id:'ri', code:`RIASEC: ${ACTIVE_CLIENT.trueRiasec.join('/')}`, rule:`${ACTIVE_CLIENT.trueRiasec.join('/')} spil: +15`, kind:'riasec', help:'riasec', revealed:false, locked:false },
-      { id:'c_high', code:'OCEAN C: HÁTT', rule:'Skipulag → ×1.5', kind:'ocean', help:'ocean', revealed:false, locked:false },
-      { id:'e_low', code:'OCEAN E: LÁGT', rule:'Einvera: +10', kind:'ocean', help:'ocean', revealed:false, locked:false }
-    ],
-    coreUnlocked: false, // Unlocks Kjarnaiðjuspil AFTER winning Day 1!
+    traits: buildClientTraits(),
+    coreUnlocked: false,
     seenTut: [],
     deck: [],
-    score: 0, target: 110, load: 20, turn: 1, maxTurns: 3, energy: 3, maxEnergy: 3,
-    prepBuff: false, threatDefused: false, drawPile: [], hand: [], discard: [],
+    score: 0, target: 130, load: 18, turn: 1, maxTurns: 4,
+    drawPile: [], hand: [], discard: [],
     selUid: null, busy: false, lastOutcome: 'none', hitZoneCount: 0, flowStreak: 0,
-    rewChoices: [], rewIsCoreUnlock: false, wsMode: 'adapt', wsStep: 'pick_card', wsTargetUid: null, wsProposals: [], wsClientNote: '', wsDone: false,
-    adaptLog: [], burnLog: [], endResult: null
+    rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewEngagementPicked: false,
+    lastDaySummary: null,
+    wsMode: 'hub', wsStep: 'hub', wsTargetUid: null, wsProposals: [], wsClientNote: '', wsDone: false,
+    adaptLog: [], coachLog: [], advocacyLog: [], endResult: null
   };
   render();
 }
@@ -67,9 +115,38 @@ function shuffleReplyOrder(len = 4) {
   return arr;
 }
 function getComplaintForCard(def) {
-  if (!def) return ACTIVE_CLIENT.mismatchComplaints.riasec;
-  if (def.group === 'ocean') return ACTIVE_CLIENT.mismatchComplaints[def.catKey] || ACTIVE_CLIENT.mismatchComplaints.riasec;
-  return ACTIVE_CLIENT.mismatchComplaints.riasec;
+  const mc = (ACTIVE_CLIENT && ACTIVE_CLIENT.mismatchComplaints) || {};
+  const reason = getMismatchReason(def);
+  if (reason && mc[reason]) return mc[reason];
+  return mc.interest || '„Þetta passar illa við mig eins og staðan er núna.“';
+}
+
+function recordUseOfSelf(tier) {
+  if (!S || !S.useOfSelf) return;
+  if (tier === 'best') S.useOfSelf.collaborative++;
+  else if (tier === 'good') S.useOfSelf.empathetic++;
+  else if (tier === 'wrong') S.useOfSelf.prescriptive++;
+  else if (tier === 'very_wrong' || tier === 'worst') S.useOfSelf.directive++;
+}
+
+function getUseOfSelfSummary() {
+  const u = (S && S.useOfSelf) || { collaborative: 0, empathetic: 0, prescriptive: 0, directive: 0 };
+  const good = u.collaborative + u.empathetic;
+  const bad = u.prescriptive + u.directive;
+  if (u.collaborative >= 3 && u.directive === 0) {
+    return { style: 'Samstarfsmiðaður & hlustandi', col: '#4ade80', bonusTrust: true,
+      note: 'Þú nýttir sjálfið á skjólstæðingsmiðaðan hátt — jafningjasamband, virk hlustun og virðing fyrir mörkum. Skjólstæðingur er opnari fyrir Málsvörn og Fræðslu.' };
+  }
+  if (u.directive >= 2) {
+    return { style: 'Stjórnsamur / of hratt', col: '#fb7185', bonusTrust: false,
+      note: 'Þú greipst oftar of fljótt til skipana eða ásakana. Í CMOP-E þarf hlýju og jafningjasamband (*Therapeutic Use of Self*) til að byggja traust.' };
+  }
+  if (good >= bad) {
+    return { style: 'Hlýr & styðjandi', col: '#facc15', bonusTrust: false,
+      note: 'Hlý og traustvekjandi nálgun. Opnari spurningar gefa skjólstæðingnum enn meira rými til að eiga eigin lausnir.' };
+  }
+  return { style: 'Í mótun', col: '#94a3b8', bonusTrust: false,
+    note: 'Haltu áfram að hlusta á forsendum skjólstæðings áður en þú leggur til lausnir.' };
 }
 
 // Temporary Back / Forward review navigation
@@ -101,17 +178,21 @@ function navHistory(dir) {
   updateHistoryButtons();
 }
 
-// Hidden deckbuilder: builds initial deck from OCEAN + RIASEC, OR silently swaps cards on re-assessment!
+// ============================================================================
+// DECKBUILDER: 6 MOHOST SVIÐ + 2 MOHO ÁHUGALISTA-SPIL + GRUNNSPIL + HINDRANIR
+// ============================================================================
 function syncDeckFromDiagnosis() {
   const slots = [];
-  ['O','C','E','A','N'].forEach(k => {
-    const val = S.guessOcean[k] || 'Mið';
-    slots.push({ slotKey: `ocean_${k}`, id: getStarterCardForOcean(k, val) });
+  // 1. 6 MOHOST svið (1 spil per svið: R/I/ómetið -> létt 'low', A/F -> öflugt 'high')
+  MOHOST_KEYS.forEach(k => {
+    const g = S.guessMohost[k];
+    slots.push({ slotKey: `mohost_${k}`, id: getStarterCardForMohost(k, g) });
   });
-  const r0 = S.guessRiasec[0] || 'R';
-  const r1 = S.guessRiasec[1] || 'I';
-  slots.push({ slotKey: 'riasec_0', id: getStarterCardForRiasec(r0) });
-  slots.push({ slotKey: 'riasec_1', id: getStarterCardForRiasec(r1) });
+  // 2. 2 MOHO Áhugalista-spil (með völdum félagsstíl solo/group; ef óvalið -> hlutlaust handverk/rólegt)
+  const soc = S.guessSocialPref || 'solo';
+  const ints = (S.guessInterests && S.guessInterests.length) ? S.guessInterests : [];
+  if (ints[0]) slots.push({ slotKey: 'interest_0', id: getStarterCardForInterest(ints[0], soc) });
+  if (ints[1]) slots.push({ slotKey: 'interest_1', id: getStarterCardForInterest(ints[1], soc) });
 
   const swaps = [];
   if (S.deck.length === 0) {
@@ -119,8 +200,8 @@ function syncDeckFromDiagnosis() {
       S.deck.push({ uid: `st_${sl.slotKey}_${idx}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
     });
     S.deck.push({ uid: 'st_base_breather', id: 'gen_breather', adapted: false, slotKey: 'base_breather' });
-    S.deck.push({ uid: 'cur_init_1', id: 'curse_clutter', adapted: false });
-    S.deck.push({ uid: 'cur_init_2', id: 'curse_clutter', adapted: false });
+    const sc = ACTIVE_CLIENT.starterCurses || ['curse_clutter', 'curse_clutter'];
+    sc.forEach((cid, i) => S.deck.push({ uid: `cur_init_${i}_${Date.now()}`, id: cid, adapted: false }));
     if (S.pendingCurses && S.pendingCurses.length) {
       S.pendingCurses.forEach((cid, i) => S.deck.push({ uid: `cur_pend_${i}_${Date.now()}`, id: cid, adapted: false }));
       S.pendingCurses = [];
@@ -133,12 +214,12 @@ function syncDeckFromDiagnosis() {
       const existing = S.deck.find(d => d.slotKey === sl.slotKey);
       if (existing) {
         if (existing.id !== sl.id) {
-          swaps.push(`${CARDS[existing.id].name} → ${CARDS[sl.id].name}`);
+          swaps.push(`${CARDS[existing.id]?.name || existing.id} → ${CARDS[sl.id]?.name || sl.id}`);
           existing.id = sl.id;
         }
       } else {
         S.deck.push({ uid: `st_${sl.slotKey}_${Date.now()}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
-        swaps.push(`+ ${CARDS[sl.id].name}`);
+        swaps.push(`+ ${CARDS[sl.id]?.name || sl.id}`);
       }
     });
   }
@@ -171,7 +252,7 @@ function renderReferral() {
   const rejEl = document.getElementById('ref-reject-msg');
   if (S.refRejected) {
     rejEl.classList.remove('hidden');
-    rejEl.innerHTML = `<strong>📩 Yfirmaður á Færibandinu:</strong> „Heyrðu ${S.playerName}, biðlistinn hjá okkur er yfirfullur og enginn annar á vakt getur tekið þessa tilvísun í dag. Tilvísunin færist beint aftur í innhólfið þitt — vinsamlegast samþykktu hana og byrjaðu 1. viðtal.“ <span style="opacity:0.75;">(Seinna bætast fleiri skjólstæðingar við svo þú getur valið á milli þeirra!)</span>`;
+    rejEl.innerHTML = `<strong>📩 Yfirmaður á Færibandinu:</strong> „Heyrðu ${S.playerName}, biðlistinn hjá okkur er yfirfullur og enginn annar á vakt getur tekið þessa tilvísun í dag. Tilvísunin færist beint aftur í innhólfið þitt — vinsamlegast samþykktu hana og byrjaðu 1. viðtal.“`;
   } else {
     rejEl.classList.add('hidden');
   }
@@ -182,31 +263,24 @@ function acceptReferral() {
   if (refStampBusy) return;
   const stamp = document.getElementById('ref-stamp');
   SFX.slam();
+  const goInit = () => {
+    S.phase = 'init_dlg'; S.interviewSub = 'qa'; S.refRejected = false;
+    S.dlgSpeaker = `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age} • ${ACTIVE_CLIENT.job.toUpperCase()})`;
+    S.dlgSpeakerCls = ''; S.dlgFb = null;
+    S.dlgText = typeof ACTIVE_CLIENT.openingGreeting === 'function'
+      ? ACTIVE_CLIENT.openingGreeting(S.playerName)
+      : `„Sæll ${S.playerName}… takk fyrir að taka á móti mér.“`;
+    render();
+  };
   if (stamp) {
     refStampBusy = true;
     stamp.textContent = 'SAMÞYKKT';
     stamp.classList.remove('rej');
     stamp.classList.add('show');
-    setTimeout(() => {
-      refStampBusy = false;
-      stamp.classList.remove('show');
-      S.phase = 'init_dlg'; S.interviewSub = 'qa'; S.refRejected = false;
-      S.dlgSpeaker = `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age} • ${ACTIVE_CLIENT.job.toUpperCase()})`;
-      S.dlgSpeakerCls = ''; S.dlgFb = null;
-      S.dlgText = typeof ACTIVE_CLIENT.openingGreeting === 'function'
-        ? ACTIVE_CLIENT.openingGreeting(S.playerName)
-        : `„Sæll ${S.playerName}… takk fyrir að taka á móti mér.“`;
-      render();
-    }, 420);
+    setTimeout(() => { refStampBusy = false; stamp.classList.remove('show'); goInit(); }, 420);
     return;
   }
-  S.phase = 'init_dlg'; S.interviewSub = 'qa'; S.refRejected = false;
-  S.dlgSpeaker = `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age} • ${ACTIVE_CLIENT.job.toUpperCase()})`;
-  S.dlgSpeakerCls = ''; S.dlgFb = null;
-  S.dlgText = typeof ACTIVE_CLIENT.openingGreeting === 'function'
-    ? ACTIVE_CLIENT.openingGreeting(S.playerName)
-    : `„Sæll ${S.playerName}… takk fyrir að taka á móti mér.“`;
-  render();
+  goInit();
 }
 
 function rejectReferral() {
@@ -222,38 +296,74 @@ function rejectReferral() {
   }
 }
 
-const DOM_META = {
-  vol: { icon:'🔥', short:'Vilji', full:'Vilji (Volition)', cls:'dom-vol' },
-  pat: { icon:'🔄', short:'Mynstur', full:'Vanamynstur (Habituation)', cls:'dom-pat' },
-  mot: { icon:'⚙️', short:'Geta', full:'Framkvæmdageta (Performance Capacity)', cls:'dom-mot' },
-  env: { icon:'🏠', short:'Umhverfi', full:'Umhverfi (Environment)', cls:'dom-env' }
-};
-const ADAPT_META = {
-  env: { stamp:'🛠️ UMHV.', name:'Breytt umhverfi', desc:'-12% álag & +auka Umhverfi' },
-  time: { stamp:'⏱️ STIGBR.', name:'Stigbreyttur tími', desc:'-1⚡ orka & +4 stig' },
-  soc: { stamp:'🤝 STUÐN.', name:'Félagslegur stuðn.', desc:'+12 aukastig' }
-};
 function restart() { SFX.tap(); init(); }
+
+// FAIR kvarðinn úr MOHOST (Parkinson et al., 2006 — bók bls. 124–125)
 function riaf(v) { return v < 32 ? 'R' : v < 48 ? 'I' : v < 65 ? 'A' : 'F'; }
 function mohoLevel(v) {
-  if (v < 32) return { code:'R', label:'Skert', short:'Skert', desc:'Kemur verulega í veg fyrir þátttöku', col:'#fb7185' };
-  if (v < 48) return { code:'I', label:'Hindrað', short:'Hindrað', desc:'Krefst mikillar fyrirhafnar', col:'#f59e0b' };
-  if (v < 65) return { code:'A', label:'Stöðugt', short:'Stöðugt', desc:'Styður daglega þátttöku', col:'#a3e635' };
-  return { code:'F', label:'Eflandi', short:'Eflandi', desc:'Styrkleiki (+12 stigabónus!)', col:'#4ade80' };
+  if (v < 32) return { code:'R', label:'R • Hamlar',   short:'R', desc:'Restricts — hamlar daglegri þátttöku',       col:'#fb7185' };
+  if (v < 48) return { code:'I', label:'I • Hindrar',  short:'I', desc:'Inhibits — krefst mikillar fyrirhafnar',     col:'#f59e0b' };
+  if (v < 65) return { code:'A', label:'A • Leyfir',   short:'A', desc:'Allows — styður daglega þátttöku',           col:'#a3e635' };
+  return           { code:'F', label:'F • Auðveldar', short:'F', desc:'Facilitates — styrkleiki (+6 stigabónus!)', col:'#4ade80' };
 }
-function mohostAvg() { const v = Object.values(S.mohost); return Math.round(v.reduce((a, b) => a + b, 0) / v.length); }
+
+// Hámark 1 MOHOST þrepahækkun á dag á hvert svið (umfram-XP bíður á brúninni!)
+function getDailyMohostCap(domainKey) {
+  const startCode = (S && S.mohostDayStartCode && S.mohostDayStartCode[domainKey]) || riaf(S.mohost[domainKey] || 30);
+  if (startCode === 'R') return 47; // Má fara R -> I, stoppar rétt undir A (48)
+  if (startCode === 'I') return 64; // Má fara I -> A, stoppar rétt undir F (65)
+  return 100;                       // A -> F (eða F -> 100)
+}
+
+function applyMohostGain(domainKey, amount) {
+  if (!S || !S.mohost || S.mohost[domainKey] === undefined || amount <= 0) {
+    return { applied: 0, leveledUp: false, capped: false };
+  }
+  const before = S.mohost[domainKey];
+  const oldLv = mohoLevel(Math.round(before));
+  const cap = getDailyMohostCap(domainKey);
+  const rawAfter = Math.min(100, before + amount);
+  const capped = rawAfter > cap;
+  const after = Math.min(cap, rawAfter);
+  S.mohost[domainKey] = after;
+  const newLv = mohoLevel(Math.round(after));
+  return { applied: Math.round(after - before), leveledUp: newLv.code !== oldLv.code, oldLv, newLv, capped };
+}
+
+function mohostAvg() {
+  const vals = MOHOST_KEYS.map(k => S.mohost[k] ?? 34);
+  return Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+}
 function mohostGradCheck() {
-  const letters = Object.values(S.mohost).map(v => riaf(Math.round(v)));
+  const letters = MOHOST_KEYS.map(k => riaf(Math.round(S.mohost[k] ?? 34)));
   const rCount = letters.filter(l => l === 'R').length;
   const iCount = letters.filter(l => l === 'I').length;
   const fCount = letters.filter(l => l === 'F').length;
   const ok = rCount === 0 && iCount === 0 && fCount >= 2;
-  const label = ok ? '✅ Tilbúinn (≥2 Eflandi, allt Stöðugt+!)' : `Markmið: ${fCount}/2 Eflandi • ${rCount + iCount === 0 ? 'Allt Stöðugt+!' : `${rCount + iCount} í Skert/Hindrað`}`;
+  const label = ok
+    ? '✅ Tilbúinn (Allt A/F, ≥2 F!)'
+    : `${fCount}/2 F • ${rCount + iCount === 0 ? 'Allt A/F!' : `${rCount + iCount} í R/I`}`;
   return { ok, rCount, iCount, fCount, letters, label };
 }
+
+// COPM & Card Evolution hjálparföll
+function evoNeededForStage(stage) { return stage === 1 ? 3 : stage === 2 ? 5 : 0; }
 function goalStageFromP(p) { return p >= 7 ? 3 : p >= 4 ? 2 : 1; }
 function getGoalDef(goalId) { return (ACTIVE_CLIENT.copmPool || []).find(g => g.id === goalId) || null; }
 function getGoalState(goalId) { return (S && S.copmActiveGoals) ? (S.copmActiveGoals.find(g => g.id === goalId) || null) : null; }
+
+function getOccupationalBalanceInfo() {
+  const goals = (S && S.copmActiveGoals) || [];
+  const areas = new Set(goals.map(g => getGoalDef(g.id)?.area).filter(Boolean));
+  const count = areas.size;
+  return {
+    areas: [...areas],
+    count,
+    balanced: goals.length >= 2 && count >= 2,
+    fullBalance: count >= 3
+  };
+}
+
 function syncCopmAvg() {
   if (!S) return;
   const list = S.copmActiveGoals || [];
@@ -276,9 +386,12 @@ function copmGainPerf() { return +(S.copmPerf - (S.copmInitPerf ?? S.copmInit)).
 function copmGainSat() { return +(S.copmSat - (S.copmInitSat ?? S.copmInit)).toFixed(1); }
 function copmGain() { return Math.max(0, +(S.copm - S.copmInit).toFixed(1)); }
 function copmGradOk() { return copmGainPerf() >= 2.0 && copmGainSat() >= 2.0; }
-function currentThreat() { const list = DAY_THREATS[S.day] || DAY_THREATS[1]; return list[Math.min(S.turn - 1, list.length - 1)]; }
+function currentThreat() { const list = DAY_THREATS[S.day] || DAY_THREATS[1]; return list[Math.min((S.turn || 1) - 1, list.length - 1)]; }
+
 function allDiagConfirmed() {
-  return Object.values(S.oceanRev).every(Boolean) && ACTIVE_CLIENT.trueRiasec.every(r => S.riasecRev.includes(r));
+  const mOk = MOHOST_KEYS.every(k => S.mohostRev[k]);
+  const iOk = (ACTIVE_CLIENT.trueInterests || []).every(i => S.interestsRev.includes(i));
+  return mOk && iOk && !!S.socialPrefRev;
 }
 
 let blTick = 0;
@@ -290,7 +403,10 @@ setInterval(() => {
     if (typeof drawCrtClientPortrait === 'function') drawCrtClientPortrait(document.getElementById('ref-port'), 'tired', blink);
     else drawClientPortrait(document.getElementById('ref-port'), 'tired', blink);
   }
-  if ((S.phase === 'init_dlg' || S.phase === 'fu_dlg' || S.phase === 'crisis') && !document.body.classList.contains('in-deduce')) {
+  if ((S.phase === 'init_dlg' || S.phase === 'fu_dlg' || S.phase === 'crisis' || S.phase === 'copm') && !document.body.classList.contains('in-deduce')) {
+    if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);
+  }
+  if ((S.phase === 'reward' || S.phase === 'workshop') && document.body.classList.contains('pc-mode')) {
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);
   }
   if (S.phase === 'table') {

@@ -68,47 +68,77 @@ const CLIENT_NAFN = {
     maxSteps: 3,
     unlockIntro: 'Stuttur texti sem birtist þegar gullspjaldið opnast.',
     steps: [
-      { name:'★ Skref 1', cost:1, base:22, load:24, shortStat:'★22 • 1/3', desc:'Skref 1/3 í Flæði.', bubble:'„...“' },
-      { name:'★ Skref 2', cost:2, base:30, load:28, shortStat:'★30 • 2/3', desc:'Skref 2/3 í Flæði.', bubble:'„...“' },
-      { name:'★ Skref 3', cost:2, base:38, load:30, shortStat:'★38 • 3/3!', desc:'Skref 3/3 í Flæði!', bubble:'„...“' },
-      { name:'★ Lokið!',  cost:1, base:34, load:14, shortStat:'★34 • ✨ LOKIÐ', desc:'Bónussaga kláruð!', bubble:'„...“' }
+      { name:'★ Skref 1', cost:2, base:26, load:40, roleHint:'work', shortStat:'★26 • 1/3', desc:'Skref 1/3 (+40% álag í upphafi — krefst fórnar til að byggja upp trompspil!).', bubble:'„...“' },
+      { name:'★ Skref 2', cost:2, base:36, load:36, roleHint:'work', shortStat:'★36 • 2/3', desc:'Skref 2/3 í Flæði.', bubble:'„...“' },
+      { name:'★ Skref 3', cost:2, base:46, load:32, roleHint:'work', shortStat:'★46 • 3/3!', desc:'Skref 3/3 í Flæði!', bubble:'„...“' },
+      { name:'★ Lokið (Tromp!)', cost:1, base:52, load:8, draw:1, comboBonus:0.3, roleHint:'work', shortStat:'★52 • TROMP!', desc:'Bónussaga kláruð — öflugasta trompspil stokksins!', bubble:'„...“' }
     ],
     completeTitle: '✨ KJARNAVERKEFNI LOKIÐ!',
     completeStory: 'Stutt bónussaga sem birtist þegar öll 3 skrefin klárast.'
   },
 
   // --------------------------------------------------------------------------
-  // 2. COPM MARKMIÐSSPIL (8 tillögur — spilarinn velur 2–3, skjólstæðingur velur 1)
-  // fit: 'great' (+Traust), 'ok' (hlutlaust), 'bad' (-Traust)
-  // area: 'Sjálfsumönnun' | 'Framleiðni' | 'Tómstundir'
+  // 2. COPM MARKMIÐSSPIL (hluti af CMOP-E: 6–8 iðjur — raunverulegar + gildrur)
+  // fit: 'great' | 'ok' | 'bad' • importance: 1–10 • area: 'Sjálfsumönnun' | 'Framleiðni' | 'Tómstundir'
   // --------------------------------------------------------------------------
   copmPool: [
     {
-      id: 'cg_1', area: 'Framleiðni', art: 'checklist', domain: 'pat', tag: 'C/R', fit: 'great', initP: 2, initS: 2,
+      id: 'cg_1', area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
       title: 'Dæmi um gott COPM markmið',
+      impQuote: '„9/10 í mikilvægi — þetta skiptir mig raunverulega máli.“',
+      negoPrompt: '„Ég vil helst klára allt strax á morgun!“',
       reactPick: '„Já! Þetta skiptir mig raunverulega máli.“',
       stages: [
-        { name:'Markmið I',   cost:1, base:18, load:16, shortStat:'★18', desc:'Stig I.' },
-        { name:'Markmið II',  cost:1, base:24, load:12, draw:1, shortStat:'★24 • +1 spil', desc:'Stig II.' },
-        { name:'Markmið III', cost:1, base:30, load:8,  draw:2, setsPrep:true, shortStat:'★30 • +2 & ×1.5', desc:'Stig III.' }
+        { name:'Markmið I',   base:18, load:16, shortStat:'★18', desc:'Stig I.' },
+        { name:'Markmið II',  base:24, load:11, draw:1, shortStat:'★24 • +1 spil', desc:'Stig II.' },
+        { name:'Markmið III', base:31, load:5,  draw:1, comboBonus:0.2, shortStat:'★31 • +1 & +0.2×', desc:'Stig III.' }
       ]
     }
-    // Bættu við 7 tillögum í viðbót (alls 8: t.d. 3 'great', 3 'ok', 2 'bad' með reactReject)
+    // Bættu við fleiri tillögum (t.d. 3 'great', 2 'ok', 2–3 'bad' gildrur með reactReject)
   ],
 
   // --------------------------------------------------------------------------
-  // 3. KLÍNÍSKUR PRÓFÍLL (MOHO upphafsstaða, satt OCEAN og RIASEC)
-  // Skert < 32 | Hindrað: 32–47 | Stöðugt: 48–64 | Eflandi >= 65
+  // 3. KLÍNÍSKUR PRÓFÍLL (6 svið MOHOST [FAIR: R/I/A/F] + MOHO Áhugalisti [2 af 5] + Félagsþörf)
+  // R (Hamlar) < 32 | I (Hindrar) 32–47 | A (Leyfir) 48–64 | F (Auðveldar) >= 65
+  // Áhugaflokkar: 'manual' | 'physical' | 'social' | 'creative' | 'quiet'
   // --------------------------------------------------------------------------
-  mohostInit: { vol: 38, pat: 34, mot: 45, env: 30 },
-  trueOcean: { O: 'Mið', C: 'Hátt', E: 'Lágt', A: 'Mið', N: 'Mið' }, // Gildi: 'Lágt' | 'Mið' | 'Hátt'
-  trueRiasec: ['R', 'I'],               // Veldu nákvæmlega 2 bókstafi úr ['R','I','A','S','E','C']
+  mohostInit: { vol: 38, pat: 34, comm: 40, proc: 46, mot: 30, env: 30 },
+  trueMohost: { vol: 'I', pat: 'I', comm: 'I', proc: 'I', mot: 'R', env: 'R' },
+  trueInterests: ['manual', 'quiet'],
+  trueSocialPref: 'solo', // 'solo' | 'group'
+  starterCurses: ['curse_clutter', 'curse_clutter'],
 
   // --------------------------------------------------------------------------
-  // 4. BJARGRÁÐ & BAKSLAGS-ATBURÐIR (opnast við bakslag eða hátt traust ≥75%)
+  // 4. BJARGRÁÐ (með CMOP-E linsu: 'person' | 'env' | 'occ'), MÁLSVÖRN & BAKSLAG
   // --------------------------------------------------------------------------
   copingTools: [
-    { id: 'cope_1', icon: '🌬️', name: 'Öndunarpása', cool: 22, trust: 0, desc: '-22% álag (0⚡, 1× á dag).' }
+    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, desc: '🧠 Manneskja • -22% álag (1× á dag).', quote: '„Þetta hjálpaði strax.“' }
+  ],
+  // 4-skrefa Bjargráða-samtöl eftir nýtt spil í Dagslokum (3 svör í hverju skrefi: wrong / closed / open!)
+  toolUnlockTalks: [
+    {
+      toolId: 'cope_2',
+      forDays: [2, 3],
+      topic: 'Áskorun morgundagsins',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Á morgun bíður mín erfið áskorun…“',
+          opts: [
+            { kind:'wrong', label:'Rangt svar (lækkar traust & endar samtal).', resp:'„Nei takk…“' },
+            { kind:'closed', label:'Tæknilega rétt, gefur traust en lokað svar (endar samtal!).', resp:'„Takk, við sjáum til á morgun.“' },
+            { kind:'open', label:'Opið könnandi svar (heldur samtalinu áfram í skref 2/4!).', resp:'„Satt best að segja…“' }
+          ]
+        }
+        // Bættu við skrefum 2, 3 og 4 (4. 'open' svarið stingur upp á bjargráðinu og opnar það varanlega!)
+      ]
+    }
+  ],
+  advocacyOpts: [
+    { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:5, env:5 } }
+  ],
+  dailyChallenges: [
+    { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:130, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
   ],
   relapseScenarios: [
     {
@@ -116,19 +146,16 @@ const CLIENT_NAFN = {
       mood: 'anxious',
       monologue: '„Hér segir skjólstæðingurinn frá veikleika sínum eftir bakslag.“',
       options: [
-        { tier: 'worst', label: 'Of harkaleg eða rangt rammað tillaga.', react: '„Nei, þetta hjálpar mér ekki.“' },
-        { tier: 'good',  toolId: 'cope_1', label: 'Góð tillaga (opnar bjargráð).', react: '„Ókei, prófum það.“' },
-        { tier: 'best',  toolId: 'cope_1', cardId: 'nafn_cope_card', label: 'Besta tillagan (opnar bjargráð + spil!).', react: '„Já! Þetta meikar algjörlega sense.“' }
+        { tier: 'worst', label: 'Of harkaleg eða rangt rammað tillaga.', resp: '„Nei, þetta hjálpar mér ekki.“', trustDelta: -6 },
+        { tier: 'good',  toolId: 'cope_1', label: 'Góð tillaga (opnar bjargráð).', resp: '„Ókei, prófum það.“', trustDelta: 3 },
+        { tier: 'best',  toolId: 'cope_1', cardId: 'nafn_cope_card', label: 'Besta tillagan (opnar bjargráð + spil!).', resp: '„Já! Þetta meikar algjörlega sense.“', trustDelta: 5 }
       ]
     }
   ],
   mismatchComplaints: {
-    O: '„Þetta hentar mér ekki...“',
-    C: '„Þetta vinnulag fer í taugarnar á mér...“',
-    E: '„Of mikið / of lítið af fólki fyrir mig...“',
-    A: '„Þetta er ekki minn stíll...“',
-    N: '„Þetta skapar óþarfa stress...“',
-    riasec: '„Þetta vekur engan áhuga hjá mér.“'
+    mohostHigh: '„Úff… þetta er of þungt fyrir mig eins og staðan er núna!“',
+    social: '„Félagslega umhverfið í þessu hentar mér ekki.“',
+    interest: '„Þetta vekur engan áhuga hjá mér.“'
   },
 
   // --------------------------------------------------------------------------

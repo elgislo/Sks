@@ -1,143 +1,102 @@
 // ============================================================================
-// 1. CLEAR, BEGINNER-FRIENDLY CLINICAL (?) GLOSSARY
+// 1. CLEAR, TEXTBOOK-ACCURATE CLINICAL (?) GLOSSARY
+//    Byggt á: Essential Concepts of Occupation for Occupational Therapy
+//    (Christiansen & Haertl, bls. 108–114 & 123–125)
 // ============================================================================
 const GLOSSARY = {
   moho: {
-    tag: 'KJARNALÍKAN Í IÐJUÞJÁLFUN',
+    tag: 'KJARNALÍKAN Í IÐJUÞJÁLFUN • BLS. 111–114',
     title: 'MOHO – Líkan um iðju mannsins',
-    text: 'MOHO (Model of Human Occupation) er þekktasta fræðilíkanið í iðjuþjálfun. Það segir að manneskja sé ekki bara „bilaður líkamshluti“ — til að hjálpa fólki aftur út í daglegt líf þarf að skoða fjóra hluti saman:',
+    text: 'MOHO (Model of Human Occupation, Kielhofner / Taylor) skoðar manneskjuna sem opið kerfi þar sem 4 þættir móta daglega iðjuþátttöku: Vilji (Volition), Vanamynstur (Habituation), Framkvæmdageta (Performance Capacity) og Umhverfi (Environment).',
     bullets: [
-      '<strong>🔥 Vilji (Volition):</strong> Hvað gefur manneskjunni tilgang og trúir hún að hún geti það?',
-      '<strong>🔄 Vanamynstur (Habituation):</strong> Venjur og hlutverk (t.d. rafvirki, foreldri, vinur).',
-      '<strong>⚙️ Framkvæmdageta (Performance Capacity):</strong> Líkamleg, hugræn/úrvinnslu- og samskiptageta.',
-      '<strong>🏠 Umhverfi (Environment):</strong> Húsnæði, verkfæri, fólk og kröfur í kringum hana.'
+      'Kielhofner lagði sérstaka áherslu á að MOHO sé notað <strong>saman við tæki utan MOHO</strong> (t.d. CMOP-E / COPM) eftir þörfum skjólstæðings (bls. 113).'
     ],
-    game: '<strong>Í leiknum (Útskrift):</strong> Hver MOHO-þáttur fer úr <strong>Skert → Hindrað → Stöðugt → Eflandi (+12 bónus!)</strong>. Til útskriftar þurfa allir 4 þættir að vera komnir í <strong>Stöðugt+</strong> með minnst <strong>2 í Eflandi</strong>! <em>(Í klínískri vinnu er til 6-sviða skimunartæki ofan á MOHO sem heitir MOHOST.)</em>'
+    game: '<strong>Í leiknum:</strong> Við notum <strong>MOHOST</strong> (6-sviða skimunartækið ofan á MOHO) og <strong>MOHO Áhugalistann</strong> til að meta stöðu og fylgjast með bata.'
   },
   mohost: {
-    tag: 'KJARNALÍKAN • 4 GRUNNÞÆTTIR MOHO',
-    title: 'MOHO – Staða iðjuþátttöku',
-    text: 'Í MOHO skoðar iðjuþjálfinn hvernig fjórir grunnþættir (Vilji, Vanamynstur, Framkvæmdageta og Umhverfi) annaðhvort hindra eða efla daglegt líf skjólstæðingsins:',
+    tag: 'MOHO SKIMUNARTÆKI • 6 SVIÐ (FAIR) • BLS. 124–125',
+    title: 'MOHOST – Model of Human Occupation Screening Tool',
+    text: 'MOHOST (Parkinson et al., 2006) skimar 6 svið út frá tilvísun, viðtali og áhorfi á FAIR-kvarðanum til að kortleggja styrkleika, hindranir og réttlæta þjónustu:',
     bullets: [
-      '<strong>Skert:</strong> Þátturinn kemur verulega í veg fyrir daglega þátttöku.',
-      '<strong>Hindrað:</strong> Manneskjan getur reynt en þarf mikla fyrirhöfn.',
-      '<strong>Stöðugt:</strong> Styður dagleg verkefni án stöðugs bakslags.',
-      '<strong>Eflandi:</strong> Styrkleiki! Styður virkilega við góðan dag (+12 stigabónus!).'
+      '<strong>R (Restricts / Hamlar):</strong> Kemur verulega í veg fyrir þátttöku.',
+      '<strong>I (Inhibits / Hindrar):</strong> Krefst mikillar fyrirhafnar.',
+      '<strong>A (Allows / Leyfir):</strong> Styður daglega þátttöku.',
+      '<strong>F (Facilitates / Auðveldar):</strong> Styrkleiki (+6 stigabónus á borðinu!).'
     ],
-    game: '<strong>Í leiknum (Útskrift):</strong> Allir 4 MOHO-þættir þurfa að ná <strong>Stöðugt eða Eflandi</strong> og <strong>minnst 2 þættir þurfa að vera Eflandi</strong>! Litur hvers spils sýnir hvaða þátt það þjálfar: 🔥 Vilji (gulur), 🔄 Mynstur (fjólublár), ⚙️ Geta (grænn), 🏠 Umhverfi (blár).'
+    game: '<strong>Í leiknum (Útskrift):</strong> Öll 6 MOHOST-sviðin þurfa að ná <strong>A eða F</strong> með minnst <strong>2 í F</strong>! Hvert svið getur hækkað um hámark <strong>1 þrep á dag</strong> (Skref fyrir skref!).'
+  },
+  cmope: {
+    tag: 'KJARNALÍKAN • CMOP-E • BLS. 108–109',
+    title: 'CMOP-E – Kanadíska líkanið um iðjuframkvæmd og þátttöku',
+    text: 'CMOP-E (Townsend & Polatajko, 2007) setur ✨ Andlega vídd (Spirituality) í kjarna Manneskjunnar, skoðar 4 lög Umhverfis (efnislegt, félagslegt, stofnana- og menningarlegt) og Iðju (Sjálfsumönnun, Framleiðni, Tómstundir).',
+    bullets: [
+      '<strong>Þátttaka (Engagement) nær lengra en Framkvæmd (Performance):</strong> Virk, merkingarbær þátttaka skiptir máli jafnvel þegar full framkvæmd næst ekki (bls. 108).',
+      '<strong>Efling (Enablement) &amp; Therapeutic Use of Self:</strong> Iðjuþjálfinn beitir hlustun, aðlögun, málsvörn, fræðslu og samstarfi til að efla iðju.',
+      '<strong>COPM</strong> er kjarnamatstækið í CMOP-E!'
+    ],
+    game: '<strong>Í leiknum:</strong> Hver dagsáskorun og bjargráð hefur CMOP-E áherslu (🧠 Manneskja / 🏠 Umhverfi / 🛠️ Iðja), dagslok meta bæði Framkvæmd og Þátttöku, og í Eflingartíma beitirðu eflingarfærni!'
   },
   copm: {
-    tag: 'MATSTÆKI • IÐJA SEM LOKAMARKMIÐ (1–10)',
-    title: 'COPM – Forgangsmarkmið skjólstæðings',
-    text: 'COPM (Canadian Occupational Performance Measure) er viðtalstæki þar sem skjólstæðingurinn forgangsraðar daglegum verkefnum (Sjálfsumönnun, Framleiðni, Tómstundir) og metur stöðuna frá 1 til 10 í bæði Framkvæmd og Ánægju.',
+    tag: 'KJARNAMATSTÆKI CMOP-E • 1–10 • BLS. 108 & 123–124',
+    title: 'COPM – Canadian Occupational Performance Measure',
+    text: 'COPM (Law et al., 1990/2014) er kjarnamatstæki CMOP-E. Í hálfstaðlaðu viðtali forgangsraðar skjólstæðingur daglegum iðjum (Sjálfsumönnun, Framleiðni, Tómstundir) með því að meta Mikilvægi (1–10), og metur síðan Framkvæmd (1–10) og Ánægju (1–10).',
     bullets: [
-      '<strong>Iðja sem leið vs. lokamarkmið:</strong> Almenn OCEAN/RIASEC spil eru leiðin til að byggja upp getu — COPM Markmiðsspilin eru sjálf lífsverkefnin sem skjólstæðingurinn vill ná aftur!',
-      'Klínískt telst <strong>+2,0 stiga bati</strong> á 1–10 kvarðanum vera marktækur og raunverulegur árangur.'
+      '<strong>5 skref COPM:</strong> Vandamálagreining → Upphafsmat → Íhlutun → Endurmat → Útreikningur breytinga.',
+      '<strong>+2,0 stiga bati</strong> á Framkvæmd og Ánægju telst klínískt marktækur árangur.'
     ],
-    game: '<strong>Í leiknum:</strong> Þú velur 1 Markmiðsspil með skjólstæðingi á Degi 1 og bætir næstu markmiðum við á Degi 3 og 5. Við endurmat keyrir 1–10 kvarðinn <strong>þróun spilsins (Stig I → II → III)</strong> — og fulla 1–10 töflu má alltaf skoða í <strong>🖥️ Sjúkraskrá</strong>!'
+    game: '<strong>Í leiknum:</strong> COPM Markmiðsspilin eru með sýnilega <strong>Evolution-stiku</strong> sem þróar þau (Stig I → II → III) og byggja ⚖️ Iðjujafnvægi þvert á sviðin þrjú!'
   },
-  vol: {
-    tag: 'MOHO • VILJI & SJÁLFSTRAUST',
-    title: 'Vilji & Trú á eigin áhrifamátt (Personal Causation)',
-    text: 'Vilji snýst um innri drifkraft: hvað finnst manneskjunni skemmtilegt, hvað metur hún mikils, og trúir hún sjálf að hún geti ráðið við hlutina? Eftir slys eða kulnun brotnar þessi trú oft niður.',
-    game: '<strong>Í leiknum:</strong> Hækkar hraðast þegar þú spilar Markmiðsspilum og falda Kjarnaverkefninu (gullspjaldinu) í græna Just-Right svæðinu (55–85%). Bakslag og ófagleg svör brjóta Viljann niður.'
-  },
-  pat: {
-    tag: 'MOHO • VANAMYNSTUR',
-    title: 'Mynstur – Daglegar venjur & hlutverk',
-    text: 'Fólk treystir á fastar venjur (t.d. morgunrútínu, hvíld, vinnutakt) til að spara orku og halda skipulagi á deginum. Þegar lífið fer úr skorðum tapast þessar venjur oft fyrst.',
-    game: '<strong>Í leiknum:</strong> Rútínu-, gátlista- og hvíldarspil lyfta Vanamynstri. Þegar Vanamynstur nær Eflandi gefa rútínuspil +12 bónus!'
-  },
-  mot: {
-    tag: 'MOHO • FRAMKVÆMDAGETA',
-    title: 'Framkvæmdageta (Performance Capacity)',
-    text: 'Líkamleg, hugræn/úrvinnslu- og samskiptageta — auk þess hvernig manneskjan sjálf upplifir líkama sinn, verki, þrek og einbeitingu í daglegu lífi.',
-    game: '<strong>Í leiknum:</strong> Hreyfi-, æfinga- og færnispil (t.d. teygjur, sund, göngutúrar) lyfta Framkvæmdagetu og hjálpa skjólstæðingi að þola daglegt álag án bakslags.'
-  },
-  env: {
-    tag: 'MOHO • UMHVERFI',
-    title: 'Umhverfi & Stuðningur',
-    text: 'Umhverfið getur annaðhvort gert hlutina ómögulega (t.d. drasl, of háar hillur, hávaði, óþolinmóður yfirmaður) eða auðveldað þá mikið (t.d. skipulagt borð, hjálpartæki, ró).',
-    game: '<strong>Í leiknum:</strong> Tiltekt og ✨ Umhverfisaðlaganir hækka Umhverfi upp í Stöðugt og Eflandi og gera spilin ódýrari og öruggari.'
-  },
-  ocean: {
-    tag: 'STUÐNINGSLÍKAN • PERSÓNULEIKI (BIG FIVE)',
-    title: 'OCEAN – 5 grunneiginleikar persónuleika',
-    text: 'MOHO er grunnramminn í iðjuþjálfun — iðjuþjálfinn í þessum leik notar líka OCEAN (Big Five úr sálfræði) sem stuðningsverkfæri ofan á hann til að skilja hvernig skjólstæðingur bregst við skipulagi, félagsskap og álagi:',
+  enablement: {
+    tag: 'CMOP-E • EFLINGARFÆRNI • BLS. 108',
+    title: 'Efling & Eflingarfærni (Enablement Skills)',
+    text: 'Í CMOP-E (McColl et al., 2015) er kjarnahlutverk iðjuþjálfans að efla iðju með sérhæfðri færni:',
     bullets: [
-      '<strong>O (Openness / Víðsýni):</strong> Opið fyrir nýjum hugmyndum vs. vill halda í kunnuglegt.',
-      '<strong>C (Conscientiousness / Samviskusemi):</strong> Hátt C elskar röð, skipulag og gátlista.',
-      '<strong>E (Extraversion / Úthverfa):</strong> Lágt E hleður í einveru og þreytist í margmenni.',
-      '<strong>A (Agreeableness / Samvinnuþýði):</strong> Hlýja, tillitssemi og löngun til að þóknast.',
-      '<strong>N (Neuroticism / Næmi):</strong> Hátt N er næmara fyrir kvíða, streitu og gagnrýni.'
+      '<strong>🛠️ Aðlaga (Adapting):</strong> Breyta umhverfi, verkfærum eða kröfum iðju.',
+      '<strong>📢 Málsvörn (Advocating):</strong> Tala máli skjólstæðings gagnvart vinnuveitanda eða stofnun.',
+      '<strong>🧭 Fræða &amp; Þjálfa (Educating / Coaching):</strong> Endurramma hindranir og kenna aðferðir.',
+      '<strong>🤝 Samstarf (Collaborating):</strong> Jafningjasamband — ákvarðanir teknar með skjólstæðingi.'
     ],
-    game: '<strong>Í leiknum:</strong> Þú greinir <strong>alla 5 OCEAN-þættina</strong> (O, C, E, A, N) í viðtalinu. Valið þitt ræður hvaða spil fara í stokkinn — og staðfest öfgagildi (C: Hátt, E: Lágt) verða að sterkum <strong>Einkenniskortum</strong>.'
+    game: '<strong>Í leiknum:</strong> Í Eflingartímanum sérðu viðvörun um morgundaginn og velur 1 eflingaraðgerð til að undirbúa skjólstæðinginn.'
   },
-  riasec: {
-    tag: 'STUÐNINGSLÍKAN • ÁHUGASVIÐ (HOLLAND)',
-    title: 'RIASEC – Hvers konar verkefni kveikja á fólki?',
-    text: 'Iðjuþjálfinn í þessum leik notar einnig RIASEC (Holland-áhugasviðslíkanið) sem stuðningsverkfæri ofan á MOHO til að finna verkefni sem vekja raunverulegan áhuga:',
-    bullets: [
-      '<strong>R – Verklegt (Realistic):</strong> Vinna í höndunum, tæki, viðgerðir, útivera.',
-      '<strong>I – Greinandi (Investigative):</strong> Skilja hvernig hlutir virka, rannsaka, leysa þrautir.',
-      '<strong>A – Listrænt (Artistic):</strong> Sköpun, tónlist, teikning, hönnun.',
-      '<strong>S – Félagslegt (Social):</strong> Hjálpa, kenna, hlúa að öðrum.',
-      '<strong>E – Frumkvæði (Enterprising):</strong> Stjórna, leiða, sannfæra.',
-      '<strong>C – Skipulag (Conventional):</strong> Gátlistar, kerfi, skráning.'
-    ],
-    game: '<strong>Í leiknum:</strong> Rétt RIASEC-greining (R/I hjá Jónasi) gefur +15 bónus á öll spil sem passa við áhugasvið hans!'
+  interests: {
+    tag: 'MOHO MATSTÆKI • BLS. 105 & 131',
+    title: 'MOHO Áhugalisti (Interest Checklist)',
+    text: 'Modified Interest Checklist (Kielhofner & Neville) kortleggur hversdagsleg áhugamál í 5 flokkum (Handverk, Hreyfing & útivera, Félagslegt, Listir & menning, Róleg hugðarefni) auk félagsþarfar.',
+    game: '<strong>Í leiknum:</strong> Rétt greining á 2 áhugamálum + Einveru/Hópi setur rétt áhugaspil í stokkinn — rangt mat veldur kvörtunum og auka álagi!'
   },
+  vol:  { tag:'MOHOST 1/6', title:'🔥 Hvatning til iðju (Motivation)', text:'Vilji, áhugi, gildi og trú manneskjunnar á eigin áhrifamátt (Personal Causation).', game:'<strong>Í leiknum:</strong> Hækkar hratt í Flæði (50–99%), við Markmiðsspil og Kjarnaverkefni.' },
+  pat:  { tag:'MOHOST 2/6', title:'🔄 Iðjumynstur (Pattern of Occupation)', text:'Daglegar venjur, rútína, hvíldartaktur og lífshlutverk sem halda deginum saman.', game:'<strong>Í leiknum:</strong> Rútínu-, pásu- og jafnvægisspil lyfta Mynstri.' },
+  comm: { tag:'MOHOST 3/6', title:'💬 Samskiptafærni (Communication & Interaction)', text:'Hvernig manneskjan tjáir þarfir sínar, setur mörk, á samskipti og vinnur með öðrum.', game:'<strong>Í leiknum:</strong> Samskiptaspil, 1-á-1 spjall og Málsvörn efla Samskiptafærni.' },
+  proc: { tag:'MOHOST 4/6', title:'🧩 Úrvinnslufærni (Process Skills)', text:'Einbeiting, skipulag, skrefaskipting, lausnaleit og að halda þræðinum í verkefnum.', game:'<strong>Í leiknum:</strong> Skipulags-, greiningar- og verkferlaspil efla Úrvinnslufærni.' },
+  mot:  { tag:'MOHOST 5/6', title:'💪 Hreyfifærni (Motor Skills)', text:'Líkamleg geta, liðleiki, styrkur, þrek og að framkvæma hreyfingar innan sársaukamarka.', game:'<strong>Í leiknum:</strong> Mjúk liðkun, vistvæn beiting og hreyfispil lyfta Hreyfifærni án ofálags.' },
+  env:  { tag:'MOHOST 6/6', title:'🏠 Umhverfi (Environment)', text:'Efnislegt rými, verkfæri, félagslegur stuðningur, stofnanareglur og menningarleg viðmið.', game:'<strong>Í leiknum:</strong> Umhverfisaðlaganir, bjargráð og Málsvörn lyfta Umhverfi.' },
   einkenniskort: {
-    tag: 'LEIKJAKERFI • PERSÓNUSNIÐ',
-    title: 'Einkenniskort (OCEAN & RIASEC)',
-    text: 'Þessi þrjú kort efst á skjánum eru persónueinkenni og áhugasvið skjólstæðingsins. Þau byrja lokuð („? ? ?“) og opnast þegar þú hlustar á manneskjuna og greinir hana rétt í viðtalinu.',
-    game: '<strong>Í leiknum:</strong> Þegar þú pikkar á spil glóa þau Einkenniskort sem munu kveikja á sér. Ef þú veldur 100% bakslagi læsist eitt kort þar til þú lagar traustið í viðtali.'
+    tag: 'LEIKJAKERFI • STYRKLEIKAR',
+    title: 'Staðfest einkenni (MOHOST & Áhugi)',
+    text: 'Þrjú kort efst sýna staðfest áhugamál, helsta MOHOST-styrkleika og félagsþörf skjólstæðingsins þegar þú greinir þau rétt.',
+    game: '<strong>Í leiknum:</strong> Gefa aukakraft á spil sem passa! Bakslag læsir einu korti þar til þú lagar traustið.'
   },
   jrc: {
     tag: 'LYKILHUGTAK Í IÐJUÞJÁLFUN',
     title: 'Just-Right Challenge (Passlega krefjandi áskorun)',
-    text: 'Til að manneskja nái bata og öðlist sjálfstraust má verkefni hvorki vera of létt (þá staðnar hún og missir áhugann) né of erfitt (þá fær hún verki, kvíða eða bakslag). Galdur iðjuþjálfunar er að finna gullna milliveginn.',
+    text: 'Of létt verkefni skila stöðnun; of þung verkefni valda ofálagi og bakslagi. Gullni millivegurinn er Just-Right Challenge.',
     bullets: [
-      '<strong>0–54% (Of rólegt):</strong> Öruggt en of lítill árangur til að ná útskrift á réttum tíma.',
-      '<strong>55–85% (🔥 Just-Right Flæði):</strong> Passleg áskorun — <strong>×2.0 á öll stig!</strong>',
-      '<strong>100% (💥 Bakslag):</strong> Ofálag! Dagurinn brotnar, traust fellur og áfallsspil fer í stokkinn.'
+      '<strong>0–49% (Rólegt):</strong> Öruggt en hægari bati.',
+      '<strong>50–99% (🔥 Just-Right Flæði):</strong> <strong>2× MOHOST-bati</strong> og <strong>tvöföld þróunarframvinda</strong> á Markmiðsspil!',
+      '<strong>100% (💥 Bakslag):</strong> Ofálag! Dagurinn rofnar, traust fellur og hindrunarspilið „Get þetta ekki“ fer í stokkinn.'
     ],
-    game: '<strong>Í leiknum:</strong> Notaðu hlý spil (🔥+álag) til að komast inn í 55–85% og köld spil (❄️-álag) til að halda Jónasi öruggum á línunni!'
-  },
-  dagsmarkmid: {
-    tag: 'FRAMVINDA DAGSINS',
-    title: 'Dagsmarkmið & Færibandaklukka',
-    text: 'Sýnir hversu mikilli raunverulegri iðjuþátttöku og árangri þið þurfið að ná þennan dag áður en 3 lotur klárast.',
-    game: '<strong>Í leiknum:</strong> Ef þú nærð markmiðinu færðu að velja 1 nýtt spil í stokkinn og hækkar COPM &amp; MOHO. Venjulegur skjólstæðingur fær <strong>7 daga</strong> á Færibandinu (sumir styttra eða lengra) til að ná útskrift.'
-  },
-  role: {
-    tag: 'MATSTÆKI • MOHO',
-    title: 'Hlutverkalistinn (Role Checklist)',
-    text: 'Tæki í MOHO sem skoðar hvaða lífshlutverk (t.d. fagmaður, vinur, tónlistarmaður) voru mikilvæg í fortíðinni og hver þeirra manneskjan vill endurheimta í framtíðinni.',
-    game: '<strong>Í leiknum:</strong> Í lok 1. viðtals veljið þið saman hlutverk til að endurheimta — það opnar fyrsta gullna ★ kjarnaiðjuspilið inn í stokkinn!'
-  },
-  osa: {
-    tag: 'SJÁLFSMAT • MOHO',
-    title: 'OSA (Occupational Self Assessment)',
-    text: 'Sjálfsmat þar sem skjólstæðingurinn metur sjálfur hvað reynist honum erfiðast í daglegu lífi og hverju hann vill helst breyta fyrst.',
-    game: '<strong>Í leiknum:</strong> Eftir seinna viðtal geturðu notað OSA til að 🔥 brenna 1 hindrunarspil (t.d. Óreiðukast eða Áfallsspil) varanlega út úr stokknum!'
-  },
-  adapt: {
-    tag: 'IÐJUÞJÁLFUN • AÐLÖGUN & STIGBREYTING',
-    title: 'Umhverfisaðlögun & Stigbreyting',
-    text: 'Í stað þess að láta manneskju hætta við eitthvað sem hún elskar breytir iðjuþjálfinn aðstæðunum (t.d. lækkar vinnuborð, raðar verkfærum í axlarhæð eða skiptir verkinu í styttri lotur).',
-    game: '<strong>Í leiknum:</strong> Aðlagað spil fær ljósbláan gljáa, kostar -1⚡ minna, veldur -10% minna álagi og gefur +8 aukastig varanlega!'
+    game: '<strong>Í leiknum:</strong> Notaðu +álag og −álag spil saman (t.d. Dagskeðju) til að halda skjólstæðingi í 50–99% án þess að springa!'
   },
   trust: {
-    tag: 'MEÐFERÐARSAMBAND',
-    title: 'Traust (Therapeutic Relationship)',
-    text: 'Grunnur allrar iðjuþjálfunar. Skjólstæðingur opnar sig ekki um það sem raunverulega skiptir máli ef hann upplifir dómhörku, flýti eða að hann sé bara númer á færibandi.',
-    game: '<strong>Í leiknum:</strong> Ófagleg svör og bakslög lækka Traust. Ef Traust fellur mjög lágt (eða eftir 3 bakslög) hættir skjólstæðingur í meðferð (Brottfall).'
+    tag: 'CMOP-E • THERAPEUTIC USE OF SELF',
+    title: 'Traust & Meðferðarleg notkun á sjálfinu',
+    text: 'Í CMOP-E (bls. 108–109) er iðjuþjálfinn sjálfur lykilverkfæri meðferðarinnar — hlustun, hlýja, heiðarleiki og jafningjasamband byggja Traust.',
+    game: '<strong>Í leiknum:</strong> Harkaleg svör lækka Traust og skapa hindrunina <strong>Efi</strong>. Góð hlustun auðveldar Málsvörn og opnar Andlega vídd / Kjarnaverkefnið!'
   }
 };
 
 function openHelp(key) {
-  const g = GLOSSARY[key]; if (!g) return;
+  const g = GLOSSARY[key] || GLOSSARY.mohost;
   document.getElementById('help-tag').textContent = g.tag;
   document.getElementById('help-title').textContent = g.title;
   document.getElementById('help-text').textContent = g.text;
@@ -152,5 +111,7 @@ function openHelp(key) {
   document.getElementById('help-pop').classList.remove('hidden');
   SFX.tap();
 }
-function closeHelp() { document.getElementById('help-pop').classList.add('hidden'); SFX.tap(); }
-
+function closeHelp() {
+  document.getElementById('help-pop').classList.add('hidden');
+  SFX.tap();
+}

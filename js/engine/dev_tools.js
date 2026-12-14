@@ -1,58 +1,73 @@
-// 7. CHEAT / DEV JUMP TOOLS
+// 7. CHEAT / DEV JUMP TOOLS (UPPFÆRT FYRIR MOHOST 6 SVIÐ + MOHO ÁHUGALISTA + CMOP-E!)
 function openCheatModal() { document.getElementById('cheat-pop').classList.remove('hidden'); SFX.tap(); }
 function closeCheatModal() { document.getElementById('cheat-pop').classList.add('hidden'); SFX.tap(); }
+
 function cheatStartDay1(allCorrect) {
   if (S.phase === 'title') S.playerName = document.getElementById('ot-name-input')?.value.trim() || 'Iðjuþjálfi';
   S.day = 1; S.coreUnlocked = false; S.deck = []; S.diagConfirmed = true; S.fuDiagDoneDay = 0;
   if (allCorrect) {
-    ['O','C','E','A','N'].forEach(k => { S.guessOcean[k] = S.oceanTrue[k]; S.oceanRev[k] = true; });
-    S.guessRiasec = [...ACTIVE_CLIENT.trueRiasec];
-    S.riasecRev = [...ACTIVE_CLIENT.trueRiasec];
+    MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]); S.mohostRev[k] = true; });
+    S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+    S.interestsRev = [...S.guessInterests];
+    S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
+    S.socialPrefRev = true;
     S.traits.forEach(t => { t.revealed = true; t.locked = false; });
   } else {
-    S.guessOcean = { O:'Hátt', C:'Lágt', E:'Hátt', A:'Hátt', N:'Lágt' };
-    ['O','C','E','A','N'].forEach(k => { S.oceanRev[k] = false; });
-    S.guessRiasec = ['A', 'S'];
-    S.riasecRev = [];
+    MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]) === 'RI' ? 'AF' : 'RI'; S.mohostRev[k] = false; });
+    S.guessInterests = ['creative', 'social'];
+    S.interestsRev = [];
+    S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref === 'solo' ? 'group' : 'solo';
+    S.socialPrefRev = false;
     S.traits.forEach(t => { t.revealed = false; t.locked = false; });
   }
   syncDeckFromDiagnosis();
   ensureCopmGoalForCheat(1);
   closeCheatModal(); SFX.slam(); startTable();
 }
+
 function ensureCopmGoalForCheat(count = 1) {
   const pool = (ACTIVE_CLIENT.copmPool || []).filter(g => g.fit === 'great');
   for (let i = 0; i < Math.min(count, pool.length); i++) {
     const g = pool[i];
     if (!S.copmActiveGoals.some(x => x.id === g.id)) {
-      S.copmActiveGoals.push({ id: g.id, initP: g.initP, initS: g.initS, p: g.initP, s: g.initS, prevP: g.initP, prevS: g.initS, plays: 0, flowPlays: 0, stage: goalStageFromP(g.initP), dayAdded: i === 0 ? 1 : i === 1 ? 3 : 5 });
+      S.copmActiveGoals.push({
+        id: g.id, importance: g.importance || 9,
+        initP: g.initP, initS: g.initS, p: g.initP, s: g.initS, prevP: g.initP, prevS: g.initS,
+        plays: 0, flowPlays: 0, xp: 0, stage: 1, forced: false, loadMod: 0,
+        dayAdded: i === 0 ? 1 : i === 1 ? 3 : 5
+      });
       const cid = `goal_${g.id}`;
       if (!S.deck.some(d => d.id === cid)) S.deck.push({ uid: `ch_${cid}`, id: cid, adapted: false });
     }
   }
   syncCopmAvg();
 }
+
 function ensurePreparedForCheat() {
   if (S.phase === 'title') S.playerName = document.getElementById('ot-name-input')?.value.trim() || 'Iðjuþjálfi';
-  ['O','C','E','A','N'].forEach(k => { S.guessOcean[k] = S.oceanTrue[k]; S.oceanRev[k] = true; });
-  S.guessRiasec = [...ACTIVE_CLIENT.trueRiasec];
-  S.riasecRev = [...ACTIVE_CLIENT.trueRiasec];
+  MOHOST_KEYS.forEach(k => { S.guessMohost[k] = S.mohostTrue[k]; S.mohostRev[k] = true; });
+  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+  S.interestsRev = [...S.guessInterests];
+  S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
+  S.socialPrefRev = true;
   S.traits.forEach(t => { t.revealed = true; });
   S.diagConfirmed = true;
   if (S.deck.length === 0) syncDeckFromDiagnosis();
   ensureCopmGoalForCheat(1);
 }
+
 function cheatBoostStats() {
   ensurePreparedForCheat();
   S.traits.forEach(t => t.locked = false);
-  S.mohost = { vol: 72, pat: 70, mot: 56, env: 58 };
+  S.mohost = { vol: 70, pat: 68, comm: 56, proc: 72, mot: 56, env: 58 };
   ensureCopmGoalForCheat(2);
   S.copmActiveGoals.forEach(g => { g.p = Math.min(10, g.initP + 3); g.s = Math.min(10, g.initS + 3); g.stage = goalStageFromP(g.p); });
   syncCopmAvg();
-  S.trust = 85; S.energy = S.maxEnergy;
+  S.trust = 85;
   if (!S.coreProjectUnlocked) unlockCoreProject(true);
   closeCheatModal(); SFX.win(); render();
 }
+
 function cheatJumpDay(dayNum) {
   ensurePreparedForCheat();
   S.day = dayNum;
@@ -60,30 +75,60 @@ function cheatJumpDay(dayNum) {
   if (dayNum >= 2 && !S.coreProjectUnlocked) unlockCoreProject(true);
   closeCheatModal(); SFX.slam(); startTable();
 }
+
 function cheatFinishDay(outcome) {
   ensurePreparedForCheat();
+  if (!S.tv2) startTable();
   S.lastOutcome = outcome;
   if (outcome === 'zone_win') {
-    S.score = S.target; S.hitZoneCount = 2;
-    S.copmActiveGoals.forEach(g => { g.plays += 2; g.flowPlays += 1; });
-    Object.keys(S.mohost).forEach(k => S.mohost[k] = Math.min(100, S.mohost[k] + 7));
+    S.tv2.hp = 0; S.tv2.flowPlaysToday = 2; S.tv2.meaningfulPlaysToday = 3;
+    S.copmActiveGoals.forEach(g => {
+      g.plays += 2; g.flowPlays += 1;
+      const prev = g.stage || 1;
+      const r = addGoalEvolutionXp(g.id, 3);
+      if (r.evolved) S.tv2.evolutionsToday.push({ goalId: g.id, fromStage: prev, toStage: r.newStage });
+    });
+    MOHOST_KEYS.forEach(k => {
+      const r = applyMohostGain(k, 8);
+      S.tv2.mohoGainedToday[k] += r.applied;
+      if (r.leveledUp) S.tv2.mohoLevelUpsToday.push({ k, oldLv: r.oldLv, newLv: r.newLv });
+    });
     S.trust = Math.min(100, S.trust + 7); S.mood = 'interested';
+    buildDaySummary('zone_win', 3);
     closeCheatModal(); SFX.win(); openReward();
   } else if (outcome === 'relapse') {
     S.load = 100; S.relapses++; S.trust = Math.max(15, S.trust - 22); S.mood = 'anxious';
     S.deck.push({ uid:`ch_tr_${Date.now()}`, id:'curse_doubt', adapted:false });
     const t = S.traits.find(x => !x.locked); if (t) t.locked = true;
-    closeCheatModal(); SFX.crash(); handleRelapseTransition();
+    buildDaySummary('relapse', 0);
+    closeCheatModal();
+    if (typeof showRelapseCrashOverlay === 'function') {
+      showRelapseCrashOverlay({
+        clientName: ACTIVE_CLIENT.name, trustDelta: -22, lockedTrait: t ? t.code : null, relapseNum: S.relapses
+      }).then(() => handleRelapseTransition());
+    } else {
+      SFX.crash(); handleRelapseTransition();
+    }
   } else {
-    S.score = Math.round(S.target * 0.6); S.mood = 'tired'; S.mohost.vol = Math.max(15, S.mohost.vol - 4);
+    // CMOP-E Þátttaka (Engagement) prófun!
+    S.tv2.flowPlaysToday = 2; S.tv2.meaningfulPlaysToday = 2;
+    S.lastOutcome = 'engagement';
+    S.rewEngagementPicked = false;
+    S.mood = 'thinking';
+    MOHOST_KEYS.slice(0, 3).forEach(k => {
+      const r = applyMohostGain(k, 6);
+      S.tv2.mohoGainedToday[k] += r.applied;
+    });
+    buildDaySummary('engagement', 1);
     closeCheatModal(); SFX.tap(); S.phase = 'reward'; render();
   }
 }
+
 function cheatJumpScene(dayNum, outcome) {
   ensurePreparedForCheat();
   closeCheatModal();
   if (outcome === 'grad') {
-    S.day = 7; S.mohost = { vol: 74, pat: 72, mot: 58, env: 60 };
+    S.day = 7; S.mohost = { vol: 74, pat: 70, comm: 56, proc: 72, mot: 56, env: 60 };
     ensureCopmGoalForCheat(3);
     S.copmActiveGoals.forEach(g => { g.p = Math.min(10, g.initP + 4); g.s = Math.min(10, g.initS + 4); g.stage = goalStageFromP(g.p); });
     syncCopmAvg();
@@ -95,6 +140,7 @@ function cheatJumpScene(dayNum, outcome) {
   if (outcome === 'relapse') { S.trust = Math.max(20, S.trust - 15); S.traits[0].locked = true; }
   startFollowUpScene();
 }
+
 function cheatJumpCopm(mode = 'pick') {
   ensurePreparedForCheat();
   closeCheatModal();
@@ -107,12 +153,14 @@ function cheatJumpCopm(mode = 'pick') {
     openCopmScreen('pick');
   }
 }
+
 function cheatUnlockCoreProject() {
   ensurePreparedForCheat();
   closeCheatModal();
   unlockCoreProject(false);
   render();
 }
+
 function cheatJumpCrisis() {
   ensurePreparedForCheat();
   S.relapses = 3; S.crisisUsed = false; S.trust = 28;

@@ -1,10 +1,5 @@
 // ============================================================================
-// SKJÓLSTÆÐINGASKRÁ (CLIENT REGISTRY)
-// Skráir alla skjólstæðinga og býr til sameiginleg spil/hjálparföll fyrir vélina.
-// Til að bæta við nýjum skjólstæðingi:
-//   1. Afritaðu js/clients/_template.js -> js/clients/nyr_skjolstaedingur.js
-//   2. Bættu við script-tögi fyrir js/clients/nyr_skjolstaedingur.js í index.html
-//   3. Bættu nýju persónunni í CLIENTS listann hér fyrir neðan.
+// SKJÓLSTÆÐINGASKRÁ (CLIENT REGISTRY — 100% ÓHÁÐ EINSTAKRI PERSÓNU)
 // ============================================================================
 
 const CLIENTS = [
@@ -29,11 +24,11 @@ function setActiveClient(clientOrId) {
     const s0 = g.stages[0];
     COPM_CARDS[`goal_${g.id}`] = {
       id: `goal_${g.id}`, goalId: g.id, isCopmGoal: true, area: g.area,
-      art: g.art, name: s0.name, type: 'goal', cost: s0.cost, base: s0.base, load: s0.load,
+      art: g.art, name: s0.name, type: 'goal', base: s0.base, load: s0.load,
       tag: g.tag, shortStat: s0.shortStat, desc: s0.desc, domain: g.domain,
-      solo: !!s0.solo, counters: s0.counters || null, draw: s0.draw || 0, setsPrep: !!s0.setsPrep,
+      solo: !!s0.solo, draw: s0.draw || 0, roleHint: s0.roleHint || null,
       group: 'copm', clientId: ACTIVE_CLIENT.id, catKey: 'COPM', catVal: g.area,
-      metaWhy: `COPM Markmiðsspil (Iðja sem lokamarkmið — ${g.area}): „${g.title}“. Þróast (Stig I → II → III) þegar Framkvæmd (1–10) hækkar við endurmat!`
+      metaWhy: `COPM Markmiðsspil (Iðja sem lokamarkmið — ${g.area}): „${g.title}“. Fær reynslu í spilun og þróast (Stig I → II → III)!`
     };
   });
 
@@ -43,13 +38,11 @@ function setActiveClient(clientOrId) {
   EXTRA_CLUE_QS = ACTIVE_CLIENT.extraClueQs || [];
 }
 
-// Íslenskar nafnbeygingar skjólstæðings ('nom' = Jónas, 'acc' = Jónas, 'dat' = Jónasi, 'gen' = Jónasar)
 function clientName(caseKey = 'nom') {
   if (!ACTIVE_CLIENT) return 'Skjólstæðingur';
   return (ACTIVE_CLIENT.inflections && ACTIVE_CLIENT.inflections[caseKey]) || ACTIVE_CLIENT.name;
 }
 
-// Teiknar aðalmynd virks skjólstæðings (með einfaldri varamynd ef ný persóna hefur ekki teikningu enn)
 function drawClientPortrait(cv, mood = 'tired', blink = false) {
   if (!cv) return;
   if (ACTIVE_CLIENT && typeof ACTIVE_CLIENT.drawPortrait === 'function') {
@@ -64,7 +57,6 @@ function drawClientPortrait(cv, mood = 'tired', blink = false) {
   p(28, 33, 8, 2, '#111');
 }
 
-// Teiknar aukapersónu í samtali (t.d. yfirmann, maka eða vin) ef skjólstæðingur skilgreinir hana
 function drawSecondaryPortrait(cv) {
   if (!cv) return;
   if (ACTIVE_CLIENT && typeof ACTIVE_CLIENT.drawSecondaryPortrait === 'function') {
@@ -72,18 +64,62 @@ function drawSecondaryPortrait(cv) {
   }
 }
 
-// Helpers to look up generic cards by OCEAN/RIASEC category
-function getStarterCardForOcean(k, v) {
-  return Object.values(GENERIC_CARDS).find(c => c.group === 'ocean' && c.catKey === k && c.catVal === v && c.starter)?.id || 'nm_rest';
+// ============================================================================
+// MOHOST + MOHO ÁHUGALISTI SPILAÚTHLUTUN & MISMATCH (100% ALMENNT!)
+// ============================================================================
+function mohostBand(code) {
+  return (code === 'A' || code === 'F' || code === 'AF') ? 'AF' : 'RI';
 }
-function getStarterCardForRiasec(letter) {
-  return Object.values(GENERIC_CARDS).find(c => c.group === 'riasec' && c.catKey === letter && c.starter)?.id || 'r_wood';
+
+function fmtMohostGuess(code) {
+  if (code === 'AF') return 'A/F • Styður';
+  if (code === 'RI') return 'R/I • Hindrar';
+  return code || '?';
 }
+
+function getStarterCardForMohost(domainKey, fairGuess) {
+  // Ef R/I (eða ómetið = varfærið létt) -> létt 'low' byrjunarspil; ef A/F -> öflugt 'high' spil!
+  const tier = (fairGuess === 'A' || fairGuess === 'F' || fairGuess === 'AF') ? 'high' : 'low';
+  const found = Object.values(GENERIC_CARDS).find(c =>
+    c.group === 'mohost' && c.mohostDomain === domainKey && c.mohostTier === tier && c.starter
+  );
+  return found ? found.id : 'gen_breather';
+}
+
+function getStarterCardForInterest(interestKey, socialPref) {
+  const mode = socialPref === 'group' ? 'group' : 'solo';
+  const exact = Object.values(GENERIC_CARDS).find(c =>
+    c.group === 'interest' && c.interestKey === interestKey && c.socialMode === mode && c.starter
+  );
+  if (exact) return exact.id;
+  const any = Object.values(GENERIC_CARDS).find(c => c.group === 'interest' && c.interestKey === interestKey && c.starter);
+  return any ? any.id : 'int_man_solo';
+}
+
+function getMismatchReason(def) {
+  if (!def || !ACTIVE_CLIENT) return null;
+  // 1. MOHOST þyngd: Ef öflugt ('high') MOHOST-spil er notað á sviði sem er í raun R/I hjá skjólstæðingi -> of þungt!
+  if (def.group === 'mohost' && def.mohostTier === 'high') {
+    const curCode = (typeof S !== 'undefined' && S && S.mohost && S.mohost[def.mohostDomain] !== undefined)
+      ? riaf(Math.round(S.mohost[def.mohostDomain]))
+      : (ACTIVE_CLIENT.trueMohost ? ACTIVE_CLIENT.trueMohost[def.mohostDomain] : 'A');
+    if (curCode === 'R' || curCode === 'I') return 'mohostHigh';
+  }
+  // 2. MOHO Áhugalisti: Ef áhugaspil passar ekki við áhugasvið skjólstæðings
+  if (def.group === 'interest') {
+    const trueInts = ACTIVE_CLIENT.trueInterests || [];
+    if (trueInts.length && !trueInts.includes(def.interestKey)) return 'interest';
+    if (def.socialMode && def.socialMode !== 'any' && ACTIVE_CLIENT.trueSocialPref && def.socialMode !== ACTIVE_CLIENT.trueSocialPref) {
+      return 'social';
+    }
+  }
+  // 3. Félagsþörf á öðrum spilum
+  if (def.socialMode === 'group' && ACTIVE_CLIENT.trueSocialPref === 'solo') return 'social';
+  return null;
+}
+
 function isCardMismatch(def) {
-  if (!def) return false;
-  if (def.group === 'ocean') return ACTIVE_CLIENT.trueOcean[def.catKey] !== def.catVal;
-  if (def.group === 'riasec') return !ACTIVE_CLIENT.trueRiasec.includes(def.catKey);
-  return false;
+  return !!getMismatchReason(def);
 }
 
 // Hleður sjálfgefnum fyrsta skjólstæðingi við ræsingu

@@ -272,144 +272,363 @@ const CLIENT_JONAS = {
     cardId: 'jonas_radio',
     title: 'Gamla útvarpið hans afa',
     maxSteps: 3,
-    unlockIntro: 'Þú hlustaðir raunverulega á sögu Jónasar um afa hans. <strong>Gamla útvarpið</strong> bætist í stokkinn sem einstaklingsbundið <strong>gullspjald</strong>!<br><br>Spilaðu því <strong>3 sinnum í Just-Right Flæði (55–85%)</strong> yfir vikuna til að klára verkefnið og opna bónussögu hans.',
+    unlockIntro: 'Þú hlustaðir raunverulega á sögu Jónasar um afa hans. <strong>Gamla útvarpið</strong> bætist í stokkinn sem einstaklingsbundið <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)!<br><br>Það reynir mjög mikið á í upphafi (<strong>+40% álag!</strong>), en ef þú spilar því <strong>3 sinnum í Flæði (50–99%)</strong> verður það öflugasta trompspil stokksins.',
     steps: [
-      { name:'★ Útvarpið: Opna skel', cost:1, base:22, load:24, shortStat:'★22 • 1/3', desc:'Skref 1/3: Opna bakhliðina og greina bilunina (spilaðu í Flæði til að færa áfram!).', bubble:'„Loksins opnaði ég bakhliðina — bilunin er bara í spennugjafanum. Þetta er hægt!“' },
-      { name:'★ Útvarpið: Lóða rás', cost:2, base:30, load:28, shortStat:'★30 • 2/3', desc:'Skref 2/3: Skipta um íhluti og lóða tengingu með pásum — eflir Vilja & Traust!', bubble:'„Lóðunin tókst án þess að öxlin spryngi! Ljósið í tíðniskífunni blikkaði til mín.“' },
-      { name:'★ Útvarpið: Kveikja!', cost:2, base:38, load:30, shortStat:'★38 • 3/3!', desc:'Skref 3/3: Stilla bylgjulengdina og kveikja á gamla útvarpinu hans afa!', bubble:'„ÞAÐ VIRKAR! Heyrirðu þetta?! Gamla útvarpið hans afa spilar loksins aftur!“' },
-      { name:'★ Útvarpið (Lagað!)', cost:1, base:34, load:14, shortStat:'★34 • ✨ LOKIÐ', desc:'Bónussaga kláruð! Útvarpið spilar rólega við vinnuborðið og fyllir daginn af tilgangi.', bubble:'„Alltaf jafn notalegt að hafa útvarpið hans afa malandi í bakgrunninum.“' }
+      { name:'★ Útvarpið: Opna skel', cost:2, base:26, load:40, roleHint:'work', shortStat:'★26 • 1/3', desc:'Skref 1/3: Þungt fyrsta skref (+40% álag!) — opna bakhliðina og greina bilunina í Flæði!', bubble:'„Loksins opnaði ég bakhliðina — þetta reyndi rosalega á en bilunin er bara í spennugjafanum!“' },
+      { name:'★ Útvarpið: Lóða rás', cost:2, base:36, load:36, roleHint:'work', shortStat:'★36 • 2/3', desc:'Skref 2/3: Skipta um íhluti og lóða tengingu (+36% álag) — krefst góðs undirbúnings!', bubble:'„Lóðunin tókst án þess að öxlin spryngi! Ljósið í tíðniskífunni blikkaði til mín.“' },
+      { name:'★ Útvarpið: Kveikja!', cost:2, base:46, load:32, roleHint:'work', shortStat:'★46 • 3/3!', desc:'Skref 3/3: Stilla bylgjulengdina og kveikja á gamla útvarpinu hans afa!', bubble:'„ÞAÐ VIRKAR! Heyrirðu þetta?! Gamla útvarpið hans afa spilar loksins aftur!“' },
+      { name:'★ Útvarpið (Trompspil!)', cost:1, base:52, load:8, draw:1, comboBonus:0.3, roleHint:'work', shortStat:'★52 • TROMP!', desc:'Bónussaga kláruð! Öflugasta trompspil stokksins: ★52, aðeins +8% álag, +1 spil & +0.3× á blöndu!', bubble:'„Alltaf jafn notalegt að hafa útvarpið hans afa malandi í bakgrunninum.“' }
     ],
     completeTitle: '📻 KJARNAVERKEFNI LOKIÐ: GAMLA ÚTVARPIÐ!',
-    completeStory: 'Jónas stillir skífuna hægt — fyrst heyrist suð, svo tær tónlist úr gamla hátalaranum. Hann starir á útvarpið í þögn, brosir breitt og lítur upp á þig:<br><br><em>„Afi sagði alltaf að maður þyrfti ekki að vera sterkastur í heimi til að laga hluti — bara þolinmóður. Takk fyrir að leyfa mér að sanna fyrir sjálfum mér að ég get þetta enn.“</em><br><br><strong>🏆 Bónus:</strong> +12% Traust • +10 MOHO Vilji • +1,5 COPM Ánægja á öllum markmiðum!'
+    completeStory: 'Jónas stillir skífuna hægt — fyrst heyrist suð, svo tær tónlist úr gamla hátalaranum. Hann starir á útvarpið í þögn, brosir breitt og lítur upp á þig:<br><br><em>„Afi sagði alltaf að maður þyrfti ekki að vera sterkastur í heimi til að laga hluti — bara þolinmóður. Takk fyrir að leyfa mér að sanna fyrir sjálfum mér að ég get þetta enn.“</em><br><br><strong>🏆 Bónus:</strong> Útvarpið verður <strong>trompspil</strong> (★52, +8% álag, +1 spil &amp; +0.3×) • +12% Traust • +10 Hvatning • +1,5 COPM Ánægja!'
   },
   // COPM Goal Card Pool (8 concrete Icelandic daily occupations across Sjálfsumönnun / Framleiðni / Tómstundir)
-  // No numbers or hints on the pick screen — Jónas reacts emotionally to your 2–3 proposals!
+  // Importance (1–10), initial Performance & Satisfaction (1–10), and negotiation cues for Step 4!
   copmPool: [
     {
-      id: 'cg_bench', area: 'Framleiðni', art: 'tidy', domain: 'env', tag: 'C/R', fit: 'great', initP: 2, initS: 2,
+      id: 'cg_bench', area: 'Framleiðni', art: 'tidy', domain: 'env', tag: '🔧 Handverk', fit: 'great', importance: 9, initP: 2, initS: 2,
       title: 'Raða verkfærum á vinnuborðið í axlarhæð',
-      reactPick: '„JÁ! Að koma verkfærunum niður af efstu hillunni og fá skýra röð á borðið myndi breyta öllu fyrir mig. Byrjum á þessu!“',
+      impQuote: '„9/10 í mikilvægi — ég verð brjálaður á að geta ekki náð í skrúfjárn án þess að öxlin stingi.“',
+      negoPrompt: '„Ég vil helst rífa allt niður af hillunum í einum hvelli og klára allan bílskúrinn strax í dag!“',
+      reactPick: '„JÁ! Að koma verkfærunum niður af efstu hillunni og fá skýra röð á borðið myndi breyta öllu fyrir mig.“',
       stages: [
-        { name:'Verkfæraborð', cost:1, base:18, load:16, counters:'clutter', shortStat:'★18 • Ver óreiðu', desc:'COPM-markmið (Stig I): Koma skýrri röð á borðið í axlarhæð — ver gegn óreiðu!' },
-        { name:'Verkfæraborð +', cost:1, base:24, load:12, counters:'clutter', draw:1, shortStat:'★24 • +1 spil', desc:'COPM-markmið (Stig II): Betra skipulag við borðið — dregur +1 spil og ver óreiðu!' },
-        { name:'Meistaraborð', cost:1, base:30, load:8, counters:'clutter', draw:2, setsPrep:true, shortStat:'★30 • +2 & ×1.5', desc:'COPM-markmið (Stig III): Vinnuborðið vinnur 100% með þér — +2 spil, ver óreiðu og ×1.5 næsta!' }
+        { name:'Verkfæraborð', base:20, load:28, shortStat:'★20 • Undirb.', desc:'COPM-markmið (Stig I): Krefjandi upphafsskref (+28% álag) til að koma röð á borðið.', roleHint:'prep' },
+        { name:'Verkfæraborð +', base:28, load:16, draw:1, shortStat:'★28 • +1 spil', desc:'COPM-markmið (Stig II): Betra skipulag við borðið — léttara álag og dregur +1 spil!', roleHint:'prep' },
+        { name:'Meistaraborð', base:38, load:6, draw:1, comboBonus:0.25, shortStat:'★38 • +1 & +0.25×', desc:'COPM-markmið (Stig III): Borðið vinnur 100% með þér — lágt álag, +1 spil & +0.25×!', roleHint:'prep' }
       ]
     },
     {
-      id: 'cg_blueprint', area: 'Framleiðni', art: 'blueprint', domain: 'vol', tag: 'R/I', fit: 'great', initP: 3, initS: 2,
+      id: 'cg_blueprint', area: 'Framleiðni', art: 'blueprint', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 3, initS: 2,
       title: 'Rýna í raflagnateikningar við borð í stuttum lotum',
-      reactPick: '„Nákvæmlega þetta! Að nota hausinn í raflagnirnar án þess að rífa í öxlina lætur mér líða eins og rafvirkja aftur.“',
+      impQuote: '„9/10 í mikilvægi — að nota hausinn í raflagnir lætur mér líða eins og rafvirkja aftur.“',
+      negoPrompt: '„Ég gæti alveg setið yfir stórri verkteikningu fyrir Gylfa í þrjá tíma beint — sýnt honum að ég get enn.“',
+      reactPick: '„Nákvæmlega þetta! Að nota hausinn í raflagnirnar án þess að rífa í öxlina skiptir mig öllu.“',
       stages: [
-        { name:'Raflagnir við borð', cost:1, base:20, load:22, solo:true, shortStat:'★20 • R/I', desc:'COPM-markmið (Stig I): Létt fagleg greining við borðið — kveikir á [R/I] og [E:Lágt]!' },
-        { name:'Raflagnir +', cost:1, base:27, load:18, solo:true, shortStat:'★27 • R/I', desc:'COPM-markmið (Stig II): Öruggari faglegur taktur við teikningarnar — sterk [R/I] stig!' },
-        { name:'Raflagnameistari', cost:1, base:35, load:14, solo:true, shortStat:'★35 • R/I!', desc:'COPM-markmið (Stig III): Full sjálfstrausts-greining í ró — risastig með litlu álagi!' }
+        { name:'Raflagnir við borð', base:22, load:30, solo:true, shortStat:'★22 • Úrvinnsla', desc:'COPM-markmið (Stig I): Öflug greining við borðið en krefst einbeitingar (+30% álag).' },
+        { name:'Raflagnir +', base:31, load:18, solo:true, draw:1, shortStat:'★31 • +1 spil', desc:'COPM-markmið (Stig II): Öruggur faglegur taktur við teikningarnar (+1 spil).' },
+        { name:'Raflagnameistari', base:42, load:8, solo:true, comboBonus:0.25, shortStat:'★42 • +0.25×', desc:'COPM-markmið (Stig III): Fullt sjálfstraust við teikningarnar — ★42, lágt álag & +0.25×!' }
       ]
     },
     {
-      id: 'cg_morning', area: 'Sjálfsumönnun', art: 'pacing', domain: 'pat', tag: 'Venja', fit: 'great', initP: 3, initS: 3,
+      id: 'cg_morning', area: 'Sjálfsumönnun', art: 'pacing', domain: 'pat', tag: '🔄 Venja', fit: 'great', importance: 8, initP: 3, initS: 3,
       title: 'Halda fastri morgunrútínu og klæða sig verkjalaust',
-      reactPick: '„Já, takk — ef morgunninn byrjar ekki í verkjum og rugli þá er allt annað auðveldara restina af deginum.“',
+      impQuote: '„8/10 í mikilvægi — ef morgunninn byrjar í verkjum og rugli fer allur dagurinn í vaskinn.“',
+      negoPrompt: '„Ég er vanur að rjúka fram úr á slaginu sex og drífa allt af — mér finnst asnalegt að taka mér tíma.“',
+      reactPick: '„Já, takk — ef morgunninn er í föstum skorðum er allt annað auðveldara.“',
       stages: [
-        { name:'Morguntaktur', cost:1, base:14, load:-10, solo:true, shortStat:'★14 • -10% álag', desc:'COPM-markmið (Stig I): Afmörkuð morgunrútína án flýtis — kælir -10% og eflir Mynstur.' },
-        { name:'Morguntaktur +', cost:1, base:20, load:-16, solo:true, counters:'pain', shortStat:'★20 • -16% & ver', desc:'COPM-markmið (Stig II): Sterk morgunrútína — kælir -16% og ver gegn verkjakasti!' },
-        { name:'Góður morgunn', cost:0, base:26, load:-20, solo:true, counters:'pain', shortStat:'0⚡ • -20% & ver', desc:'COPM-markmið (Stig III): Sjálfvirk morgunvenja (0⚡!) — kælir -20% og ver verkjakast!' }
+        { name:'Morguntaktur', base:17, load:14, solo:true, shortStat:'★17 • +14% álag', desc:'COPM-markmið (Stig I): Ný morgunvenja krefst aga í byrjun (+14% álag) áður en hún róar.' },
+        { name:'Morguntaktur +', base:23, load:-14, solo:true, draw:1, shortStat:'★23 • -14% & +1', desc:'COPM-markmið (Stig II): Venjan komin á skrið — kælir -14% og dregur +1 spil!' },
+        { name:'Góður morgunn', base:31, load:-24, solo:true, draw:1, comboBonus:0.2, shortStat:'★31 • -24% & +0.2×', desc:'COPM-markmið (Stig III): Sjálfvirk, nærandi morgunvenja — kælir -24% & +0.2×!' }
       ]
     },
     {
-      id: 'cg_cook', area: 'Sjálfsumönnun', art: 'cook', domain: 'mot', tag: 'Daglegt', fit: 'ok', initP: 3, initS: 3,
+      id: 'cg_cook', area: 'Sjálfsumönnun', art: 'cook', domain: 'mot', tag: '💪 Hreyfing', fit: 'ok', importance: 7, initP: 3, initS: 3,
       title: 'Elda einfaldan kvöldmat án þess að ofreyna öxlina',
-      reactPick: '„Jájá, ókei — það væri alveg ágætt að geta eldað venjulegan mat án þess að pottarnir stingi í öxlina.“',
+      impQuote: '„7/10 í mikilvægi — það væri gott að elda venjulegan mat án þess að pottarnir stingi í öxlina.“',
+      negoPrompt: '„Ég vil bara geta eldað allt eins og áður án einhverra sérstakra kúnsta.“',
+      reactPick: '„Ókei — einfaldur kvöldmatur án verkja er alveg skynsamlegt markmið.“',
       stages: [
-        { name:'Létt eldamennska', cost:1, base:16, load:16, solo:true, shortStat:'★16 • Hreyf', desc:'COPM-markmið (Stig I): Einföld máltíð í borðhæð — þjálfar Hreyfifærni jafnt og þétt.' },
-        { name:'Kvöldmatur +', cost:1, base:22, load:12, solo:true, shortStat:'★22 • Hreyf', desc:'COPM-markmið (Stig II): Öruggari handtök í eldhúsinu með léttu álagi.' },
-        { name:'Meistarakokkur', cost:1, base:28, load:8, solo:true, counters:'pain', shortStat:'★28 • Ver verk', desc:'COPM-markmið (Stig III): Verkjalaus eldamennska sem ver gegn verkjakasti!' }
+        { name:'Létt eldamennska', base:19, load:26, solo:true, shortStat:'★19 • Hreyfing', desc:'COPM-markmið (Stig I): Reynir á öxlina í byrjun (+26% álag) en þjálfar Hreyfifærni.' },
+        { name:'Kvöldmatur +', base:27, load:14, solo:true, draw:1, shortStat:'★27 • +1 spil', desc:'COPM-markmið (Stig II): Öruggari handtök í eldhúsinu (+1 spil).' },
+        { name:'Meistarakokkur', base:36, load:6, solo:true, comboBonus:0.2, shortStat:'★36 • +0.2×', desc:'COPM-markmið (Stig III): Verkjalaus eldamennska í ró — lágt álag & +0.2×!' }
       ]
     },
     {
-      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: 'Útivera', fit: 'ok', initP: 3, initS: 3,
+      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: '🏃 Útivera', fit: 'ok', importance: 7, initP: 3, initS: 3,
       title: 'Fara einn í reglulegan kvöldgöngutúr í rólegheitum',
-      reactPick: '„Jájá, ókei — ég hef alveg gott af því að labba einn út í loftið þegar hausinn verður þungur.“',
+      impQuote: '„7/10 í mikilvægi — það hreinsar hausinn að komast einn út í ferskt loft.“',
+      negoPrompt: '„Ég veit ekki hvort smá rölt breyti miklu, en ég get svo sem prófað það.“',
+      reactPick: '„Ókei — ég hef alveg gott af því að labba einn út í loftið þegar hausinn verður þungur.“',
       stages: [
-        { name:'Kvöldganga', cost:1, base:14, load:-12, solo:true, shortStat:'★14 • -12% álag', desc:'COPM-markmið (Stig I): Rólegur göngutúr einn — kælir -12% og hleður [E:Lágt].' },
-        { name:'Kvöldganga +', cost:1, base:20, load:-16, solo:true, shortStat:'★20 • -16% álag', desc:'COPM-markmið (Stig II): Regluleg kvöldganga sem róar kerfið um -16%.' },
-        { name:'Ferskur taktur', cost:0, base:25, load:-20, solo:true, shortStat:'0⚡ • -20% álag', desc:'COPM-markmið (Stig III): Frí 0⚡ hreinsun sem kælir -20% og gefur góð stig!' }
+        { name:'Kvöldganga', base:16, load:12, solo:true, shortStat:'★16 • +12% álag', desc:'COPM-markmið (Stig I): Krefst átaks að koma sér út í byrjun (+12% álag).' },
+        { name:'Kvöldganga +', base:22, load:-14, solo:true, draw:1, shortStat:'★22 • -14% & +1', desc:'COPM-markmið (Stig II): Regluleg kvöldganga sem róar um -14% (+1 spil).' },
+        { name:'Ferskur taktur', base:29, load:-24, solo:true, comboBonus:0.2, shortStat:'★29 • -24% & +0.2×', desc:'COPM-markmið (Stig III): Nærandi kvöldganga — kælir -24% & +0.2×!' }
       ]
     },
     {
-      id: 'cg_coffee_grp', area: 'Tómstundir', art: 'coffee', domain: 'vol', tag: 'Hópur', fit: 'bad', initP: 2, initS: 2,
+      id: 'cg_coffee_grp', area: 'Tómstundir', art: 'coffee', domain: 'comm', tag: '👥 Hópur', fit: 'bad', importance: 2, initP: 2, initS: 2,
       title: 'Fara í morgunkaffi í stórum hópi á kaffihúsi',
+      impQuote: '„2/10 í mikilvægi — stór hópur á kaffihúsi?! Hlustaðirðu ekkert á mig? Ég verð alveg úrvinda í hávaða.“',
+      negoPrompt: '„Ég skil alls ekki af hverju þú vilt troða mér í kaffihúsahóp…“',
       reactReject: '„Stór hópur á kaffihúsi?! Hlustaðirðu ekkert á mig? Ég verð alveg úrvinda í svoleiðis hávaða.“',
       reactPick: '„Úff… ef ég verð að velja eitthvað af þessu þá fer ég í kaffið, en ég lofa þér að ég hata þetta.“',
       stages: [
-        { name:'Hópkaffi', cost:1, base:12, load:24, shortStat:'★12 • +24% álag', desc:'COPM-markmið (Stig I): Óhentugt markmið í margmenni — þreytir Jónas hratt.' },
-        { name:'Hópkaffi +', cost:1, base:17, load:20, shortStat:'★17 • +20% álag', desc:'COPM-markmið (Stig II): Jónas þraukar stutt spjall í kaffihúsinu.' },
-        { name:'Kaffihúsafundur', cost:1, base:22, load:16, shortStat:'★22 • +16% álag', desc:'COPM-markmið (Stig III): Ræður við stutta kaffistund á sínum forsendum.' }
+        { name:'Hópkaffi', base:12, load:24, shortStat:'★12 • +24% álag', desc:'COPM-markmið (Stig I): Óhentugt markmið í margmenni — þreytir skjólstæðing hratt.' },
+        { name:'Hópkaffi +', base:18, load:18, shortStat:'★18 • +18% álag', desc:'COPM-markmið (Stig II): Þraukar stutt spjall í kaffihúsinu.' },
+        { name:'Kaffihúsafundur', base:24, load:14, shortStat:'★24 • +14% álag', desc:'COPM-markmið (Stig III): Ræður við stutta kaffistund á eigin forsendum.' }
       ]
     },
     {
-      id: 'cg_paint', area: 'Tómstundir', art: 'paint', domain: 'vol', tag: 'List', fit: 'bad', initP: 2, initS: 2,
+      id: 'cg_paint', area: 'Tómstundir', art: 'paint', domain: 'vol', tag: '🎨 Sköpun', fit: 'bad', importance: 2, initP: 2, initS: 2,
       title: 'Frjáls hópmálun án nokkurra reglna eða skipulags',
+      impQuote: '„2/10 í mikilvægi — frjáls hópmálun?! Ertu að grínast í mér? Ég er rafvirki, ekki listmálari í hópastarfi!“',
+      negoPrompt: '„Þetta meikar núll sens fyrir mig en þú ert víst sérfræðingurinn…“',
       reactReject: '„Frjáls hópmálun án reglna? Ertu að grínast í mér? Ég er rafvirki, ekki listmálari í hópastarfi!“',
       reactPick: '„Jæja… ég tek þá málunina fyrst ekkert annað er í boði, en þetta meikar núll sens fyrir mig.“',
       stages: [
-        { name:'Hópmálun', cost:1, base:12, load:24, shortStat:'★12 • +24% álag', desc:'COPM-markmið (Stig I): Óskipulagt hópastarf sem passar illa við Jónas.' },
-        { name:'Hópmálun +', cost:1, base:17, load:20, shortStat:'★17 • +20% álag', desc:'COPM-markmið (Stig II): Gerir sitt besta í frjálsri málun.' },
-        { name:'Skapandi hópstund', cost:1, base:22, load:16, shortStat:'★22 • +16% álag', desc:'COPM-markmið (Stig III): Hefur vanist því að prófa óvenjulegt skapandi starf.' }
+        { name:'Hópmálun', base:12, load:24, shortStat:'★12 • +24% álag', desc:'COPM-markmið (Stig I): Óskipulagt hópastarf sem passar illa.' },
+        { name:'Hópmálun +', base:18, load:18, shortStat:'★18 • +18% álag', desc:'COPM-markmið (Stig II): Gerir sitt besta í frjálsri málun.' },
+        { name:'Skapandi hópstund', base:24, load:14, shortStat:'★24 • +14% álag', desc:'COPM-markmið (Stig III): Hefur vanist því að prófa óvenjulegt skapandi starf.' }
       ]
     },
     {
-      id: 'cg_ladder', area: 'Framleiðni', art: 'wood', domain: 'mot', tag: 'Þungt', fit: 'bad', initP: 1, initS: 1,
+      id: 'cg_ladder', area: 'Framleiðni', art: 'wood', domain: 'mot', tag: '💪 Þungt', fit: 'bad', importance: 3, initP: 1, initS: 1,
       title: 'Bera þunga verkfærakassa upp stiga strax í vikunni',
+      impQuote: '„3/10 í raunhæfni — það var bókstaflega hvernig ég eyðilagði öxlina! Allt of snemmt.“',
+      negoPrompt: '„Þetta er brjálæði fyrir öxlina en ókei…“',
       reactReject: '„Bera þunga kassa upp stiga?! Það var bókstaflega hvernig ég eyðilagði öxlina! Nei takk.“',
       reactPick: '„Þetta er algjört brjálæði fyrir öxlina… en ókei, þú ræður víst hérna.“',
       stages: [
-        { name:'Þungar lyftur', cost:2, base:16, load:34, shortStat:'★16 • +34% álag', desc:'COPM-markmið (Stig I): Allt of þung byrjun fyrir meidda öxl — mjög hátt álag!' },
-        { name:'Stigavinna +', cost:2, base:22, load:28, shortStat:'★22 • +28% álag', desc:'COPM-markmið (Stig II): Varleg þyngdarþjálfun en reynir enn mikið á öxlina.' },
-        { name:'Verkfærakassi', cost:2, base:28, load:22, shortStat:'★28 • +22% álag', desc:'COPM-markmið (Stig III): Loksins orðinn öruggari með þyngri kassa.' }
+        { name:'Þungar lyftur', base:16, load:34, shortStat:'★16 • +34% álag', desc:'COPM-markmið (Stig I): Allt of þung byrjun fyrir meidda öxl — mjög hátt álag!' },
+        { name:'Stigavinna +', base:22, load:26, shortStat:'★22 • +26% álag', desc:'COPM-markmið (Stig II): Varleg þyngdarþjálfun en reynir enn mikið á öxlina.' },
+        { name:'Verkfærakassi', base:29, load:20, shortStat:'★29 • +20% álag', desc:'COPM-markmið (Stig III): Loksins orðinn öruggari með þyngri kassa.' }
       ]
     }
   ],
-  mohostInit: { vol: 34, pat: 34, mot: 30, env: 30 },
-  trueOcean: { O: 'Mið', C: 'Hátt', E: 'Lágt', A: 'Mið', N: 'Mið' },
-  trueRiasec: ['R', 'I'],
-  // Client-specific Coping Tools (Verkfæri / Bjargráð)
-  // starter: true = byrjar með frá Degi 1! Hin opnast í bakslagssamtölum (workshoppum betur síðar).
+  // 6 MOHOST svið (FAIR: R < 32, I 32–47, A 48–64, F >= 65) + MOHO Áhugalisti (2 af 5) + Félagsþörf
+  mohostInit: { vol: 36, pat: 34, comm: 40, proc: 54, mot: 26, env: 28 },
+  trueMohost: { vol: 'I', pat: 'I', comm: 'I', proc: 'A', mot: 'R', env: 'R' },
+  trueInterests: ['manual', 'quiet'],
+  trueSocialPref: 'solo',
+  starterCurses: ['curse_clutter', 'curse_clutter'],
+  // Client-specific Coping Tools (Bjargráð) — hvert með CMOP-E linsu ('person' | 'env' | 'occ')!
   copingTools: [
-    { id:'tool_desk', icon:'🛠️', art:'tidy', name:'Stillanlegt vinnuborð', starter:true, effect:'zeroLoad', loadDelta:0, defuse:null,
-      desc:'Borðið í axlarhæð: næsta blanda kostar 0% álag (1× á dag)!',
+    { id:'tool_desk', icon:'🛠️', art:'tidy', name:'Stillanlegt vinnuborð', cmopLens:'env', starter:true, effect:'zeroLoad', loadDelta:0,
+      desc:'🏠 Umhverfi • Borðið í axlarhæð: næsta blanda kostar 0% álag (1× á dag)!',
       quote:'„Miklu betra þegar borðið er í réttri hæð — þá þarf ég ekki að toga upp öxlina í þessari lotu.“' },
-    { id:'tool_headphones', icon:'🎧', art:'breath', name:'Hljóðeinangrandi heyrnartól', effect:'muteRule', loadDelta:-15, defuse:null,
-      desc:'Loka úti hávaða: þaggar niður reglu áskorunar í 1 leik OG -15% álag (1× á dag)!',
+    { id:'tool_pacing', icon:'⏱️', art:'pacing', name:'10 mín. verkferlalotur', cmopLens:'occ', effect:'doubleDmg', loadDelta:-8,
+      desc:'🛠️ Iðja • Skiptir verki í skýrar 10 mín. lotur: 2× kraftur á næstu blöndu & -8% álag!',
+      quote:'„Að skipta verkinu niður í 10 mínútna lotur gerir allt viðráðanlegt — ég held fókusnum.“' },
+    { id:'tool_headphones', icon:'🎧', art:'breath', name:'Hljóðeinangrandi heyrnartól', cmopLens:'env', effect:'muteRule', loadDelta:-15,
+      desc:'🏠 Umhverfi • Loka úti hávaða: þaggar reglu dagsins & -15% álag (allan daginn á 🏠 degi)!',
       quote:'„Ahh… miklu betra. Bara þögn í fimm mínútur og ég næ tökum á mér aftur.“' },
-    { id:'tool_coldair', icon:'🚶', art:'walk', name:'Fara út í kalt loft', effect:'redraw', loadDelta:-20, defuse:null,
-      desc:'5 mínútur í fersku lofti: ný spil á hendi OG -20% álag (1× á dag)!',
+    { id:'tool_coldair', icon:'🚶', art:'walk', name:'Fara út í kalt loft', cmopLens:'person', effect:'redraw', loadDelta:-20,
+      desc:'🧠 Manneskja • 5 mín. í fersku lofti: ný spil á hendi OG -20% álag (1× á dag)!',
       quote:'„Þurfti einmitt að labba aðeins út — hausinn hreinsast strax í kuldanum.“' },
-    { id:'tool_icepack', icon:'🧊', art:'stretch', name:'Kælipoki á hægri öxl', effect:'cool', loadDelta:-25, defuse:'pain',
-      desc:'Líkamleg losun við borðið: -25% álag OG ver öxlina (1× á dag)!',
+    { id:'tool_icepack', icon:'🧊', art:'stretch', name:'Kælipoki á hægri öxl', cmopLens:'person', effect:'cool', loadDelta:-25,
+      desc:'🧠 Manneskja • Líkamleg losun við borðið: -25% álag (þaggar reglu á 🧠 degi)!',
       quote:'„Þessi kæling slær strax á stinginn í öxlinni.“' }
   ],
-  // 7-day Daily Challenges ("Heildaráskorun" með Lifebar + mínus-reglu fyrir nýja spilaborðið)
+  // 4-skrefa Bjargráða-samtöl eftir nýtt spil í Dagslokum (3 svör í hverju skrefi: wrong / closed / open!)
+  // Aðeins 4 'open' svör í röð opna varanlegt 1×-á-dag Bjargráð!
+  toolUnlockTalks: [
+    {
+      toolId: 'tool_headphones',
+      forDays: [2, 5],
+      topic: 'Barnaafmælið & hávaðinn á morgun',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Heyrðu… áður en við hættum í dag. Á morgun er þetta barnaafmæli í fjölskyldunni og ég finn kvíðann byrja strax. Fullt hús, krakkar hlaupandi og læti allan tímann.“',
+          opts: [
+            { kind:'wrong', label:'„Hringdu bara og segðust vera veikur — það er engin ástæða til að fara í þetta afmæli.“', resp:'„Ég get ekki bara skrópað í afmæli bróðursonar míns eins og einhver einbúi. Gleymdu því að ég hafi minnst á þetta.“' },
+            { kind:'closed', label:'„Það er mjög eðlilegt að kvíða fyrir miklum hávaða þegar maður er þreyttur — þú kemst alveg í gegnum þetta.“', resp:'„Já… takk fyrir að segja það. Við sjáum bara hvernig þetta fer á morgun.“' },
+            { kind:'open', label:'„Hvað er það nákvæmlega sem gerist hjá þér þegar hávaðinn og margmennið byrjar að hlaðast upp?“', resp:'„Það er ekki einn stór hvellur — heldur þessi stöðugi kliður úr öllum áttum. Ég missi þráðinn í samtölum og þá spennist upp öll hægri öxlin.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Þegar þessi kliður stendur yfir í korter þá finnst mér eins og hausinn sé að sjóða yfir og ég verð pirraður við alla í kringum mig.“',
+          opts: [
+            { kind:'wrong', label:'„Þú þarft bara að venja þig á hávaðann aftur — settu þig mitt í hópinn og reyndu að spjalla við sem flesta.“', resp:'„Að kasta mér beint í mesta hávaðann?! Þú ert greinilega ekkert að fatta hvernig þetta virkar hjá mér.“' },
+            { kind:'closed', label:'„Já, stanslaust áreiti tæmir orkuna ótrúlega hratt þegar öxlin er líka aum.“', resp:'„Nákvæmlega. Góða nótt þá — sjáumst á morgun.“' },
+            { kind:'open', label:'„Tekurðu eftir einhverju merki rétt áður en spennan nær hámarki — og hvað stoppar þig venjulega í að taka þér hlé?“', resp:'„Ég finn fyrst suð í eyrunum og þyngsli í hálsinum. En mér finnst svo dónalegt að labba bara út úr stofunni eins og ég vilji ekki vera þarna.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Ef ég gæti bara skrúfað niður kliðinn í nokkrar mínútur án þess að þurfa að yfirgefa allt og alla, þá myndi ég endast helmingi lengur.“',
+          opts: [
+            { kind:'wrong', label:'„Biðjum bara alla í afmælinu um að hafa algjöra þögn á meðan þú ert þarna.“', resp:'„Já, einmitt — biðja tíu sex ára krakka um þögn í afmæli. Mjög raunhæft.“' },
+            { kind:'closed', label:'„Það er frábært að þú finnir þessi viðvörunarmerki sjálfur — það er hálfur sigurinn.“', resp:'„Takk fyrir það. Ég reyni bara að passa mig á morgun.“' },
+            { kind:'open', label:'„Hvar í húsinu verður kliðurinn mestur, og hvað þyrfti að breytast í umhverfinu svo þú gætir haldið áfram að vera með fjölskyldunni?“', resp:'„Mestur er kliðurinn við borðið í stofunni — ef ég bara næði að dempa versta hávaðann í eyrunum í smá stund gæti ég alveg setið kyrr og verið með.“' }
+          ]
+        },
+        {
+          mood: 'interested',
+          clientLine: '„Ég hef bara alltaf bitið á jaxlinn og þraukað þangað til ég spring. Hvað myndi í raun virka án þess að vekja of mikla athygli?“',
+          opts: [
+            { kind:'wrong', label:'„Settu bara tónlist í botn í hátalara svo þú heyrir ekki í krökkunum.“', resp:'„Það myndi bara bæta við enn meiri hávaða. Nei takk.“' },
+            { kind:'closed', label:'„Prófaðu bara að sitja nálægt dyrunum og anda rólega.“', resp:'„Já, ég reyni það líklega. Sjáumst á morgun.“' },
+            { kind:'open', label:'„Hefurðu prófað hljóðeinangrandi heyrnartól eða eyrnatappa til að minnka kliðinn þegar áreitið hækkar?“', resp:'„…Heyrnartól eða eyrnatappa! Af hverju datt mér það aldrei í hug? Ég er með góð heyrnartól heima úr vinnunni — ég tek þau með á morgun!“' }
+          ]
+        }
+      ]
+    },
+    {
+      toolId: 'tool_pacing',
+      forDays: [3, 7],
+      topic: 'Óreiðan & þröngur vinnutími á morgun',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Á morgun þarf ég að takast á við alla óreiðuna og þröngan tímaramma. Bara að hugsa um allt dótið sem bíður mín lætur mig frjósa.“',
+          opts: [
+            { kind:'wrong', label:'„Hentu bara öllu af borðinu í ruslapoka í kvöld svo það sé horfið.“', resp:'„Henda verkfærunum mínum?! Nei takk, við ræðum þetta ekki meir.“' },
+            { kind:'closed', label:'„Óreiða er alltaf þreytandi — þú mjakar þessu smátt og smátt á morgun.“', resp:'„Já, ætli það ekki. Við sjáum til á morgun.“' },
+            { kind:'open', label:'„Hvað fer í gegnum hugann hjá þér á því augnabliki sem þú horfir á allan bunkann við borðið?“', resp:'„Mér finnst ég verða að klára ALLT í einni lotu — annars sé ekkert gagn í að byrja. Svo keyri ég of hart og öxlin gefur sig.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Ég missi alveg tímaskynið þegar ég byrja á verki og fatta ekki fyrr en of seint að ég er búinn að standa of lengi.“',
+          opts: [
+            { kind:'wrong', label:'„Þá ættirðu bara að hætta að spá í skipulagi og gera eitthvað allt annað.“', resp:'„Að sleppa öllu skipulagi gerir mig bara enn stressaðri. Nei takk.“' },
+            { kind:'closed', label:'„Það er algengt að gleyma sér í vinnu — reyndu bara að muna eftir pásum.“', resp:'„Já, ég skal reyna að muna það. Sjáumst á morgun.“' },
+            { kind:'open', label:'„Hversu langan tíma nærðu venjulega að vinna vel við borðið áður en öxlin byrjar að senda fyrstu viðvörunina?“', resp:'„Svona tíu mínútur… ef ég næ tíu góðum mínútum og stoppa þá er öxlin alveg fín. En um leið og ég reyni að teygja það í hálftíma fer allt í skrúfuna.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Vandamálið er bara að mér líður eins og ég sé latur ef ég stoppa eftir tíu mínútur — jafnvel þótt ég viti að það borgar sig.“',
+          opts: [
+            { kind:'wrong', label:'„Ég skal bara búa til strangt tímataflublað fyrir þig og skipa þér hvenær þú mátt vinna.“', resp:'„Ég er ekki barn sem þarf yfirsetu. Látum þetta bara eiga sig.“' },
+            { kind:'closed', label:'„Þú ert alls ekki latur — tíu mínútur eru mjög góður árangur!“', resp:'„Takk fyrir að segja það. Ég reyni mitt besta á morgun.“' },
+            { kind:'open', label:'„Hvernig skiptir þú venjulega flóknum raflagnaverkum niður í vinnunni svo ekkert fari yfir strikið?“', resp:'„Í rafmagnsvinnu vinnur maður í skýrum, mældum áföngum — maður stoppar reglulega til að mæla og meta stöðuna í stað þess að keyra blint áfram.“' }
+          ]
+        },
+        {
+          mood: 'interested',
+          clientLine: '„Mér finnst góð pæling að gera þetta að alvöru verkferli — hvernig myndum við stilla því upp á morgun?“',
+          opts: [
+            { kind:'wrong', label:'„Biddu Gylfa um að hringja í þig á klukkutíma fresti til að fylgjast með.“', resp:'„Guð nei — það myndi bara gera mig brjálaðan úr stressi!“' },
+            { kind:'closed', label:'„Þú ert kominn með mjög góða tilfinningu fyrir þínum mörkum — gangi þér vel á morgun.“', resp:'„Takk fyrir spjallið — sjáumst á morgun.“' },
+            { kind:'open', label:'„Hefurðu prófað að setja skeiðklukku á fastar 10 mínútna verkferlalotur — eitt lítið skref í lotu og svo skyldupása?“', resp:'„10 mínútna verkferlalotur með skeiðklukku! Það talar mitt tungumál — skýr rammi, enginn flumbrugangur. Ég prófa þetta á morgun!“' }
+          ]
+        }
+      ]
+    },
+    {
+      toolId: 'tool_icepack',
+      forDays: [4],
+      topic: 'Slæmi verkjadagurinn í öxlinni á morgun',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Ég finn það á veðrinu og stífleikanum núna í kvöld að morgundagurinn verður slæmur verkjadagur í hægri öxlinni.“',
+          opts: [
+            { kind:'wrong', label:'„Stundum verður maður bara að harka verkinn af sér til að koma liðnum í gang.“', resp:'„Það var nákvæmlega þannig sem ég endaði í bakslagi! Gleymdu þessu.“' },
+            { kind:'closed', label:'„Æ, leiðinlegt að heyra — taktu bara verkjatöflu í fyrramálið og vonum það besta.“', resp:'„Já… ætli ég geri það ekki bara. Sjáumst á morgun.“' },
+            { kind:'open', label:'„Hvernig byrjar verkurinn venjulega að láta á sér kræla þegar þú reynir að vinna á svona stífum dögum?“', resp:'„Fyrst kemur skarpur stingur efst í öxlina og svo hitnar hún öll upp og fer að slá ef ég held áfram.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Um leið og hitinn og stingurinn byrja þá spenni ég upp allan hálsinn líka, og þá er dagurinn eiginlega búinn.“',
+          opts: [
+            { kind:'wrong', label:'„Þá ættirðu bara að liggja alveg kyrr í sófanum allan morgundaginn.“', resp:'„Ef ég ligg bara kyrr allan daginn verð ég bæði stífari og alveg kolvitlaus í hausnum.“' },
+            { kind:'closed', label:'„Þessi spennuhringur í hálsi og öxl er mjög óþægilegur — gott að þú þekkir hann.“', resp:'„Já, ég þekki hann allt of vel. Við sjáum hvernig morgundagurinn verður.“' },
+            { kind:'open', label:'„Hvað gerirðu venjulega á sekúndunni sem þú finnur þennan hita og sting byrja við borðið?“', resp:'„Satt best að segja… ekki neitt. Ég reyni bara að klára skrúfuna og þykist ekki finna fyrir því af því ég nenni ekki að labba frá borðinu.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Ef ég gæti slegið fljótt á hitann og stinginn beint við vinnuborðið á þremur mínútum myndi ég ekki þurfa að hætta við allt.“',
+          opts: [
+            { kind:'wrong', label:'„Prófaðu bara að lyfta þungu lóði til að teygja vel á liðnum þegar hann stingur.“', resp:'„Þungt lóð ofan á bólginn sinaskeiðaverk?! Nei takk!“' },
+            { kind:'closed', label:'„Stuttar pásur við borðið eru alltaf skynsamlegar þegar öxlin mótmælir.“', resp:'„Já, ég reyni að muna eftir því. Sjáumst á morgun.“' },
+            { kind:'open', label:'„Hefurðu tekið eftir hvort eitthvað beint á svæðið — hiti, kuldi eða létt stuðningur — slær fljótast á þennan sting hjá þér?“', resp:'„Kuldinn hefur reyndar alltaf slegið best á bólguna, ég gleymi bara alltaf að sækja neitt í frystinn fyrr en allt er orðið of seint.“' }
+          ]
+        },
+        {
+          mood: 'interested',
+          clientLine: '„Það er bara þetta að hafa lausnina við höndina áður en öxlin læsist alveg. Hvernig myndum við græja það?“',
+          opts: [
+            { kind:'wrong', label:'„Fylltu bara vaskinn af ísvatni og dýfðu hendinni í tíu mínútur á klukkutíma fresti.“', resp:'„Það er svolítið yfirgengilegt við rafmagnsborðið… nei takk.“' },
+            { kind:'closed', label:'„Gott að vita að kuldi virkar vel — þú getur prófað það einhvern tímann.“', resp:'„Já, ég man það næst. Góða nótt.“' },
+            { kind:'open', label:'„Hefurðu prófað að hafa tilbúinn kælipoka í kælitösku beint við vinnuborðið til að kæla öxlina í 3 mínútur um leið og stingurinn kemur?“', resp:'„Kælipoki beint við vinnuborðið! Þá þarf ég ekki einu sinni að yfirgefa verkefnið — ég slæ bara strax á bólguna og held ró minni. Frábær hugmynd!“' }
+          ]
+        }
+      ]
+    },
+    {
+      toolId: 'tool_coldair',
+      forDays: [5, 6],
+      topic: 'Pressa, svefnleysi & hugarþoka á morgun',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Ég finn að hausinn er farinn að snúast í hringi fyrir morgundaginn — pressan og svefnleysið sitja í mér og allt verður þokukennt.“',
+          opts: [
+            { kind:'wrong', label:'„Hættu bara að hugsa um morgundaginn og farðu snemma að sofa — þetta er bara í hausnum á þér.“', resp:'„Já, eins og það sé bara einn takki til að slökkva á hausnum. Gleymdu þessu.“' },
+            { kind:'closed', label:'„Það er mjög skiljanlegt að þú sért þreyttur undir allri þessari pressu — þetta gengur yfir.“', resp:'„Takk fyrir skilninginn. Vonandi næ ég smá svefni í nótt.“' },
+            { kind:'open', label:'„Hvernig lýsir þessi þoka sér hjá þér þegar þú stendur við borðið á svona þreyttum degi?“', resp:'„Það er eins og veggirnir færist nær, ég sé ekki hvaða skref á að koma næst og allt sem ég tek mér fyrir hendur virðist of flókið.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Þegar ég festist í þessari þoku inni í herberginu þá fer ég bara að glápa á borðið og verð enn pirraðri út í sjálfan mig.“',
+          opts: [
+            { kind:'wrong', label:'„Farðu bara inn í kaffistofuna í stóran hóp til að dreifa huganum.“', resp:'„Í stóran hóp þegar hausinn er í þoku?! Það myndi alveg ganga frá mér.“' },
+            { kind:'closed', label:'„Já, það er mjög erfitt að hugsa skýrt þegar þreytan nær yfirhöndinni.“', resp:'„Alveg satt. Við sjáum bara hvernig ég verð á morgun.“' },
+            { kind:'open', label:'„Er einhver staður eða skynjun sem nær venjulega fljótast að brjóta þessa innilokunarkennd og hreinsa hausinn hjá þér?“', resp:'„Satt best að segja bara þegar ég stíg út fyrir dyrnar í ferskt, kalt loft einn í smá stund. Það er eins og einhver ýti á endurræsingartakka.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Kuldinn úti virkar alltaf, en í miðjum verkefnum gleymi ég því bara og hangsa inni við borðið þangað til ég gefst upp.“',
+          opts: [
+            { kind:'wrong', label:'„Bíddu bara með að fara út þangað til vinnudagurinn er alveg búinn svo þú truflir ekki taktinn.“', resp:'„En þá er dagurinn þegar búinn að fara í vaskinn. Nei takk.“' },
+            { kind:'closed', label:'„Ferskt loft er alltaf frábært fyrir sál og líkama!“', resp:'„Já, það er það svo sannarlega. Sjáumst á morgun.“' },
+            { kind:'open', label:'„Hvenær yfir daginn kemur þessi þoka helst yfir þig, og er stutt fyrir þig að stíga út fyrir dyrnar þar sem þú vinnur?“', resp:'„Mest eftir hádegi þegar ég er búinn að standa lengi við borðið — og útidyrnar eru bókstaflega þrjú skref frá vinnuborðinu.“' }
+          ]
+        },
+        {
+          mood: 'interested',
+          clientLine: '„Já — ekki flótti, heldur bara skýr endurræsing til að ná fókusnum aftur.“',
+          opts: [
+            { kind:'wrong', label:'„Drekktu frekar þrjá sterka kaffibolla í röð til að keyra þig í gegnum þokuna.“', resp:'„Þrír kaffibollar ofan á kvíða og svefnleysi? Þá fer hjartað á hundrað.“' },
+            { kind:'closed', label:'„Það er mjög heilbrigt viðhorf sem þú tekur með þér inn í morgundaginn.“', resp:'„Takk fyrir það — góða nótt.“' },
+            { kind:'open', label:'„Hefurðu prófað að nota 5 mínútur einn úti í köldu lofti sem fastan endurræsingarrofa — svo þú fáir alveg fersk augu á verkefnin?“', resp:'„5 mínútur í köldu lofti sem endurræsingarrofi! Þá er þetta hluti af áætluninni — ég stíg út, hreinsa hausinn og byrja á hreinu borði. Takk!“' }
+          ]
+        }
+      ]
+    }
+  ],
+  // CMOP-E Málsvörn (Advocacy — félagslegt & stofnanaumhverfi, í nýja Eflingartímanum!)
+  advocacyOpts: [
+    { id:'adv_gylfi', unlockDay:2, targetDay:5, icon:'📞', title:'Málsvörn við Gylfa (Vinnuveitandi)',
+      sub:'Sendir Gylfa faglega stöðuskýrslu um stigbreytta endurkomu (með samþykki Jónasar) — mýkir Pressudag frá Gylfa (Dagur 5) og hækkar Traust!',
+      consentAsk:'„Jónas, má ég senda Gylfa stutta faglega skýrslu um að þú getir byrjað í léttum teikningum án stigaferða — svo hann slaki á pressunni?“',
+      acceptResp:'„…Já, gerðu það. Það munar miklu að þú standir með mér gagnvart honum.“ (+6% Traust! Pressudagur Dags 5 verður mun léttari!)',
+      rejectResp:'„Nei takk — ég treysti þér ekki nógu vel ennþá til að hringja í yfirmanninn minn. Við þurfum að tala betur saman fyrst.“ (Krefst hærra Trausts eða betri hlustunar!)',
+      minTrust: 48, trustGain: 6, mohoBoost: { comm: 5, env: 5 } },
+    { id:'adv_boss', unlockDay:3, targetDay:7, icon:'🏥', title:'Málsvörn gagnvart Færibandinu (Stofnun)',
+      sub:'Verð merkingu endurhæfingarinnar gagnvart yfirmanni Færibandsins — lækkar útskriftarálag og HP á Lokadegi (Dagur 7)!',
+      consentAsk:'„Ég ætla að rökstyðja fyrir yfirmanninum af hverju raunveruleg iðjuþjálfun skilar betri langtímaárangri en færibandspressa.“',
+      acceptResp:'„Takk fyrir að berjast fyrir því að ég sé meðhöndlaður sem manneskja en ekki númer.“ (+5% Traust! Lokapróf Dags 7 verður sanngjarnara!)',
+      rejectResp:'„Yfirmaðurinn hlustar ekki á rök þegar traustið í meðferðinni er lágt — styrktu sambandið fyrst!“',
+      minTrust: 52, trustGain: 5, mohoBoost: { vol: 4, env: 6 } }
+  ],
+  // 7-day Daily Challenges ("Heildaráskorun" með Lifebar + CMOP-E linsu + viðvörun kvöldið áður!)
   dailyChallenges: [
-    { id:'j_d1', day:1, name:'Fyrsti dagurinn við borðið', art:'tidy', hp:135, ruleType:'none',
+    { id:'j_d1', day:1, name:'Fyrsti dagurinn við borðið', art:'tidy', hp:130, ruleType:'none', cmopLens:'occ',
+      previewHint:'🛠️ Iðjuáskorun: Fyrsti dagurinn við vinnuborðið (engin mínus-regla).',
       rule:'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
       intro:'„Byrjum rólega við borðið í dag og sjáum hvað öxlin þolir.“' },
-    { id:'j_d2', day:2, name:'Barnaafmælisdagur', art:'event', hp:165, ruleType:'strainUp',
+    { id:'j_d2', day:2, name:'Barnaafmælisdagur', art:'event', hp:160, ruleType:'strainUp', cmopLens:'env',
+      previewHint:'🏠 Umhverfisáskorun á morgun: Barnaafmæli (hávaði & margmenni = +8% auka álag á leik).',
       rule:'Hávaði & margmenni: +8% auka álag á hvern leik!',
       intro:'„Hávaði og margmenni allan daginn… ég finn spennuna strax í öxlinni.“' },
-    { id:'j_d3', day:3, name:'Óreiða & þröngur vinnutími', art:'wood', hp:185, ruleType:'max2',
-      rule:'Erilsamur dagur: hámark 2 spil í hverri blöndu!',
+    { id:'j_d3', day:3, name:'Óreiða & þröngur vinnutími', art:'wood', hp:180, ruleType:'max2', cmopLens:'env',
+      previewHint:'🏠 Umhverfisáskorun á morgun: Óreiða í bílskúrnum (hámark 2 spil í hverri blöndu!).',
+      rule:'Óreiða í rými: hámark 2 spil í hverri blöndu!',
       intro:'„Allt á hvolfi í bílskúrnum — ég næ ekki að taka nema lítið í einu í dag.“' },
-    { id:'j_d4', day:4, name:'Slæmur verkjadagur í öxl', art:'stretch', hp:205, ruleType:'needPrep',
-      rule:'Stíf öxl: Aðalverk gera 50% minni skaða án Undirbúnings (🔧)!',
+    { id:'j_d4', day:4, name:'Slæmur verkjadagur í öxl', art:'stretch', hp:200, ruleType:'needPrep', cmopLens:'person',
+      previewHint:'🧠 Manneskjuáskorun á morgun: Slæmur verkjadagur í öxl (Aðalverk gera 50% minni kraft án Undirbúnings!).',
+      rule:'Stíf öxl: Aðalverk gera 50% minni kraft án Undirbúnings (🔧)!',
       intro:'„Öxlin er stíf í morgun — ég þarf að hita upp og skipuleggja áður en ég fer í verkið.“' },
-    { id:'j_d5', day:5, name:'Pressudagur frá Gylfa', art:'blueprint', hp:225, ruleType:'halfCool',
+    { id:'j_d5', day:5, name:'Pressudagur frá Gylfa', art:'blueprint', hp:215, ruleType:'halfCool', cmopLens:'env',
+      previewHint:'🏠 Félags-/Stofnanaumhverfi á morgun: Pressudagur frá Gylfa (Ró-spil kæla aðeins um helming — Málsvörn hjálpar!).',
       rule:'Ytri pressa: Ró-spil (🌿) kæla bara um helming í dag!',
       intro:'„Gylfi hringdi aftur… hugurinn nær varla að slaka á milli verkefna í dag.“' },
-    { id:'j_d6', day:6, name:'Svefnlaus nótt', art:'rest', hp:245, ruleType:'smallHand',
+    { id:'j_d6', day:6, name:'Svefnlaus nótt', art:'rest', hp:230, ruleType:'smallHand', cmopLens:'person',
+      previewHint:'🧠 Manneskjuáskorun á morgun: Svefnlaus nótt & þreyta (bara 4 spil á hendi í stað 5!).',
       rule:'Þreyta: bara 4 spil á hendi í stað 5 (5 með Meðbyr)!',
       intro:'„Svaf varla dúr í nótt — ég sé færri leiðir en venjulega í dag.“' },
-    { id:'j_d7', day:7, name:'Lokapróf: Fullur vinnudagur', art:'radio', hp:270, ruleType:'strainUp',
-      rule:'Útskriftarálag: +8% auka álag á hvern leik — sýndu allt sem þið lærðuð!',
+    { id:'j_d7', day:7, name:'Lokapróf: Fullur vinnudagur', art:'radio', hp:255, ruleType:'strainUp', cmopLens:'occ',
+      previewHint:'🛠️ Iðjuáskorun á morgun: Lokapróf — fullur vinnudagur (+8% auka álag á leik).',
+      rule:'Fullt iðjuálag: +8% auka álag á hvern leik — sýndu allt sem þið byggðuð upp!',
       intro:'„Síðasti dagurinn á Færibandinu. Nú sýnum við hvað við höfum byggt upp!“' }
   ],
   // Personality-driven Relapse Breakdown Scenarios (stærsti veikleiki + 3 non-obvious OT options!)
@@ -473,14 +692,11 @@ const CLIENT_JONAS = {
       ]
     }
   ],
-  // In-character complaints when given an ill-fitting OCEAN/RIASEC activity (never spoils the letter!)
+  // In-character complaints when given an ill-fitting MOHOST tier / Interest / Social mode card!
   mismatchComplaints: {
-    E: '„Úff… allt of margt fólk og hávaði í kringum þetta — ég er alveg að tæmast…“',
-    C: '„Það er ekkert skipulag eða rammi á þessu — ég veit ekkert hvert við erum að fara.“',
-    O: '„Þetta er svolítið of mikið flipp / ókunnugt fyrir mig… ég næ engum takti í þessu.“',
-    A: '„Mér líður óþægilega með þessa nálgun — ég vil gera hlutina á mínum forsendum.“',
-    N: '„Þetta keyrir streituna og taugarnar alveg upp úr öllu valdi hjá mér…“',
-    riasec: '„Þetta höfðar alls ekki til mín — mér finnst ég bara vera að sóa tímanum í þetta.“'
+    mohostHigh: '„Úff… þetta er allt of þungt fyrir mig eins og staðan er núna — þetta fer beint í ofálag!“',
+    social: '„Úff… allt of margt fólk og hávaði í kringum þetta — ég er alveg að tæmast…“',
+    interest: '„Þetta höfðar alls ekki til mín — mér finnst ég bara vera að sóa tímanum í þetta.“'
   },
   // 3rd-Relapse High-Stakes Crisis Talk ("Ekki labba út!" — zero hints, must truly know Jónas!)
   crisisTalk: [
@@ -522,10 +738,10 @@ const CLIENT_JONAS = {
   // Client-specific core occupations (unlocked AFTER winning Day 1!)
   coreCards: {
     jonas_radio: {
-      id:'jonas_radio', art:'radio', name:'★ Laga útvarpið', type:'core', cost:2, base:28, load:38, tag:'R/I', shortStat:'★28 • COPM!',
-      desc:'Einstaklingsbundin kjarnaiðja Jónasar! Risa stig + COPM — EN +38% álag!', domain:'vol', isCore:true,
+      id:'jonas_radio', art:'radio', name:'★ Laga útvarpið', type:'core', cost:2, base:26, load:40, roleHint:'work', tag:'✨ Kjarna', shortStat:'★26 • 1/3',
+      desc:'Einstaklingsbundin kjarnaiðja Jónasar! +40% álag í upphafi — verður öflugasta trompspil stokksins!', domain:'vol', isCore:true,
       group:'core', clientId:'jonas', catKey:'KJARNAIÐJA', catVal:'Jónas', starterCore:true,
-      metaWhy:'Einstaklingsbundin kjarnaiðja Jónasar (COPM & Hlutverkalisti). Gamla útvarpið frá afa hans tengir saman sjálfsmynd hans sem rafvirki (R/I) og djúpan tilgang (Vilji). Opnast eftir 1. sigur!'
+      metaWhy:'Einstaklingsbundin kjarnaiðja Jónasar (Andleg vídd í CMOP-E & Hlutverk). Gamla útvarpið frá afa hans krefst mikils átaks í upphafi (+40% álag) en þróast í trompspil stokksins þegar verkefnið klárast!'
     },
     jonas_blueprint: {
       id:'jonas_blueprint', art:'blueprint', name:'★ Raflagnateikn.', type:'core', cost:1, base:22, load:26, tag:'R/I', shortStat:'★22 • COPM!',
@@ -546,16 +762,16 @@ const CLIENT_JONAS = {
       metaWhy:'Einstaklingsbundið hámark Jónasar (Dagar 2–7 umbun): krefst fínhreyfinga og þolinmæði en kveikir ljósið í útvarpinu og staðfestir endurheimt hlutverks.'
     },
     jonas_reset: {
-      id:'jonas_reset', art:'breath', name:'🎧 Verkferlapása', type:'core', cost:0, base:10, load:-26, tag:'Bjargráð', shortStat:'0⚡ • -26% & ver',
-      desc:'5 mín. „öryggisrofi“ í þögn (0⚡): kælir -26% álag og ver gegn verkjakasti!', domain:'pat', solo:true, counters:'pain', isCore:false, isCopingCard:true,
+      id:'jonas_reset', art:'breath', name:'🎧 Verkferlapása', type:'core', base:10, load:-26, tag:'Bjargráð', shortStat:'★10 • -26% álag',
+      desc:'5 mín. „öryggisrofi“ í þögn: kælir -26% álag og heldur takti!', domain:'pat', solo:true, isCore:false, isCopingCard:true,
       group:'core', clientId:'jonas', catKey:'BJARGRÁÐ', catVal:'Jónas', starterCore:false,
-      metaWhy:'Einstaklingsbundið bjargráðaspil Jónasar: þegar pása er rammað inn sem faglegt „verkferli“ í þögn (C:Hátt + E:Lágt) upplifir hann hana sem styrk í stað uppgjafar.'
+      metaWhy:'Einstaklingsbundið bjargráðaspil Jónasar: þegar pása er rammað inn sem faglegt „verkferli“ í þögn upplifir hann hana sem styrk í stað uppgjafar.'
     },
     jonas_coldwalk: {
-      id:'jonas_coldwalk', art:'walk', name:'🚶 Kalt loft (5 mín)', type:'core', cost:0, base:9, load:-24, tag:'Bjargráð', shortStat:'0⚡ • -24% álag',
-      desc:'2-skrefa miði + 5 mín. einn í köldu lofti (0⚡): kælir -24% án þess að týna takti!', domain:'mot', solo:true, isCore:false, isCopingCard:true,
+      id:'jonas_coldwalk', art:'walk', name:'🚶 Kalt loft (5 mín)', type:'core', base:9, load:-24, tag:'Bjargráð', shortStat:'★9 • -24% álag',
+      desc:'2-skrefa miði + 5 mín. einn í köldu lofti: kælir -24% án þess að týna takti!', domain:'mot', solo:true, isCore:false, isCopingCard:true,
       group:'core', clientId:'jonas', catKey:'BJARGRÁÐ', catVal:'Jónas', starterCore:false,
-      metaWhy:'Einstaklingsbundið bjargráðaspil Jónasar: sameinar skýran ramma (C:Hátt) og rólega einveru úti (E:Lágt) til að brjóta fullkomnunaráráttu undir álagi.'
+      metaWhy:'Einstaklingsbundið bjargráðaspil Jónasar: sameinar skýra verkferla og rólega einveru úti til að brjóta fullkomnunaráráttu undir álagi.'
     }
   },
   threats: {
@@ -596,7 +812,7 @@ const CLIENT_JONAS = {
     ]
   },
   memos: (name) => [
-    `🏥 YFIRMAÐUR til ${name}: „Velkomin(n) á Færibandið! Þú færð 7 daga með Jónas (útskrift: MOHO allt Stöðugt+ með ≥2 Eflandi og COPM +2.0).“`,
+    `🏥 YFIRMAÐUR til ${name}: „Velkomin(n) á Færibandið! Þú færð 7 daga með Jónas (útskrift: MOHOST allt í A/F með ≥2 F og COPM +2.0).“`,
     `🏥 YFIRMAÐUR til ${name}: „Við sinnum álagi á við tíu úrræði — haltu taktinum uppi!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Biðlistinn lengist — vertu viss um að Jónas sé að skila tölum.“`,
     `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — ertu viss um að þetta útvarpsvesen sé að borga sig?“`,
@@ -614,7 +830,7 @@ const CLIENT_JONAS = {
       replies: [
         { tier:'wrong', label: '„Eigum við ekki bara að búa til strangt mínútuplan fyrir allan daginn strax?“', trust: -3, mood: 'gruff', resp: '„Bíddu aðeins… ég er ekki einu sinni búinn að segja þér hvað ég ræð við. Ekki láta mig fá enn eitt stressið.“', fb: '⚠️ -3% Traust — Of fljótfær lausn áður en þú hlustar til enda.' },
         { tier:'good', label: '„Það hljómar eins og þú saknir þess að hafa skýran ramma og röð og reglu í kringum þig.“', trust: 2, mood: 'interested', resp: '„Já, það er alveg rétt hjá þér. Það fer illa í mig þegar allt er á rúi og stúi.“', fb: '✓ +2% Traust — Hlý speglun, en kallaði ekki fram nánari upplýsingar.' },
-        { tier:'very_wrong', label: '„Þú verður náttúrulega að drífa þig á fætur og taka til ef þetta á að breytast.“', trust: -11, mood: 'anxious', resp: '„Heldurðu að ég hafi ekki reynt?! Það stingur í öxlina í hvert skipti sem ég lyfti kassa — ég þarf ekki skammir.“', fb: '⚠️ -11% Traust — Ásökunartónn særir og skapar vantraust í meðferðarsambandinu.' },
+        { tier:'very_wrong', label: '„Þú verður náttúrulega að drífa þig á fætur og taka til ef þetta á að breytast.“', trust: -11, mood: 'anxious', resp: '„Heldurðu að ég hafi ekki reynt?! Það stingur í öxlina í hvert skipti sem ég lyfti kassa — ég þarf ekki skammir.“', fb: '⚠️ -11% Traust — Ásökunartónn særir og skapar efa í meðferðarsambandinu.' },
         { tier:'best', label: '„Það er eðlilegt að dagurinn fari úr skorðum eftir slys — hvað truflar þig helst heima og hvernig viltu helst skipuleggja þig?“', trust: 4, mood: 'interested', resp: '„Aðallega draslið á borðinu og að verkfærin eru of hátt uppi. Ég vil hafa skýra röð á hlutunum — prófa alveg nýjar lausnir ef þær meika sens.“', fb: '✓ +4% Traust — Frábær opin spurning sem dýpkaði skilninginn!' }
       ]
     },
@@ -626,7 +842,7 @@ const CLIENT_JONAS = {
       clue: '🔧 Elskar að laga raftæki í höndunum, skilja hvernig hlutir virka og teikna rafrásir.',
       mood: 'interested',
       replies: [
-        { tier:'very_wrong', label: '„Útvarpið getur beðið — við þurfum fyrst að laga öxlina áður en þú ferð í áhugamál.“', trust: -11, mood: 'gruff', resp: '„Já einmitt… alveg eins og læknirinn sagði. Bara teygjur og enginn tilgangur.“', fb: '⚠️ -11% Traust — Að ýta áhugamálum til hliðar brýtur niður Vilja og skapar vantraust.' },
+        { tier:'very_wrong', label: '„Útvarpið getur beðið — við þurfum fyrst að laga öxlina áður en þú ferð í áhugamál.“', trust: -11, mood: 'gruff', resp: '„Já einmitt… alveg eins og læknirinn sagði. Bara teygjur og enginn tilgangur.“', fb: '⚠️ -11% Traust — Að ýta áhugamálum til hliðar brýtur niður Hvatningu og skapar efa.' },
         { tier:'good', label: '„Alls ekki — það sem skiptir þig máli er mjög mikilvægt og alls ekki kjánalegt.“', trust: 2, mood: 'interested', resp: '„Takk fyrir að segja það. Mér létti alveg við að heyra það.“', fb: '✓ +2% Traust — Góð viðurkenning, en spurði ekki áfram um áhugann.' },
         { tier:'wrong', label: '„Hefurðu prófað að ganga í einhvern félagsskap eða hóp með fólki sem lagar tæki?“', trust: -3, mood: 'thinking', resp: '„Nei guð, ég fæ bara kvíða af svoleiðis hópum… mér líður langbest einum við borðið.“', fb: '⚠️ -3% Traust — Óumbeðin tillaga sem passaði ekki við persónuleika hans.' },
         { tier:'best', label: '„Alls ekki — hvað er það við útvarpið og rafrásirnar sem dregur þig helst að því, og hvernig þolir öxlin borðvinnuna?“', trust: 4, mood: 'interested', resp: '„Að skilja nákvæmlega hvernig hlutir virka og laga þá með eigin höndum. Ef ég þarf ekki að lyfta hendinni hátt get ég alveg unnið í stuttum lotum.“', fb: '✓ +4% Traust — Sterk skjólstæðingsmiðuð dýpkun!' }
@@ -639,7 +855,7 @@ const CLIENT_JONAS = {
       clue: '🤫 Hleður í einveru (þreytist í margmenni) • Traustur og tillitssamur í hófi, en stendur fastur á sínu.',
       mood: 'gruff',
       replies: [
-        { tier:'very_wrong', label: '„Það er samt óhollt að vera of mikið einn — flestir hér fara í hópastarf á morgnana.“', trust: -11, mood: 'gruff', resp: '„Ef þú sendir mig í einhvern hring til að tala um tilfinningar þá kem ég ekki á morgun.“', fb: '⚠️ -11% Traust — Þvinguð færibandanálgun skapar vantraust.' },
+        { tier:'very_wrong', label: '„Það er samt óhollt að vera of mikið einn — flestir hér fara í hópastarf á morgnana.“', trust: -11, mood: 'gruff', resp: '„Ef þú sendir mig í einhvern hring til að tala um tilfinningar þá kem ég ekki á morgun.“', fb: '⚠️ -11% Traust — Þvinguð færibandanálgun skapar efa.' },
         { tier:'wrong', label: '„Kannski er það bara þreyta — þegar þú jafnar þig ferðu örugglega aftur út meðal fólks.“', trust: -4, mood: 'thinking', resp: '„Nei, ég hef bara alltaf verið svona, líka áður en ég datt.“', fb: '⚠️ -4% Traust — Gerði lítið úr eðlislægum persónueiginleika hans.' },
         { tier:'good', label: '„Þú færð greinilega orku úr ró og einveru — ég skil það mjög vel.“', trust: 2, mood: 'interested', resp: '„Takk fyrir að skilja það. Það er ekki oft sem fólk hlustar á það.“', fb: '✓ +2% Traust — Góð speglun, en kallaði ekki fram skýrari mynd af umhverfi og samskiptum.' },
         { tier:'best', label: '„Hvernig félagslegt umhverfi hentar þér þá best í daglegu lífi, og hvernig viltu helst að samskiptin gangi fyrir sig?“', trust: 4, mood: 'interested', resp: '„Heima við borðið eða einn í göngutúr / sundi. Í samstarfi vil ég sanngirni og heiðarleika — ég er tillitssamur en stend fastur á mínum mörkum.“', fb: '✓ +4% Traust — Skýr og virðingarfull könnun!' }

@@ -88,10 +88,18 @@ function renderDiscoveryDrawer() {
     title.textContent = `MAPPA • ${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age} ÁRA) • DAGUR ${S.day}/${S.maxDays}`;
   }
 
-  // 1. Hreint MOHO (4 grunnþættir)
-  const mohoRows = ['vol', 'pat', 'mot', 'env'].map(k => {
+  // 1. 6-sviða MOHOST (FAIR) — ENGIR SPOILERS fyrir óstaðfest svið!
+  const mohoRows = MOHOST_KEYS.map(k => {
     const dm = DOM_META[k];
-    const val = Math.round(S.mohost[k]);
+    const isRev = !!(S.mohostRev && S.mohostRev[k]);
+    const guess = S.guessMohost && S.guessMohost[k];
+    if (!isRev) {
+      return `<div class="drawer-row mono">
+        <span>${dm.icon} ${dm.short}</span>
+        <span style="color:${guess ? '#92400e' : '#64748b'};">${guess ? `${fmtMohostGuess(guess)} (óstaðfest)` : '? Ómetið'}</span>
+      </div>`;
+    }
+    const val = Math.round(S.mohost[k] ?? 34);
     const lv = mohoLevel(val);
     return `<div class="drawer-row mono">
       <span>${dm.icon} ${dm.short}</span>
@@ -99,11 +107,11 @@ function renderDiscoveryDrawer() {
     </div>`;
   }).join('');
 
-  // 2. AÐEINS staðfest OCEAN & RIASEC atriði (ENGIR SPOILERS!)
-  const revOcean = ['O', 'C', 'E', 'A', 'N']
-    .filter(k => S.oceanRev && S.oceanRev[k])
-    .map(k => `${k}=${S.oceanTrue[k]}`);
-  const revRiasec = (S.riasecRev || []).slice();
+  // 2. AÐEINS staðfest MOHOST & Áhugamál (ENGIR SPOILERS!)
+  const revMohost = MOHOST_KEYS
+    .filter(k => S.mohostRev && S.mohostRev[k])
+    .map(k => `${DOM_META[k].short}=${S.mohostTrue[k]}`);
+  const revInterests = (S.interestsRev || []).map(k => INTEREST_META[k]?.short || k);
 
   const revealedTraitsHtml = (S.traits || []).map(t => {
     if (!t.revealed) return `<span class="drawer-chip muted">? ? ?</span>`;
@@ -111,28 +119,28 @@ function renderDiscoveryDrawer() {
     return `<span class="drawer-chip ok">${t.code} (${t.rule})</span>`;
   }).join('');
 
-  const oceanSummary = revOcean.length
-    ? revOcean.join(' • ')
-    : 'Ekkert staðfest enn (hlustaðu í viðtali & skráðu mat)';
-  const riasecSummary = revRiasec.length
-    ? revRiasec.join(' / ')
+  const mohostSummary = revMohost.length
+    ? revMohost.join(' • ')
+    : 'Ekkert staðfest enn (hlustaðu í viðtali & skráðu MOHOST mat)';
+  const intSummary = revInterests.length
+    ? revInterests.join(' / ')
     : 'Óstaðfest (?)';
 
-  // 3. Athugasemdir úr viðtölum (vísbendingar sem spilarinn hefur safnað)
+  // 3. Athugasemdir úr viðtölum
   const cluesHtml = (S.clues && S.clues.length)
     ? S.clues.map(c => `<div class="drawer-clue">• ${c}</div>`).join('')
     : `<div class="drawer-empty">Engar viðtalsathugasemdir skráðar enn. Hlustaðu eftir smáatriðum í samtölunum!</div>`;
 
   body.innerHTML = `
     <div class="drawer-sec">
-      <div class="drawer-sec-h mono">MOHO STAÐA (4 GRUNNÞÆTTIR)</div>
+      <div class="drawer-sec-h mono">MOHOST STAÐA (6 SVIÐ • FAIR)</div>
       ${mohoRows}
     </div>
     <div class="drawer-sec">
       <div class="drawer-sec-h mono">UPPGÖTVUÐ EINKENNI (AÐEINS STAÐFEST)</div>
       <div class="drawer-chips">${revealedTraitsHtml}</div>
-      <div class="drawer-sub"><strong>OCEAN:</strong> ${oceanSummary}</div>
-      <div class="drawer-sub"><strong>RIASEC:</strong> ${riasecSummary}</div>
+      <div class="drawer-sub"><strong>MOHOST:</strong> ${mohostSummary}</div>
+      <div class="drawer-sub"><strong>Áhugamál:</strong> ${intSummary}</div>
     </div>
     <div class="drawer-sec">
       <div class="drawer-sec-h mono">📝 ATHUGASEMDIR ÚR VIÐTÖLUM (${S.clues ? S.clues.length : 0})</div>

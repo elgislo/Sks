@@ -1,360 +1,338 @@
 // ============================================================================
-// 4. GENERIC CARD CATALOG (Reusable across ALL clients — future data/generic_cards.js)
-//    6 RIASEC buckets (18 cards) + 15 OCEAN buckets (30 cards) + 3 Curses = 51 generic cards
+// 4. ALMENNUR SPILABANKI (100% MOHO / MOHOST + ÁHUGALISTI — ÓHÁÐUR SKJÓLSTÆÐINGI)
+//    • 6 MOHOST-svið (vol, pat, comm, proc, mot, env): hvert með léttu ('low' fyrir R/I)
+//      og öflugu ('high' fyrir A/F) byrjunarspili + framhaldsspilum.
+//    • 5 MOHO Áhugalista-flokkar (manual, physical, social, creative, quiet)
+//      með félagsþörf ('solo' / 'group' / 'any').
+//    • Almennt grunnspil + 5 hindrunarspil (með skýrum CMOP-E rótum).
 // ============================================================================
-const GENERIC_CARDS = {
-  // --- RIASEC: R (Verklegt / Realistic) ---
-  r_wood: {
-    id:'r_wood', art:'wood', name:'Trésmíði', cost:1, base:15, load:20, tag:'R', shortStat:'★15 • Verklegt',
-    desc:'Handavinna með verkfærum sem skilar áþreifanlegum árangri.', domain:'mot',
-    group:'riasec', catKey:'R', catVal:'R', starter:true,
-    metaWhy:'Klassísk R-iðja (Verklegt): vinna í höndunum með áþreifanleg efni og verkfæri. Virkar sterkt fyrir skjólstæðinga með R-áhugasvið en reynist þungt ef viðkomandi hefur engan áhuga á handavinnu.'
-  },
-  r_garden: {
-    id:'r_garden', art:'garden', name:'Garðyrkja úti', cost:1, base:13, load:-10, tag:'R', shortStat:'★13 • -10% álag',
-    desc:'Verkleg útivera í rólegu umhverfi — hreyfing sem léttir á spennu (-10%).', domain:'env', solo:true,
-    group:'riasec', catKey:'R', catVal:'R', starter:false,
-    metaWhy:'R-iðja (Verklegt) sem blandar saman líkamlegri vinnu, útiveru og ró. Gott dæmi um stigbreytta verklega iðju sem lækkar streitu og hentar þeim sem þurfa minna álag.'
-  },
-  r_bike: {
-    id:'r_bike', art:'wood', name:'Hjólaviðgerð', cost:2, base:24, load:28, tag:'R', shortStat:'★24 • Ver óreiðu',
-    desc:'Tæknileg viðgerð í höndunum sem ver gegn óreiðuógn.', domain:'mot', counters:'clutter',
-    group:'riasec', catKey:'R', catVal:'R', starter:false,
-    metaWhy:'R-iðja (Verklegt): vélræn viðgerð þar sem árangurinn sést strax. Hærra álag og orka en stór umbun fyrir R-skjólstæðinga.'
-  },
 
-  // --- RIASEC: I (Greinandi / Investigative) ---
-  i_code: {
-    id:'i_code', art:'code', name:'Forritun', cost:1, base:15, load:22, tag:'I', shortStat:'★15 • Rökvísi',
-    desc:'Lausnaleit og kerfisbundin hugsun við tölvu í ró.', domain:'vol', solo:true,
-    group:'riasec', catKey:'I', catVal:'I', starter:true,
-    metaWhy:'Kjarna I-iðja (Greinandi): snýst um greiningu, rökvísi og að skilja hvernig kerfi virka. Krefst einbeitingar en kveikir sterkt á Vilja hjá I-einstaklingum.'
-  },
-  i_puzzle: {
-    id:'i_puzzle', art:'blueprint', name:'Rökþraut & tafl', cost:1, base:12, load:14, tag:'I', shortStat:'★12 • +1 spil',
-    desc:'Hugræn áskorun sem skýrir hugann og dregur +1 spil.', domain:'vol', draw:1,
-    group:'riasec', catKey:'I', catVal:'I', starter:false,
-    metaWhy:'I-iðja (Greinandi): kerfisbundin þrautalausn með litlu líkamlegu álagi. Hjálpar skjólstæðingi að sjá næstu skref (+1 spil).'
-  },
-  i_read: {
-    id:'i_read', art:'book', name:'Fræðilestur', cost:1, base:13, load:-12, tag:'I', shortStat:'★13 • -12% álag',
-    desc:'Kafa ofan í áhugavert viðfangsefni í ró og næði (-12% álag).', domain:'pat', solo:true,
-    group:'riasec', catKey:'I', catVal:'I', starter:false,
-    metaWhy:'I-iðja (Greinandi): forvitni og þekkingarleit í kyrrð. Kælir líkamlegt og andlegt álag hjá I-skjólstæðingi en reynist þungt ef enginn áhugi er til staðar.'
-  },
+const MOHOST_KEYS = ['vol', 'pat', 'comm', 'proc', 'mot', 'env'];
 
-  // --- RIASEC: A (Listrænt / Artistic) ---
-  a_paint: {
-    id:'a_paint', art:'paint', name:'Vatnslitun', cost:1, base:14, load:-12, tag:'A', shortStat:'★14 • -12% álag',
-    desc:'Frjáls myndsköpun án strangs ramma — tjáning sem róar hugann (-12%).', domain:'vol',
-    group:'riasec', catKey:'A', catVal:'A', starter:true,
-    metaWhy:'Klassísk A-iðja (Listrænt): opin, skapandi tjáning sem róar skapandi fólk — en veldur óþægindum og álagi (+15% refsingu) hjá rökvísum skjólstæðingum án A-áhuga.'
-  },
-  a_photo: {
-    id:'a_photo', art:'paint', name:'Ljósmyndun úti', cost:1, base:13, load:18, tag:'A', shortStat:'★13 • Auga/List',
-    desc:'Fanga liti, birtu og stemningu í nánasta umhverfi.', domain:'env', solo:true,
-    group:'riasec', catKey:'A', catVal:'A', starter:false,
-    metaWhy:'A-iðja (Listrænt): sameinar sjónræna sköpun og hreyfingu úti. Skilar góðum tengslum við umhverfið.'
-  },
-  a_music: {
-    id:'a_music', art:'music', name:'Tónlistarsköpun', cost:2, base:23, load:26, tag:'A', shortStat:'★23 • Flæði',
-    desc:'Semja laglínur eða spila á hljóðfæri af tilfinningu.', domain:'vol',
-    group:'riasec', catKey:'A', catVal:'A', starter:false,
-    metaWhy:'A-iðja (Listrænt): djúp tilfinningaleg tjáning og listræn áskorun. Sterkur Viljahvati fyrir A-skjólstæðinga.'
-  },
-
-  // --- RIASEC: S (Félagslegt / Social) ---
-  s_cafe: {
-    id:'s_cafe', art:'coffee', name:'Kaffihúsaspjall', cost:1, base:14, load:18, tag:'S', shortStat:'★14 • Samskipti',
-    desc:'Hitta fólk, spjalla og hlusta í lifandi umhverfi.', domain:'pat',
-    group:'riasec', catKey:'S', catVal:'S', starter:true,
-    metaWhy:'Kjarna S-iðja (Félagslegt): nærist á samskiptum og tengslum við fólk. Ef skjólstæðingur hefur ekki S-áhugasvið (eða er innhverfur) reynist þetta þreytandi og óþægilegt.'
-  },
-  s_volunteer: {
-    id:'s_volunteer', art:'heart', name:'Sjálfboðastarf', cost:2, base:22, load:26, tag:'S', shortStat:'★22 • Aðstoð',
-    desc:'Gefa af sér og hjálpa öðrum í samfélaginu.', domain:'vol',
-    group:'riasec', catKey:'S', catVal:'S', starter:false,
-    metaWhy:'S-iðja (Félagslegt): tilgangur í gegnum umhyggju, stuðning og félagslegt framlag. Öflugur Viljahvati fyrir S-fólk.'
-  },
-  s_groupfit: {
-    id:'s_groupfit', art:'group', name:'Hópaleikfimi', cost:1, base:12, load:-16, tag:'S', shortStat:'★12 • -16% álag',
-    desc:'Hreyfing í hópi með leiðbeinanda — kælir álag og ver gegn verkjum.', domain:'mot', counters:'pain',
-    group:'riasec', catKey:'S', catVal:'S', starter:false,
-    metaWhy:'S-iðja (Félagslegt): félagsleg hvatning í hreyfingu. Frábært fyrir félagslynda en getur valdið kvíða hjá einverufólki.'
-  },
-
-  // --- RIASEC: E (Frumkvæði / Enterprising) ---
-  e_event: {
-    id:'e_event', art:'event', name:'Skipuleggja viðburð', cost:2, base:22, load:26, tag:'E', shortStat:'★22 • ×1.5 næsta',
-    desc:'Taka forystu, leiða hóp og koma hlutum í framkvæmd.', domain:'env', setsPrep:true,
-    group:'riasec', catKey:'E', catVal:'E', starter:true,
-    metaWhy:'Kjarna E-iðja (Frumkvæði): forysta, ábyrgð og að hrinda verkefnum í framkvæmd með öðrum. Kveikir á fólki með E-áhugasvið.'
-  },
-  e_pitch: {
-    id:'e_pitch', art:'event', name:'Kynning & málflutn.', cost:1, base:16, load:24, tag:'E', shortStat:'★16 • Forysta',
-    desc:'Kynna hugmyndir og sannfæra aðra með skýrum málflutningi.', domain:'vol',
-    group:'riasec', catKey:'E', catVal:'E', starter:false,
-    metaWhy:'E-iðja (Frumkvæði): metnaður, áhrif og sýnileiki. Hátt orku- og álagsstig en mikil umbun fyrir E-skjólstæðinga.'
-  },
-  e_sideproj: {
-    id:'e_sideproj', art:'code', name:'Hliðarverkefni', cost:1, base:14, load:20, tag:'E', shortStat:'★14 • +1⚡',
-    desc:'Setja sér skýrt markmið, byggja upp verkefni og skila +1⚡.', domain:'vol', energyGain:1,
-    group:'riasec', catKey:'E', catVal:'E', starter:false,
-    metaWhy:'E-iðja (Frumkvæði): frumkvöðlahugsun og drifkraftur sem skapar eigin skriðþunga (+1⚡).'
-  },
-
-  // --- RIASEC: C (Skipulag / Conventional) ---
-  c_checklist: {
-    id:'c_checklist', art:'checklist', name:'Gátlisti dagsins', cost:1, base:13, load:16, tag:'C', shortStat:'★13 • +1 spil',
-    desc:'Skýr verklisti: dregur +1 spil, gefur ×1.5 og ver gegn óreiðu.', domain:'pat', draw:1, setsPrep:true, counters:'clutter',
-    group:'riasec', catKey:'C', catVal:'C', starter:true,
-    metaWhy:'Kjarna C-iðja (Skipulag): skráning, röð og skýr kerfi. Gefur öryggi og yfirsýn hjá fólki sem elskar reglu og mælanlegan árangur.'
-  },
-  c_ledger: {
-    id:'c_ledger', art:'checklist', name:'Heimilisbókhald', cost:1, base:14, load:18, tag:'C', shortStat:'★14 • Yfirsýn',
-    desc:'Fara yfir tölur, reikninga og halda fjármálum í röð.', domain:'pat', counters:'clutter',
-    group:'riasec', catKey:'C', catVal:'C', starter:false,
-    metaWhy:'C-iðja (Skipulag): nákvæmni, tölur og kerfisbundin skráning. Mjög róandi fyrir C-áhugasvið en leiðinlegt fyrir aðra.'
-  },
-  c_archive: {
-    id:'c_archive', art:'tidy', name:'Flokka skjöl & skrár', cost:1, base:12, load:14, tag:'C', shortStat:'★12 • ×1.5 næsta',
-    desc:'Koma möppum, pósti og skjölum í skýrt kerfi.', domain:'env', setsPrep:true, counters:'clutter',
-    group:'riasec', catKey:'C', catVal:'C', starter:false,
-    metaWhy:'C-iðja (Skipulag): skapar reglu í umhverfinu og undirbýr næstu verkefni (×1.5).'
-  },
-
-  // ==========================================================================
-  // OCEAN: O (Víðsýni / Openness) — Lágt / Mið / Hátt
-  // ==========================================================================
-  ol_routine: {
-    id:'ol_routine', art:'coffee', name:'Föst morgunrútína', cost:1, base:11, load:-10, tag:'O:Lágt', shortStat:'★11 • -10% & +1⚡',
-    desc:'Sama trausta morgunrútínan á hverjum degi — róar (-10%) og gefur +1⚡.', domain:'pat', energyGain:1,
-    group:'ocean', catKey:'O', catVal:'Lágt', starter:true,
-    metaWhy:'OCEAN O: Lágt (Kunnuglegt & stöðugt): fólk með lága víðsýni nýtur sín best í föstum, kunnuglegum venjum sem veita öryggi og lækka spennu.'
-  },
-  ol_recipe: {
-    id:'ol_recipe', art:'cook', name:'Þekkt uppskrift', cost:1, base:12, load:-12, tag:'O:Lágt', shortStat:'★12 • -12% álag',
-    desc:'Elda gamlan uppáhaldsrétt eftir nákvæmri, þekktri uppskrift — róar (-12%).', domain:'pat',
-    group:'ocean', catKey:'O', catVal:'Lágt', starter:false,
-    metaWhy:'OCEAN O: Lágt: fyrirsjáanleg og örugg iðja sem krefst ekki tilraunastarfsemi og veitir hugarró.'
-  },
-  om_route: {
-    id:'om_route', art:'walk', name:'Ný gönguleið', cost:1, base:12, load:16, tag:'O:Mið', shortStat:'★12 • +1⚡',
-    desc:'Hæfileg tilbreyting í daglegum takti — gefur +1⚡ orku.', domain:'pat', energyGain:1,
-    group:'ocean', catKey:'O', catVal:'Mið', starter:true,
-    metaWhy:'OCEAN O: Mið (Hófleg víðsýni): vill traustan grunn en kann vel við hagnýta, smáa tilbreytingu sem meikar sens.'
-  },
-  om_setup: {
-    id:'om_setup', art:'tidy', name:'Aðlaga vinnuaðstöðu', cost:1, base:13, load:14, tag:'O:Mið', shortStat:'★13 • Ver óreiðu',
-    desc:'Prófa skynsamlega breytingu á uppröðun og verja gegn óreiðu.', domain:'env', counters:'clutter',
-    group:'ocean', catKey:'O', catVal:'Mið', starter:false,
-    metaWhy:'OCEAN O: Mið: hagnýt nýsköpun — ekki listræn tilraun, heldur rökrétt endurbót á daglegu umhverfi.'
-  },
-  oh_cook: {
-    id:'oh_cook', art:'cook', name:'Tilraunaeldamennska', cost:1, base:15, load:22, tag:'O:Hátt', shortStat:'★15 • Nýjungar',
-    desc:'Blanda saman nýjum hráefnum án uppskriftar — forvitni og frelsi.', domain:'vol',
-    group:'ocean', catKey:'O', catVal:'Hátt', starter:true,
-    metaWhy:'OCEAN O: Hátt (Mikil víðsýni): nærist á nýjungum, tilraunum og óvæntum hugmyndum. Óhentugt fyrir fólk sem vill fastan ramma.'
-  },
-  oh_sketch: {
-    id:'oh_sketch', art:'paint', name:'Hugmyndavinna', cost:1, base:13, load:16, tag:'O:Hátt', shortStat:'★13 • +1 spil',
-    desc:'Láta hugann reika, skissa hugmyndir og draga +1 spil.', domain:'vol', draw:1,
-    group:'ocean', catKey:'O', catVal:'Hátt', starter:false,
-    metaWhy:'OCEAN O: Hátt: frjálst hugmyndaflæði og skapandi forvitni sem opnar nýja möguleika (+1 spil).'
-  },
-
-  // ==========================================================================
-  // OCEAN: C (Samviskusemi / Conscientiousness) — Lágt / Mið / Hátt
-  // ==========================================================================
-  cl_stroll: {
-    id:'cl_stroll', art:'walk', name:'Spontan rölt án plans', cost:0, base:9, load:-16, tag:'C:Lágt', shortStat:'0⚡ • -16% álag',
-    desc:'Ganga út án tímaplans eða gátlista — léttir á pressu.', domain:'pat',
-    group:'ocean', catKey:'C', catVal:'Lágt', starter:true,
-    metaWhy:'OCEAN C: Lágt (Frjálst flæði): fólk með lága samviskusemi kafnar í stífum gátlistum en blómstrar þegar það fær sveigjanlegt rými.'
-  },
-  cl_free: {
-    id:'cl_free', art:'music', name:'Opið sköpunarhlé', cost:1, base:12, load:14, tag:'C:Lágt', shortStat:'★12 • +1⚡',
-    desc:'Fylgja augnablikinu í 20 mínútur — endurnærir og gefur +1⚡.', domain:'vol', energyGain:1,
-    group:'ocean', catKey:'C', catVal:'Lágt', starter:false,
-    metaWhy:'OCEAN C: Lágt: sveigjanleg, óskipulögð iðja sem minnkar kvíða yfir „að standast strangar kröfur“.'
-  },
-  cm_plan: {
-    id:'cm_plan', art:'checklist', name:'Létt dagskrá', cost:1, base:12, load:16, tag:'C:Mið', shortStat:'★12 • Ver óreiðu',
-    desc:'Skrifa niður 2–3 aðalatriði dagsins — sveigjanlegur rammi.', domain:'pat', counters:'clutter',
-    group:'ocean', catKey:'C', catVal:'Mið', starter:true,
-    metaWhy:'OCEAN C: Mið: mátulegt skipulag án ofstjórnunar — heldur þræðinum án þess að verða stíft.'
-  },
-  cm_tidy: {
-    id:'cm_tidy', art:'tidy', name:'Stutt tiltekt', cost:1, base:11, load:-10, tag:'C:Mið', shortStat:'★11 • -10% & ver',
-    desc:'10 mínútna létt hreinsun á aðalsvæðinu — róar (-10%) og ver óreiðu.', domain:'env', counters:'clutter',
-    group:'ocean', catKey:'C', catVal:'Mið', starter:false,
-    metaWhy:'OCEAN C: Mið: raunsætt og létt markmið sem heldur heimilinu í horfinu og léttir á huganum.'
-  },
-  ch_tidy: {
-    id:'ch_tidy', art:'tidy', name:'Skipulögð tiltekt', cost:1, base:13, load:20, tag:'C:Hátt', shortStat:'★13 • ×1.5 næsta',
-    desc:'Hver hlutur á sínum stað! Ver gegn óreiðu og kveikir á ×1.5!', domain:'env', setsPrep:true, counters:'clutter',
-    group:'ocean', catKey:'C', catVal:'Hátt', starter:true,
-    metaWhy:'OCEAN C: Hátt (Röð & agi): óreiða lamar fólk með hátt C, en skýr tiltekt veitir strax stjórn og eykur afköst í næsta verki (×1.5).'
-  },
-  ch_schedule: {
-    id:'ch_schedule', art:'checklist', name:'Tímasett verkáætlun', cost:1, base:14, load:18, tag:'C:Hátt', shortStat:'★14 • +1 & ×1.5',
-    desc:'Skref-fyrir-skref áætlun: dregur +1 spil, gefur ×1.5 og ver óreiðu.', domain:'pat', draw:1, setsPrep:true, counters:'clutter',
-    group:'ocean', catKey:'C', catVal:'Hátt', starter:false,
-    metaWhy:'OCEAN C: Hátt: nákvæmni og fyrirhyggja eru ofurkraftur hárrar samviskusemi þegar vikan er skipulögð.'
-  },
-
-  // ==========================================================================
-  // OCEAN: E (Úthverfa / Extraversion) — Lágt / Mið / Hátt
-  // ==========================================================================
-  el_swim: {
-    id:'el_swim', art:'swim', name:'Sund í rólegheitum', cost:1, base:14, load:-14, tag:'E:Lágt', shortStat:'★14 • -14% & ver',
-    desc:'Synda í ró á eigin hraða — kælir (-14%), ver gegn verkjum og kveikir á [E: Lágt]!', domain:'mot', solo:true, counters:'pain',
-    group:'ocean', catKey:'E', catVal:'Lágt', starter:true,
-    metaWhy:'OCEAN E: Lágt (Innhverfa): líkamleg endurheimt í eigin heimi án spjalls eða félagslegrar pressu. Kælir álag og hleður batteríin hjá innhverfu fólki.'
-  },
-  el_walk: {
-    id:'el_walk', art:'walk', name:'Göngutúr einn', cost:1, base:14, load:20, tag:'E:Lágt', shortStat:'★14 • Einvera',
-    desc:'Ganga einn úti í fersku lofti — kveikir á [E: Lágt]!', domain:'vol', solo:true,
-    group:'ocean', catKey:'E', catVal:'Lágt', starter:false,
-    metaWhy:'OCEAN E: Lágt: hljóðlát útivera einn gefur skýrleika og ró, ólíkt háværu hópastarfi.'
-  },
-  em_friend: {
-    id:'em_friend', art:'walk', name:'Ganga með vini', cost:1, base:13, load:18, tag:'E:Mið', shortStat:'★13 • 1-á-1',
-    desc:'Róleg ganga með einni traustri manneskju.', domain:'vol',
-    group:'ocean', catKey:'E', catVal:'Mið', starter:true,
-    metaWhy:'OCEAN E: Mið (Jafnvægi): nýtur félagsskapar í litlum skömmtum (einn á einn) án hávaða fjölmennis.'
-  },
-  em_coffee: {
-    id:'em_coffee', art:'coffee', name:'Kaffi einn á einn', cost:1, base:11, load:-12, tag:'E:Mið', shortStat:'★11 • -12% & +1⚡',
-    desc:'Stuttur, hlýr kaffibolli með einum kunningja — róar (-12%) og gefur +1⚡.', domain:'pat', energyGain:1,
-    group:'ocean', catKey:'E', catVal:'Mið', starter:false,
-    metaWhy:'OCEAN E: Mið: félagsleg tengsl í stuttum, viðráðanlegum ramma sem næra og róa án þess að tæma orkuna.'
-  },
-  eh_group: {
-    id:'eh_group', art:'group', name:'Hópastarf í sal', cost:1, base:15, load:22, tag:'E:Hátt', shortStat:'★15 • Hópur',
-    desc:'Lífleg hópavinna og samræður við marga í einu.', domain:'vol',
-    group:'ocean', catKey:'E', catVal:'Hátt', starter:true,
-    metaWhy:'OCEAN E: Hátt (Úthverfa): úthverft fólk fær orku af hópum og fjöri — en ef þú setur innhverfan skjólstæðing (eins og Jónas) í hópastarf verður hann örmagna!'
-  },
-  eh_gamenight: {
-    id:'eh_gamenight', art:'group', name:'Spilakvöld með hópi', cost:1, base:14, load:18, tag:'E:Hátt', shortStat:'★14 • +1 spil',
-    desc:'Fjölmennt spilakvöld og hlátur — dregur +1 spil.', domain:'pat', draw:1,
-    group:'ocean', catKey:'E', catVal:'Hátt', starter:false,
-    metaWhy:'OCEAN E: Hátt: félagsleg örvun og gleði í stórum hópi sem lyftir skapi úthverfra.'
-  },
-
-  // ==========================================================================
-  // OCEAN: A (Samvinnuþýði / Agreeableness) — Lágt / Mið / Hátt
-  // ==========================================================================
-  al_solo: {
-    id:'al_solo', art:'shield', name:'Einkaverkefni', cost:1, base:14, load:20, tag:'A:Lágt', shortStat:'★14 • Sjálfstætt',
-    desc:'Gera hlutina algjörlega á eigin forsendum án málamiðlana.', domain:'vol', solo:true,
-    group:'ocean', catKey:'A', catVal:'Lágt', starter:true,
-    metaWhy:'OCEAN A: Lágt (Sjálfstæði & beinskeytni): fólk með lágt A vill ráða sér sjálft og forðast tilgerð eða hópþrýsting.'
-  },
-  al_bounds: {
-    id:'al_bounds', art:'shield', name:'Setja skýr mörk', cost:1, base:12, load:-18, tag:'A:Lágt', shortStat:'★12 • -18% álag',
-    desc:'Segja hreint og beint „nei“ við óraunhæfum kröfum.', domain:'env',
-    group:'ocean', catKey:'A', catVal:'Lágt', starter:false,
-    metaWhy:'OCEAN A: Lágt: styrkleiki þess að standa fast á sínu og vernda eigin tíma og orku.'
-  },
-  am_pacing: {
-    id:'am_pacing', art:'pacing', name:'Stuttar lotur', cost:0, base:9, load:-20, tag:'A:Mið', shortStat:'0⚡ • -20% & ×1.5',
-    desc:'Sanngjörn málamiðlun við sjálfan sig: kælir -20% og gefur ×1.5!', domain:'env', setsPrep:true, counters:'pain',
-    group:'ocean', catKey:'A', catVal:'Mið', starter:true,
-    metaWhy:'OCEAN A: Mið (Jafnvægi samvinnu & marka): getur unnið vel með iðjuþjálfa í samstarfi en stendur samt á sínum mörkum.'
-  },
-  am_check: {
-    id:'am_check', art:'coffee', name:'Heiðarleg endurgjöf', cost:1, base:13, load:16, tag:'A:Mið', shortStat:'★13 • Jafnvægi',
-    desc:'Ræða hreinskilnislega hvað virkar og hvað ekki.', domain:'pat',
-    group:'ocean', catKey:'A', catVal:'Mið', starter:false,
-    metaWhy:'OCEAN A: Mið: heilbrigð samvinna þar sem manneskjan er bæði tillitssöm og heiðarleg um eigin mörk.'
-  },
-  ah_help: {
-    id:'ah_help', art:'heart', name:'Aðstoða félaga', cost:1, base:14, load:20, tag:'A:Hátt', shortStat:'★14 • Hlýja',
-    desc:'Rétta öðrum hjálparhönd — hlýja og samkennd í verki.', domain:'vol',
-    group:'ocean', catKey:'A', catVal:'Hátt', starter:true,
-    metaWhy:'OCEAN A: Hátt (Hlýja & umhyggja): finnur mikinn tilgang í að styðja aðra, en þarf stundum hjálp við að gleyma ekki sjálfum sér.'
-  },
-  ah_bake: {
-    id:'ah_bake', art:'cook', name:'Baka fyrir aðra', cost:1, base:13, load:18, tag:'A:Hátt', shortStat:'★13 • Umhyggja',
-    desc:'Gleðja fjölskyldu eða nágranna með nýbökuðu.', domain:'pat',
-    group:'ocean', catKey:'A', catVal:'Hátt', starter:false,
-    metaWhy:'OCEAN A: Hátt: hlýleg dagleg iðja sem styrkir tengsl og samkennd.'
-  },
-
-  // ==========================================================================
-  // OCEAN: N (Næmi / Neuroticism) — Lágt / Mið / Hátt
-  // ==========================================================================
-  nl_hiit: {
-    id:'nl_hiit', art:'stretch', name:'Krefjandi þrekæfing', cost:1, base:17, load:26, tag:'N:Lágt', shortStat:'★17 • Sterkt þol',
-    desc:'Kröftug áskorun sem reynir á þol án þess að valda kvíða.', domain:'mot',
-    group:'ocean', catKey:'N', catVal:'Lágt', starter:true,
-    metaWhy:'OCEAN N: Lágt (Tilfinningalegt jafnaðargeð): fólk með lágt N þolir háa spennu og beinar áskoranir án þess að kvíði yfirtaki.'
-  },
-  nl_improv: {
-    id:'nl_improv', art:'event', name:'Óvænt áskorun', cost:1, base:15, load:22, tag:'N:Lágt', shortStat:'★15 • +1 spil',
-    desc:'Taka óvænt verkefni með jafnaðargeði og draga +1 spil.', domain:'vol', draw:1,
-    group:'ocean', catKey:'N', catVal:'Lágt', starter:false,
-    metaWhy:'OCEAN N: Lágt: stöðugt taugakerfi sem bregst rólega við óvæntum breytingum.'
-  },
-  nm_stretch: {
-    id:'nm_stretch', art:'stretch', name:'Teygjur & losun', cost:1, base:10, load:-24, tag:'N:Mið', shortStat:'★10 • Kælir -24%',
-    desc:'Kælir álagið (-24%) og ver gegn 💥 verkja-/spennuógn!', domain:'mot', counters:'pain',
-    group:'ocean', catKey:'N', catVal:'Mið', starter:true,
-    metaWhy:'OCEAN N: Mið (Eðlileg streituviðbrögð): venjulega yfirvegaður en þarf líkamlega losun þegar álag og verkir safnast upp.'
-  },
-  nm_rest: {
-    id:'nm_rest', art:'rest', name:'Markviss hvíld', cost:0, base:7, load:-30, tag:'N:Mið', shortStat:'0⚡ • Kælir -30%',
-    desc:'Ókeypis endurheimt (0⚡) áður en álagið fer yfir strikið.', domain:'pat', solo:true,
-    group:'ocean', catKey:'N', catVal:'Mið', starter:false,
-    metaWhy:'OCEAN N: Mið: fyrirbyggjandi hvíld sem heldur taugakerfinu og líkamanum í Just-Right jafnvægi.'
-  },
-  nh_breath: {
-    id:'nh_breath', art:'breath', name:'Öndunaræfing 4-7-8', cost:0, base:8, load:-32, tag:'N:Hátt', shortStat:'0⚡ • Kælir -32%',
-    desc:'Róar taugakerfið strax (-32% álag) og ver gegn áfalli/verkjum.', domain:'pat', solo:true, counters:'pain',
-    group:'ocean', catKey:'N', catVal:'Hátt', starter:true,
-    metaWhy:'OCEAN N: Hátt (Mikið streitu- og kvíðanæmi): taugakerfið fer hratt í vörn, svo bein róunaraðferð (0⚡) er lykilverkfæri.'
-  },
-  nh_sensory: {
-    id:'nh_sensory', art:'breath', name:'Skynróun í hljóði', cost:0, base:9, load:-28, tag:'N:Hátt', shortStat:'0⚡ • -28% álag',
-    desc:'Minnka áreiti (ljós, hávaða) og ná jafnvægi í öruggu rými.', domain:'env', solo:true,
-    group:'ocean', catKey:'N', catVal:'Hátt', starter:false,
-    metaWhy:'OCEAN N: Hátt: skynræn umhverfisaðlögun sem dregur úr oförvun hjá streitunæmum skjólstæðingum.'
-  },
-
-  // --- UNIVERSAL BASE BREATHER CARD (ALWAYS IN EVERY STARTING DECK) ---
-  gen_breather: {
-    id:'gen_breather', art:'coffee', name:'Andrými / Kaffipása', cost:0, base:6, load:-18, tag:'GRUNN', shortStat:'0⚡ • -18% álag',
-    desc:'Almenn hvíldarpása (0⚡) sem hentar öllum skjólstæðingum — kælir -18% álag.', domain:'pat',
-    group:'base', catKey:'GRUNN', catVal:'Hvíld', starter:true,
-    metaWhy:'Grunnbjargráð í daglegu lífi (MOHO Vanamynstur): allir skjólstæðingar byrja með einfalda 0⚡ hvíldarpásu í stokknum óháð OCEAN/RIASEC greiningu svo hægt sé að stýra álagi.'
-  },
-
-  // --- GENERIC OBSTACLE / CURSE CARDS ---
-  curse_clutter: {
-    id:'curse_clutter', art:'curse', name:'Óreiðukast', type:'curse', cost:1, base:0, load:0, tag:'HINDR', shortStat:'Stíflar hönd!',
-    desc:'Óspilanleg hindrun í umhverfi! Brenndu hana með OSA í stokkavinnslunni.',
-    group:'curse', catKey:'CURSE', catVal:'Hindrun',
-    metaWhy:'Almenn umhverfishindrun (MOHO Umhverfi). Tekur pláss í hendi þar til iðjuþjálfi og skjólstæðingur forgangsraða henni burt með OSA-sjálfsmati.'
-  },
-  curse_doubt: {
-    id:'curse_doubt', art:'curse', name:'„Get þetta ekki“', type:'curse', cost:1, base:0, load:0, tag:'ÁFALL', shortStat:'Úr bakslagi!',
-    desc:'Brotin trú á eigin getu eftir 100% bakslag. Stíflar höndina!',
-    group:'curse', catKey:'CURSE', catVal:'Áfall',
-    metaWhy:'Klínísk afleiðing ofálags (Personal Causation brotnar). Bætist í stokkinn þegar farið er yfir 100% álagsmörk.'
-  },
-  curse_pressure: {
-    id:'curse_pressure', art:'curse', name:'Ytri pressa', type:'curse', cost:1, base:0, load:0, tag:'PRESSA', shortStat:'Stíflar hönd!',
-    desc:'Óraunhæfar kröfur úr umhverfi (vinnuveitandi / kerfi). Stíflar höndina!',
-    group:'curse', catKey:'CURSE', catVal:'Pressa',
-    metaWhy:'Félagsleg/kerfisbundin hindrun (MOHO Umhverfi). Sýnir hvernig utanaðkomandi pressa dregur úr svigrúmi skjólstæðingsins.'
-  },
-  curse_distrust: {
-    id:'curse_distrust', art:'curse', name:'Vantraust', type:'curse', cost:1, base:0, load:0, tag:'TRAUST', shortStat:'Stíflar hönd!',
-    desc:'Skjólstæðingur treystir þér ekki eftir harkalegt svar í viðtali. Stíflar höndina!',
-    group:'curse', catKey:'CURSE', catVal:'Samskipti',
-    metaWhy:'Brot í meðferðarsambandi (Therapeutic Relationship). Bætist í stokkinn þegar iðjuþjálfi velur augljóslega ófaglegt/harkalegt svar í viðtali — þarf að vinna burt með OSA.'
-  }
+const INTEREST_META = {
+  manual:   { id:'manual',   icon:'🔧', name:'Handverk & smíði',           short:'Handverk',  desc:'Viðgerðir, verkfæri og áþreifanleg handavinna.' },
+  physical: { id:'physical', icon:'🏃', name:'Hreyfing & útivera',         short:'Hreyfing',  desc:'Göngutúrar, sund, garðyrkja og líkamleg virkni.' },
+  social:   { id:'social',   icon:'🤝', name:'Félagsleg virkni',           short:'Félagslegt',desc:'Samvera, spjall, hópar og aðstoð við aðra.' },
+  creative: { id:'creative', icon:'🎨', name:'Listir, tónlist & menning',  short:'Sköpun',    desc:'Teikning, tónlist, ljósmyndun og listræn tjáning.' },
+  quiet:    { id:'quiet',    icon:'📖', name:'Róleg hugðarefni & þrautir', short:'Rólegt',    desc:'Lestur, rökþrautir, greining og skýr kerfi í ró.' }
 };
 
+const CMOP_LENS_META = {
+  person: { id:'person', icon:'🧠', name:'Manneskja', desc:'Líkamlegt, hugrænt eða tilfinningalegt álag' },
+  env:    { id:'env',    icon:'🏠', name:'Umhverfi',  desc:'Efnislegt, félagslegt, stofnana- eða menningarlegt umhverfi' },
+  occ:    { id:'occ',    icon:'🛠️', name:'Iðja',      desc:'Kröfur sjálfs verkefnisins og framkvæmdar' }
+};
+
+const GENERIC_CARDS = {
+  // ==========================================================================
+  // A) 6 MOHOST-SVIÐ (12 byrjunarspil: 1 létt ['low' fyrir R/I] + 1 öflugt ['high' fyrir A/F] á svið
+  //    + 12 framhaldsspil í umbun = 24 MOHOST spil)
+  // ==========================================================================
+
+  // --- 1. VOL: Hvatning til iðju (Motivation) ---
+  mh_vol_low: {
+    id:'mh_vol_low', art:'coffee', name:'Lítið öruggt skref', base:11, load:-8, tag:'Hvatn • R/I', shortStat:'★11 • -8% álag',
+    desc:'Byrja smátt án pressu — byggir upp trú á eigin getu og róar álag (-8%).',
+    domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'low', starter:true, roleHint:'calm',
+    metaWhy:'MOHOST Hvatning (R/I): Þegar hvatning eða trú á eigin getu er skert þarf lítið, viðráðanlegt skref sem skilar öruggum árangri án ofálags.'
+  },
+  mh_vol_high: {
+    id:'mh_vol_high', art:'event', name:'Metnaðarfullt takmark', base:20, load:22, tag:'Hvatn • A/F', shortStat:'★20 • Hvatning',
+    desc:'Krefjandi verkefni sem nýtir sterkan innri drifkraft og hvatningu.',
+    domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'high', starter:true, roleHint:'work',
+    metaWhy:'MOHOST Hvatning (A/F): Nýtir sterka innri hvatningu — en ef hvatning er í raun skert (R/I) veldur þetta ofálagi og kvíða.'
+  },
+  mh_vol_rew1: {
+    id:'mh_vol_rew1', art:'shield', name:'Velja eigin nálgun', base:16, load:14, tag:'Hvatn', shortStat:'★16 • +1 spil',
+    desc:'Skjólstæðingur stýrir eigin ákvörðun og dregur +1 auka spil næst.',
+    domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'any', draw:1, starter:false, roleHint:'prep',
+    metaWhy:'MOHO Vilji (Personal Causation): Að eiga raunverulegt val í daglegu lífi styrkir sjálfstraust og gefur fleiri leiðir (+1 spil).'
+  },
+  mh_vol_rew2: {
+    id:'mh_vol_rew2', art:'heart', name:'Gildismiðuð iðja', base:21, load:18, tag:'Hvatn', shortStat:'★21 • Gildi',
+    desc:'Verkefni sem endurspeglar persónuleg gildi — öflugur drifkraftur.',
+    domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'any', starter:false, roleHint:'work',
+    metaWhy:'MOHO Vilji: Iðja sem tengist djúpum gildum skjólstæðingsins skilar mikilli framkvæmd.'
+  },
+
+  // --- 2. PAT: Iðjumynstur (Pattern of Occupation) ---
+  mh_pat_low: {
+    id:'mh_pat_low', art:'pacing', name:'Einfaldur morgunrammi', base:10, load:-14, tag:'Mynst • R/I', shortStat:'★10 • -14% álag',
+    desc:'Stuttur, fyrirsjáanlegur rammi sem róar daginn (-14% álag) og kemur takti á.',
+    domain:'pat', group:'mohost', mohostDomain:'pat', mohostTier:'low', starter:true, roleHint:'calm',
+    metaWhy:'MOHOST Mynstur (R/I): Þegar daglegt mynstur hefur riðlast þarf einfalda, róandi festu án strangs mínútuplans.'
+  },
+  mh_pat_high: {
+    id:'mh_pat_high', art:'checklist', name:'Skipulögð dagskrá', base:17, load:16, tag:'Mynst • A/F', shortStat:'★17 • +1 spil',
+    desc:'Skýr verkáætlun dagsins sem heldur þræðinum og dregur +1 spil næst.',
+    domain:'pat', group:'mohost', mohostDomain:'pat', mohostTier:'high', draw:1, starter:true, roleHint:'prep',
+    metaWhy:'MOHOST Mynstur (A/F): Sterkar venjur gera manneskjunni kleift að stýra flóknari dagskrá — en reynist of þungt ef mynstur er skert (R/I).'
+  },
+  mh_pat_rew1: {
+    id:'mh_pat_rew1', art:'rest', name:'Markviss hvíldarpása', base:9, load:-26, tag:'Mynst', shortStat:'★9 • -26% álag',
+    desc:'Fyrirbyggjandi hvíld innbyggð í venjuna — kælir álag verulega (-26%).',
+    domain:'pat', group:'mohost', mohostDomain:'pat', mohostTier:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHO Vanamynstur: Að festa hvíld sem eðlilegan hluta af daglegri rútínu kemur í veg fyrir bakslög.'
+  },
+  mh_pat_rew2: {
+    id:'mh_pat_rew2', art:'cook', name:'Regluleg máltíð', base:15, load:10, tag:'Mynst', shortStat:'★15 • Rútína',
+    desc:'Föst máltíð og einföld sjálfsumönnun sem styrkir daglegt jafnvægi.',
+    domain:'pat', group:'mohost', mohostDomain:'pat', mohostTier:'any', starter:false, roleHint:'prep',
+    metaWhy:'MOHO Vanamynstur: Reglulegar grunnvenjur skapa akkeri yfir daginn.'
+  },
+
+  // --- 3. COMM: Samskiptafærni (Communication & Interaction) ---
+  mh_comm_low: {
+    id:'mh_comm_low', art:'shield', name:'Stutt skilaboð / mörk', base:11, load:-10, tag:'Samsk • R/I', shortStat:'★11 • -10% álag',
+    desc:'Skýr og stutt samskipti án fjölmennis — léttir pressu (-10% álag).',
+    domain:'comm', group:'mohost', mohostDomain:'comm', mohostTier:'low', starter:true, socialMode:'solo', roleHint:'calm',
+    metaWhy:'MOHOST Samskipti (R/I): Þegar félagsleg samskipti krefjast mikillar orku er best að byrja í stuttum, öruggum ramma með skýrum mörkum.'
+  },
+  mh_comm_high: {
+    id:'mh_comm_high', art:'group', name:'Virkt samstarf', base:19, load:20, tag:'Samsk • A/F', shortStat:'★19 • Samvinna',
+    desc:'Opið samtal, samvinna og gagnkvæmur stuðningur við annað fólk.',
+    domain:'comm', group:'mohost', mohostDomain:'comm', mohostTier:'high', starter:true, roleHint:'work',
+    metaWhy:'MOHOST Samskipti (A/F): Nýtir örugga samskiptafærni í samstarfi — en veldur álagi ef samskipti eru skert (R/I).'
+  },
+  mh_comm_rew1: {
+    id:'mh_comm_rew1', art:'coffee', name:'Heiðarlegt 1-á-1 spjall', base:15, load:10, tag:'Samsk', shortStat:'★15 • 1-á-1',
+    desc:'Rólegt samtal við eina trausta manneskju án hávaða eða pressu.',
+    domain:'comm', group:'mohost', mohostDomain:'comm', mohostTier:'any', starter:false, roleHint:'prep',
+    metaWhy:'MOHOST Samskipti: Einn-á-einn samtal er örugg brú á milli einveru og stærri félagslegs umhverfis.'
+  },
+  mh_comm_rew2: {
+    id:'mh_comm_rew2', art:'heart', name:'Biðja um stuðning', base:14, load:-16, tag:'Samsk', shortStat:'★14 • -16% álag',
+    desc:'Deila byrðinni skýrt með öðrum og létta á álagi (-16%).',
+    domain:'comm', group:'mohost', mohostDomain:'comm', mohostTier:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHOST Samskipti: Að geta tjáð þarfir sínar og þegið stuðning er lykilfærni í endurhæfingu.'
+  },
+
+  // --- 4. PROC: Úrvinnslufærni (Process Skills) ---
+  mh_proc_low: {
+    id:'mh_proc_low', art:'checklist', name:'Eitt skref í einu', base:12, load:6, tag:'Úrv • R/I', shortStat:'★12 • +1 spil',
+    desc:'Brjóta verkefnið niður í 2 einföld skref — létt á huga og dregur +1 spil.',
+    domain:'proc', group:'mohost', mohostDomain:'proc', mohostTier:'low', draw:1, starter:true, roleHint:'prep',
+    metaWhy:'MOHOST Úrvinnsla (R/I): Þegar einbeiting eða skipulag er skert dregur einföld skrefaskipting verulega úr hugrænu álagi.'
+  },
+  mh_proc_high: {
+    id:'mh_proc_high', art:'blueprint', name:'Kerfisbundin lausnaleit', base:20, load:18, tag:'Úrv • A/F', shortStat:'★20 • Greining',
+    desc:'Flókin skipulagning, vandamálalausn og rökrétt greining í verki.',
+    domain:'proc', group:'mohost', mohostDomain:'proc', mohostTier:'high', starter:true, roleHint:'work',
+    metaWhy:'MOHOST Úrvinnsla (A/F): Sterkur hugrænn styrkleiki! Ef úrvinnsla er hins vegar skert (R/I, t.d. í kulnun) veldur þetta ofþreytu.'
+  },
+  mh_proc_rew1: {
+    id:'mh_proc_rew1', art:'code', name:'Skýr verkferill', base:16, load:10, tag:'Úrv', shortStat:'★16 • +1 spil',
+    desc:'Setja upp traustan verkferil sem sparar hugræna orku og dregur +1 spil.',
+    domain:'proc', group:'mohost', mohostDomain:'proc', mohostTier:'any', draw:1, starter:false, roleHint:'prep',
+    metaWhy:'MOHOST Úrvinnsla: Skýr verkferill minnkar ákvarðanaþreytu og styður flæði.'
+  },
+  mh_proc_rew2: {
+    id:'mh_proc_rew2', art:'breath', name:'Hugræn núllstilling', base:9, load:-22, tag:'Úrv', shortStat:'★9 • -22% álag',
+    desc:'Hreinsa hugann í 5 mínútur og endurheimta skýrleika (-22% álag).',
+    domain:'proc', group:'mohost', mohostDomain:'proc', mohostTier:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHOST Úrvinnsla: Stutt hugræn pása endurheimtir einbeitingu áður en mistök safnast upp.'
+  },
+
+  // --- 5. MOT: Hreyfifærni (Motor Skills) ---
+  mh_mot_low: {
+    id:'mh_mot_low', art:'stretch', name:'Mjúk liðkun & teygja', base:10, load:-18, tag:'Hreyf • R/I', shortStat:'★10 • -18% álag',
+    desc:'Varleg hreyfing innan sársaukamarka — losar spennu (-18% álag).',
+    domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'low', starter:true, roleHint:'calm',
+    metaWhy:'MOHOST Hreyfing (R/I): Þegar líkamleg færni eða verkir hamla er varleg, verkjalaus liðkun lykillinn að bata.'
+  },
+  mh_mot_high: {
+    id:'mh_mot_high', art:'wood', name:'Kröftug líkamleg vinna', base:22, load:26, tag:'Hreyf • A/F', shortStat:'★22 • Þrek',
+    desc:'Líkamlega krefjandi athöfn sem reynir á styrk, úthald og samhæfingu.',
+    domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'high', starter:true, roleHint:'work',
+    metaWhy:'MOHOST Hreyfing (A/F): Mikill kraftur ef líkamleg geta er góð (A/F) — en veldur verkjum og ofálagi ef hreyfifærni er skert (R/I)!'
+  },
+  mh_mot_rew1: {
+    id:'mh_mot_rew1', art:'pacing', name:'Vistvæn líkamsbeiting', base:15, load:8, tag:'Hreyf', shortStat:'★15 • Undirb.',
+    desc:'Undirbúa líkamann og vinna í þægilegri líkamsstöðu með litlu álagi.',
+    domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'any', starter:false, roleHint:'prep',
+    metaWhy:'MOHOST Hreyfing: Vistvæn líkamsbeiting verndar liði og gerir manneskju kleift að framkvæma meira án verkja.'
+  },
+  mh_mot_rew2: {
+    id:'mh_mot_rew2', art:'swim', name:'Mjúk hreyfing í vatni', base:13, load:-20, tag:'Hreyf', shortStat:'★13 • -20% álag',
+    desc:'Flot og mjúk hreyfing sem léttir á liðum og kælir álagið (-20%).',
+    domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHOST Hreyfing: Vatnsþjálfun dregur úr þyngdarálagi og styrkir hreyfifærni örugglega.'
+  },
+
+  // --- 6. ENV: Umhverfi (Environment) ---
+  mh_env_low: {
+    id:'mh_env_low', art:'tidy', name:'Skapa rólegt horn', base:11, load:-14, tag:'Umhv • R/I', shortStat:'★11 • -14% álag',
+    desc:'Minnka áreiti og koma einu litlu svæði í gott horf (-14% álag).',
+    domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'low', starter:true, roleHint:'calm',
+    metaWhy:'MOHOST Umhverfi (R/I): Þegar umhverfið er hindrandi (óreiða, hávaði) þarf fyrst að búa til lítið, öruggt skjól.'
+  },
+  mh_env_high: {
+    id:'mh_env_high', art:'tidy', name:'Full skipulagning rýmis', base:18, load:16, tag:'Umhv • A/F', shortStat:'★18 • +1 spil',
+    desc:'Stilla vinnurými og verkfæri af nákvæmni — opnar rými og dregur +1 spil.',
+    domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'high', draw:1, starter:true, roleHint:'prep',
+    metaWhy:'MOHOST Umhverfi (A/F): Virkar frábærlega þegar umhverfið er þegar styðjandi — en of þungt ef rýmið er í algerri óreiðu (R/I).'
+  },
+  mh_env_rew1: {
+    id:'mh_env_rew1', art:'breath', name:'Skynróun & þögn', base:10, load:-24, tag:'Umhv', shortStat:'★10 • -24% álag',
+    desc:'Loka úti hávaða og sterku ljósi — kælir álag strax (-24%).',
+    domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'any', starter:false, roleHint:'calm',
+    metaWhy:'CMOP-E / MOHOST Umhverfi: Skynræn aðlögun á efnislegu umhverfi verndar orku skjólstæðingsins.'
+  },
+  mh_env_rew2: {
+    id:'mh_env_rew2', art:'tidy', name:'Aðgengileg verkfæri', base:17, load:12, tag:'Umhv', shortStat:'★17 • Aðlögun',
+    desc:'Færa helstu áhöld í seilingarfjarlægð svo umhverfið vinni með þér.',
+    domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'any', starter:false, roleHint:'prep',
+    metaWhy:'Umhverfisaðlögun minnkar líkamlegt og hugrænt álag án þess að draga úr gæðum iðjunnar.'
+  },
+
+  // ==========================================================================
+  // B) 5 MOHO ÁHUGALISTA-FLOKKAR (Modified Interest Checklist — Kielhofner & Neville)
+  //    Hver flokkur á 1 einveruspil ('solo') + 1 hópspil ('group') + 1 almennt ('any') = 15 spil
+  // ==========================================================================
+
+  // --- 1. manual: Handverk & smíði ---
+  int_man_solo: {
+    id:'int_man_solo', art:'wood', name:'Smíði & viðgerð í ró', base:19, load:18, tag:'🔧 Handverk', shortStat:'★19 • Einvera',
+    desc:'Áþreifanleg handavinna og viðgerðir einn við vinnuborðið.',
+    domain:'mot', group:'interest', interestKey:'manual', socialMode:'solo', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Handverk & smíði (Einvera): Nærir skapandi handavinnu í friði og ró.'
+  },
+  int_man_group: {
+    id:'int_man_group', art:'wood', name:'Smíðahópur á verkstæði', base:20, load:20, tag:'🔧 Handverk', shortStat:'★20 • Hópur',
+    desc:'Laga hluti og smíða saman með öðrum í lifandi félagsskap.',
+    domain:'comm', group:'interest', interestKey:'manual', socialMode:'group', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Handverk & smíði (Hópur): Sameinar handavinnu og félagslegt umhverfi.'
+  },
+  int_man_extra: {
+    id:'int_man_extra', art:'tidy', name:'Yfirfara tæki & áhöld', base:15, load:10, tag:'🔧 Handverk', shortStat:'★15 • +1 spil',
+    desc:'Skoða, þrífa og stilla verkfæri — skýr undirbúningur (+1 spil).',
+    domain:'env', group:'interest', interestKey:'manual', socialMode:'any', draw:1, starter:false, roleHint:'prep',
+    metaWhy:'MOHO Áhugalisti — Handverk: Létt, merkingarbær undirbúningsiðja sem tengist áhugasviðinu.'
+  },
+
+  // --- 2. physical: Hreyfing & útivera ---
+  int_phy_solo: {
+    id:'int_phy_solo', art:'walk', name:'Göngutúr einn úti', base:14, load:-16, tag:'🏃 Útivera', shortStat:'★14 • -16% Einvera',
+    desc:'Róleg útivera í fersku lofti á eigin hraða — kælir álag (-16%).',
+    domain:'mot', group:'interest', interestKey:'physical', socialMode:'solo', starter:true, roleHint:'calm',
+    metaWhy:'MOHO Áhugalisti — Hreyfing & útivera (Einvera): Endurnærandi útihreyfing án félagslegrar pressu.'
+  },
+  int_phy_group: {
+    id:'int_phy_group', art:'group', name:'Göngu- eða hópaleikfimi', base:18, load:14, tag:'🏃 Hreyfing', shortStat:'★18 • Hópur',
+    desc:'Hreyfing í hvetjandi hópi — eflir bæði þrek og félagsleg tengsl.',
+    domain:'mot', group:'interest', interestKey:'physical', socialMode:'group', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Hreyfing & útivera (Hópur): Félagsleg hvatning í hreyfingu — en þreytir fólk sem kýs einveru.'
+  },
+  int_phy_extra: {
+    id:'int_phy_extra', art:'garden', name:'Garðyrkja & útivera', base:15, load:-12, tag:'🏃 Útivera', shortStat:'★15 • -12% álag',
+    desc:'Létt vinna í garði og fersku lofti — tengir hreyfingu við ró (-12%).',
+    domain:'env', group:'interest', interestKey:'physical', socialMode:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHO Áhugalisti — Hreyfing & útivera: Mjúk, skynræn hreyfing í náttúrulegu umhverfi.'
+  },
+
+  // --- 3. social: Félagsleg virkni ---
+  int_soc_solo: {
+    id:'int_soc_solo', art:'coffee', name:'Kaffibolli með 1 vini', base:15, load:-10, tag:'🤝 Félagslegt', shortStat:'★15 • -10% 1-á-1',
+    desc:'Hlý stund einn á einn í rólegu rými — nærir tengsl án oförvunar.',
+    domain:'comm', group:'interest', interestKey:'social', socialMode:'solo', starter:true, roleHint:'calm',
+    metaWhy:'MOHO Áhugalisti — Félagsleg virkni (Lítill hópur/ró): Tengsl við náinn vin án hávaða fjölmennis.'
+  },
+  int_soc_group: {
+    id:'int_soc_group', art:'heart', name:'Sjálfboðastarf & hópur', base:20, load:18, tag:'🤝 Félagslegt', shortStat:'★20 • Hópur',
+    desc:'Vera innan um fólk, aðstoða og taka virkan þátt í samfélaginu.',
+    domain:'comm', group:'interest', interestKey:'social', socialMode:'group', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Félagsleg virkni (Hópur): Sterkur Viljahvati fyrir félagslynda — en þungt fyrir fólk sem hleður í einveru.'
+  },
+  int_soc_extra: {
+    id:'int_soc_extra', art:'cook', name:'Elda fyrir fjölskyldu', base:17, load:14, tag:'🤝 Félagslegt', shortStat:'★17 • Umhyggja',
+    desc:'Gera vel við sitt nánasta fólk með heimalöguðum mat.',
+    domain:'vol', group:'interest', interestKey:'social', socialMode:'any', starter:false, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Félagsleg virkni: Umhyggjuhlutverk sem eflir merkingu og sjálfsmynd.'
+  },
+
+  // --- 4. creative: Listir, tónlist & menning ---
+  int_cre_solo: {
+    id:'int_cre_solo', art:'paint', name:'Teikning / sköpun í ró', base:16, load:-12, tag:'🎨 Sköpun', shortStat:'★16 • -12% Einvera',
+    desc:'Frjáls myndsköpun eða tónlist í kyrrð — léttir spennu (-12%).',
+    domain:'vol', group:'interest', interestKey:'creative', socialMode:'solo', starter:true, roleHint:'calm',
+    metaWhy:'MOHO Áhugalisti — Listir & menning (Einvera): Skapandi tjáning sem róar hugann hjá skapandi fólki.'
+  },
+  int_cre_group: {
+    id:'int_cre_group', art:'music', name:'Tónlistar- eða listahópur', base:20, load:18, tag:'🎨 Sköpun', shortStat:'★20 • Hópur',
+    desc:'Skapa og spila saman með öðrum í lifandi menningarstarfi.',
+    domain:'vol', group:'interest', interestKey:'creative', socialMode:'group', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Listir & menning (Hópur): Sameinar sköpunargleði og félagslega upplifun.'
+  },
+  int_cre_extra: {
+    id:'int_cre_extra', art:'paint', name:'Ljósmyndun á rölti', base:16, load:12, tag:'🎨 Sköpun', shortStat:'★16 • +1 spil',
+    desc:'Fanga birtu og smáatriði í umhverfinu — víkkar sjóndeildarhringinn (+1 spil).',
+    domain:'env', group:'interest', interestKey:'creative', socialMode:'any', draw:1, starter:false, roleHint:'prep',
+    metaWhy:'MOHO Áhugalisti — Listir & menning: Sameinar forvitni, útiveru og sköpun.'
+  },
+
+  // --- 5. quiet: Róleg hugðarefni, lestur & þrautir ---
+  int_qui_solo: {
+    id:'int_qui_solo', art:'blueprint', name:'Rökþraut & greining í ró', base:18, load:14, tag:'📖 Rólegt', shortStat:'★18 • +1 spil',
+    desc:'Kafa í flókið kerfi, teikningar eða þraut í næði (+1 spil næst).',
+    domain:'proc', group:'interest', interestKey:'quiet', socialMode:'solo', draw:1, starter:true, roleHint:'prep',
+    metaWhy:'MOHO Áhugalisti — Róleg hugðarefni (Einvera): Skýr hugræn áskorun í kyrrð sem nærir einbeitingu.'
+  },
+  int_qui_group: {
+    id:'int_qui_group', art:'group', name:'Spilakvöld / leshópur', base:18, load:16, tag:'📖 Rólegt', shortStat:'★18 • Hópur',
+    desc:'Borðspil, tafl eða leshringur í skemmtilegum hópi.',
+    domain:'comm', group:'interest', interestKey:'quiet', socialMode:'group', starter:true, roleHint:'work',
+    metaWhy:'MOHO Áhugalisti — Róleg hugðarefni (Hópur): Skemmtileg hugarleikfimi í félagsskap.'
+  },
+  int_qui_extra: {
+    id:'int_qui_extra', art:'book', name:'Lestur & fræðsla í næði', base:13, load:-16, tag:'📖 Rólegt', shortStat:'★13 • -16% álag',
+    desc:'Lesa áhugavert efni í kyrrð — kælir álag og hreinsar hugann (-16%).',
+    domain:'proc', group:'interest', interestKey:'quiet', socialMode:'any', starter:false, roleHint:'calm',
+    metaWhy:'MOHO Áhugalisti — Róleg hugðarefni: Kyrrlát, nærandi iðja sem hleður hugann.'
+  },
+
+  // ==========================================================================
+  // C) ALMENNT GRUNNSPIL (FYLGIR ÖLLUM SKJÓLSTÆÐINGUM)
+  // ==========================================================================
+  gen_breather: {
+    id:'gen_breather', art:'coffee', name:'Andrými / Kaffipása', base:8, load:-18, tag:'GRUNN', shortStat:'★8 • -18% álag',
+    desc:'Einföld hvíldarpása sem hentar öllum — kælir álag um -18%.',
+    domain:'pat', group:'base', starter:true, roleHint:'calm',
+    metaWhy:'Grunnbjargráð í daglegu lífi: allir skjólstæðingar byrja með einfalda hvíldarpásu til að stýra álagi.'
+  },
+
+  // ==========================================================================
+  // D) HINDRANIR (CURSES — MEÐ SKÝRUM CMOP-E RÓTUM!)
+  // ==========================================================================
+  curse_clutter: {
+    id:'curse_clutter', art:'curse', name:'Óreiðukast', type:'curse', base:0, load:0, tag:'🏠 UMHV', shortStat:'Efnisleg hindrun!',
+    desc:'Óspilanleg hindrun í efnislegu umhverfi — vinnst burt í Eflingartíma (🧭 Fræða & Þjálfa).',
+    group:'curse', curseRoot:'🏠 Efnislegt umhverfi',
+    metaWhy:'CMOP-E Efnislegt umhverfi: Óreiða og illa skipulagt rými tekur pláss í huganum og hendi skjólstæðings.'
+  },
+  curse_doubt: {
+    id:'curse_doubt', art:'curse', name:'„Get þetta ekki“', type:'curse', base:0, load:0, tag:'🏛️ MENN', shortStat:'Bakslag / skömm!',
+    desc:'Menningarleg og tilfinningaleg byrði eftir bakslag (*„aumingi ef ég stoppa“*). Stíflar höndina!',
+    group:'curse', curseRoot:'🏛️ Menningarlegt & tilfinningalegt',
+    metaWhy:'CMOP-E Menningarlegt umhverfi & brotin trú á eigin getu (MOHO Personal Causation) eftir 100% ofálag.'
+  },
+  curse_pressure: {
+    id:'curse_pressure', art:'curse', name:'Ytri pressa', type:'curse', base:0, load:0, tag:'🏢 KERFI', shortStat:'Kerfis-/vinnupressa!',
+    desc:'Óraunhæfar kröfur frá vinnuveitanda eða stofnun. Stíflar höndina!',
+    group:'curse', curseRoot:'🏢 Félagslegt / Stofnanaumhverfi',
+    metaWhy:'CMOP-E Félagslegt og stofnanaumhverfi: Utanaðkomandi pressa þrengir að svigrúmi skjólstæðings.'
+  },
+  curse_efi: {
+    id:'curse_efi', art:'curse', name:'Efi', type:'curse', base:0, load:0, tag:'💬 EFI', shortStat:'Efast um ráð þín!',
+    desc:'Skjólstæðingur efast um það sem iðjuþjálfinn sagði eða gerði. Stíflar höndina!',
+    group:'curse', curseRoot:'💬 Meðferðarsamband (Therapeutic Use of Self)',
+    metaWhy:'Þegar iðjuþjálfi hlustar ekki eða bregst harkalega við vaknar efi í meðferðarsambandinu — þarf að vinna úr í samtali.'
+  },
+  curse_pushback: {
+    id:'curse_pushback', art:'curse', name:'Mótþrói', type:'curse', base:0, load:0, tag:'⚖️ VAL', shortStat:'Þvingað markmið!',
+    desc:'Skjólstæðingur upplifir að markmiði hafi verið þvingað upp á hann án samráðs. Stíflar höndina!',
+    group:'curse', curseRoot:'⚖️ Brot á skjólstæðingsmiðaðri nálgun (COPM)',
+    metaWhy:'Í CMOP-E og COPM þarf skjólstæðingur að eiga markmiðið sitt — ef iðjuþjálfi tekur völdin skapast mótþrói.'
+  }
+};
+// Samhæfi ef eldri tilvísun notar curse_distrust
+GENERIC_CARDS.curse_distrust = GENERIC_CARDS.curse_efi;
