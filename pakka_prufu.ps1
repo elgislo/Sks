@@ -13,7 +13,7 @@ $html = [System.IO.File]::ReadAllText($indexPath, [System.Text.UTF8Encoding]::ne
 $cssRegex = [regex]'<link\s+rel="stylesheet"\s+href="([^"]+)"\s*/?>'
 $html = $cssRegex.Replace($html, {
   param($m)
-  $rel = $m.Groups[1].Value -replace '/', '\'
+  $rel = ($m.Groups[1].Value -replace '\?.*$', '') -replace '/', '\'
   $cssFile = Join-Path $root $rel
   $cssText = [System.IO.File]::ReadAllText($cssFile, [System.Text.UTF8Encoding]::new($false))
   return "<style>`n$cssText`n  </style>"
@@ -23,7 +23,7 @@ $html = $cssRegex.Replace($html, {
 $jsRegex = [regex]'<script\s+src="([^"]+)"></script>'
 $html = $jsRegex.Replace($html, {
   param($m)
-  $rel = $m.Groups[1].Value -replace '/', '\'
+  $rel = ($m.Groups[1].Value -replace '\?.*$', '') -replace '/', '\'
   $jsFile = Join-Path $root $rel
   $jsText = [System.IO.File]::ReadAllText($jsFile, [System.Text.UTF8Encoding]::new($false))
   $jsText = $jsText -replace '</script>', '<\/script>'
