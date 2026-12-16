@@ -30,5 +30,14 @@ $html = $jsRegex.Replace($html, {
   return "<script>`n// --- $rel ---`n$jsText`n</script>"
 })
 
+# 3. Inline assets/cardtest.png og assets/jonas_sheet.png sem data URI svo stök skrá virki 100% án assets/ möppu!
+foreach ($assetRel in @('assets/cardtest.png', 'assets/jonas_sheet.png', 'assets/jonas_small.png')) {
+  $assetFile = Join-Path $root ($assetRel -replace '/', '\')
+  if (Test-Path $assetFile) {
+    $b64 = [Convert]::ToBase64String([System.IO.File]::ReadAllBytes($assetFile))
+    $html = $html.Replace($assetRel, "data:image/png;base64,$b64")
+  }
+}
+
 [System.IO.File]::WriteAllText($outPath, $html, [System.Text.UTF8Encoding]::new($false))
 Write-Host "Tilbúið! Stök HTML-skrá vistuð í: $outPath" -ForegroundColor Green

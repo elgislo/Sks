@@ -44,7 +44,7 @@ const GLOSSARY = {
       '<strong>5 skref COPM:</strong> Vandamálagreining → Upphafsmat → Íhlutun → Endurmat → Útreikningur breytinga.',
       '<strong>+2,0 stiga bati</strong> á Framkvæmd og Ánægju telst klínískt marktækur árangur.'
     ],
-    game: '<strong>Í leiknum:</strong> COPM Markmiðsspilin eru með sýnilega <strong>Evolution-stiku</strong> sem þróar þau (Stig I → II → III) og byggja ⚖️ Iðjujafnvægi þvert á sviðin þrjú!'
+    game: '<strong>Í leiknum:</strong> COPM Markmiðsspilin eru með sýnilega <strong>þróunarstiku</strong> sem þróar þau sjálfkrafa (Stig I → II → III) og byggja ⚖️ Iðjujafnvægi þvert á sviðin þrjú!'
   },
   enablement: {
     tag: 'CMOP-E • EFLINGARFÆRNI • BLS. 108',
@@ -56,7 +56,7 @@ const GLOSSARY = {
       '<strong>🧭 Fræða &amp; Þjálfa (Educating / Coaching):</strong> Endurramma hindranir og kenna aðferðir.',
       '<strong>🤝 Samstarf (Collaborating):</strong> Jafningjasamband — ákvarðanir teknar með skjólstæðingi.'
     ],
-    game: '<strong>Í leiknum:</strong> Í Eflingartímanum sérðu viðvörun um morgundaginn og velur 1 eflingaraðgerð til að undirbúa skjólstæðinginn.'
+    game: '<strong>Í leiknum:</strong> Í Eflingartímanum sérðu viðvörun um morgundaginn, stingur upp á 2 eflingarleiðum og skjólstæðingurinn velur 1!'
   },
   interests: {
     tag: 'MOHO MATSTÆKI • BLS. 105 & 131',
@@ -77,15 +77,47 @@ const GLOSSARY = {
     game: '<strong>Í leiknum:</strong> Gefa aukakraft á spil sem passa! Bakslag læsir einu korti þar til þú lagar traustið.'
   },
   jrc: {
-    tag: 'LYKILHUGTAK Í IÐJUÞJÁLFUN',
+    tag: 'LYKILHUGTAK Í IÐJUÞJÁLFUN • AYRES & CSIKSZENTMIHALYI',
     title: 'Just-Right Challenge (Passlega krefjandi áskorun)',
-    text: 'Of létt verkefni skila stöðnun; of þung verkefni valda ofálagi og bakslagi. Gullni millivegurinn er Just-Right Challenge.',
+    text: 'Í iðjuþjálfun er kjarninn að stilla kröfur verkefnis rétt við getu manneskjunnar — ekki of létt (stöðnun) og ekki of þungt (ofálag og bakslag). Hugmyndin á rætur sínar í hugtakinu „Just-Right Challenge“ (A. Jean Ayres, 1972/1979) og flæðiskenningu Mihaly Csikszentmihalyi (1990) um jafnvægi milli færni og áskorunar (sjá einnig Christiansen & Haertl, 2023, um stigbreytingu iðju).',
     bullets: [
-      '<strong>0–49% (Rólegt):</strong> Öruggt en hægari bati.',
-      '<strong>50–99% (🔥 Just-Right Flæði):</strong> <strong>2× MOHOST-bati</strong> og <strong>tvöföld þróunarframvinda</strong> á Markmiðsspil!',
-      '<strong>100% (💥 Bakslag):</strong> Ofálag! Dagurinn rofnar, traust fellur og hindrunarspilið „Get þetta ekki“ fer í stokkinn.'
+      '<strong>0–49% (Rólegt):</strong> Öruggt svæði, en hægari færniþróun.',
+      '<strong>50–84% (Passlega krefjandi flæði):</strong> Gullni millivegurinn — færni, trú á eigin getu og markmið þróast tvöfalt hraðar.',
+      '<strong>85–99% (Hættusvæði):</strong> Enn í miklum vexti, en við mörk ofálags.',
+      '<strong>100% (Bakslag):</strong> Ofálag — dagurinn rofnar, traust minnkar og efi bætist við.'
     ],
-    game: '<strong>Í leiknum:</strong> Notaðu +álag og −álag spil saman (t.d. Dagskeðju) til að halda skjólstæðingi í 50–99% án þess að springa!'
+    game: '<strong>Í leiknum:</strong> Púslaðu saman léttari og krefjandi verkefnum til að halda skjólstæðingnum á gullna milliveginum (50–99%) án þess að fara yfir mörkin.'
+  },
+  engagement: {
+    tag: 'CMOP-E • TOWNSEND & POLATAJKO (2007) • BLS. 108',
+    title: 'Þátttaka (Occupational Engagement)',
+    text: 'Í CMOP-E nær þátttaka lengra en árangursrík framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó manneskja nái ekki að ljúka öllu verkefni skapar virk, merkingarbær þátttaka án ofálags raunverulega reynslu, sjálfstraust og framfarir.',
+    bullets: [
+      '<strong>Framkvæmd (Performance):</strong> Að ljúka verkefni dagsins að fullu.',
+      '<strong>Þátttaka (Engagement):</strong> Að taka virkan, merkingarbæran þátt í iðju og upplifa tilgang — jafnvel á erfiðum degi.'
+    ],
+    game: '<strong>Í leiknum:</strong> Ef lotur dagsins klárast án bakslags og þú hefur náð nægu flæði eða merkingarbærum iðjum færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar.'
+  },
+  grading: {
+    tag: 'IÐJUÞJÁLFUN • STIGBREYTING & JAFNVÆGI • BLS. 49–55',
+    title: 'Samsetning dagsins (Activity Grading & Pacing)',
+    text: 'Iðjuþjálfar nota stigbreytingu (grading) og orkustjórnun (pacing) til að brjóta daginn upp í viðráðanleg skref — undirbúa rými og líkama, takast á við aðalverkefnið og tryggja hvíld áður en orkan þrýtur (Christiansen & Haertl, 2023, bls. 49–55).',
+    bullets: [
+      '<strong>Undirbúningur + Aðalverk + Ró (Dagskeðja):</strong> Sterkasta samsetningin — skilar mestum árangri og dregur úr álagi.',
+      '<strong>Undirbúningur + Aðalverk / Aðalverk + Ró:</strong> Stöðugar blöndur sem auka árangur og milda álag.',
+      '<strong>Tvö Aðalverk saman (Áhlaup):</strong> Skilar miklu afli en eykur álag hratt — gættu að mörkunum!'
+    ],
+    game: '<strong>Í leiknum:</strong> Með því að raða 2–3 spilum sem styðja hvert annað í raufarnar færðu sterkari framvindu og betri stjórn á álaginu.'
+  },
+  coping: {
+    tag: 'CMOP-E • EFLING & SJÁLFSTJÓRN • MCCOLL ET AL. (2015)',
+    title: 'Bjargráð (Coping & Self-Management)',
+    text: 'Bjargráð eru hagnýtar aðferðir sem skjólstæðingurinn tileinkar sér til að takast á við áreiti, þreytu eða hindranir í daglegu lífi (Townsend & Polatajko, 2007; McColl et al., 2015).',
+    bullets: [
+      'Hvert bjargráð má nota <strong>einu sinni á dag</strong> á spilaborðinu.',
+      'Ef bjargráð passar við <strong>CMOP-E áherslu dagsins</strong> (Manneskja / Umhverfi / Iðja) mildar það eða þaggar hindrun dagsins.'
+    ],
+    game: '<strong>Í leiknum:</strong> Þú opnar ný bjargráð í samtölum við skjólstæðinginn í dagslok.'
   },
   trust: {
     tag: 'CMOP-E • THERAPEUTIC USE OF SELF',

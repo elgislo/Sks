@@ -72,11 +72,28 @@ function getCurrentTutorialKey() {
   return TUTORIALS[S.phase] ? S.phase : 'title';
 }
 const SPOTLIGHT_STEPS = [
-  { sel: '.tv2-moho-panel', pos: 'bottom', text: '<strong>1. MOHOST (6 SVIÐ • FAIR):</strong> Komdu öllum 6 sviðum upp í <strong>A eða F</strong> (≥2 F) + náðu COPM +2,0. Hvert svið getur hækkað um hámark <strong>1 þrep á dag</strong>!' },
-  { sel: '#tv2-boss-card', pos: 'bottom', text: '<strong>2. ÁSKORUN DAGSINS &amp; CMOP-E LINSAN:</strong> Sjáðu merkið efst (🧠 Manneskja / 🏠 Umhverfi / 🛠️ Iðja). Bjargráð og aðlöguð spil með sama merki gefa <strong>CMOP-E samsvörunarbónus</strong>!' },
-  { sel: '#tv2-flow-card', pos: 'bottom', text: '<strong>3. FLÆÐI (50–99%) &amp; ÞÁTTTAKA:</strong> 50–99% gefur <strong>2× MOHOST</strong> og <strong>tvöfalda framvindu</strong> á Markmiðsspil. Ef þú fellir ekki daginn en nærð Flæði/Merkingu án 100% bakslags færðu samt <strong>CMOP-E Þátttöku-verðlaun</strong>!' },
-  { sel: '#tv2-hand', pos: 'top', text: '<strong>4. BLÖNDUR &amp; ÞRÓUNARSTIKA:</strong> Veldu 1–3 spil (🔧 Undirb. + ⚡ Aðalverk + 🌿 Ró = 🔥 Dagskeðja ×1.8!). Markmiðsspil sýna græna/gullna <strong>þróunarstiku</strong> sem þróar þau sjálfkrafa upp í Stig II &amp; III!' },
-  { sel: '#tv2-tools', pos: 'top', text: '<strong>5. BJARGRÁÐ &amp; 🖥️ SJÚKRASKRÁ:</strong> Bjargráð sem glóa gullið passa við CMOP-E linsu dagsins! Smelltu á <strong>🖥️ Sjúkraskrá</strong> til að sjá MOHOST, COPM og CMOP-E yfirlit hvenær sem er.' }
+  {
+    sel: '#t3-hex-btn, .t3-pc-moho', pos: 'bottom',
+    textPc: '<strong>1. MOHOST – Staða skjólstæðingsins:</strong> Hér fylgistu með sex lykilsviðum í daglegu lífi skjólstæðingsins. Markmiðið er að styðja hann þannig að þættir sem hindra verði að styrkleikum. Bati gerist skref fyrir skref — hvert svið tekur mesta lagi eitt þrep á dag.',
+    textMob: '<strong>1. MOHOST – Staða skjólstæðingsins:</strong> Smelltu á sexhyrninginn í horninu til að sjá sex lykilsvið daglegs lífs og skráð einkenni. Markmiðið er að styðja skjólstæðinginn svo þættir sem hindra verði að styrkleikum — skref fyrir skref.'
+  },
+  {
+    sel: '#t3-head-panel', pos: 'bottom',
+    text: '<strong>2. Áskorun dagsins og sjónarhorn CMOP-E:</strong> Hver dagur reynir á ólíka þætti — manneskjuna, umhverfið eða iðjuna sjálfa. Sjáðu merkimiðann efst: bjargráð og aðlaganir sem taka mið af sama þætti auðvelda daginn verulega.'
+  },
+  {
+    sel: '#t3-thermo', pos: 'bottom',
+    text: '<strong>3. Passlega krefjandi áskorun (Just-Right) og Þátttaka:</strong> Of lítið álag skilar litlum framfarum, en of mikið veldur ofálagi og bakslagi. Á gullna milliveginum eflast færni og trú á eigin getu mun hraðar — og jafnvel þó ekki klárist allt verkefni dagsins skilar merkingarbær þátttaka án bakslags raunverulegum árangri.'
+  },
+  {
+    sel: '#t3-hand', pos: 'top',
+    textPc: '<strong>4. Að púsla saman deginum:</strong> Farðu með músina yfir spil til að lesa það og smelltu (eða dragðu) til að raða því á dagskrána. Þegar þú setur saman <strong>undirbúning, aðalverk og hvíld</strong> styðja þau hvert við annað — verkið gengur betur og álagið verður léttara.',
+    textMob: '<strong>4. Að púsla saman deginum:</strong> Smelltu á spil til að skoða það og fletta á milli með örvunum — eða dragðu það beint í rauf. Þegar þú setur saman <strong>undirbúning, aðalverk og hvíld</strong> styðja þau hvert við annað svo verkið gangi betur með minna álagi.'
+  },
+  {
+    sel: '#t3-tools-btn, #t3-pc-tools', pos: 'top',
+    text: '<strong>5. Bjargráð og Sjúkraskrá:</strong> Hér eru bjargráðin sem skjólstæðingurinn á tiltæk yfir daginn — þau sem glóa gullið passa sérstaklega vel við áskorun dagsins. Þú getur alltaf opnað <strong>Sjúkraskrána</strong> efst til að rifja upp viðtöl, markmið og framvindu.'
+  }
 ];
 let spotIdx = -1;
 function clearSpotlightHighlight() {
@@ -94,15 +111,17 @@ function renderSpotlightStep() {
   }
   document.body.classList.add('spot-active');
   const st = SPOTLIGHT_STEPS[spotIdx];
-  const target = document.querySelector(st.sel);
+  const matches = Array.from(document.querySelectorAll(st.sel));
+  const target = matches.find(el => el.offsetParent !== null) || matches[0] || null;
   if (target) {
     target.classList.add('spot-highlight');
     if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
   if (dim) dim.classList.remove('hidden');
   if (card) { card.classList.remove('hidden'); card.classList.toggle('top-pos', st.pos === 'top'); }
+  const isPc = document.body.classList.contains('pc-mode');
   document.getElementById('spot-step-lbl').textContent = `🧭 LEIÐSÖGN • SKREF ${spotIdx + 1}/${SPOTLIGHT_STEPS.length}`;
-  document.getElementById('spot-text').innerHTML = st.text;
+  document.getElementById('spot-text').innerHTML = (isPc ? st.textPc : st.textMob) || st.text || '';
   document.getElementById('spot-next-btn').textContent = spotIdx >= SPOTLIGHT_STEPS.length - 1 ? '✓ Byrja að spila!' : 'Næsta ▶';
 }
 function nextSpotlightStep() {

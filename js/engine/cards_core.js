@@ -1,0 +1,238 @@
+// ============================================================================
+// SAMEIGINLEGUR SPILAKJARNI (js/engine/cards_core.js)
+// Notað af Spilaborði v3, Spilasafni, COPM, Dagslokum, Eflingartíma & Svindli
+// ============================================================================
+
+const ROLE_META = {
+  prep: { icon: '🔧', short: 'Undirb.', cls: 'role-prep' },
+  work: { icon: '⚡', short: 'Aðalverk', cls: 'role-work' },
+  calm: { icon: '🌿', short: 'Ró', cls: 'role-calm' },
+  junk: { icon: '✖', short: 'Hindrun', cls: 'role-junk' }
+};
+
+const DAY_PARTS_V2 = [
+  { icon: '', name: 'MORGUNN', clock: '08:30' },
+  { icon: '', name: 'HÁDEGI', clock: '12:15' },
+  { icon: '', name: 'SEINNIP.', clock: '16:00' },
+  { icon: '', name: 'KVÖLD', clock: '20:30' }
+];
+
+const DEFAULT_DAILY_CHALLENGES = [
+  { id: 'def_d1', day: 1, name: 'Fyrsti dagurinn við borðið', art: 'tidy', hp: 130, ruleType: 'none', cmopLens: 'occ',
+    previewHint: 'Iðjuáskorun: Fyrsti dagurinn (engin mínus-regla).',
+    rule: 'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
+    intro: '„Tökum fyrsta daginn skref fyrir skref og sjáum hvað virkar.“' },
+  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 160, ruleType: 'strainUp', cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Mikið áreiti (+8% auka álag á leik).',
+    rule: 'Auka áreiti: +8% auka álag á hvern leik!',
+    intro: '„Það er mikil traffík og hávaði í kringum mig í dag.“' },
+  { id: 'def_d3', day: 3, name: 'Þröngur tímarammi', art: 'checklist', hp: 180, ruleType: 'max2', cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Óreiða & þröngur tími (hámark 2 spil í blöndu).',
+    rule: 'Hámark 2 spil í hverri blöndu í dag!',
+    intro: '„Ég næ bara að einbeita mér að litlu í einu í dag.“' },
+  { id: 'def_d4', day: 4, name: 'Stífur verkjadagur', art: 'stretch', hp: 200, ruleType: 'needPrep', cmopLens: 'person',
+    previewHint: 'Manneskjuáskorun: Verkjadagur (Aðalverk gera 50% minni kraft án Undirbúnings).',
+    rule: 'Aðalverk gera 50% minni kraft án Undirbúnings!',
+    intro: '„Líkaminn er stífur í morgun — undirbúningur skiptir öllu í dag.“' },
+  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 215, ruleType: 'halfCool', cmopLens: 'env',
+    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (Ró-spil kæla um helming).',
+    rule: 'Ró-spil kæla bara um helming í dag!',
+    intro: '„Hausinn nær varla að slaka á milli verkefna í dag.“' },
+  { id: 'def_d6', day: 6, name: 'Svefnlaus nótt', art: 'rest', hp: 230, ruleType: 'smallHand', cmopLens: 'person',
+    previewHint: 'Manneskjuáskorun: Svefnlaus nótt (bara 4 spil á hendi í stað 5).',
+    rule: 'Bara 4 spil á hendi í stað 5!',
+    intro: '„Þreytan situr í mér eftir slæma nótt.“' },
+  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 255, ruleType: 'strainUp', cmopLens: 'occ',
+    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (+8% auka álag á leik).',
+    rule: 'Fullt útskriftarálag: +8% auka álag á hvern leik!',
+    intro: '„Síðasti dagurinn — sýnum hvað við höfum byggt upp!“' }
+];
+
+function getCardStats(inst) {
+  const def = CARDS[inst.id];
+  if (!def) return { name: '?', load: 0, base: 10, shortStat: '', desc: '', draw: 0, solo: false, adaptType: null, stage: 0, coreStep: 0, comboBonus: 0, roleHint: null };
+  const at = inst.adaptType || (inst.adapted ? 'env' : null);
+  let name = def.name, load = def.load, base = def.base;
+  let shortStat = def.shortStat, desc = def.desc;
+  let draw = def.draw || 0, solo = !!def.solo, comboBonus = def.comboBonus || 0, roleHint = def.roleHint || null;
+  let stage = 0, coreStep = 0;
+
+  if (def.isCopmGoal) {
+    const gDef = getGoalDef(def.goalId);
+    const gSt = getGoalState(def.goalId);
+    stage = gSt ? (gSt.stage || 1) : 1;
+    const sObj = (gDef && gDef.stages[Math.min(stage - 1, gDef.stages.length - 1)]) || null;
+    if (sObj) {
+      name = sObj.name; load = sObj.load; base = sObj.base;
+      shortStat = sObj.shortStat; desc = sObj.desc;
+      draw = sObj.draw || 0; solo = !!sObj.solo; comboBonus = sObj.comboBonus || 0;
+      if (sObj.roleHint) roleHint = sObj.roleHint;
+    }
+    const mod = inst.goalLoadMod ?? (gSt ? gSt.loadMod : 0) ?? 0;
+    if (mod) load = load > 0 ? Math.max(2, load + mod) : load + mod;
+    const bMod = inst.goalBaseMod ?? (gSt ? gSt.baseMod : 0) ?? 0;
+    if (bMod) {
+      base = Math.max(4, base + bMod);
+      shortStat = shortStat.replace(/★\d+/, `★${base}`);
+    }
+  } else if (ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId) {
+    coreStep = S ? Math.min(S.coreProjectSteps || 0, ACTIVE_CLIENT.coreProject.steps.length - 1) : 0;
+    const stObj = ACTIVE_CLIENT.coreProject.steps[coreStep];
+    if (stObj) {
+      name = stObj.name; load = stObj.load; base = stObj.base;
+      shortStat = stObj.shortStat; desc = stObj.desc;
+      if (stObj.draw) draw = stObj.draw;
+      if (stObj.comboBonus) comboBonus = stObj.comboBonus;
+      if (stObj.roleHint) roleHint = stObj.roleHint;
+    }
+  }
+
+  // CMOP-E Aðlögunarstimplar (frá Eflingartíma)
+  if (at === 'env') { load = load > 0 ? Math.max(2, load - 10) : load - 4; base += 4; }
+  else if (at === 'occ') { base += 6; load = load > 0 ? Math.max(2, load - 5) : load - 2; }
+  else if (at === 'person') { load = load > 0 ? Math.max(2, load - 8) : load - 4; draw = Math.max(draw, 1); }
+
+  return { name, load, base, shortStat, desc, draw, solo, adaptType: at, stage, coreStep, comboBonus, roleHint };
+}
+
+function getCardRole(def, st) {
+  if (!def) return 'work';
+  if (def.type === 'curse') return 'junk';
+  if (st && st.roleHint) return st.roleHint;
+  if (def.roleHint) return def.roleHint;
+  const load = st ? st.load : def.load;
+  if (load < 0) return 'calm';
+  const draw = st ? st.draw : def.draw;
+  if (draw) return 'prep';
+  return 'work';
+}
+
+function makeCardEl(inst, onClick, extraCls = '') {
+  const def = CARDS[inst.id], st = getCardStats(inst);
+  const role = getCardRole(def, st);
+  const rm = ROLE_META[role];
+  const loadTxt = def.type === 'curse' ? 'HINDR' : st.load > 0 ? `+${st.load}%` : `${st.load}%`;
+  const statTxt = def.type === 'curse' ? def.shortStat : (st.adaptType && ADAPT_META[st.adaptType] ? `★${st.base} ${ADAPT_META[st.adaptType].stamp}` : st.shortStat);
+  const dom = def.domain && DOM_META[def.domain] ? DOM_META[def.domain] : null;
+  const domCls = (def.type !== 'curse' && dom) ? dom.cls : '';
+  const domRow = (def.type !== 'curse' && dom)
+    ? `<div class="vc-dom-row"><span class="vc-dom-pill ${dom.cls}">${dom.short}</span><span class="vc-tag-mini">${rm.short}</span></div>`
+    : '';
+  const adaptBadge = (st.adaptType && ADAPT_META[st.adaptType]) ? `<div class="vc-adapt-stamp px">${ADAPT_META[st.adaptType].stamp}</div>` : '';
+  const isHeroCore = ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId;
+  const gSt = def.isCopmGoal ? getGoalState(def.goalId) : null;
+  const need = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
+  const goalRibbon = def.isCopmGoal
+    ? `<div class="vc-goal-ribbon px">MARKMIÐ ${['I','II','III'][Math.max(0, (st.stage || 1) - 1)]}${need > 0 ? ` • ${gSt?.xp || 0}/${need}` : ' ★'}</div>`
+    : isHeroCore
+    ? `<div class="vc-core-ribbon px">${S && S.coreProjectDone ? '★ LOKIÐ' : `★ ${(S && S.coreProjectSteps) || 0}/${ACTIVE_CLIENT.coreProject.maxSteps}`}</div>`
+    : '';
+  const goalStageCls = def.isCopmGoal ? `goal-s${st.stage || 1}` : '';
+  const d = document.createElement('div');
+  d.className = `vcard ${domCls} ${def.type === 'core' ? 'core' : ''} ${goalStageCls} ${def.type === 'curse' ? 'curse' : ''} ${st.adaptType ? 'adapted' : ''} ${extraCls}`;
+  d.dataset.uid = inst.uid;
+  d.innerHTML = `${goalRibbon}<div class="vc-cost px">${def.type === 'curse' ? '✖' : rm.icon}</div><div class="vc-load px ${st.load <= 0 ? 'cool' : ''}">${loadTxt}</div>${adaptBadge}<div class="vc-art"><canvas width="24" height="24"></canvas></div><div class="vc-name">${st.name}</div>${domRow}<div class="vc-stat">${statTxt}</div>`;
+  drawArt(d.querySelector('canvas'), def.art);
+  d.onclick = onClick;
+  return d;
+}
+
+function getDailyChallenge(dayNum) {
+  const list = (ACTIVE_CLIENT && ACTIVE_CLIENT.dailyChallenges && ACTIVE_CLIENT.dailyChallenges.length)
+    ? ACTIVE_CLIENT.dailyChallenges
+    : DEFAULT_DAILY_CHALLENGES;
+  const base = list.find(c => c.day === dayNum) || list[Math.min(dayNum - 1, list.length - 1)] || DEFAULT_DAILY_CHALLENGES[0];
+  const ch = { ...base };
+  const advs = (ACTIVE_CLIENT && ACTIVE_CLIENT.advocacyOpts) || [];
+  const matchedAdv = advs.find(a => a.targetDay === dayNum && S && (S.advocacyDone || []).includes(a.id));
+  if (matchedAdv) {
+    ch.hp = Math.max(100, Math.round(ch.hp * 0.85));
+    ch.advocacySoftened = matchedAdv.title;
+    if (ch.ruleType === 'halfCool' || ch.ruleType === 'strainUp') {
+      ch.rule = `Málsvörn virk! Álag/pressa mildað í dag (${ch.rule})`;
+      ch.ruleSoftened = true;
+    }
+  }
+  return ch;
+}
+
+function ensureStarterToolsUnlocked() {
+  if (!S.unlockedTools) S.unlockedTools = [];
+  (ACTIVE_CLIENT.copingTools || []).forEach(t => {
+    if (t.starter && !S.unlockedTools.includes(t.id)) S.unlockedTools.unshift(t.id);
+  });
+}
+
+function getMohoBarInfo(domainKey, val, gain = 0) {
+  const v = Math.max(0, Math.min(100, Math.round(val)));
+  const cap = getDailyMohostCap(domainKey);
+  const effectiveAfter = Math.min(cap, Math.min(100, v + gain));
+  const effGain = Math.max(0, effectiveAfter - v);
+  const lv = mohoLevel(v);
+  const nextLv = mohoLevel(effectiveAfter);
+  const willLevelUp = effGain > 0 && nextLv.code !== lv.code;
+  const atDailyCap = v >= cap && cap < 100;
+
+  let lo = 0, hi = 32;
+  if (v >= 65) { lo = 65; hi = 100; }
+  else if (v >= 48) { lo = 48; hi = 65; }
+  else if (v >= 32) { lo = 32; hi = 48; }
+
+  const span = hi - lo;
+  const pct = Math.min(100, Math.max(0, Math.round(((v - lo) / span) * 100)));
+  const projPct = effGain > 0 ? Math.min(100 - pct, Math.max(4, Math.round((effGain / span) * 100))) : 0;
+  return { v, lv, nextLv, willLevelUp, pct, projPct, atDailyCap, effGain };
+}
+
+function buildDaySummary(outcome, stars = 0) {
+  const tv = S.tv2;
+  const engNeed = S.day <= 2 ? 2 : 3;
+  const engagementMet = tv.flowPlaysToday >= 2 || tv.meaningfulPlaysToday >= engNeed;
+  let tier = 1;
+  if (outcome === 'zone_win' || outcome === 'win') {
+    tier = (tv.evolutionsToday.length > 0 || tv.mohoLevelUpsToday.length >= 2 || stars >= 3) ? 3 : 2;
+  } else if (outcome === 'engagement') {
+    tier = tv.evolutionsToday.length > 0 ? 2 : 1;
+  }
+
+  let expQuote = '';
+  if (outcome === 'zone_win' && tv.mismatchCountToday === 0) {
+    expQuote = '„Mér leið loksins aftur eins og mér sjálfum í dag — þetta gaf raunverulegan tilgang.“';
+  } else if (outcome === 'win' || outcome === 'zone_win') {
+    expQuote = tv.mismatchCountToday > 0
+      ? '„Við kláruðum daginn svosem, en sumt passaði illa — þetta var svolítið strit.“'
+      : '„Stöðugur og góður dagur. Ég fann að þetta er allt að mjakast í rétta átt.“';
+  } else if (outcome === 'engagement') {
+    expQuote = '„Ég náði ekki að klára allt í dag — en ég sprakk ekki og það var samt gott og gefandi að taka þátt.“';
+  } else {
+    expQuote = '„Dagurinn var öruggur en svolítið flatur — ég fann ekki alveg taktinn í dag.“';
+  }
+
+  const summary = {
+    day: S.day,
+    challengeName: tv.challenge.name,
+    outcome,
+    tier,
+    stars,
+    engagementMet,
+    flowPlays: tv.flowPlaysToday,
+    meaningfulPlays: tv.meaningfulPlaysToday,
+    hpLeft: tv.hp,
+    maxHp: tv.maxHp,
+    mohoStartSnap: { ...tv.mohoStartSnap },
+    mohoEndSnap: { ...S.mohost },
+    mohoGained: { ...tv.mohoGainedToday },
+    mohoLevelUps: [...tv.mohoLevelUpsToday],
+    evolutions: [...tv.evolutionsToday],
+    trustDelta: S.trust - (tv.trustStartToday ?? S.trust),
+    expQuote
+  };
+  S.lastDaySummary = summary;
+  if (!S.dayHistory) S.dayHistory = [];
+  S.dayHistory.push({
+    day: S.day, outcome,
+    label: outcome === 'relapse' ? 'Bakslag' : (outcome === 'zone_win' || outcome === 'win') ? 'Framkvæmd' : outcome === 'engagement' ? 'Þátttaka' : 'Stöðnun',
+    flowPlays: tv.flowPlaysToday, meaningfulPlays: tv.meaningfulPlaysToday
+  });
+  return summary;
+}

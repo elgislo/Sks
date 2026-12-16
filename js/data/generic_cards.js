@@ -31,7 +31,7 @@ const GENERIC_CARDS = {
 
   // --- 1. VOL: Hvatning til iðju (Motivation) ---
   mh_vol_low: {
-    id:'mh_vol_low', art:'coffee', name:'Lítið öruggt skref', base:11, load:-8, tag:'Hvatn • R/I', shortStat:'★11 • -8% álag',
+    id:'mh_vol_low', art:'first_step', name:'Lítið öruggt skref', base:11, load:-8, tag:'Hvatn • R/I', shortStat:'★11 • -8% álag',
     desc:'Byrja smátt án pressu — byggir upp trú á eigin getu og róar álag (-8%).',
     domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'low', starter:true, roleHint:'calm',
     metaWhy:'MOHOST Hvatning (R/I): Þegar hvatning eða trú á eigin getu er skert þarf lítið, viðráðanlegt skref sem skilar öruggum árangri án ofálags.'
@@ -43,7 +43,7 @@ const GENERIC_CARDS = {
     metaWhy:'MOHOST Hvatning (A/F): Nýtir sterka innri hvatningu — en ef hvatning er í raun skert (R/I) veldur þetta ofálagi og kvíða.'
   },
   mh_vol_rew1: {
-    id:'mh_vol_rew1', art:'shield', name:'Velja eigin nálgun', base:16, load:14, tag:'Hvatn', shortStat:'★16 • +1 spil',
+    id:'mh_vol_rew1', art:'choice', name:'Velja eigin nálgun', base:16, load:14, tag:'Hvatn', shortStat:'★16 • +1 spil',
     desc:'Skjólstæðingur stýrir eigin ákvörðun og dregur +1 auka spil næst.',
     domain:'vol', group:'mohost', mohostDomain:'vol', mohostTier:'any', draw:1, starter:false, roleHint:'prep',
     metaWhy:'MOHO Vilji (Personal Causation): Að eiga raunverulegt val í daglegu lífi styrkir sjálfstraust og gefur fleiri leiðir (+1 spil).'
@@ -75,7 +75,7 @@ const GENERIC_CARDS = {
     metaWhy:'MOHO Vanamynstur: Að festa hvíld sem eðlilegan hluta af daglegri rútínu kemur í veg fyrir bakslög.'
   },
   mh_pat_rew2: {
-    id:'mh_pat_rew2', art:'cook', name:'Regluleg máltíð', base:15, load:10, tag:'Mynst', shortStat:'★15 • Rútína',
+    id:'mh_pat_rew2', art:'meal', name:'Regluleg máltíð', base:15, load:10, tag:'Mynst', shortStat:'★15 • Rútína',
     desc:'Föst máltíð og einföld sjálfsumönnun sem styrkir daglegt jafnvægi.',
     domain:'pat', group:'mohost', mohostDomain:'pat', mohostTier:'any', starter:false, roleHint:'prep',
     metaWhy:'MOHO Vanamynstur: Reglulegar grunnvenjur skapa akkeri yfir daginn.'
@@ -121,7 +121,7 @@ const GENERIC_CARDS = {
     metaWhy:'MOHOST Úrvinnsla (A/F): Sterkur hugrænn styrkleiki! Ef úrvinnsla er hins vegar skert (R/I, t.d. í kulnun) veldur þetta ofþreytu.'
   },
   mh_proc_rew1: {
-    id:'mh_proc_rew1', art:'code', name:'Skýr verkferill', base:16, load:10, tag:'Úrv', shortStat:'★16 • +1 spil',
+    id:'mh_proc_rew1', art:'workflow', name:'Skýr verkferill', base:16, load:10, tag:'Úrv', shortStat:'★16 • +1 spil',
     desc:'Setja upp traustan verkferil sem sparar hugræna orku og dregur +1 spil.',
     domain:'proc', group:'mohost', mohostDomain:'proc', mohostTier:'any', draw:1, starter:false, roleHint:'prep',
     metaWhy:'MOHOST Úrvinnsla: Skýr verkferill minnkar ákvarðanaþreytu og styður flæði.'
@@ -141,13 +141,13 @@ const GENERIC_CARDS = {
     metaWhy:'MOHOST Hreyfing (R/I): Þegar líkamleg færni eða verkir hamla er varleg, verkjalaus liðkun lykillinn að bata.'
   },
   mh_mot_high: {
-    id:'mh_mot_high', art:'wood', name:'Kröftug líkamleg vinna', base:22, load:26, tag:'Hreyf • A/F', shortStat:'★22 • Þrek',
+    id:'mh_mot_high', art:'lifting', name:'Kröftug líkamleg vinna', base:22, load:26, tag:'Hreyf • A/F', shortStat:'★22 • Þrek',
     desc:'Líkamlega krefjandi athöfn sem reynir á styrk, úthald og samhæfingu.',
     domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'high', starter:true, roleHint:'work',
     metaWhy:'MOHOST Hreyfing (A/F): Mikill kraftur ef líkamleg geta er góð (A/F) — en veldur verkjum og ofálagi ef hreyfifærni er skert (R/I)!'
   },
   mh_mot_rew1: {
-    id:'mh_mot_rew1', art:'pacing', name:'Vistvæn líkamsbeiting', base:15, load:8, tag:'Hreyf', shortStat:'★15 • Undirb.',
+    id:'mh_mot_rew1', art:'ergo', name:'Vistvæn líkamsbeiting', base:15, load:8, tag:'Hreyf', shortStat:'★15 • Undirb.',
     desc:'Undirbúa líkamann og vinna í þægilegri líkamsstöðu með litlu álagi.',
     domain:'mot', group:'mohost', mohostDomain:'mot', mohostTier:'any', starter:false, roleHint:'prep',
     metaWhy:'MOHOST Hreyfing: Vistvæn líkamsbeiting verndar liði og gerir manneskju kleift að framkvæma meira án verkja.'
@@ -161,7 +161,7 @@ const GENERIC_CARDS = {
 
   // --- 6. ENV: Umhverfi (Environment) ---
   mh_env_low: {
-    id:'mh_env_low', art:'tidy', name:'Skapa rólegt horn', base:11, load:-14, tag:'Umhv • R/I', shortStat:'★11 • -14% álag',
+    id:'mh_env_low', art:'quiet_corner', name:'Skapa rólegt horn', base:11, load:-14, tag:'Umhv • R/I', shortStat:'★11 • -14% álag',
     desc:'Minnka áreiti og koma einu litlu svæði í gott horf (-14% álag).',
     domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'low', starter:true, roleHint:'calm',
     metaWhy:'MOHOST Umhverfi (R/I): Þegar umhverfið er hindrandi (óreiða, hávaði) þarf fyrst að búa til lítið, öruggt skjól.'
@@ -173,13 +173,13 @@ const GENERIC_CARDS = {
     metaWhy:'MOHOST Umhverfi (A/F): Virkar frábærlega þegar umhverfið er þegar styðjandi — en of þungt ef rýmið er í algerri óreiðu (R/I).'
   },
   mh_env_rew1: {
-    id:'mh_env_rew1', art:'breath', name:'Skynróun & þögn', base:10, load:-24, tag:'Umhv', shortStat:'★10 • -24% álag',
+    id:'mh_env_rew1', art:'headphones', name:'Skynróun & þögn', base:10, load:-24, tag:'Umhv', shortStat:'★10 • -24% álag',
     desc:'Loka úti hávaða og sterku ljósi — kælir álag strax (-24%).',
     domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'any', starter:false, roleHint:'calm',
     metaWhy:'CMOP-E / MOHOST Umhverfi: Skynræn aðlögun á efnislegu umhverfi verndar orku skjólstæðingsins.'
   },
   mh_env_rew2: {
-    id:'mh_env_rew2', art:'tidy', name:'Aðgengileg verkfæri', base:17, load:12, tag:'Umhv', shortStat:'★17 • Aðlögun',
+    id:'mh_env_rew2', art:'tools', name:'Aðgengileg verkfæri', base:17, load:12, tag:'Umhv', shortStat:'★17 • Aðlögun',
     desc:'Færa helstu áhöld í seilingarfjarlægð svo umhverfið vinni með þér.',
     domain:'env', group:'mohost', mohostDomain:'env', mohostTier:'any', starter:false, roleHint:'prep',
     metaWhy:'Umhverfisaðlögun minnkar líkamlegt og hugrænt álag án þess að draga úr gæðum iðjunnar.'
@@ -204,7 +204,7 @@ const GENERIC_CARDS = {
     metaWhy:'MOHO Áhugalisti — Handverk & smíði (Hópur): Sameinar handavinnu og félagslegt umhverfi.'
   },
   int_man_extra: {
-    id:'int_man_extra', art:'tidy', name:'Yfirfara tæki & áhöld', base:15, load:10, tag:'🔧 Handverk', shortStat:'★15 • +1 spil',
+    id:'int_man_extra', art:'tools', name:'Yfirfara tæki & áhöld', base:15, load:10, tag:'🔧 Handverk', shortStat:'★15 • +1 spil',
     desc:'Skoða, þrífa og stilla verkfæri — skýr undirbúningur (+1 spil).',
     domain:'env', group:'interest', interestKey:'manual', socialMode:'any', draw:1, starter:false, roleHint:'prep',
     metaWhy:'MOHO Áhugalisti — Handverk: Létt, merkingarbær undirbúningsiðja sem tengist áhugasviðinu.'
@@ -264,7 +264,7 @@ const GENERIC_CARDS = {
     metaWhy:'MOHO Áhugalisti — Listir & menning (Hópur): Sameinar sköpunargleði og félagslega upplifun.'
   },
   int_cre_extra: {
-    id:'int_cre_extra', art:'paint', name:'Ljósmyndun á rölti', base:16, load:12, tag:'🎨 Sköpun', shortStat:'★16 • +1 spil',
+    id:'int_cre_extra', art:'camera', name:'Ljósmyndun á rölti', base:16, load:12, tag:'🎨 Sköpun', shortStat:'★16 • +1 spil',
     desc:'Fanga birtu og smáatriði í umhverfinu — víkkar sjóndeildarhringinn (+1 spil).',
     domain:'env', group:'interest', interestKey:'creative', socialMode:'any', draw:1, starter:false, roleHint:'prep',
     metaWhy:'MOHO Áhugalisti — Listir & menning: Sameinar forvitni, útiveru og sköpun.'

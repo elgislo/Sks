@@ -98,21 +98,31 @@ function drawCrtClientPortrait(cv, mood = 'tired', blink = false) {
   off.width = 64; off.height = 64;
   drawClientPortrait(off, mood, blink);
   const octx = off.getContext('2d');
-  const img = octx.getImageData(0, 0, 64, 64);
-  const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    if (d[i + 3] < 20) continue;
-    const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
-    if (lum < 0.18) { d[i] = 4; d[i + 1] = 18; d[i + 2] = 15; }
-    else if (lum < 0.36) { d[i] = 13; d[i + 1] = 79; d[i + 2] = 68; }
-    else if (lum < 0.58) { d[i] = 15; d[i + 1] = 118; d[i + 2] = 110; }
-    else if (lum < 0.78) { d[i] = 20; d[i + 1] = 184; d[i + 2] = 166; }
-    else { d[i] = 94; d[i + 1] = 234; d[i + 2] = 212; }
-  }
-  octx.putImageData(img, 0, 0);
   c.fillStyle = '#04120f';
   c.fillRect(0, 0, cv.width, cv.height);
-  c.drawImage(off, 0, 0, cv.width, cv.height);
+  try {
+    const img = octx.getImageData(0, 0, 64, 64);
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 20) continue;
+      const lum = (0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]) / 255;
+      if (lum < 0.18) { d[i] = 4; d[i + 1] = 18; d[i + 2] = 15; }
+      else if (lum < 0.36) { d[i] = 13; d[i + 1] = 79; d[i + 2] = 68; }
+      else if (lum < 0.58) { d[i] = 15; d[i + 1] = 118; d[i + 2] = 110; }
+      else if (lum < 0.78) { d[i] = 20; d[i + 1] = 184; d[i + 2] = 166; }
+      else { d[i] = 94; d[i + 1] = 234; d[i + 2] = 212; }
+    }
+    octx.putImageData(img, 0, 0);
+    c.drawImage(off, 0, 0, cv.width, cv.height);
+  } catch (e) {
+    // Fallback ef browser blokkar getImageData á file:// (tainted canvas)
+    c.drawImage(off, 0, 0, cv.width, cv.height);
+    c.save();
+    c.globalCompositeOperation = 'color';
+    c.fillStyle = '#14b8a6';
+    c.fillRect(0, 0, cv.width, cv.height);
+    c.restore();
+  }
 }
 
 // ----------------------------------------------------------------------------
@@ -225,18 +235,21 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
   p(0, wallMid, W, H - wallMid, '#2a2e28');
   p(0, wallMid - 3, W, 3, '#1b1e1a');
   // Gluggi með rimlagardínum vinstra megin
-  const winW = pc ? 96 : (tab ? 84 : 68);
-  p(12, 36, winW, 96, '#181b18');
-  p(16, 40, winW - 8, 88, '#536875');
-  for (let y = 44; y < 126; y += 7) p(16, y, winW - 8, 3, '#36454f');
+  const winW = pc ? 96 : (tab ? 84 : Math.min(68, Math.round(W * 0.36)));
+  const winY = Math.min(36, Math.max(10, Math.round(H * 0.14)));
+  const winH = Math.min(96, Math.max(52, H - winY - 18));
+  p(12, winY, winW, winH, '#181b18');
+  p(16, winY + 4, winW - 8, winH - 8, '#536875');
+  for (let y = winY + 8; y < winY + winH - 6; y += 7) p(16, y, winW - 8, 3, '#36454f');
   // Klínískt veggspjald hægra megin
-  const px = pc ? 270 : (tab ? 232 : 150);
-  p(px, 44, 48, 62, '#1a1815');
-  p(px + 3, 47, 42, 56, '#c7bc9f');
-  p(px + 7, 52, 34, 7, '#a63434');
-  p(px + 7, 65, 28, 3, '#4a443b');
-  p(px + 7, 73, 32, 3, '#4a443b');
-  p(px + 7, 81, 22, 3, '#4a443b');
+  const px = pc ? Math.min(270, W - 64) : (tab ? Math.min(232, W - 60) : Math.max(108, W - 56));
+  const py = Math.min(44, winY + 6);
+  p(px, py, 48, 62, '#1a1815');
+  p(px + 3, py + 3, 42, 56, '#c7bc9f');
+  p(px + 7, py + 8, 34, 7, '#a63434');
+  p(px + 7, py + 21, 28, 3, '#4a443b');
+  p(px + 7, py + 29, 32, 3, '#4a443b');
+  p(px + 7, py + 37, 22, 3, '#4a443b');
 
   const nm = normalizeVisualMood(mood);
   if (nm === 'stress') p(0, 0, W, H, 'rgba(239, 68, 68, 0.08)');
@@ -267,8 +280,12 @@ function drawVnScene(cv, opts = {}) {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const W = opts.width || (pc ? 480 : (tab ? 300 : 215));
-  const H = opts.height || (pc ? 290 : (tab ? 400 : 360));
+  // Reikna innri striga út frá raunverulegri CSS stærð með heiltöluskala (2x) svo pixlar teygist ALDREI!
+  const rect = cv.getBoundingClientRect();
+  const hasRect = rect.width > 40 && rect.height > 40;
+  const pxScale = hasRect && rect.height < 160 ? 1 : 2;
+  const W = opts.width || (hasRect ? Math.max(140, Math.round(rect.width / pxScale)) : (pc ? 480 : (tab ? 300 : 190)));
+  const H = opts.height || (hasRect ? Math.max(96, Math.round(rect.height / pxScale)) : (pc ? 290 : (tab ? 400 : 170)));
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
 
@@ -285,8 +302,9 @@ function drawVnScene(cv, opts = {}) {
 
   if (opts.hideClient) return;
 
+  const vnOpts = { overlayMode: cv.id === 'vn-copm-canvas' || !!opts.overlayMode };
   if (typeof vis.drawVnCharacter === 'function') {
-    vis.drawVnCharacter(c, W, H, mood, vm, blink);
+    vis.drawVnCharacter(c, W, H, mood, vm, blink, vnOpts);
   } else {
     drawGenericVnFallback(c, W, H, mood, vm, blink);
   }
@@ -466,7 +484,13 @@ function redrawActiveScenes(blink = false) {
   } else if (S.phase === 'table') {
     const tv = S.tv2;
     const tIdx = tv ? Math.min(3, tv.playIdx) : 0;
-    const pMood = S.load >= 85 ? 'anxious' : S.load >= 50 ? 'interested' : (S.mood || 'thinking');
+    const pMood = S.load >= 85 || (S.day === 4 && S.load >= 50)
+      ? 'pain'
+      : S.load >= 65
+      ? 'anxious'
+      : S.load >= 45
+      ? 'interested'
+      : (S.mood || 'thinking');
     drawWorkshopStage(document.getElementById('workshop-cv'), tIdx, pMood, blink);
   } else if (S.phase === 'copm') {
     const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};

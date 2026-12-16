@@ -610,7 +610,7 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
     document.getElementById('lvl-old').textContent = oldLv.label;
     document.getElementById('lvl-new').textContent = newLv.label;
     document.getElementById('lvl-sub').textContent = newLv.code === 'F'
-      ? `HÁMARKI NÁÐ — Eflandi þátttaka! Öll ${dm.short}-spil fá aukakraft.`
+      ? `HÁMARKI NÁÐ (F • Auðveldar)! Öll ${dm.short}-spil fá +6 aukakraft.`
       : `${dm.full} komið í ${newLv.label}!`;
 
     const fl = document.getElementById('lvl-flash');
@@ -782,7 +782,7 @@ function showRelapseCrashOverlay(opts = {}) {
         `<span class="rel-pill bad">${trustDelta}% TRAUST</span>`,
         `<span class="rel-pill bad">+ „Get þetta ekki“ í stokk</span>`,
         lockedTrait ? `<span class="rel-pill warn">🔒 ${lockedTrait} læst</span>` : '',
-        `<span class="rel-pill mute">Íhlutun / OSA lokast í dag</span>`
+        `<span class="rel-pill mute">Eflingartími lokast í dag</span>`
       ].filter(Boolean);
       effEl.innerHTML = pills.join('');
     }

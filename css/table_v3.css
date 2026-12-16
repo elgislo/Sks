@@ -1,0 +1,1824 @@
+/* ============================================================================
+   SPILABORÐIÐ v3 — MOBILE-FIRST 16-BITA PIXEL-ART VERKSTÆÐI (css/table_v3.css)
+   Notar litabreytur leiksins (style.css), cardtest.png (5:7), MOHOST-sexhyrning
+   og lóðréttan pixel-hitamæli við hliðina á verkstæðissenunni.
+   ============================================================================ */
+
+/* FULL-SCREEN FX, DANGER VIGNETTE, COMBO SLAM & MOHO LEVEL-UP (samhæfi við fx.js) */
+#fx-cv {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 160;
+}
+
+#danger-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0;
+  transition: opacity 0.25s steps(3);
+  box-shadow: inset 0 0 0 6px var(--stamp-red), inset 0 0 42px rgba(181, 43, 43, 0.65);
+}
+#danger-vignette.active {
+  opacity: 1;
+  animation: t3DangerPulse 0.9s steps(2, start) infinite;
+}
+@keyframes t3DangerPulse {
+  0% { opacity: 0.45; }
+  50% { opacity: 1; }
+  100% { opacity: 0.45; }
+}
+
+.combo-slam { display: none !important; }
+.jonas-toast { display: none !important; }
+
+/* MOHOST ÞREPAHÆKKUN (#lvl-overlay) */
+.lvl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: rgba(10, 8, 6, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.lvl-sunburst {
+  position: absolute;
+  width: 155vmax;
+  height: 155vmax;
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--lvl-col-soft, rgba(253, 224, 71, 0.24)) 0deg 10deg,
+    transparent 10deg 22.5deg
+  );
+  animation: t3SpinSun 10s steps(24) infinite;
+  pointer-events: none;
+}
+@keyframes t3SpinSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.lvl-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffbeb;
+  pointer-events: none;
+  z-index: 4;
+  animation: t3FlashOut 0.34s steps(4) forwards;
+}
+@keyframes t3FlashOut { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+.lvl-banner {
+  position: relative;
+  z-index: 2;
+  background: var(--panel-dark);
+  color: var(--paper-hi);
+  border: 4px solid var(--lvl-col, var(--brass-hi));
+  outline: 4px solid var(--ink-black);
+  box-shadow: inset 3px 3px 0 #382b1e, 10px 10px 0 rgba(0, 0, 0, 0.86);
+  padding: 20px 24px 18px;
+  text-align: center;
+  max-width: 410px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  animation: t3LvlSlam 0.34s steps(5);
+}
+@keyframes t3LvlSlam {
+  0% { transform: scale(0.35) rotate(-5deg); opacity: 0; }
+  70% { transform: scale(1.08) rotate(1.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.lvl-kicker {
+  background: var(--lvl-col, var(--brass-hi));
+  color: var(--ink-black);
+  border: 2px solid var(--ink-black);
+  padding: 3px 10px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.lvl-domain { font-size: 21px; color: var(--lvl-col, var(--brass-hi)); }
+.lvl-letters {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: #0d0a08;
+  color: var(--lvl-col, var(--brass-hi));
+  border: 3px solid var(--lvl-col, var(--brass-hi));
+  padding: 9px 20px;
+  font-size: 26px;
+  line-height: 1.1;
+  text-shadow: 3px 3px 0 #000;
+}
+.lvl-old { opacity: 0.45; font-size: 19px; color: var(--paper-hi); }
+.lvl-arrow { font-size: 20px; color: #fff; }
+.lvl-sub { font-size: 12.5px; font-weight: 700; color: var(--brass-hi); }
+
+/* ============================================================================
+   AÐALRAMMI SPILABORÐS v3 (#scr-tbl.t3-root)
+   ============================================================================ */
+#scr-tbl.t3-root {
+  background-color: var(--felt-mid, #123428);
+  background-image:
+    radial-gradient(var(--felt-edge, #081c15) 1.5px, transparent 1.5px),
+    radial-gradient(var(--felt-edge, #081c15) 1.5px, transparent 1.5px);
+  background-size: 10px 10px;
+  background-position: 0 0, 5px 5px;
+  padding: 0;
+  overflow: visible;
+}
+
+.t3-board {
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 7px 8px;
+  position: relative;
+}
+.t3-board.flow-aura { box-shadow: inset 0 0 0 3px var(--brass); }
+.t3-board.danger-aura { box-shadow: inset 0 0 0 3px var(--stamp-red-hi); }
+.t3-board.shake { animation: t3Shake 0.25s steps(3); }
+
+.t3-col-left, .t3-col-right {
+  display: contents;
+}
+
+/* ============================================================================
+   1. EFRA SPJALD: ÁSKORUN, LOTUR, LÍFSORKA + MOHOST-SEXHYRNINGUR
+   ============================================================================ */
+.t3-head-panel {
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 0 2px 0 #3a322a, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding: 7px 8px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  position: relative;
+  flex-shrink: 0;
+}
+.t3-head-panel.hit-flash {
+  animation: t3HitFlash 0.22s steps(2);
+}
+.t3-head-panel.rule-muted {
+  border-color: var(--teal-hi);
+}
+@keyframes t3HitFlash {
+  0% { filter: brightness(1.45); }
+  100% { filter: brightness(1); }
+}
+
+.t3-head-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.t3-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.t3-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--paper-hi);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t3-lens-grp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* CMOP-E Linsa (smellanleg) */
+.t3-lens-pill {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  padding: 2px 6px;
+  border: 2px solid var(--ink-black);
+  background: var(--panel-mid);
+  color: var(--paper-hi);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.t3-lens-pill.cmop-person { background: #3b2459; color: #e9d5ff; border-color: #a855f7; }
+.t3-lens-pill.cmop-env    { background: #143347; color: #bae6fd; border-color: #38bdf8; }
+.t3-lens-pill.cmop-occ    { background: #423012; color: #fde68a; border-color: var(--brass); }
+
+.t3-rule {
+  font-size: 10.5px;
+  line-height: 1.25;
+  color: #fde68a;
+  background: rgba(181, 43, 43, 0.18);
+  border-left: 3px solid var(--brass);
+  padding: 2px 6px;
+}
+.t3-rule.no-rule {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-left-color: var(--teal);
+}
+.t3-rule.muted {
+  color: #99f6e4;
+  background: rgba(27, 107, 102, 0.25);
+  border-left-color: var(--teal-hi);
+}
+
+.t3-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.t3-lotur {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.t3-lotur i {
+  display: inline-block;
+  width: 9px;
+  height: 12px;
+  background: var(--brass);
+  border: 2px solid var(--ink-black);
+  box-shadow: inset 1px 1px 0 var(--brass-hi);
+}
+.t3-lotur i.used {
+  background: #221d19;
+  box-shadow: none;
+  opacity: 0.55;
+}
+.t3-lotur-txt {
+  margin-left: 3px;
+  font-size: 10px;
+  color: var(--paper);
+}
+.t3-mom-tag {
+  background: #143b24;
+  color: #86efac;
+  border: 1px solid var(--stamp-green-hi);
+  padding: 0 4px;
+  font-size: 9px;
+  margin-left: 3px;
+}
+.t3-hp-txt {
+  font-size: 11px;
+  color: var(--paper-hi);
+  white-space: nowrap;
+}
+.t3-hp-txt .t3-cost {
+  color: var(--brass-hi);
+  margin-left: 3px;
+}
+
+/* PIXEL-ART CORRUPTION LÍFSORKUSTIKA (hindrun dagsins!) */
+.t3-hp-bar {
+  position: relative;
+  height: 18px;
+  background: #100b0e;
+  border: 2px solid var(--ink-black);
+  outline: 1px solid #493640;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85);
+  overflow: visible;
+}
+.t3-hp-trail,
+.t3-hp-fill,
+.t3-hp-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.t3-hp-trail {
+  background: linear-gradient(180deg, #fffbeb 0%, var(--brass-hi) 55%, var(--brass) 100%);
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+  z-index: 1;
+}
+.t3-hp-fill {
+  background: linear-gradient(180deg, #d94668 0%, #9f1239 48%, #5b1026 84%, #2a0814 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 190, 210, 0.24), inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  transition: width 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+  overflow: hidden;
+}
+.t3-hp-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 220, 235, 0.16) 50%, transparent 75%);
+  animation: t3HpSheen 3.2s linear infinite;
+}
+.t3-hp-corrupt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 4;
+}
+@keyframes t3HpSheen {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(160%); }
+}
+.t3-hp-ghost {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--brass-hi) 0 5px,
+    rgba(122, 84, 22, 0.85) 5px 10px
+  );
+  box-shadow: inset 0 0 0 1px #fff7d6;
+  animation: t3Breathe 0.42s steps(2) infinite;
+  z-index: 3;
+  transition: width 0.14s ease, left 0.14s ease;
+}
+.t3-hp-notches {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(6.25% - 1.5px),
+    rgba(14, 10, 9, 0.55) calc(6.25% - 1.5px) 6.25%
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+.t3-hp-bar.hit-impact {
+  animation: t3BarKick 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 12px rgba(236, 194, 108, 0.85), inset 0 0 0 2px #fffbeb;
+}
+@keyframes t3BarKick {
+  0%   { transform: translateX(0) scaleY(1); filter: brightness(1.8); }
+  25%  { transform: translateX(-4px) scaleY(1.12); filter: brightness(1.5); }
+  55%  { transform: translateX(3px) scaleY(0.95); }
+  100% { transform: translateX(0) scaleY(1); filter: brightness(1); }
+}
+.t3-hp-bar.critical {
+  outline-color: var(--stamp-red-hi);
+  animation: t3CritPulse 0.85s ease-in-out infinite;
+}
+@keyframes t3CritPulse {
+  0%, 100% { box-shadow: 0 0 0 rgba(224, 82, 82, 0); }
+  50% { box-shadow: 0 0 10px rgba(224, 82, 82, 0.75); }
+}
+.t3-hp-pop {
+  position: absolute;
+  top: -8px;
+  transform: translateX(-50%);
+  z-index: 20;
+  pointer-events: none;
+  font-size: 16px;
+  color: #fff;
+  text-shadow: 0 2px 0 var(--ink-black), 2px 2px 0 var(--ink-black), -1px -1px 0 var(--ink-black);
+  animation: t3HpPopFloat 0.82s cubic-bezier(0.18, 0.89, 0.32, 1.2) forwards;
+  white-space: nowrap;
+}
+.t3-hp-pop.big {
+  font-size: 20px;
+  color: var(--brass-hi);
+}
+@keyframes t3HpPopFloat {
+  0%   { opacity: 0; transform: translate(-50%, 4px) scale(0.6); }
+  20%  { opacity: 1; transform: translate(-50%, -14px) scale(1.18); }
+  70%  { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -38px) scale(0.9); }
+}
+
+/* MOHOST-SEXHYRNINGUR HNAPPUR Í HORNI (stærri & skýrari á síma!) */
+.t3-hex-btn {
+  flex: 0 0 76px;
+  width: 76px;
+  background: #14110f;
+  border: 2px solid var(--ink-black);
+  outline: 1px solid #493f34;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06);
+  padding: 3px 2px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  color: var(--paper-hi);
+  transition: border-color 0.15s;
+}
+.t3-hex-btn:hover, .t3-hex-btn:focus-visible {
+  outline-color: var(--brass-hi);
+}
+.t3-hex-btn.has-gain {
+  outline-color: var(--brass-hi);
+  background: #1d1812;
+}
+.t3-hex-btn.grad-ok {
+  outline-color: var(--stamp-green-hi);
+}
+.t3-hex-svg {
+  width: 58px;
+  height: 54px;
+  display: block;
+  overflow: visible;
+}
+.t3-hex-lbl {
+  font-size: 8px;
+  line-height: 1.05;
+  color: var(--paper-hi);
+  letter-spacing: 0.04em;
+  margin-top: 1px;
+  text-align: center;
+}
+.t3-hex-cap {
+  font-size: 8px;
+  line-height: 1.05;
+  color: var(--brass-hi);
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.t3-hex-trait-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  background: var(--brass-hi);
+  border: 1px solid var(--ink-black);
+  animation: t3Breathe 0.45s steps(2) infinite;
+}
+
+/* PC-only inline MOHOST panel (falið á síma/töflu, alltaf opið á PC!) */
+.t3-pc-moho {
+  display: none;
+}
+
+/* ============================================================================
+   2. VERKSTÆÐISSENA (2:1) + LÓÐRÉTTUR PIXEL-HITAMÆLIR VIÐ HLIÐINA
+   ============================================================================ */
+.t3-stage-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.t3-scene {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #1b2421;
+  border: 3px solid var(--ink-black);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+/* Hrein 1-línu stika FYRIR OFAN senuna — hylur ALDREI andlit skjólstæðings! */
+.t3-scene-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 3px 5px;
+  background: var(--panel-dark);
+  border-bottom: 2px solid var(--ink-black);
+  flex-wrap: wrap;
+}
+.t3-time {
+  color: var(--brass-hi);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+.t3-scene-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.t3-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #14110f;
+  border: 1px solid #493f34;
+  padding: 1px 4px;
+  font-size: 8.5px;
+  color: var(--paper-hi);
+  white-space: nowrap;
+}
+.t3-pill-badge.eng-ok {
+  border-color: var(--teal-hi);
+  color: #99f6e4;
+}
+.t3-scene-cv-wrap {
+  flex: 1 1 auto;
+  min-height: 112px;
+  aspect-ratio: 2 / 1;
+  max-height: 162px;
+  position: relative;
+  overflow: hidden;
+}
+#workshop-cv {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Stigaprengja (boom) inni í senunni */
+.t3-boom {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 7;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.t3-boom-num {
+  display: block;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--brass-hi);
+  text-shadow: 0 3px 0 var(--ink-black), 3px 3px 0 var(--ink-black), -2px -2px 0 var(--ink-black);
+}
+.t3-boom-num.tick { animation: t3Tick 0.09s steps(2); }
+.t3-boom-stamp {
+  display: inline-block;
+  margin-top: 4px;
+  background: var(--panel-dark);
+  color: var(--paper-hi);
+  border: 2px solid var(--brass-hi);
+  outline: 2px solid var(--ink-black);
+  padding: 2px 8px;
+  font-size: 13px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.75);
+}
+.t3-boom-stamp.hit { animation: t3Hit 0.28s steps(3); }
+.t3-boom-stamp:empty { display: none; }
+
+/* LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) — ? FLÝTUR Á EFRA HÆGRA HORNI SVO STIKAN KREMST EKKI! */
+.t3-thermo {
+  width: 44px;
+  flex: 0 0 44px;
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 0 2px 0 #383028, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding: 5px 4px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  overflow: visible;
+}
+.t3-thermo[data-zone="flow"] {
+  border-color: var(--brass);
+}
+.t3-thermo[data-zone="danger"],
+.t3-thermo[data-zone="bust"] {
+  border-color: var(--stamp-red-hi);
+  animation: t3ShakeSmall 0.28s steps(2) infinite;
+}
+.t3-th-q {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 12;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+}
+.t3-th-tube {
+  flex: 1;
+  width: 22px;
+  min-height: 92px;
+  position: relative;
+  background: #100d0b;
+  border: 2px solid var(--ink-black);
+  box-shadow: inset 0 0 0 1px #3a3129;
+  overflow: hidden;
+  cursor: pointer;
+}
+/* Svæðalitir á bakgrunni (frá botni: 0-49% ró, 50-84% flæði 2x, 85-100% hætta) */
+.t3-th-z {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.t3-th-z.calm   { bottom: 0; height: 50%; background: rgba(27, 107, 102, 0.22); }
+.t3-th-z.flow   { bottom: 50%; height: 35%; background: rgba(201, 148, 56, 0.28); border-top: 1px dashed rgba(224, 82, 82, 0.7); border-bottom: 2px solid var(--brass-hi); }
+.t3-th-z.danger { top: 0; height: 15%; background: rgba(181, 43, 43, 0.36); }
+
+.t3-th-2x {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 51%;
+  text-align: center;
+  font-size: 7.5px;
+  color: var(--brass-hi);
+  z-index: 3;
+  pointer-events: none;
+  text-shadow: 1px 1px 0 #000;
+}
+.t3-th-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18%;
+  background: repeating-linear-gradient(0deg, var(--teal-hi) 0 4px, var(--teal) 4px 6px);
+  transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+.t3-thermo[data-zone="flow"] .t3-th-fill {
+  background: repeating-linear-gradient(0deg, var(--brass-hi) 0 4px, var(--brass) 4px 6px);
+}
+.t3-thermo[data-zone="danger"] .t3-th-fill {
+  background: repeating-linear-gradient(0deg, #fb923c 0 4px, #c2410c 4px 6px);
+}
+.t3-thermo[data-zone="bust"] .t3-th-fill {
+  background: repeating-linear-gradient(0deg, var(--stamp-red-hi) 0 4px, var(--stamp-red) 4px 6px);
+}
+
+/* Blikkandi forskoðun á hitamæli */
+.t3-th-ghost {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+}
+.t3-th-ghost.up {
+  opacity: 0.9;
+  background: rgba(236, 194, 108, 0.75);
+  animation: t3Breathe 0.38s steps(2) infinite;
+}
+.t3-th-ghost.bust {
+  opacity: 0.95;
+  background: rgba(224, 82, 82, 0.88);
+  animation: t3Breathe 0.22s steps(2) infinite;
+}
+.t3-th-ghost.down {
+  opacity: 0.85;
+  background: rgba(72, 184, 176, 0.8);
+  animation: t3Breathe 0.42s steps(2) infinite;
+}
+
+.t3-th-needle {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 18%;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--ink-black);
+  transform: translateY(50%);
+  transition: bottom 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 4;
+}
+.t3-th-bulb {
+  width: 100%;
+  background: #100d0b;
+  border: 2px solid var(--ink-black);
+  padding: 2px 1px;
+  text-align: center;
+  font-size: 9.5px;
+  line-height: 1.05;
+  color: var(--teal-hi);
+}
+.t3-thermo[data-zone="flow"] .t3-th-bulb { color: var(--brass-hi); background: #2b2110; }
+.t3-thermo[data-zone="danger"] .t3-th-bulb { color: #fdba74; background: #36190d; }
+.t3-thermo[data-zone="bust"] .t3-th-bulb { color: #fecaca; background: #47151b; }
+.t3-th-lbl {
+  font-size: 7.5px;
+  color: var(--muted);
+  line-height: 1;
+}
+
+/* ============================================================================
+   3. RAUFIR, BLÖNDUFORSKOÐUN, LIFANDI MOHOST-PILLUR & SPILA-HNAPPUR
+   ============================================================================ */
+.t3-board-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.t3-prompt-box {
+  background: rgba(20, 18, 16, 0.86);
+  border: 2px solid var(--ink-black);
+  outline: 1px solid #3d342b;
+  padding: 5px 8px;
+  min-height: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+}
+.t3-prompt-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.t3-prompt {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--paper);
+}
+.t3-prompt .t3-combo-tag {
+  display: inline-block;
+  background: var(--brass);
+  color: var(--ink-black);
+  padding: 1px 6px;
+  margin-right: 4px;
+  font-size: 10.5px;
+}
+.t3-prompt .t3-warn {
+  color: #fca5a5;
+  font-weight: 800;
+  margin-left: 4px;
+}
+.t3-prompt .t3-good {
+  color: #99f6e4;
+  font-weight: 800;
+  margin-left: 4px;
+}
+
+/* Lifandi MOHOST-forskoðun (birtist AÐEINS þegar spil eru í raufum — full íslensk orð!) */
+.t3-moho-live {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+.t3-moho-live:empty { display: none; }
+.t3-ml-chip {
+  font-size: 9.5px;
+  padding: 1px 6px;
+  background: #14110f;
+  border: 2px solid var(--chip-col, var(--brass));
+  color: var(--paper-hi);
+  white-space: nowrap;
+}
+.t3-ml-chip.lvl-up {
+  background: #2f230e;
+  color: var(--brass-hi);
+}
+.t3-ml-chip.trait {
+  border-color: var(--brass-hi);
+  color: var(--brass-hi);
+}
+
+/* Raufaröð + Bjargráð + Afturkalla */
+.t3-slots-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.t3-slots {
+  display: flex;
+  gap: 8px;
+}
+.t3-slot {
+  width: 80px;
+  aspect-ratio: 5 / 7;
+  background: rgba(14, 12, 10, 0.56);
+  border: 2px dashed #5d5144;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.45);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.12s, background-color 0.12s;
+  padding: 0;
+}
+.t3-slot::before {
+  content: attr(data-num);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 800;
+  color: rgba(236, 228, 207, 0.18);
+  pointer-events: none;
+}
+.t3-slot.filled::before { display: none; }
+.t3-slot.filled {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.t3-slot.drag-over {
+  border-color: var(--brass-hi);
+  background: rgba(201, 148, 56, 0.22);
+}
+.t3-slot.locked {
+  border-style: solid;
+  border-color: #4a2323;
+  background: rgba(45, 16, 16, 0.55);
+}
+.t3-slot.locked::before {
+  content: '🔒';
+  font-size: 18px;
+  color: rgba(254, 202, 202, 0.65);
+}
+
+.t3-right-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.t3-play-mob {
+  width: 46px;
+  height: 48px;
+  background: var(--panel-mid);
+  color: var(--muted);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 #3e352d, 2px 2px 0 rgba(0, 0, 0, 0.55);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.t3-play-mob:disabled { opacity: 0.4; cursor: default; }
+.t3-play-mob.ready {
+  background: var(--brass);
+  color: var(--ink-black);
+  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -3px 0 var(--brass-lo), 2px 3px 0 rgba(0, 0, 0, 0.65);
+}
+.t3-play-mob.combo-ready {
+  background: var(--brass-hi);
+  color: var(--ink-black);
+  outline: 2px solid #fff3c4;
+  box-shadow: inset 2px 2px 0 #fff7d6, inset -2px -3px 0 var(--brass-lo), 2px 3px 0 rgba(0, 0, 0, 0.7);
+}
+.t3-play-mob.danger {
+  background: var(--stamp-red-hi);
+  color: #fff;
+  outline: 2px solid #fecaca;
+}
+.t3-play-mob:active:not(:disabled) { transform: translate(1px, 2px); }
+
+.t3-side-btn {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 #3f362d, 2px 2px 0 rgba(0, 0, 0, 0.55);
+  color: var(--paper-hi);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.t3-undo-btn {
+  height: 40px;
+  flex: 0 0 40px;
+  font-size: 18px;
+}
+.t3-side-btn small {
+  font-size: 8.5px;
+  color: var(--muted);
+}
+.t3-side-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.t3-side-btn.has-match {
+  border-color: var(--brass-hi);
+  background: #362812;
+  box-shadow: inset 2px 2px 0 #6b5022, 0 0 0 2px var(--ink-black);
+  animation: t3Breathe 0.7s steps(2) infinite;
+}
+.t3-side-btn.has-match small { color: var(--brass-hi); }
+
+/* Á síma: nota ▶ takkann fyrir ofan ↩, fela breiða neðri takkann! */
+body.mobile-mode .t3-play-btn { display: none; }
+body.pc-mode .t3-play-mob,
+body.tablet-mode .t3-play-mob { display: none; }
+body.pc-mode .t3-right-actions,
+body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
+
+/* SPILA-hnappur */
+.t3-play-btn {
+  width: 100%;
+  max-width: 280px;
+  height: 42px;
+  margin: 0 auto;
+  background: var(--panel-mid);
+  color: var(--muted);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 #3e352d, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  font-size: 13.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.08s;
+}
+.t3-play-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.t3-play-btn.ready {
+  background: var(--brass);
+  color: var(--ink-black);
+  box-shadow: inset 2px 2px 0 var(--brass-hi), inset -2px -3px 0 var(--brass-lo), 3px 3px 0 rgba(0, 0, 0, 0.65);
+}
+.t3-play-btn.combo-ready {
+  background: var(--brass-hi);
+  color: var(--ink-black);
+  outline: 2px solid #fff3c4;
+  box-shadow: inset 2px 2px 0 #fff7d6, inset -2px -3px 0 var(--brass-lo), 3px 3px 0 rgba(0, 0, 0, 0.7);
+}
+.t3-play-btn.danger {
+  background: var(--stamp-red-hi);
+  color: #fff;
+  outline: 2px solid #fecaca;
+  box-shadow: inset 2px 2px 0 #fca5a5, inset -2px -3px 0 #7f1d1d, 3px 3px 0 rgba(0, 0, 0, 0.7);
+}
+.t3-play-btn:active:not(:disabled) {
+  transform: translate(1px, 2px);
+}
+
+/* ============================================================================
+   4. SPILAHÖND & SPILAKORT (cardtest.png 5:7 + MOHOST-NAFN Á SPILINU)
+   ============================================================================ */
+.t3-hand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  width: 100%;
+  min-width: 0;
+}
+.t3-hand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  font-size: 9.5px;
+  color: var(--muted);
+  width: 100%;
+  min-width: 0;
+}
+.t3-hand-head span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.t3-hand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: safe center;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 14px 8px 6px;
+  min-height: 138px;
+  scrollbar-width: none;
+}
+.t3-hand::-webkit-scrollbar { display: none; }
+
+/* SPILAKORTIÐ (5:7 — cardtest.png bakgrunnur, engir ljótir ferhyrndir rammar!) */
+.t3-card {
+  width: 90px;
+  aspect-ratio: 5 / 7;
+  flex: 0 0 auto;
+  position: relative;
+  cursor: pointer;
+  touch-action: pan-x;
+  user-select: none;
+  filter: drop-shadow(0 0 2px var(--card-col, #6b5e50)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.65));
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease;
+  will-change: transform;
+  background: transparent;
+}
+.t3-hand .t3-card + .t3-card {
+  margin-left: -12px;
+}
+.t3-slot .t3-card {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  filter: drop-shadow(0 0 2px var(--card-col, var(--brass))) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.7));
+}
+
+/* Sviðs- & sérspilalitir */
+.t3-card.dom-vol   { --card-col: #f59e0b; }
+.t3-card.dom-pat   { --card-col: #a855f7; }
+.t3-card.dom-comm  { --card-col: #f472b6; }
+.t3-card.dom-proc  { --card-col: #2dd4bf; }
+.t3-card.dom-mot   { --card-col: #10b981; }
+.t3-card.dom-env   { --card-col: #38bdf8; }
+.t3-card.gold-card { --card-col: #ecc26c; }
+.t3-card.copm-card { --card-col: #48b8b0; }
+.t3-card.junk-card { --card-col: #b52b2b; filter: saturate(0.7) brightness(0.85) drop-shadow(0 3px 0 rgba(0,0,0,0.7)); }
+
+.t3-card.synergy-hint {
+  filter: drop-shadow(0 0 4px var(--brass-hi)) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.7));
+  transform: translateY(-6px);
+}
+.t3-card.cmop-match-glow {
+  filter: drop-shadow(0 0 4px #5eead4) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.7));
+}
+
+.t3-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* Hlutverk efst til vinstri — dökkur bakgrunnur + skær rammi fyrir hámarks skerpu/contrast! */
+.t3-c-role {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  z-index: 3;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 3px;
+  background: #12100e;
+  color: #fff;
+  border: 2px solid var(--brass-hi);
+  outline: 1px solid var(--ink-black);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+.t3-c-role.role-prep { border-color: #38bdf8; background: #0c1c28; }
+.t3-c-role.role-work { border-color: #fde047; background: #1f1708; }
+.t3-c-role.role-calm { border-color: #5eead4; background: #0b2220; }
+.t3-c-role.role-junk { border-color: #f87171; background: #450a0a; color: #fecaca; }
+
+.t3-c-load {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  z-index: 3;
+  background: #47151b;
+  color: #fecaca;
+  border: 2px solid var(--ink-black);
+  padding: 1px 4px;
+  font-size: 8.5px;
+  line-height: 1.1;
+}
+.t3-c-load.cool {
+  background: #0f3835;
+  color: #99f6e4;
+}
+.t3-c-load.junk {
+  background: #7f1d1d;
+  color: #fff;
+}
+
+/* Sérstakur borði fyrir COPM-markmið / Kjarnaverkefni */
+.t3-c-ribbon {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  background: var(--teal);
+  color: #fff;
+  border: 2px solid var(--ink-black);
+  padding: 0 5px;
+  font-size: 7.5px;
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+.t3-c-ribbon.core {
+  background: var(--brass);
+  color: var(--ink-black);
+}
+
+/* Textakassi ofan á neðri ljósa fletinum í cardtest.png */
+.t3-c-box {
+  position: absolute;
+  top: 59%;
+  bottom: 8.5%;
+  left: 10.5%;
+  right: 10.5%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 3px;
+  overflow: hidden;
+  pointer-events: none;
+  transition: top 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease;
+}
+.t3-c-name {
+  font-size: 8.6px;
+  font-weight: 800;
+  line-height: 1.14;
+  color: #1a151c;
+  text-align: center;
+  margin: auto 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+/* Lýsingartexti á spilinu (birtist skýrt þegar hoverað er á PC!) */
+.t3-c-desc {
+  display: none;
+  font-size: 7.4px;
+  line-height: 1.22;
+  color: #251f29;
+  text-align: center;
+  margin-top: 2px;
+  overflow: hidden;
+}
+.t3-c-pow {
+  position: absolute;
+  top: 45%;
+  right: 9%;
+  z-index: 3;
+  background: var(--panel-dark);
+  color: var(--brass-hi);
+  border: 2px solid var(--ink-black);
+  padding: 0 4px;
+  font-size: 8.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.t3-c-foot {
+  display: flex;
+  align-items: center;
+  margin-top: auto;
+  width: 100%;
+}
+/* MOHOST-svæðið skrifað skýrt í fullri breidd á sjálft spilið! */
+.t3-c-dom {
+  width: 100%;
+  font-size: 7.2px;
+  font-weight: 800;
+  line-height: 1.15;
+  padding: 1px 4px;
+  background: #1a161c;
+  color: var(--card-col, #ece4cf);
+  border-left: 3px solid var(--card-col, #5c5244);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.t3-c-evo {
+  width: 100%;
+  height: 3px;
+  background: rgba(20, 18, 16, 0.35);
+  margin-top: 2px;
+}
+.t3-c-evo-fill {
+  height: 100%;
+  background: var(--teal);
+}
+
+/* Styttri kort inni í 80px raufum á síma */
+.t3-slot .t3-c-name { font-size: 7.6px; }
+.t3-slot .t3-c-dom  { font-size: 6.6px; }
+.t3-slot .t3-c-pow  { font-size: 7.6px; }
+.t3-slot .t3-c-role { min-width: 16px; height: 16px; font-size: 8.5px; }
+.t3-slot .t3-c-load { font-size: 7.5px; padding: 1px 3px; }
+
+/* PC-only Bjargráðapallur (falið á síma) */
+.t3-pc-tools {
+  display: none;
+}
+
+/* ============================================================================
+   5. STÆKKAÐ SPIL (#t3-focus) — MOBILE SPILAGLUGGI MEÐ ◀ ▶ ÖRVUM
+   ============================================================================ */
+.t3-focus {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(12, 10, 9, 0.82);
+}
+.t3-focus.open { display: flex; }
+
+.t3-focus-counter {
+  font-size: 11px;
+  color: var(--brass-hi);
+  background: var(--panel-dark);
+  border: 2px solid var(--ink-black);
+  padding: 3px 10px;
+}
+.t3-focus-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+}
+.t3-focus-nav {
+  width: 44px;
+  height: 54px;
+  flex: 0 0 44px;
+  background: var(--panel-dark);
+  color: var(--brass-hi);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 #3f362d, 3px 3px 0 rgba(0, 0, 0, 0.7);
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.t3-focus-nav:active:not(:disabled) { transform: translate(1px, 2px); }
+.t3-focus-nav:disabled { opacity: 0.3; cursor: default; }
+
+.t3-focus-card-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.t3-focus-card-wrap .t3-card {
+  width: 162px;
+  margin: 0 !important;
+  transform: none !important;
+  filter: drop-shadow(0 0 5px var(--brass-hi)) drop-shadow(0 8px 0 rgba(0, 0, 0, 0.8));
+}
+.t3-focus-card-wrap .t3-c-role { min-width: 28px; height: 28px; font-size: 15px; top: 6px; left: 6px; }
+.t3-focus-card-wrap .t3-c-load { font-size: 13px; padding: 3px 7px; top: 6px; right: 6px; }
+.t3-focus-card-wrap .t3-c-ribbon { font-size: 11px; top: -11px; padding: 1px 8px; }
+.t3-focus-card-wrap .t3-c-name { font-size: 14px; -webkit-line-clamp: 3; }
+.t3-focus-card-wrap .t3-c-dom  { font-size: 11px; padding: 2px 6px; }
+.t3-focus-card-wrap .t3-c-pow  { font-size: 13px; padding: 1px 6px; }
+.t3-focus-card-wrap .t3-c-box  { padding: 5px 6px; }
+
+.t3-focus-info {
+  width: min(100%, 340px);
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 var(--paper-hi), 6px 6px 0 rgba(0, 0, 0, 0.78);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.t3-fi-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 10px;
+}
+.t3-fi-tag {
+  background: var(--panel-dark);
+  color: var(--paper-hi);
+  padding: 2px 6px;
+  border: 1px solid var(--ink-black);
+}
+.t3-fi-desc {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--paper-ink);
+}
+.t3-fi-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+.t3-fi-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border: 3px solid var(--ink-black);
+  font-size: 12px;
+  cursor: pointer;
+}
+.t3-fi-btn.primary {
+  background: var(--brass);
+  color: var(--ink-black);
+  box-shadow: inset 2px 2px 0 var(--brass-hi);
+}
+.t3-fi-btn.secondary {
+  background: var(--panel-mid);
+  color: var(--paper-hi);
+  flex: 0 0 auto;
+}
+
+/* ============================================================================
+   6. MOHOST & EINKENNI YFIRLITSGLUGGI + BJARGRÁÐASKÚFFA (OVERLAYS)
+   ============================================================================ */
+.t3-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 125;
+  background: rgba(12, 10, 9, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+.t3-modal {
+  width: min(100%, 400px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--panel-dark);
+  color: var(--paper-hi);
+  border: 4px solid var(--ink-black);
+  outline: 2px solid var(--brass);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.82);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.t3-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.t3-modal-title {
+  font-size: 13px;
+  color: var(--brass-hi);
+}
+.t3-modal-close {
+  background: var(--panel-mid);
+  color: var(--paper-hi);
+  border: 2px solid var(--ink-black);
+  padding: 4px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.t3-hex-big-wrap {
+  background: #13100e;
+  border: 2px solid var(--ink-black);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.t3-hex-big-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+}
+.t3-grad-line {
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--brass-hi);
+  text-align: center;
+  white-space: normal;
+  word-break: break-word;
+}
+.t3-grad-line.ok { color: #86efac; }
+
+/* 6 MOHOST raðir í stóra glugganum */
+.t3-moho-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.t3-moho-row {
+  background: #171411;
+  border: 2px solid var(--ink-black);
+  border-left: 4px solid var(--dom-col, var(--brass));
+  padding: 5px 6px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+  color: var(--paper-hi);
+}
+.t3-moho-row.will-up { border-color: var(--brass-hi); background: #241d14; }
+.t3-moho-row.goal-met { border-color: var(--stamp-green-hi); }
+.t3-mr-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+}
+.t3-mr-ltr {
+  padding: 1px 4px;
+  font-size: 9.5px;
+  background: #0d0a08;
+  border: 1px solid #3f362d;
+}
+.t3-mr-ltr.m-F { color: var(--brass-hi); border-color: var(--brass); }
+.t3-mr-ltr.m-A { color: #86efac; border-color: var(--stamp-green); }
+.t3-mr-ltr.m-I { color: #fde68a; }
+.t3-mr-ltr.m-R { color: #fca5a5; }
+.t3-mr-bar {
+  height: 5px;
+  background: #0b0908;
+  position: relative;
+  overflow: hidden;
+}
+.t3-mr-fill {
+  height: 100%;
+  background: var(--dom-col, var(--brass));
+}
+.t3-mr-proj {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--brass-hi);
+  animation: t3Breathe 0.4s steps(2) infinite;
+}
+
+/* Einkenniskort 3 */
+.t3-traits-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.05em;
+}
+.t3-traits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.t3-trait {
+  background: var(--panel-mid);
+  border: 2px solid var(--ink-black);
+  padding: 5px 4px;
+  color: var(--paper-hi);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  font-size: 9px;
+}
+.t3-trait small { font-size: 8.5px; color: var(--muted); }
+.t3-trait.hi {
+  border-color: var(--brass-hi);
+  background: #362812;
+  color: var(--brass-hi);
+}
+.t3-trait.hi small { color: #fff3c4; }
+.t3-trait.mystery { opacity: 0.65; }
+.t3-trait.locked { background: #361518; border-color: var(--stamp-red); color: #fecaca; }
+
+/* Bjargráð spjöld (í skúffu á síma & í palli á PC) */
+.t3-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.t3-tool-card {
+  background: var(--panel-mid);
+  border: 2px solid var(--ink-black);
+  box-shadow: inset 2px 2px 0 #3f362d, 2px 2px 0 rgba(0, 0, 0, 0.5);
+  padding: 8px 9px;
+  color: var(--paper-hi);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+.t3-tool-card.match {
+  border-color: var(--brass-hi);
+  background: #302410;
+}
+.t3-tool-card.used {
+  opacity: 0.45;
+  cursor: default;
+}
+.t3-tl-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.t3-tl-ico {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  background: #14110f;
+  border: 2px solid var(--ink-black);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+}
+.t3-tl-name { font-size: 12px; font-weight: 800; color: var(--paper-hi); }
+.t3-tl-desc { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
+.t3-tl-tag {
+  flex-shrink: 0;
+  font-size: 9px;
+  padding: 2px 6px;
+  background: #14110f;
+  border: 1px solid #493f34;
+  color: var(--paper);
+}
+.t3-tool-card.match .t3-tl-tag {
+  background: var(--brass);
+  color: var(--ink-black);
+  border-color: var(--ink-black);
+}
+
+/* ============================================================================
+   HREYFINGAR & NEISTAR
+   ============================================================================ */
+@keyframes t3Out { 50% { transform: translateY(-10px); opacity: 0.65; } 100% { transform: translateY(-18px); opacity: 0; } }
+@keyframes t3Spark { to { transform: translate(var(--dx), var(--dy)); opacity: 0; } }
+@keyframes t3Breathe { 50% { filter: brightness(1.32); } }
+@keyframes t3Shake { 0% { transform: translateX(0); } 33% { transform: translateX(4px); } 66% { transform: translateX(-4px); } 100% { transform: translateX(0); } }
+@keyframes t3ShakeSmall { 0% { transform: translateX(0); } 50% { transform: translateX(2px); } 100% { transform: translateX(-2px); } }
+@keyframes t3Tick { from { transform: scale(1.24); } to { transform: scale(1); } }
+@keyframes t3Hit { from { transform: scale(2.0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.t3-card.out { animation: t3Out 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards; pointer-events: none; }
+.t3-card.nope { animation: t3Shake 0.1s ease 3; }
+.t3-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--brass-hi);
+  animation: t3Spark 0.48s steps(4) forwards;
+  pointer-events: none;
+  z-index: 9;
+}
+.t3-spark.hot { background: var(--stamp-red-hi); }
+
+/* ============================================================================
+   TABLET MODE (3:4) — RÚMGÓÐ MOBILE-UPPSETNING + SÝNILEG BJARGRÁÐ
+   ============================================================================ */
+body.tablet-mode .t3-board {
+  padding: 10px 12px;
+  gap: 8px;
+}
+body.tablet-mode .t3-scene { max-height: 230px; }
+body.tablet-mode .t3-slot { width: 96px; }
+body.tablet-mode .t3-card { width: 106px; }
+body.tablet-mode .t3-hand .t3-card + .t3-card { margin-left: -6px; }
+body.tablet-mode .t3-hand { min-height: 162px; }
+body.tablet-mode .t3-pc-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  padding: 7px 8px;
+}
+body.tablet-mode .t3-pc-tools .t3-tools-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 6px;
+}
+body.tablet-mode #t3-tools-btn { display: none; }
+
+/* ============================================================================
+   PC MODE — AÐLAGAR SIG FLJÓTANDI AÐ ÖLLUM SKJÁSTÆRÐUM (LAPTOP -> 27" SKJÁR!)
+   ============================================================================ */
+body.phase-table.pc-mode .stage {
+  width: min(97vw, 1520px);
+  max-width: 1520px;
+}
+body.phase-table.pc-mode .game-frame {
+  height: calc(100dvh - 64px);
+  min-height: 540px;
+  max-height: 980px;
+  aspect-ratio: auto;
+}
+body.pc-mode #scr-tbl.t3-root {
+  overflow: hidden;
+}
+body.pc-mode .t3-board {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(320px, 37%, 470px) minmax(0, 1fr);
+  gap: clamp(8px, 1.2vw, 14px);
+  padding: clamp(6px, 1.1vh, 12px) clamp(8px, 1.2vw, 14px);
+}
+body.pc-mode .t3-col-left,
+body.pc-mode .t3-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 1vh, 10px);
+  min-height: 0;
+  min-width: 0;
+}
+
+/* Vinstri dálkur á PC: Verkstæði + Álagsmælir -> Áskorun -> Stór MOHOST-sexhyrningur & Einkenni */
+body.pc-mode .t3-col-left .t3-stage-row {
+  order: 1;
+  flex: 0 0 auto;
+  height: clamp(128px, 22vh, 215px);
+}
+body.pc-mode .t3-col-left .t3-head-panel { order: 2; flex: 0 0 auto; }
+body.pc-mode .t3-col-left .t3-pc-moho    { order: 3; }
+
+body.pc-mode .t3-scene {
+  height: 100%;
+  max-height: none;
+}
+body.pc-mode .t3-scene-cv-wrap {
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+body.pc-mode .t3-hex-btn { display: none; }
+
+body.pc-mode .t3-pc-moho {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3px, 0.7vh, 7px);
+  flex: 1 1 0;
+  min-height: 0;
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 0 2px 0 #383028, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding: clamp(5px, 0.9vh, 9px) 9px;
+  overflow-y: auto;
+}
+body.pc-mode .t3-pc-moho-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  color: var(--brass-hi);
+}
+body.pc-mode .t3-pc-moho-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.8vh, 8px);
+}
+body.pc-mode .t3-pc-moho .t3-hex-big-svg {
+  height: clamp(135px, 22vh, 215px);
+  width: auto;
+  max-width: 100%;
+}
+body.pc-mode .t3-pc-moho .t3-moho-list {
+  width: 100%;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+body.pc-mode .t3-pc-moho .t3-moho-row {
+  padding: 3px 5px;
+}
+
+/* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Rúmgóð hönd m/ stækkandi hover + Bjargráð */
+body.pc-mode .t3-col-right {
+  justify-content: space-between;
+  overflow: visible;
+}
+body.pc-mode .t3-board-zone {
+  background: rgba(14, 18, 15, 0.42);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
+  padding: clamp(6px, 1vh, 10px) 12px;
+  gap: clamp(5px, 0.9vh, 8px);
+}
+body.pc-mode .t3-slots-wrap { gap: clamp(10px, 1.4vw, 18px); }
+body.pc-mode .t3-slots { gap: clamp(10px, 1.4vw, 18px); }
+body.pc-mode .t3-slot { width: clamp(78px, 13vh, 114px); }
+body.pc-mode .t3-play-btn { max-width: 340px; height: clamp(34px, 5vh, 42px); }
+
+body.pc-mode .t3-hand-wrap {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 0;
+}
+body.pc-mode .t3-hand {
+  min-height: 0;
+  padding: clamp(14px, 2.5vh, 28px) 10px 8px;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 14px);
+  overflow: visible;
+}
+body.pc-mode .t3-hand .t3-card + .t3-card { margin-left: 0; }
+body.pc-mode .t3-card {
+  width: clamp(92px, 15.5vh, 130px);
+  flex: 0 1 clamp(92px, 15.5vh, 130px);
+  min-width: 82px;
+}
+body.pc-mode .t3-slot .t3-card {
+  width: 100%;
+  min-width: 0;
+  flex: none;
+}
+body.pc-mode .t3-c-name { font-size: clamp(8.5px, 1.25vh, 10.5px); }
+body.pc-mode .t3-c-dom  { font-size: clamp(7.2px, 1.05vh, 8.6px); }
+body.pc-mode .t3-c-pow  { font-size: clamp(8px, 1.15vh, 9.5px); }
+
+/* Á PC: Þegar hoverað er yfir spil fer það upp, stækkar og sýnir textann beint á spilinu! */
+body.pc-mode .t3-hand .t3-card:hover {
+  transform: translateY(-24px) scale(1.3);
+  z-index: 30;
+  filter: drop-shadow(0 0 6px var(--brass-hi)) drop-shadow(0 12px 10px rgba(0, 0, 0, 0.78));
+}
+body.pc-mode .t3-slot .t3-card:hover {
+  transform: translateY(-8px) scale(1.2);
+  z-index: 30;
+  filter: drop-shadow(0 0 5px var(--brass-hi)) drop-shadow(0 8px 8px rgba(0, 0, 0, 0.75));
+}
+body.pc-mode .t3-card:hover .t3-c-box {
+  top: 40%;
+  background: rgba(214, 202, 224, 0.96);
+  border: 1px solid #3c3147;
+  padding: 3px 4px;
+}
+body.pc-mode .t3-card:hover .t3-c-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+body.pc-mode .t3-card:hover .t3-c-name {
+  margin: 0;
+  -webkit-line-clamp: 2;
+  font-size: 9.2px;
+}
+body.pc-mode .t3-card:hover .t3-c-pow { opacity: 0; }
+body.pc-mode #t3-tools-btn { display: none; }
+
+body.pc-mode .t3-pc-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: var(--panel-dark);
+  border: 3px solid var(--ink-black);
+  box-shadow: inset 0 2px 0 #383028, 3px 3px 0 rgba(0, 0, 0, 0.55);
+  padding: clamp(5px, 0.8vh, 8px) 9px;
+  flex-shrink: 0;
+}
+body.pc-mode .t3-pc-tools-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: var(--brass-hi);
+}
+body.pc-mode .t3-pc-tools .t3-tools-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 6px;
+}
+body.pc-mode .t3-pc-tools .t3-tool-card {
+  padding: 6px 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t3-card.out, .t3-card.nope, .t3-spark, .t3-segs span.ghost,
+  .t3-thermo, .t3-boom-num, .t3-boom-stamp {
+    animation: none !important;
+  }
+}

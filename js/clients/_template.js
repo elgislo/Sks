@@ -12,8 +12,9 @@
 //   swim, code, paint, wood, garden, group, breath, music, book, event, cook,
 //   heart, shield, curse
 //
-// GILD MOHO-SVIÐ FYRIR `domain`:
-//   'vol' (Vilji), 'pat' (Vanamynstur), 'mot' (Framkvæmdageta), 'env' (Umhverfi)
+// GILD MOHOST-SVIÐ FYRIR `domain` (6 svið):
+//   'vol' (Hvatning), 'pat' (Iðjumynstur), 'comm' (Samskiptafærni),
+//   'proc' (Úrvinnslufærni), 'mot' (Hreyfifærni), 'env' (Umhverfi)
 // ============================================================================
 
 const CLIENT_NAFN = {
@@ -252,7 +253,7 @@ const CLIENT_NAFN = {
     {
       id: 'xq1', unlockDay: 2, q: 'Framhaldsspurning á Degi 2?', mood: 'thinking',
       a: '„Svar skjólstæðings.“',
-      clue: '📝 Aukavísbending fyrir OCEAN/RIASEC.',
+      clue: '📝 Aukavísbending fyrir MOHOST & MOHO Áhugalista.',
       replies: [
         { tier: 'very_wrong', label: '„Mjög rangt.“', react: '„...“' },
         { tier: 'wrong',      label: '„Rangt.“', react: '„...“' },

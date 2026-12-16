@@ -4,9 +4,74 @@
 // COPM-markmið, kjarnaverkefni, dagsógnir, bakslags- & krísusenur.
 // ============================================================================
 
+const JONAS_SHEET = (() => {
+  if (typeof Image === 'undefined') return null;
+  const img = new Image();
+  img.onload = () => {
+    if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
+  };
+  img.src = 'assets/jonas_sheet.png';
+  return img;
+})();
+
+const JONAS_SMALL_SHEET = (() => {
+  if (typeof Image === 'undefined') return null;
+  const img = new Image();
+  img.onload = () => {
+    if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
+  };
+  img.src = 'assets/jonas_small.png';
+  return img;
+})();
+
+function getJonasSheetFrame(mood = 'tired', blink = false, isPortrait = false) {
+  const tick = typeof blTick === 'number' ? blTick : 0;
+  // 0-indexed frames (user 1-indexed):
+  // 1-2 (0,1): leiður/þreyttur (blikkar)
+  // 3-5 (2,3,4): kvíðinn (horfir til hliðar)
+  // 6-8 (5,6,7): reiður (rautt reiðis myndtákn)
+  // 9-10 (8,9): glaður (blikkar)
+  // 11 (10): verkjaður close-up portrait
+  // 12-14 (11,12,13): verkjaður (hausinn skelfur smá)
+  if (mood === 'pain') {
+    if (isPortrait) return 10;
+    const seq = [11, 12, 13, 12];
+    return seq[tick % seq.length];
+  }
+  if (mood === 'gruff' || mood === 'angry') {
+    const seq = [5, 6, 7, 6];
+    return seq[tick % seq.length];
+  }
+  if (mood === 'anxious' || mood === 'stress' || mood === 'fail') {
+    const seq = [2, 2, 2, 2, 2, 3, 4, 4, 3, 2];
+    return seq[tick % seq.length];
+  }
+  if (mood === 'interested' || mood === 'happy' || mood === 'flow') {
+    return blink ? 9 : 8;
+  }
+  return blink ? 1 : 0;
+}
+
+function drawJonasSheet(c, mood, blink, dx, dy, dw, dh, isPortrait = false, sheetOverride = null) {
+  const sheet = (sheetOverride && sheetOverride.complete && sheetOverride.naturalWidth) ? sheetOverride : JONAS_SHEET;
+  if (!sheet || !sheet.complete || !sheet.naturalWidth) return false;
+  const frame = getJonasSheetFrame(mood, blink, isPortrait);
+  const fw = 128, fh = 128;
+  const sx = frame * fw + (isPortrait ? 20 : 0);
+  const sy = isPortrait ? 10 : 0;
+  const sw = isPortrait ? 88 : fw;
+  const sh = isPortrait ? 88 : fh;
+  c.save();
+  c.imageSmoothingEnabled = false;
+  c.drawImage(sheet, sx, sy, sw, sh, Math.round(dx), Math.round(dy), Math.round(dw), Math.round(dh));
+  c.restore();
+  return true;
+}
+
 function drawJonas(cv, mood = 'tired', blink = false) {
   if (!cv) return;
   const c = cv.getContext('2d'); c.clearRect(0, 0, 64, 64);
+  if (drawJonasSheet(c, mood, blink, 0, 0, 64, 64, true)) return;
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   const out = '#191314', sk = '#f0c6a2', sh = '#cf9e7b', hd = '#de6d43', hsh = '#b04a27';
   p(10,41,44,23,out); p(12,43,40,21,hd); p(12,49,6,15,hsh); p(46,49,6,15,hsh);
@@ -46,9 +111,30 @@ function drawGylfi(cv) {
 }
 
 // Stór pixel-art Jónas (frá mjöðm og upp) fyrir full-screen viðtal & COPM
-function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false) {
+function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOpts = {}) {
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const isCompactBanner = H <= 140;
+  const isCompactBanner = H <= 104;
+  if (JONAS_SHEET && JONAS_SHEET.complete && JONAS_SHEET.naturalWidth) {
+    if (isCompactBanner) {
+      const sz = 128;
+      drawJonasSheet(c, mood, blink, Math.round((W - sz) * 0.5), Math.max(-10, H - sz + 14), sz, sz, false);
+    } else if (pc) {
+      // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — aldrei brotin tala!
+      const sz = H >= 240 ? 256 : 128;
+      const dx = 20;
+      const dy = H - sz;
+      drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
+    } else {
+      // Sími / spjaldtölva: nákvæm 1:1 stærð (128×128 á 2× striga = 2× hreinir pixlar!)
+      const sz = 128;
+      const dx = Math.round((W - sz) * 0.5);
+      const dy = vnOpts && vnOpts.overlayMode
+        ? Math.max(4, Math.round(H * 0.37) - sz)
+        : Math.max(-8, H - sz);
+      drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
+    }
+    return;
+  }
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
 
   if (isCompactBanner) {
@@ -187,6 +273,14 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false) {
 // Jónas við vinnuborðið á spilaborðinu (1:1 ferningapixlar, passar á alla skjái!)
 function drawJonasWorkshop(c, W, H, benchY, mood = 'thinking', vm = 'mobile', blink = false) {
   const sc = benchY < 50 ? 0.68 : benchY < 75 ? 0.85 : 1.05;
+  const wsSheet = (JONAS_SMALL_SHEET && JONAS_SMALL_SHEET.complete && JONAS_SMALL_SHEET.naturalWidth) ? JONAS_SMALL_SHEET : JONAS_SHEET;
+  if (wsSheet && wsSheet.complete && wsSheet.naturalWidth) {
+    const sz = Math.round(74 * sc);
+    const ox = Math.round(W - sz - 6);
+    const oy = Math.round(benchY - sz + Math.round(sz * 0.14));
+    drawJonasSheet(c, mood, blink, ox, oy, sz, sz, false, wsSheet);
+    return;
+  }
   const ox = Math.round(W - 64 * sc - 8);
   const oy = Math.round(benchY - 56 * sc);
   const p = (x, y, w, h, col) => {
@@ -372,7 +466,7 @@ const CLIENT_JONAS = {
       ]
     },
     {
-      id: 'cg_ladder', area: 'Framleiðni', art: 'wood', domain: 'mot', tag: '💪 Þungt', fit: 'bad', importance: 3, initP: 1, initS: 1,
+      id: 'cg_ladder', area: 'Framleiðni', art: 'lifting', domain: 'mot', tag: '💪 Þungt', fit: 'bad', importance: 3, initP: 1, initS: 1,
       title: 'Bera þunga verkfærakassa upp stiga strax í vikunni',
       impQuote: '„3/10 í raunhæfni — það var bókstaflega hvernig ég eyðilagði öxlina! Allt of snemmt.“',
       negoPrompt: '„Þetta er brjálæði fyrir öxlina en ókei…“',
@@ -399,7 +493,7 @@ const CLIENT_JONAS = {
     { id:'tool_pacing', icon:'⏱️', art:'pacing', name:'10 mín. verkferlalotur', cmopLens:'occ', effect:'doubleDmg', loadDelta:-8,
       desc:'🛠️ Iðja • Skiptir verki í skýrar 10 mín. lotur: 2× kraftur á næstu blöndu & -8% álag!',
       quote:'„Að skipta verkinu niður í 10 mínútna lotur gerir allt viðráðanlegt — ég held fókusnum.“' },
-    { id:'tool_headphones', icon:'🎧', art:'breath', name:'Hljóðeinangrandi heyrnartól', cmopLens:'env', effect:'muteRule', loadDelta:-15,
+    { id:'tool_headphones', icon:'🎧', art:'headphones', name:'Hljóðeinangrandi heyrnartól', cmopLens:'env', effect:'muteRule', loadDelta:-15,
       desc:'🏠 Umhverfi • Loka úti hávaða: þaggar reglu dagsins & -15% álag (allan daginn á 🏠 degi)!',
       quote:'„Ahh… miklu betra. Bara þögn í fimm mínútur og ég næ tökum á mér aftur.“' },
     { id:'tool_coldair', icon:'🚶', art:'walk', name:'Fara út í kalt loft', cmopLens:'person', effect:'redraw', loadDelta:-20,
@@ -744,25 +838,25 @@ const CLIENT_JONAS = {
       metaWhy:'Einstaklingsbundin kjarnaiðja Jónasar (Andleg vídd í CMOP-E & Hlutverk). Gamla útvarpið frá afa hans krefst mikils átaks í upphafi (+40% álag) en þróast í trompspil stokksins þegar verkefnið klárast!'
     },
     jonas_blueprint: {
-      id:'jonas_blueprint', art:'blueprint', name:'★ Raflagnateikn.', type:'core', cost:1, base:22, load:26, tag:'R/I', shortStat:'★22 • COPM!',
-      desc:'Fagleg kjarnaiðja Jónasar (1⚡) sem lyftir COPM og kveikir á [R/I]!', domain:'vol', isCore:true,
+      id:'jonas_blueprint', art:'blueprint', name:'★ Raflagnateikn.', type:'core', cost:1, base:22, load:26, tag:'Faglegt', shortStat:'★22 • Úrvinnsla',
+      desc:'Fagleg kjarnaiðja Jónasar: rýna í raflagnateikningar við borð án þess að ofreyna öxlina!', domain:'proc', isCore:true,
       group:'core', clientId:'jonas', catKey:'KJARNAIÐJA', catVal:'Jónas', starterCore:true,
       metaWhy:'Einstaklingsbundin kjarnaiðja Jónasar: léttari fagleið aftur inn í rafvirkjahlutverkið án þess að lyfta þungu yfir öxl.'
     },
     jonas_toolboard: {
-      id:'jonas_toolboard', art:'tidy', name:'★ Verkfæratafla', type:'core', cost:1, base:18, load:14, tag:'C/R', shortStat:'★18 • +2 spil',
-      desc:'Verkfæri Jónasar í axlarhæð! Dregur +2 spil, ver óreiðu & gefur ×1.5!', domain:'env', draw:2, setsPrep:true, counters:'clutter', isCore:true,
+      id:'jonas_toolboard', art:'tidy', name:'★ Verkfæratafla', type:'core', cost:1, base:18, load:14, tag:'Umhverfi', shortStat:'★18 • +1 spil',
+      desc:'Verkfæri Jónasar í axlarhæð! Undirbýr borðið og dregur auka spil í næstu hönd.', domain:'env', draw:1, roleHint:'prep', isCore:true,
       group:'core', clientId:'jonas', catKey:'KJARNAIÐJA', catVal:'Jónas', starterCore:true,
-      metaWhy:'Einstaklingsbundin umhverfisaðlögun & kjarnaiðja Jónasar: færir þung verkfæri niður af efstu hillu yfir á borð — lækkar hindrun í MOHO Umhverfi.'
+      metaWhy:'Einstaklingsbundin umhverfisaðlögun & kjarnaiðja Jónasar: færir þung verkfæri niður af efstu hillu yfir á borð — lækkar hindrun í MOHOST Umhverfi.'
     },
     jonas_solder: {
-      id:'jonas_solder', art:'radio', name:'★ Lóða tíðniskífu', type:'core', cost:2, base:34, load:34, tag:'R/I', shortStat:'★34 • COPM!',
-      desc:'Lokafínvinna við útvarpið hans afa! Risa framfarir í COPM og Vilja.', domain:'mot', isCore:true,
+      id:'jonas_solder', art:'radio', name:'★ Lóða tíðniskífu', type:'core', cost:2, base:34, load:34, tag:'Handverk', shortStat:'★34 • Hreyfing',
+      desc:'Lokafínvinna við útvarpið hans afa! Stórar framfarir í Hreyfifærni og trú á eigin getu.', domain:'mot', isCore:true,
       group:'core', clientId:'jonas', catKey:'KJARNAIÐJA', catVal:'Jónas', starterCore:false,
-      metaWhy:'Einstaklingsbundið hámark Jónasar (Dagar 2–7 umbun): krefst fínhreyfinga og þolinmæði en kveikir ljósið í útvarpinu og staðfestir endurheimt hlutverks.'
+      metaWhy:'Einstaklingsbundið hámark Jónasar: krefst fínhreyfinga og þolinmæði en kveikir ljósið í útvarpinu og staðfestir endurheimt hlutverks.'
     },
     jonas_reset: {
-      id:'jonas_reset', art:'breath', name:'🎧 Verkferlapása', type:'core', base:10, load:-26, tag:'Bjargráð', shortStat:'★10 • -26% álag',
+      id:'jonas_reset', art:'headphones', name:'🎧 Verkferlapása', type:'core', base:10, load:-26, tag:'Bjargráð', shortStat:'★10 • -26% álag',
       desc:'5 mín. „öryggisrofi“ í þögn: kælir -26% álag og heldur takti!', domain:'pat', solo:true, isCore:false, isCopingCard:true,
       group:'core', clientId:'jonas', catKey:'BJARGRÁÐ', catVal:'Jónas', starterCore:false,
       metaWhy:'Einstaklingsbundið bjargráðaspil Jónasar: þegar pása er rammað inn sem faglegt „verkferli“ í þögn upplifir hann hana sem styrk í stað uppgjafar.'
@@ -817,7 +911,7 @@ const CLIENT_JONAS = {
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Biðlistinn lengist — vertu viss um að Jónas sé að skila tölum.“`,
     `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — ertu viss um að þetta útvarpsvesen sé að borga sig?“`,
     `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Jónasi. Næsti skjólstæðingur er þegar bókaður!“`,
-    `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Ef tölurnar ná ekki 68% á morgun færist hann af listanum óútskrifaður.“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Ef MOHOST nær ekki A/F (≥2 F) og COPM +2,0 á morgun færist hann af listanum óútskrifaður.“`,
     `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR JÓNASAR (7/7)! Í dag ræðst hvort hann útskrifast eða fer heim óbreyttur!“`
   ],
   interviewQs: [

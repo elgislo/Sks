@@ -45,7 +45,7 @@ function render(skipHist = false) {
   const labels = {
     init_dlg:`DAGUR ${S.day} • 1. VIÐTAL`,
     copm:`DAGUR ${S.day} • COPM MAT`,
-    table:`DAGUR ${S.day} • SPILABORÐ`,
+    table:`DAGUR ${S.day} • BORÐ`,
     reward:`DAGUR ${S.day} • UPPGJÖR`,
     fu_dlg:`DAGUR ${S.day} • KVÖLDSAMTAL`,
     workshop:`DAGUR ${S.day} • EFLINGARTÍMI`,
@@ -358,7 +358,7 @@ function renderDeductionPanel(isFollowUp = false) {
       </div>
     </div>
 
-    <div class="deduce-row" style="border-bottom:none; margin-top:4px;">
+    <div class="deduce-row deduce-social-row" style="border-bottom:none; margin-top:4px;">
       <span class="mono" style="font-weight:700; font-size:11px;">Félagsþörf:</span>
       <div class="deduce-btns">
         ${[{k:'solo', lbl:'🧘 Einvera / ró'}, {k:'group', lbl:'👥 Hópur / félagssk.'}].map(o => {

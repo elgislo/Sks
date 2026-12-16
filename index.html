@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3.1.2" />
-  <link rel="stylesheet" href="css/table_v2.css?v=3.1.2" />
+  <link rel="stylesheet" href="css/style.css?v=3.2.0" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.2.0" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
@@ -27,12 +27,12 @@
     <div class="lvl-sunburst"></div>
     <div id="lvl-flash" class="lvl-flash"></div>
     <div class="lvl-banner">
-      <div class="lvl-kicker px">★ MOHO ÞREPAHÆKKUN! ★</div>
-      <div id="lvl-domain" class="lvl-domain px">VILJI</div>
+      <div class="lvl-kicker px">★ MOHOST ÞREPAHÆKKUN! ★</div>
+      <div id="lvl-domain" class="lvl-domain px">HVATNING</div>
       <div class="lvl-letters px">
-        <span id="lvl-old" class="lvl-old">Hindrað</span>
+        <span id="lvl-old" class="lvl-old">I • Hindrar</span>
         <span class="lvl-arrow">▶</span>
-        <span id="lvl-new">Stöðugt</span>
+        <span id="lvl-new">A • Leyfir</span>
       </div>
       <div id="lvl-sub" class="lvl-sub">Nýtt þrep opnað!</div>
       <button id="lvl-close-btn" class="cta-brass" style="margin-top:8px;">▶ HALDA ÁFRAM</button>
@@ -75,7 +75,7 @@
       <div class="topbar-right">
         <span id="deadline-pill" class="deadline-pill px hidden">7 D.</span>
         <button onclick="openEhrModal()" id="btn-ehr-top" class="mini-btn btn-ehr-accent mob-hide hidden" title="Opna sjúkraskrá skjólstæðings (COPM 1–10 tafla, MOHO, prófíll & tilvísun)">SJÚKRASKRÁ</button>
-        <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spil í OCEAN, RIASEC, COPM-markmiðum og Kjarnaverkefni">SPILASAFN</button>
+        <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spil í MOHOST, MOHO Áhugalista, COPM-markmiðum og Kjarnaverkefni">SPILASAFN</button>
         <button onclick="openTutorialForCurrentPage()" id="btn-tut-top" class="mini-btn btn-gold-accent" title="Opna stutta leiðsögn fyrir þessa síðu">LEIÐSÖGN</button>
         <button onclick="openCheatModal()" class="mini-btn cheat-btn mob-hide" title="Prófunar- og svindlvalmynd">SVINDL</button>
         <button onclick="toggleMobileMode()" id="btn-viewmode" class="mini-btn mode-toggle mob-hide" title="Skipta milli Síma, Töflu og PC">PC ▸</button>
@@ -283,120 +283,146 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SCREEN 2: SPILABORÐ v2 — 16-BITA PIXEL-ART VERKSTÆÐI             -->
+      <!-- SCREEN 2: SPILABORÐ v3 — MOBILE-FIRST 16-BITA PIXEL VERKSTÆÐI   -->
       <!-- ================================================================ -->
-      <section id="scr-tbl" class="screen tv2-root hidden">
-        <div id="tv2-board" class="tv2-board">
-          <!-- Ósýnilegur 64x64 varavasi fyrir samhæfi -->
-          <div id="tv2-port-wrap" class="hidden"><canvas id="tv2-port" width="64" height="64"></canvas></div>
+      <section id="scr-tbl" class="screen t3-root hidden">
+        <div id="t3-board" class="t3-board">
+          <!-- VINSTRI DÁLKUR Á PC (gegnsær á síma) -->
+          <div class="t3-col-left">
+            <!-- 1. EFRA SPJALD: ÁSKORUN, LOTUR, LÍFSORKA + MOHOST SEXHYRNINGUR -->
+            <div id="t3-head-panel" class="t3-head-panel">
+              <div class="t3-head-main">
+                <div class="t3-title-row">
+                  <h1 id="t3-title" class="t3-title">Fyrsti dagurinn við borðið</h1>
+                  <div class="t3-lens-grp">
+                    <button type="button" id="t3-lens-pill" class="t3-lens-pill px" onclick="openHelp('cmope')">IÐJA</button>
+                    <button type="button" onclick="openHelp('cmope')" class="q-help q-mini" title="Um CMOP-E">?</button>
+                  </div>
+                </div>
+                <div id="t3-rule" class="t3-rule"></div>
+                <div class="t3-meta-row">
+                  <div id="t3-lotur" class="t3-lotur"></div>
+                  <div id="t3-hp-txt" class="t3-hp-txt px">130 / 130</div>
+                </div>
+                <div id="t3-hp-bar" class="t3-hp-bar">
+                  <div id="t3-hp-trail" class="t3-hp-trail" style="width:100%;"></div>
+                  <div id="t3-hp-fill" class="t3-hp-fill" style="width:100%;"></div>
+                  <div id="t3-hp-ghost" class="t3-hp-ghost" style="width:0%; left:100%;"></div>
+                  <canvas id="t3-hp-corrupt" class="t3-hp-corrupt" width="120" height="9" aria-hidden="true"></canvas>
+                  <div class="t3-hp-notches" aria-hidden="true"></div>
+                </div>
+              </div>
 
-          <div class="tv2-main-grid">
-            <!-- VINSTRI DÁLKUR: LIFANDI VINNUSENA + DAGSKEÐJA + BOSS + ÁLAG -->
-            <div class="tv2-col-left">
-              <div class="workshop-stage">
-                <canvas id="workshop-cv" width="260" height="168"></canvas>
-                <div class="ws-hud-row mono">
-                  <span id="tv2-time-badge" class="ws-badge">MORGUNN • 08:30</span>
-                  <div class="ws-pills">
-                    <span id="tv2-trust" class="ws-pill">50%</span>
-                    <span id="tv2-stars" class="ws-pill star">★ 0</span>
-                    <span id="tv2-streak" class="ws-pill streak hidden">0 Í RÖÐ</span>
-                    <span id="tv2-momentum" class="ws-pill buff hidden">MEÐBYR +1</span>
+              <!-- MOHOST-SEXHYRNINGUR Í HORNI (0px aukahæð á síma; smellanlegur!) -->
+              <button type="button" id="t3-hex-btn" class="t3-hex-btn" onclick="openMohoModalV3()" aria-label="Skoða MOHOST og Einkenniskort">
+                <span id="t3-hex-trait-dot" class="t3-hex-trait-dot hidden"></span>
+                <svg id="t3-hex-mini" class="t3-hex-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+                <span class="t3-hex-lbl px">MOHOST</span>
+                <span id="t3-hex-cap" class="t3-hex-cap px">0/6 A+</span>
+              </button>
+            </div>
+
+            <!-- 2. VERKSTÆÐISSENA (2:1) + LÓÐRÉTTUR ÁLAGSMÆLIR VIÐ HLIÐINA -->
+            <div class="t3-stage-row">
+              <div class="t3-scene" aria-label="Verkstæði">
+                <div class="t3-scene-bar px">
+                  <span id="t3-time" class="t3-time">MORGUNN · 08:30</span>
+                  <div class="t3-scene-pills">
+                    <span class="t3-pill-badge">
+                      <span id="t3-trust">Traust 50%</span>
+                      <button type="button" onclick="openHelp('trust')" class="q-help q-mini" title="Um Traust &amp; Use of Self">?</button>
+                    </span>
+                    <span id="t3-engage-wrap" class="t3-pill-badge">
+                      <span id="t3-engage">Flæði 0/2</span>
+                      <button type="button" onclick="openHelp('engagement')" class="q-help q-mini" title="Um CMOP-E Þátttöku">?</button>
+                    </span>
+                  </div>
+                </div>
+                <div class="t3-scene-cv-wrap">
+                  <canvas id="workshop-cv" width="260" height="130"></canvas>
+                  <div class="t3-boom" aria-live="polite">
+                    <span id="t3-boom-num" class="t3-boom-num px"></span>
+                    <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
                   </div>
                 </div>
               </div>
 
-              <!-- 4-PART DAY STEPPER -->
-              <div id="tv2-day-steps" class="day-steps px"></div>
-
-              <!-- BOSS CHALLENGE + FLOW GAUGE -->
-              <div class="tv2-arena">
-                <div id="tv2-boss-card" class="boss-card">
-                  <div class="boss-top">
-                    <div class="boss-id">
-                      <div class="boss-art"><canvas id="tv2-boss-cv" width="24" height="24"></canvas></div>
-                      <div style="min-width:0;">
-                        <div class="boss-kicker px">ÁSKORUN DAGSINS</div>
-                        <div id="tv2-boss-title" class="boss-title">Heildaráskorun</div>
-                      </div>
-                    </div>
-                    <span id="tv2-plays-pill" class="plays-pill px">4/4 LOTUR</span>
-                  </div>
-                  <div id="tv2-boss-rule" class="boss-rule"></div>
-                  <div class="hp-wrap">
-                    <div class="hp-lbl px"><span>LIFEBAR DAGSINS</span><span id="tv2-hp-txt">135 / 135</span></div>
-                    <div class="hp-bar">
-                      <div id="tv2-hp-trail" class="hp-trail" style="width:100%;"></div>
-                      <div id="tv2-hp-fill" class="hp-fill" style="width:100%;"></div>
-                      <div id="tv2-hp-prev" class="hp-dmg-preview" style="width:0%; left:100%;"></div>
-                    </div>
-                  </div>
+              <!-- LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) UTAN VIÐ SENUNA + ? Á EFRA HÆGRA HORNI -->
+              <div id="t3-thermo" class="t3-thermo" data-zone="calm" title="Álag (Just-Right Challenge)">
+                <button type="button" onclick="openHelp('jrc')" class="q-help q-mini t3-th-q" title="Lesa um Just-Right Challenge og heimildir">?</button>
+                <div class="t3-th-tube" onclick="openHelp('jrc')">
+                  <div class="t3-th-z calm"></div>
+                  <div class="t3-th-z flow"></div>
+                  <div class="t3-th-z danger"></div>
+                  <span class="t3-th-2x px">2×</span>
+                  <div id="t3-th-fill" class="t3-th-fill"></div>
+                  <div id="t3-th-ghost" class="t3-th-ghost"></div>
+                  <div id="t3-th-needle" class="t3-th-needle"></div>
                 </div>
-
-                <div id="tv2-flow-card" class="flow-card">
-                  <div class="flow-head px">
-                    <span>ÁLAG (JUST-RIGHT) <button onclick="openHelp('jrc')" class="q-help q-mini">?</button></span>
-                    <span id="tv2-flow-tag" class="flow-tag ft-safe">18% RÓLEGT</span>
-                  </div>
-                  <div class="flow-track">
-                    <div class="flow-zone-bg"></div>
-                    <div class="flow-red-bg"></div>
-                    <div id="tv2-flow-fill" class="flow-fill" style="width:18%;"></div>
-                  </div>
-                  <div class="flow-legend px">
-                    <span>0% RÓ</span>
-                    <span style="color:var(--brass-hi);">50–99% FLÆÐI (2× MOHOST)</span>
-                    <span style="color:#f87171;">100%</span>
-                  </div>
-                  <div id="tv2-flow-delta" class="flow-delta">50–99% = 2× MOHO bati • 100% = Bakslag</div>
-                </div>
+                <div id="t3-th-bulb" class="t3-th-bulb px">18%</div>
+                <div id="t3-th-lbl" class="t3-th-lbl px">ÁLAG</div>
               </div>
             </div>
 
-            <!-- HÆGRI DÁLKUR: EINKENNISKORT + MOHO + COMBO + VERKEFNAMIÐAR + BJARGRÁÐ -->
-            <div class="tv2-col-right">
-              <div class="tv2-work-area">
-                <!-- SÍMASKÚFFA FYRIR MOHO & EINKENNISKORT (1 LÍNA Á SÍMA, ALLTAF OPIN Á PC/TABLET!) -->
-                <div id="tv2-status-drawer" class="tv2-status-drawer">
-                  <button id="tv2-mob-status-toggle" class="mob-status-toggle px" onclick="toggleMobStatusDrawerV2()" type="button">
-                    <span id="tv2-mob-status-lbl">MOHO: 0/2 Eflandi</span>
-                    <span id="tv2-mob-status-arrow">▾ SÝNA</span>
-                  </button>
-                  <div class="tv2-status-body">
-                    <!-- EINKENNISKORT (GLÓA ÞEGAR SPIL VIRKJAR ÞAU) -->
-                    <div id="tv2-traits-bar" class="tv2-traits-bar"></div>
+            <!-- PC-ONLY: STÓR ALLTAF-OPINN MOHOST-SEXHYRNINGUR + EINKENNISKORT -->
+            <div class="t3-pc-moho">
+              <div class="t3-pc-moho-head px">
+                <span>MOHOST (6 SVIÐ • FAIR)</span>
+                <button type="button" onclick="openHelp('mohost')" class="q-help q-mini" title="Um MOHOST">?</button>
+              </div>
+              <div id="t3-grad-pc" class="t3-grad-line px"></div>
+              <div class="t3-pc-moho-body">
+                <svg id="t3-hex-pc-svg" class="t3-hex-big-svg" viewBox="0 0 340 240" aria-hidden="true"></svg>
+                <div id="t3-moho-pc-list" class="t3-moho-list"></div>
+              </div>
+              <div class="t3-traits-sec-head px">
+                <span>EINKENNISKORT</span>
+                <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini" title="Um Einkenniskort">?</button>
+              </div>
+              <div id="t3-traits-pc" class="t3-traits-grid"></div>
+            </div>
+          </div>
 
-                    <!-- MOHO 4-PILLAR PIXEL XP BARS -->
-                    <div class="tv2-moho-panel">
-                      <div id="tv2-moho-goal" class="mohost-goal-bar px"></div>
-                      <div id="tv2-moho-row" class="mohost-row"></div>
-                    </div>
-                  </div>
+          <!-- HÆGRI DÁLKUR Á PC (gegnsær á síma) -->
+          <div class="t3-col-right">
+            <!-- 3. BLÖNDUFORSKOÐUN, LIFANDI MOHOST-PILLUR, 3 RAUFAR & SPILA -->
+            <div class="t3-board-zone">
+              <div class="t3-prompt-box">
+                <div class="t3-prompt-row">
+                  <div id="t3-prompt" class="t3-prompt">Veldu 1–3 spil fyrir blöndu</div>
+                  <button type="button" onclick="openHelp('grading')" class="q-help q-mini" title="Um blöndur og stigbreytingu iðju">?</button>
                 </div>
+                <div id="t3-moho-live" class="t3-moho-live"></div>
+              </div>
 
-                <!-- COMBO PREVIEW & PLAY BUTTON BAR -->
-                <div class="mid-bar">
-                  <div id="tv2-mid-info" class="mid-info"></div>
-                  <div class="play-actions">
-                    <button id="tv2-mob-tools-btn" onclick="toggleToolsDrawerV2()" class="mob-tools-btn px" title="Bjargráð" type="button">🧰 1</button>
-                    <button id="tv2-clear-btn" onclick="clearSelectionV2()" class="clr-btn px" title="Hreinsa val" disabled>↩</button>
-                    <button id="tv2-run-btn" onclick="playComboV2()" class="run-btn px" disabled>▶ SPILA</button>
-                  </div>
+              <div class="t3-slots-wrap">
+                <button type="button" id="t3-tools-btn" class="t3-side-btn" onclick="openToolsModalV3()" aria-label="Bjargráð" title="Bjargráð (1× á dag)">
+                  <span>🧰</span><small class="px">1</small>
+                </button>
+                <div class="t3-slots">
+                  <div class="t3-slot" id="t3-s0" data-num="1"></div>
+                  <div class="t3-slot" id="t3-s1" data-num="2"></div>
+                  <div class="t3-slot" id="t3-s2" data-num="3"></div>
                 </div>
-
-                <!-- HAND OF CARDS (VERKEFNAMIÐAR) -->
-                <div id="tv2-hand-title" class="sec-title px"></div>
-                <div id="tv2-hand" class="hand-row"></div>
-
-                <!-- BJARGRÁÐ NEÐST (ÞÉTT STIKA Á SÍMA, FULL SPJÖLD Á PC) -->
-                <div id="tv2-tools-dock" class="tools-dock">
-                  <div class="sec-title tools-t px">
-                    <span id="tv2-tools-title"></span>
-                    <button id="tv2-tools-expand" class="tools-expand-btn" onclick="toggleToolsDrawerV2()">▲ LÝSINGAR</button>
-                  </div>
-                  <div id="tv2-tools" class="tools-row"></div>
+                <div class="t3-right-actions">
+                  <button type="button" id="t3-play-mob" class="t3-play-mob px" onclick="playComboV3()" aria-label="Spila" title="Spila" disabled>▶</button>
+                  <button type="button" id="t3-undo" class="t3-side-btn t3-undo-btn" onclick="undoSlotsV3()" aria-label="Afturkalla" title="Tæma raufar" disabled>↩</button>
                 </div>
               </div>
+
+              <button type="button" id="t3-play" class="t3-play-btn px" onclick="playComboV3()" disabled>VELDU SPIL Í RAUF</button>
+            </div>
+
+            <!-- 4. SPILAHÖND (5:7 cardtest.png) -->
+            <div class="t3-hand-wrap">
+              <div id="t3-hand-head" class="t3-hand-head px"><span>HÖND</span><span>Stokkur: 0</span></div>
+              <div id="t3-hand" class="t3-hand"></div>
+            </div>
+
+            <!-- PC / TAFLA: SÝNILEG BJARGRÁÐASPJÖLD -->
+            <div id="t3-pc-tools" class="t3-pc-tools">
+              <div id="t3-pc-tools-head" class="t3-pc-tools-head px">BJARGRÁÐ</div>
+              <div id="t3-pc-tools-list" class="t3-tools-list"></div>
             </div>
           </div>
         </div>
@@ -430,7 +456,7 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SCREEN 5: ÍHLUTUN & OSA (SKRIFSTOFA IÐJUÞJÁLFANS)                -->
+      <!-- SCREEN 5: EFLINGARTÍMI (CMOP-E ENABLEMENT)                        -->
       <!-- ================================================================ -->
       <section id="scr-ws" class="screen office-screen hidden">
         <div class="office-banner">
@@ -660,29 +686,70 @@
     </div>
   </div>
 
+  <!-- SPILABORÐ v3 OVERLAYS: STÆKKAÐ SPIL M/ ÖRVUM (SÍMI), MOHOST-SEXHYRNINGUR & BJARGRÁÐ -->
+  <div id="t3-focus" class="t3-focus" onclick="if(event.target===this) closeFocusV3(true)">
+    <div id="t3-focus-counter" class="t3-focus-counter px"></div>
+    <div class="t3-focus-stage">
+      <button type="button" id="t3-focus-prev" class="t3-focus-nav px" onclick="stepFocusV3(-1)" aria-label="Fyrra spil">◀</button>
+      <div id="t3-focus-card-wrap" class="t3-focus-card-wrap"></div>
+      <button type="button" id="t3-focus-next" class="t3-focus-nav px" onclick="stepFocusV3(1)" aria-label="Næsta spil">▶</button>
+    </div>
+    <div id="t3-focus-info" class="t3-focus-info"></div>
+  </div>
+
+  <div id="t3-moho-modal" class="t3-overlay hidden" onclick="closeMohoModalV3()">
+    <div class="t3-modal" onclick="event.stopPropagation()">
+      <div class="t3-modal-head">
+        <span class="t3-modal-title px">MOHOST (6 SVIÐ • FAIR) <button type="button" onclick="openHelp('mohost')" class="q-help q-mini">?</button></span>
+        <button type="button" class="t3-modal-close px" onclick="closeMohoModalV3()">✖ Loka</button>
+      </div>
+      <div class="t3-hex-big-wrap">
+        <svg id="t3-hex-modal-svg" class="t3-hex-big-svg" viewBox="0 0 340 240" aria-hidden="true"></svg>
+        <div id="t3-grad-modal" class="t3-grad-line px"></div>
+      </div>
+      <div id="t3-moho-modal-list" class="t3-moho-list"></div>
+      <div class="t3-traits-sec-head px">
+        <span>EINKENNISKORT SKJÓLSTÆÐINGS</span>
+        <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini">?</button>
+      </div>
+      <div id="t3-traits-modal" class="t3-traits-grid"></div>
+    </div>
+  </div>
+
+  <div id="t3-tools-modal" class="t3-overlay hidden" onclick="closeToolsModalV3()">
+    <div class="t3-modal" onclick="event.stopPropagation()">
+      <div class="t3-modal-head">
+        <span class="t3-modal-title px">🧰 BJARGRÁÐ (1× Á DAG) <button type="button" onclick="openHelp('coping')" class="q-help q-mini">?</button></span>
+        <button type="button" class="t3-modal-close px" onclick="closeToolsModalV3()">✖ Loka</button>
+      </div>
+      <div id="t3-tools-modal-list" class="t3-tools-list"></div>
+    </div>
+  </div>
+
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
-  <script src="js/data/glossary.js?v=3.1.2"></script>
-  <script src="js/data/tutorials.js?v=3.1.2"></script>
-  <script src="js/data/generic_cards.js?v=3.1.2"></script>
-  <script src="js/art/card_icons.js?v=3.1.2"></script>
-  <script src="js/art/scenes.js?v=3.1.2"></script>
+  <script src="js/data/glossary.js?v=3.2.0"></script>
+  <script src="js/data/tutorials.js?v=3.2.0"></script>
+  <script src="js/data/generic_cards.js?v=3.2.0"></script>
+  <script src="js/art/card_icons.js?v=3.2.0"></script>
+  <script src="js/art/scenes.js?v=3.2.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas.js?v=3.1.2"></script>
-  <script src="js/clients/registry.js?v=3.1.2"></script>
+  <script src="js/clients/jonas.js?v=3.2.0"></script>
+  <script src="js/clients/registry.js?v=3.2.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
-  <script src="js/engine/audio_ui.js?v=3.1.2"></script>
-  <script src="js/engine/state.js?v=3.1.2"></script>
-  <script src="js/engine/dev_tools.js?v=3.1.2"></script>
-  <script src="js/engine/dialogue.js?v=3.1.2"></script>
-  <script src="js/engine/fx.js?v=3.1.2"></script>
-  <script src="js/engine/table_v2.js?v=3.1.2"></script>
-  <script src="js/engine/workshop_end.js?v=3.1.2"></script>
-  <script src="js/engine/copm_core.js?v=3.1.2"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.1.2"></script>
+  <script src="js/engine/audio_ui.js?v=3.2.0"></script>
+  <script src="js/engine/state.js?v=3.2.0"></script>
+  <script src="js/engine/dev_tools.js?v=3.2.0"></script>
+  <script src="js/engine/dialogue.js?v=3.2.0"></script>
+  <script src="js/engine/fx.js?v=3.2.0"></script>
+  <script src="js/engine/cards_core.js?v=3.2.0"></script>
+  <script src="js/engine/table_v3.js?v=3.2.0"></script>
+  <script src="js/engine/workshop_end.js?v=3.2.0"></script>
+  <script src="js/engine/copm_core.js?v=3.2.0"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.2.0"></script>
 
   <!-- 4. Ræsing -->
-  <script src="js/main.js?v=3.1.2"></script>
+  <script src="js/main.js?v=3.2.0"></script>
 </body>
 </html>
