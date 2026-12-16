@@ -336,13 +336,13 @@ function drawWorkshopStage(cv, timeIdx = 0, mood = 'thinking', blink = false) {
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
 
-  // Reikna innri pixlastærð út frá raunverulegri CSS stærð svo pixlar teygist ALDREI!
+  // Reikna innri pixlastærð með HEILTÖLUSKALA (1x) svo 128×128 persóna teiknist 1:1 án nokkurrar bjögunar!
   const rect = cv.getBoundingClientRect();
-  const cssW = rect.width > 40 ? rect.width : (pc ? 460 : tab ? 680 : 390);
-  const cssH = rect.height > 30 ? rect.height : (pc ? 230 : tab ? 140 : 84);
-  const pxScale = pc ? 2.4 : (tab ? 2.0 : 1.55);
-  const W = Math.max(140, Math.round(cssW / pxScale));
-  const H = Math.max(52, Math.round(cssH / pxScale));
+  const cssW = rect.width > 40 ? rect.width : (pc ? 420 : tab ? 520 : 320);
+  const cssH = rect.height > 30 ? rect.height : (pc ? 190 : tab ? 175 : 152);
+  const pxScale = Math.max(1, Math.floor(cssH / 145));
+  const W = Math.max(220, Math.round(cssW / pxScale));
+  const H = Math.max(138, Math.round(cssH / pxScale));
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
 
@@ -360,58 +360,57 @@ function drawWorkshopStage(cv, timeIdx = 0, mood = 'thinking', blink = false) {
   ][t];
 
   // Veggur (efri/neðri veggskipting) + hlýtt viðarvinnuborð neðst
-  const benchH = Math.max(10, Math.round(H * 0.22));
+  const benchH = Math.max(20, Math.round(H * 0.2));
   const benchY = H - benchH;
   const dadoY = Math.round(benchY * 0.68);
   p(0, 0, W, dadoY, skyCols.wall);
   p(0, dadoY, W, benchY - dadoY, skyCols.wallLo);
-  p(0, dadoY - 2, W, 2, 'rgba(0,0,0,0.28)');
+  p(0, dadoY - 2, W, 3, 'rgba(0,0,0,0.28)');
 
-  // HUD öryggisbil efst svo gluggi & spjald lendi EKKI undir MORGUNN-merkinu
-  const topSafe = Math.max(15, Math.round(H * 0.22));
-  const availH = Math.max(20, benchY - topSafe - 5);
+  // Nú er engin textastika ofan á striganum -> gluggi & verkfæratafla nýta rýmið snyrtilega!
+  const topSafe = Math.max(12, Math.round(H * 0.1));
+  const availH = Math.max(40, benchY - topSafe - 10);
 
   // Gluggi vinstra megin sem sýnir tíma dags (Morgunn -> Kvöld)
-  const gw = Math.min(Math.round(W * 0.26), Math.round(availH * 1.25));
-  const gh = Math.min(availH - 2, Math.round(gw * 0.82));
-  const gx = 10;
+  const gw = Math.min(Math.round(W * 0.25), Math.round(availH * 1.15));
+  const gh = Math.min(availH - 4, Math.round(gw * 0.82));
+  const gx = 12;
   const gy = topSafe + Math.max(0, Math.round((availH - gh) * 0.35));
   p(gx, gy, gw, gh, '#12100e');
-  p(gx + 2, gy + 2, gw - 4, Math.floor((gh - 4) / 2), skyCols.top);
-  p(gx + 2, gy + 2 + Math.floor((gh - 4) / 2), gw - 4, Math.ceil((gh - 4) / 2), skyCols.bot);
-  const sunSz = Math.max(4, Math.round(gh * 0.19));
-  const sunX = gx + 5 + Math.round(((gw - 12 - sunSz) * t) / 3);
-  const sunY = gy + 4 + (t === 1 ? 1 : t === 0 ? 4 : t === 2 ? Math.round(gh * 0.3) : 2);
+  p(gx + 3, gy + 3, gw - 6, Math.floor((gh - 6) / 2), skyCols.top);
+  p(gx + 3, gy + 3 + Math.floor((gh - 6) / 2), gw - 6, Math.ceil((gh - 6) / 2), skyCols.bot);
+  const sunSz = Math.max(7, Math.round(gh * 0.2));
+  const sunX = gx + 7 + Math.round(((gw - 16 - sunSz) * t) / 3);
+  const sunY = gy + 6 + (t === 1 ? 2 : t === 0 ? 6 : t === 2 ? Math.round(gh * 0.28) : 4);
   p(sunX, sunY, sunSz, sunSz, skyCols.sun);
-  p(gx + Math.floor(gw / 2) - 1, gy + 2, 2, gh - 4, '#12100e');
-  p(gx + 2, gy + Math.floor(gh / 2), gw - 4, 2, '#12100e');
+  p(gx + Math.floor(gw / 2) - 1, gy + 3, 3, gh - 6, '#12100e');
+  p(gx + 3, gy + Math.floor(gh / 2) - 1, gw - 6, 3, '#12100e');
   // Gluggakista
-  p(gx - 2, gy + gh, gw + 4, 3, '#4a3728');
-  p(gx - 2, gy + gh + 3, gw + 4, 1, '#12100e');
+  p(gx - 3, gy + gh, gw + 6, 4, '#4a3728');
+  p(gx - 3, gy + gh + 4, gw + 6, 2, '#12100e');
 
-  // Verkfæraspjald & gamla útvarpið í miðju
-  const pw = Math.min(Math.round(W * 0.3), Math.round(availH * 1.45));
-  const ph = Math.min(availH - 2, Math.round(pw * 0.72));
-  const px = gx + gw + Math.max(8, Math.round(W * 0.04));
-  const py = gy + 1;
-  if (px + pw < W - 56) {
+  // Verkfæraspjald & gamla útvarpið í miðju (skilur pláss fyrir 128px Jónas hægra megin!)
+  const rightSafe = W - 126;
+  const px = gx + gw + 12;
+  const pw = Math.min(Math.round(W * 0.28), Math.max(0, rightSafe - px - 8));
+  const ph = Math.min(availH - 6, Math.round(pw * 0.72));
+  const py = gy + 2;
+  if (pw >= 44 && ph >= 32) {
     p(px, py, pw, ph, '#12100e');
-    p(px + 2, py + 2, pw - 4, ph - 4, '#453526');
-    // Hamar & skrúfjárn
-    const toolH = Math.max(8, ph - 9);
-    p(px + 7, py + 5, 3, toolH, '#9ca3af');
-    p(px + 4, py + 5, 9, 4, '#6b7280');
-    if (pw > 38) {
-      p(px + 19, py + 5, 3, Math.round(toolH * 0.45), '#d97706');
-      p(px + 20, py + 5 + Math.round(toolH * 0.45), 1, Math.round(toolH * 0.5), '#e5e7eb');
+    p(px + 3, py + 3, pw - 6, ph - 6, '#453526');
+    const toolH = Math.max(14, ph - 14);
+    p(px + 10, py + 8, 4, toolH, '#9ca3af');
+    p(px + 6, py + 7, 12, 6, '#6b7280');
+    if (pw > 56) {
+      p(px + 25, py + 8, 5, Math.round(toolH * 0.44), '#d97706');
+      p(px + 26, py + 8 + Math.round(toolH * 0.44), 2, Math.round(toolH * 0.5), '#e5e7eb');
     }
-    // Gamla útvarpið á hillu ef pláss er
-    if (ph >= 26 && pw >= 52) {
-      const rx = px + pw - 26, ry = py + ph - 16;
-      p(rx, ry, 21, 12, '#12100e');
-      p(rx + 2, ry + 2, 17, 8, '#a46434');
-      p(rx + 4, ry + 3, 6, 5, '#3d2415');
-      p(rx + 12, ry + 3, 5, 3, '#4ade80');
+    if (ph >= 42 && pw >= 74) {
+      const rx = px + pw - 34, ry = py + ph - 22;
+      p(rx, ry, 28, 16, '#12100e');
+      p(rx + 2, ry + 2, 24, 12, '#a46434');
+      p(rx + 5, ry + 4, 8, 7, '#3d2415');
+      p(rx + 16, ry + 4, 7, 4, '#4ade80');
     }
   }
 
@@ -484,13 +483,17 @@ function redrawActiveScenes(blink = false) {
   } else if (S.phase === 'table') {
     const tv = S.tv2;
     const tIdx = tv ? Math.min(3, tv.playIdx) : 0;
-    const pMood = S.load >= 85 || (S.day === 4 && S.load >= 50)
-      ? 'pain'
-      : S.load >= 65
-      ? 'anxious'
-      : S.load >= 45
-      ? 'interested'
-      : (S.mood || 'thinking');
+    const pMood = typeof getTableClientMood === 'function'
+      ? getTableClientMood()
+      : (S.mood === 'gruff' || S.mood === 'angry'
+        ? 'gruff'
+        : S.load >= 85
+        ? (S.day === 4 ? 'pain' : 'anxious')
+        : S.day === 4 && S.load >= 50
+        ? 'pain'
+        : S.load >= 50
+        ? 'interested'
+        : 'tired');
     drawWorkshopStage(document.getElementById('workshop-cv'), tIdx, pMood, blink);
   } else if (S.phase === 'copm') {
     const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};

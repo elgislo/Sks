@@ -119,9 +119,9 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
       const sz = 128;
       drawJonasSheet(c, mood, blink, Math.round((W - sz) * 0.5), Math.max(-10, H - sz + 14), sz, sz, false);
     } else if (pc) {
-      // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — aldrei brotin tala!
-      const sz = H >= 240 ? 256 : 128;
-      const dx = 20;
+      // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — miðjaður í vinstri helming!
+      const sz = H >= 220 ? 256 : 128;
+      const dx = Math.max(8, Math.round(W * 0.23 - sz * 0.5));
       const dy = H - sz;
       drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
     } else {
@@ -270,17 +270,17 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
   }
 }
 
-// Jónas við vinnuborðið á spilaborðinu (1:1 ferningapixlar, passar á alla skjái!)
+// Jónas við vinnuborðið á spilaborðinu — 100% HREINN 1:1 (128×128) PIXLASKALI (engin kramin augabrún!)
 function drawJonasWorkshop(c, W, H, benchY, mood = 'thinking', vm = 'mobile', blink = false) {
-  const sc = benchY < 50 ? 0.68 : benchY < 75 ? 0.85 : 1.05;
-  const wsSheet = (JONAS_SMALL_SHEET && JONAS_SMALL_SHEET.complete && JONAS_SMALL_SHEET.naturalWidth) ? JONAS_SMALL_SHEET : JONAS_SHEET;
-  if (wsSheet && wsSheet.complete && wsSheet.naturalWidth) {
-    const sz = Math.round(74 * sc);
-    const ox = Math.round(W - sz - 6);
-    const oy = Math.round(benchY - sz + Math.round(sz * 0.14));
-    drawJonasSheet(c, mood, blink, ox, oy, sz, sz, false, wsSheet);
+  if (JONAS_SHEET && JONAS_SHEET.complete && JONAS_SHEET.naturalWidth) {
+    // Heiltölustærð 128×128 (1:1 við Aseprite!) — aldrei brotin tala!
+    const sz = 128;
+    const ox = Math.round(W - sz - Math.max(4, Math.round(W * 0.03)));
+    const oy = Math.round(benchY - sz + 22);
+    drawJonasSheet(c, mood, blink, ox, oy, sz, sz, false);
     return;
   }
+  const sc = benchY < 50 ? 0.68 : benchY < 75 ? 0.85 : 1.05;
   const ox = Math.round(W - 64 * sc - 8);
   const oy = Math.round(benchY - 56 * sc);
   const p = (x, y, w, h, col) => {

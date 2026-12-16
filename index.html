@@ -2,13 +2,13 @@
 <html lang="is">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Skref fyrir skref – Endurhæfingarúrræðið Færibandið</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3.2.0" />
-  <link rel="stylesheet" href="css/table_v3.css?v=3.2.0" />
+  <link rel="stylesheet" href="css/style.css?v=3.2.3" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.2.3" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
@@ -340,10 +340,6 @@
                 </div>
                 <div class="t3-scene-cv-wrap">
                   <canvas id="workshop-cv" width="260" height="130"></canvas>
-                  <div class="t3-boom" aria-live="polite">
-                    <span id="t3-boom-num" class="t3-boom-num px"></span>
-                    <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
-                  </div>
                 </div>
               </div>
 
@@ -424,6 +420,18 @@
               <div id="t3-pc-tools-head" class="t3-pc-tools-head px">BJARGRÁÐ</div>
               <div id="t3-pc-tools-list" class="t3-tools-list"></div>
             </div>
+          </div>
+
+          <!-- ÝKT STIGAPRENGJA / COMBO-SPREKKING (Í MIÐJU Á SPILABORÐINU Á PC!) -->
+          <div id="t3-boom" class="t3-boom" aria-live="polite">
+            <div class="t3-boom-rays" aria-hidden="true"></div>
+            <div class="t3-boom-ring" aria-hidden="true"></div>
+            <div class="t3-boom-top">
+              <span id="t3-boom-num" class="t3-boom-num px"></span>
+              <span id="t3-boom-mult" class="t3-boom-mult px"></span>
+            </div>
+            <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
+            <span id="t3-boom-sub" class="t3-boom-sub px"></span>
           </div>
         </div>
       </section>
@@ -727,29 +735,29 @@
   </div>
 
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
-  <script src="js/data/glossary.js?v=3.2.0"></script>
-  <script src="js/data/tutorials.js?v=3.2.0"></script>
-  <script src="js/data/generic_cards.js?v=3.2.0"></script>
-  <script src="js/art/card_icons.js?v=3.2.0"></script>
-  <script src="js/art/scenes.js?v=3.2.0"></script>
+  <script src="js/data/glossary.js?v=3.2.1"></script>
+  <script src="js/data/tutorials.js?v=3.2.1"></script>
+  <script src="js/data/generic_cards.js?v=3.2.1"></script>
+  <script src="js/art/card_icons.js?v=3.2.1"></script>
+  <script src="js/art/scenes.js?v=3.2.3"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas.js?v=3.2.0"></script>
-  <script src="js/clients/registry.js?v=3.2.0"></script>
+  <script src="js/clients/jonas.js?v=3.2.3"></script>
+  <script src="js/clients/registry.js?v=3.2.3"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
-  <script src="js/engine/audio_ui.js?v=3.2.0"></script>
-  <script src="js/engine/state.js?v=3.2.0"></script>
-  <script src="js/engine/dev_tools.js?v=3.2.0"></script>
-  <script src="js/engine/dialogue.js?v=3.2.0"></script>
-  <script src="js/engine/fx.js?v=3.2.0"></script>
-  <script src="js/engine/cards_core.js?v=3.2.0"></script>
-  <script src="js/engine/table_v3.js?v=3.2.0"></script>
-  <script src="js/engine/workshop_end.js?v=3.2.0"></script>
-  <script src="js/engine/copm_core.js?v=3.2.0"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.2.0"></script>
+  <script src="js/engine/audio_ui.js?v=3.2.3"></script>
+  <script src="js/engine/state.js?v=3.2.1"></script>
+  <script src="js/engine/dev_tools.js?v=3.2.1"></script>
+  <script src="js/engine/dialogue.js?v=3.2.1"></script>
+  <script src="js/engine/fx.js?v=3.2.1"></script>
+  <script src="js/engine/cards_core.js?v=3.2.1"></script>
+  <script src="js/engine/table_v3.js?v=3.2.3"></script>
+  <script src="js/engine/workshop_end.js?v=3.2.1"></script>
+  <script src="js/engine/copm_core.js?v=3.2.1"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.2.1"></script>
 
   <!-- 4. Ræsing -->
-  <script src="js/main.js?v=3.2.0"></script>
+  <script src="js/main.js?v=3.2.1"></script>
 </body>
 </html>

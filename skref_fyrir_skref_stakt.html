@@ -2,7 +2,7 @@
 <html lang="is">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Skref fyrir skref – Endurhæfingarúrræðið Færibandið</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,19 +134,36 @@ canvas {
   overflow: hidden;
 }
 
-/* PC MODE: 16:9 breiðskjár (fartölva upp í 27"+) */
+/* PC MODE: Fyllir 100% skjáhæð á ÖLLUM skjáum leiksins án nokkurs síðuskrolls! */
 body.pc-mode {
-  padding: 10px 14px 16px;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 12px 8px;
 }
 body.pc-mode .stage {
-  width: min(96vw, calc((100vh - 78px) * 16 / 9), 1560px);
-  max-width: 1560px;
+  width: min(98vw, 1520px);
+  max-width: 1520px;
+  height: 100%;
+  min-height: 0;
+}
+body.pc-mode .topbar {
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+body.pc-mode #boss-memo {
+  margin-bottom: 5px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  line-height: 1.3;
+  flex-shrink: 0;
 }
 body.pc-mode .game-frame {
-  height: auto;
+  flex: 1 1 0;
+  height: 0;
   min-height: 0;
   max-height: none;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: auto;
 }
 
 /* TABLET MODE: 3:4 spjaldtölva */
@@ -164,11 +181,27 @@ body.tablet-mode .game-frame {
   aspect-ratio: 3 / 4;
 }
 
-/* Í síma á spilaborði: nákvæm hæð án tóms brúns bils neðst */
-body.phase-table.mobile-mode .game-frame {
+/* Í síma: fyllir 100% breidd & hæð símans (engin 820px klipping eða tóm svæði á háum símum!) */
+body.mobile-mode {
+  padding: calc(env(safe-area-inset-top, 0px) + 4px) 4px calc(env(safe-area-inset-bottom, 0px) + 6px);
+  min-height: 100dvh;
+}
+body.mobile-mode .stage {
+  width: 100%;
+  max-width: 100%;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 10px);
+}
+body.mobile-mode .game-frame {
+  flex: 1 1 auto;
   height: auto;
-  min-height: 0;
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 54px);
   max-height: none;
+  overflow: visible;
+}
+body.mobile-mode .screen {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 100%;
   overflow: visible;
 }
 body.phase-table.tablet-mode .game-frame {
@@ -2100,7 +2133,8 @@ body.pc-mode .title-viewport {
 }
 body.pc-mode .title-desk {
   width: 50%;
-  padding: clamp(14px, 2.2vw, 34px);
+  padding: clamp(12px, 2vw, 32px);
+  overflow-y: auto;
 }
 body.pc-mode .title-logo { font-size: clamp(19px, 1.8vw, 26px); }
 body.pc-mode .title-sub-text { font-size: clamp(12px, 0.95vw, 14.5px); }
@@ -2110,11 +2144,12 @@ body.pc-mode .ref-screen {
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 2.4vw, 36px);
-  padding: clamp(14px, 2vw, 30px);
+  gap: clamp(16px, 2.2vw, 34px);
+  padding: clamp(10px, 1.8vw, 26px);
+  overflow-y: auto;
 }
 body.pc-mode .crt-unit { max-width: 68%; }
-body.pc-mode .crt-glass { min-height: clamp(270px, 45vh, 480px); padding: clamp(11px, 1.3vw, 18px); }
+body.pc-mode .crt-glass { min-height: clamp(220px, 40vh, 440px); padding: clamp(10px, 1.2vw, 18px); }
 body.pc-mode .crt-letter { font-size: clamp(11px, 0.95vw, 14px); }
 body.pc-mode .stamp-bar {
   width: clamp(185px, 23%, 290px);
@@ -2123,27 +2158,32 @@ body.pc-mode .stamp-bar {
 }
 body.pc-mode .stamp-block { padding: clamp(14px, 2vh, 26px) 12px; font-size: clamp(11.5px, 0.95vw, 15px); }
 
-/* 2. Viðtal & 5.5 COPM á PC: Persóna vinstra megin, texti & svör hægra megin */
+/* 2. Viðtal & 5.5 COPM á PC: Persóna vinstra megin, texti & svör hægra megin (klippist ALDREI af að ofan!) */
 body.pc-mode .vn-bottom-overlay {
   left: auto;
-  right: 2.2%;
-  top: 48px;
-  bottom: 3%;
+  right: 2%;
+  top: 46px;
+  bottom: 2.2%;
   max-height: none;
-  width: 48%;
-  justify-content: flex-end;
-  gap: clamp(6px, 1vh, 11px);
+  width: min(52%, 680px);
+  justify-content: flex-start;
+  gap: clamp(5px, 0.85vh, 10px);
+  overflow-y: auto;
+  padding-right: 4px;
 }
 body.pc-mode .vn-speech-box {
-  padding: clamp(9px, 1.1vw, 16px);
-  font-size: clamp(12px, 0.96vw, 15px);
+  margin-top: auto;
+  padding: clamp(8px, 1vw, 15px);
+  font-size: clamp(12px, 0.94vw, 14.5px);
+  flex-shrink: 0;
 }
 body.pc-mode .choice-btn {
-  padding: clamp(7px, 0.95vh, 11px) clamp(10px, 1vw, 14px);
-  font-size: clamp(11.5px, 0.92vw, 14px);
+  padding: clamp(6px, 0.85vh, 10px) clamp(9px, 1vw, 13px);
+  font-size: clamp(11.5px, 0.9vw, 13.5px);
 }
 body.pc-mode .vn-phone-call { right: auto; left: 32%; top: 52px; }
-body.pc-mode .copm-overlay-wrap { top: 48px; width: 52%; justify-content: center; }
+body.pc-mode .copm-overlay-wrap { top: 46px; width: min(56%, 720px); justify-content: flex-start; overflow-y: auto; }
+body.pc-mode .copm-overlay-card { margin: auto 0; }
 body.pc-mode .copm-pick-list { grid-template-columns: 1fr 1fr; }
 
 /* 3. Mat (Clipboard) á PC: Minnisblað með vísbendingum vinstra megin & A4 Clipboard hægra megin! */
@@ -2151,7 +2191,15 @@ body.pc-mode.in-deduce #scr-dlg {
   padding: clamp(38px, 4.5vh, 52px) 22px 18px;
 }
 body.pc-mode.in-deduce #scr-dlg .vn-bottom-overlay {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  width: 100%;
   max-width: 960px;
+  overflow: visible;
+  justify-content: flex-start;
 }
 body.pc-mode.in-deduce #scr-dlg .clipboard-wrap {
   display: grid;
@@ -2197,12 +2245,12 @@ body.pc-mode #scr-rew .office-desk-body,
 body.pc-mode #scr-ws .office-desk-body {
   position: absolute;
   left: auto;
-  right: 2.2%;
-  top: 48px;
-  bottom: 2.4%;
-  width: 53%;
+  right: 2%;
+  top: 44px;
+  bottom: 2%;
+  width: min(60%, 760px);
   max-height: none;
-  padding: 0 2px 0 0;
+  padding: 0 4px 0 0;
   z-index: 10;
   overflow-y: auto;
   align-items: stretch;
@@ -2212,29 +2260,41 @@ body.pc-mode #scr-rew .office-paper,
 body.pc-mode #scr-ws .office-paper {
   max-width: none;
   width: 100%;
+  padding: clamp(10px, 1.2vh, 16px) clamp(12px, 1.4vw, 18px);
   background: rgba(236, 228, 207, 0.96);
   box-shadow: inset 2px 2px 0 var(--paper-hi), 6px 6px 0 rgba(0, 0, 0, 0.65);
 }
+body.pc-mode #scr-rew .vs-bars-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px 12px;
+}
+body.pc-mode #scr-rew .vs-chest-panel {
+  padding: 8px 10px;
+}
 body.pc-mode #scr-rew .office-paper .vcard,
 body.pc-mode #scr-ws .office-paper .vcard {
-  width: 136px;
-  height: 194px;
-  padding: 6px;
+  width: clamp(104px, 9.2vw, 130px);
+  height: clamp(148px, 13.5vw, 184px);
+  padding: 5px;
 }
 body.pc-mode #scr-rew .office-paper .vc-art,
-body.pc-mode #scr-ws .office-paper .vc-art { height: 62px; margin-top: 8px; }
+body.pc-mode #scr-ws .office-paper .vc-art { height: clamp(46px, 5vw, 60px); margin-top: 6px; }
 body.pc-mode #scr-rew .office-paper .vc-art canvas,
-body.pc-mode #scr-ws .office-paper .vc-art canvas { width: 52px; height: 52px; }
+body.pc-mode #scr-ws .office-paper .vc-art canvas { width: clamp(40px, 4.2vw, 50px); height: clamp(40px, 4.2vw, 50px); }
 body.pc-mode #scr-rew .office-paper .vc-name,
-body.pc-mode #scr-ws .office-paper .vc-name { font-size: 11.5px; min-height: 26px; margin-top: 5px; }
+body.pc-mode #scr-ws .office-paper .vc-name { font-size: clamp(10px, 0.85vw, 11.5px); min-height: 22px; margin-top: 4px; }
 body.pc-mode #scr-rew.is-relapse .office-desk-body {
   left: auto;
-  right: 2.2%;
-  top: 48px;
-  bottom: 2.8%;
+  right: 2%;
+  top: 44px;
+  bottom: 2.4%;
   max-height: none;
-  width: 49%;
-  justify-content: flex-end;
+  width: min(52%, 680px);
+  justify-content: flex-start;
+}
+body.pc-mode #scr-rew.is-relapse .office-paper {
+  margin-top: auto;
 }
 body.pc-mode #scr-rew.is-relapse .office-paper {
   background: transparent;
@@ -2269,11 +2329,11 @@ body.tablet-mode .px-clipboard { max-width: 480px; width: 100%; margin: 0 auto; 
 body.tablet-mode .office-banner { height: 120px; }
 
 /* ================================================================== */
-/* MOBILE MODE (SÍMI ≤ 430px)                                         */
+/* MOBILE MODE (ALLIR SÍMAR — FULL BREIDD & HÆÐ AN KLIPPINGAR!)        */
 /* ================================================================== */
-body.mobile-mode:not(.phase-table) { padding: 6px 6px 12px; }
-body.mobile-mode .title-viewport { height: 165px; }
-body.mobile-mode .title-desk { padding: 9px; justify-content: flex-start; }
+body.mobile-mode:not(.phase-table) { padding: calc(env(safe-area-inset-top, 0px) + 4px) 4px calc(env(safe-area-inset-bottom, 0px) + 8px); }
+body.mobile-mode .title-viewport { height: clamp(165px, 28dvh, 260px); flex-shrink: 0; }
+body.mobile-mode .title-desk { flex: 1; padding: 12px 10px; justify-content: center; }
 body.mobile-mode .paper-card { padding: 11px; }
 body.mobile-mode .title-logo { font-size: 17px; }
 body.mobile-mode .title-sub-text { font-size: 11.5px; line-height: 1.4; margin-bottom: 8px; }
@@ -2341,7 +2401,8 @@ body.mobile-mode .dlg-fr-bar { gap: 3px; }
 body.mobile-mode .fr-chip { font-size: 8.2px; padding: 1px 4px; }
 body.mobile-mode .choice-btn { padding: 8px 9px; font-size: 12px; }
 body.mobile-mode .copm-overlay-wrap { max-height: 64%; }
-body.mobile-mode.in-deduce #scr-dlg { padding: 46px 6px 20px; }
+body.mobile-mode.in-deduce #scr-dlg { padding: 46px 6px 24px; height: auto; overflow: visible; }
+body.mobile-mode #scr-copm { min-height: calc(100dvh - 54px); overflow: hidden; }
 body.mobile-mode .px-clipboard { padding: 24px 8px 12px; margin-top: 22px; }
 body.mobile-mode .px-clip-paper { padding: 10px 8px 12px; }
 body.mobile-mode .deduce-row { gap: 4px; padding: 5px 2px; font-size: 10.5px; }
@@ -2733,9 +2794,11 @@ body.mobile-mode .lib-cards-grid .vcard { width: 96px; height: 138px; }
 
 .t3-board {
   width: 100%;
+  flex: 1 1 auto;
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
   padding: 7px 7px 8px;
   position: relative;
@@ -3140,38 +3203,195 @@ body.mobile-mode .lib-cards-grid .vcard { width: 96px; height: 138px; }
   display: block;
 }
 
-/* Stigaprengja (boom) inni í senunni */
+/* ÝKT STIGAPRENGJA / COMBO-SPREKKING (í miðju á spilaborðinu!) */
 .t3-boom {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 40%;
   transform: translate(-50%, -50%);
   text-align: center;
-  z-index: 7;
+  z-index: 45;
   pointer-events: none;
   white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  opacity: 0;
+}
+.t3-boom.active { opacity: 1; }
+body.pc-mode .t3-boom {
+  left: 69%;
+  top: 44%;
+}
+
+/* Snúnings-sólargeislar á bak við stórar blöndur (mega) */
+.t3-boom-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 260px;
+  height: 260px;
+  transform: translate(-50%, -50%) scale(0.3);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(250, 204, 21, 0.36) 0deg 10deg,
+    transparent 10deg 22.5deg
+  );
+  opacity: 0;
+  z-index: -2;
+  pointer-events: none;
+}
+.t3-boom.combo .t3-boom-rays {
+  opacity: 0.72;
+  animation: t3BoomRays 0.9s linear forwards;
+}
+.t3-boom.mega .t3-boom-rays {
+  width: 350px;
+  height: 350px;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(250, 204, 21, 0.52) 0deg 10deg,
+    rgba(72, 184, 176, 0.25) 10deg 15deg,
+    transparent 15deg 22.5deg
+  );
+  opacity: 1;
+  animation: t3BoomRays 1.15s linear forwards;
+}
+@keyframes t3BoomRays {
+  0%   { transform: translate(-50%, -50%) scale(0.35) rotate(0deg); opacity: 0.95; }
+  22%  { transform: translate(-50%, -50%) scale(1.08) rotate(22deg); opacity: 1; }
+  80%  { transform: translate(-50%, -50%) scale(1.0) rotate(72deg); opacity: 0.85; }
+  100% { transform: translate(-50%, -50%) scale(1.25) rotate(95deg); opacity: 0; }
+}
+
+/* Höggbylgjuhringur við lendingu */
+.t3-boom-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: 64px;
+  transform: translate(-50%, -50%) scale(0.3);
+  border: 4px solid var(--brass-hi);
+  opacity: 0;
+  z-index: -1;
+}
+.t3-boom.combo .t3-boom-ring,
+.t3-boom.mega .t3-boom-ring {
+  animation: t3BoomRing 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.t3-boom.mega .t3-boom-ring {
+  border-width: 6px;
+  border-color: #fde047;
+  box-shadow: 0 0 20px rgba(250, 204, 21, 0.85);
+}
+@keyframes t3BoomRing {
+  0%   { transform: translate(-50%, -50%) scale(0.35) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(3.4) rotate(25deg); opacity: 0; }
+}
+
+.t3-boom-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 .t3-boom-num {
-  display: block;
-  font-size: 40px;
-  line-height: 1;
+  display: inline-block;
+  font-size: 46px;
+  line-height: 0.95;
   color: var(--brass-hi);
-  text-shadow: 0 3px 0 var(--ink-black), 3px 3px 0 var(--ink-black), -2px -2px 0 var(--ink-black);
+  text-shadow: 0 4px 0 var(--ink-black), 4px 4px 0 var(--ink-black), -2px -2px 0 var(--ink-black);
 }
-.t3-boom-num.tick { animation: t3Tick 0.09s steps(2); }
+.t3-boom.combo .t3-boom-num {
+  font-size: 56px;
+  color: #fde047;
+  text-shadow: 0 4px 0 #7c2d12, 4px 5px 0 var(--ink-black), -2px -2px 0 var(--ink-black);
+}
+.t3-boom.mega .t3-boom-num {
+  font-size: 68px;
+  color: #fffbeb;
+  text-shadow: 0 0 18px #facc15, 0 5px 0 #b45309, 5px 6px 0 var(--ink-black), -3px -3px 0 var(--ink-black);
+}
+.t3-boom-num.tick { animation: t3Tick 0.09s cubic-bezier(0.22, 1.4, 0.36, 1); }
+
+/* Skekkt margfaldara-sprengja (×1.4 / ×1.8) */
+.t3-boom-mult {
+  display: inline-block;
+  background: var(--stamp-red-hi);
+  color: #fffbeb;
+  border: 3px solid var(--ink-black);
+  outline: 2px solid #fde047;
+  padding: 3px 9px;
+  font-size: 20px;
+  line-height: 1.05;
+  transform: rotate(-7deg);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.85);
+}
+.t3-boom.mega .t3-boom-mult {
+  background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+  color: var(--ink-black);
+  outline-color: #fff;
+  font-size: 26px;
+  padding: 4px 12px;
+}
+.t3-boom-mult.hit { animation: t3MultSlam 0.34s cubic-bezier(0.18, 0.95, 0.32, 1.35) forwards; }
+.t3-boom-mult:empty { display: none; }
+@keyframes t3MultSlam {
+  0%   { transform: scale(2.4) rotate(-18deg); opacity: 0; }
+  65%  { transform: scale(0.92) rotate(-5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+}
+
 .t3-boom-stamp {
   display: inline-block;
-  margin-top: 4px;
   background: var(--panel-dark);
   color: var(--paper-hi);
-  border: 2px solid var(--brass-hi);
-  outline: 2px solid var(--ink-black);
-  padding: 2px 8px;
-  font-size: 13px;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.75);
+  border: 3px solid var(--brass-hi);
+  outline: 3px solid var(--ink-black);
+  padding: 4px 14px;
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.85);
 }
-.t3-boom-stamp.hit { animation: t3Hit 0.28s steps(3); }
+.t3-boom.combo .t3-boom-stamp {
+  font-size: 19px;
+  background: #23190c;
+  color: #fde047;
+  border-color: #fde047;
+}
+.t3-boom.mega .t3-boom-stamp {
+  font-size: 24px;
+  padding: 6px 18px;
+  background: #102624;
+  color: #fef08a;
+  border-color: #5eead4;
+  outline: 3px solid #fde047;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 6px 6px 0 rgba(0, 0, 0, 0.9);
+}
+.t3-boom-stamp.hit { animation: t3Hit 0.3s cubic-bezier(0.18, 0.95, 0.32, 1.3) forwards; }
 .t3-boom-stamp:empty { display: none; }
+
+.t3-boom-sub {
+  display: inline-block;
+  background: var(--teal);
+  color: #fff;
+  border: 2px solid var(--ink-black);
+  padding: 2px 10px;
+  font-size: 11.5px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.8);
+}
+.t3-boom-sub:empty { display: none; }
+
+.t3-board.mega-shake { animation: t3MegaShake 0.36s steps(4); }
+@keyframes t3MegaShake {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-7px, -4px); }
+  45%  { transform: translate(7px, 4px); }
+  70%  { transform: translate(-4px, 2px); }
+  100% { transform: translate(0, 0); }
+}
 
 /* LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) — ? FLÝTUR Á EFRA HÆGRA HORNI SVO STIKAN KREMST EKKI! */
 .t3-thermo {
@@ -4222,51 +4442,78 @@ body.tablet-mode .t3-pc-tools .t3-tools-list {
 body.tablet-mode #t3-tools-btn { display: none; }
 
 /* ============================================================================
-   PC MODE — AÐLAGAR SIG FLJÓTANDI AÐ ÖLLUM SKJÁSTÆRÐUM (LAPTOP -> 27" SKJÁR!)
+   PC MODE — 100% LÆST Á SKJÁHÆÐ (0px SKROLL Á ÖLLUM PC SKJÁUM!)
    ============================================================================ */
+body.phase-table.pc-mode {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px 12px 8px;
+}
 body.phase-table.pc-mode .stage {
-  width: min(97vw, 1520px);
+  width: min(98vw, 1520px);
   max-width: 1520px;
+  height: 100%;
+  min-height: 0;
+}
+body.phase-table.pc-mode .topbar {
+  margin-bottom: 5px;
+  flex-shrink: 0;
+}
+body.phase-table.pc-mode #boss-memo {
+  margin-bottom: 5px;
+  padding: 4px 9px;
+  font-size: 11px;
+  line-height: 1.25;
+  flex-shrink: 0;
 }
 body.phase-table.pc-mode .game-frame {
-  height: calc(100dvh - 64px);
-  min-height: 540px;
-  max-height: 980px;
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  max-height: none;
   aspect-ratio: auto;
 }
 body.pc-mode #scr-tbl.t3-root {
   overflow: hidden;
+  height: 100%;
 }
 body.pc-mode .t3-board {
   height: 100%;
+  min-height: 0;
   display: grid;
-  grid-template-columns: clamp(320px, 37%, 470px) minmax(0, 1fr);
-  gap: clamp(8px, 1.2vw, 14px);
-  padding: clamp(6px, 1.1vh, 12px) clamp(8px, 1.2vw, 14px);
+  grid-template-columns: clamp(330px, 38%, 480px) minmax(0, 1fr);
+  gap: clamp(8px, 1.1vw, 14px);
+  padding: clamp(5px, 0.9vh, 10px) clamp(8px, 1.1vw, 14px);
 }
 body.pc-mode .t3-col-left,
 body.pc-mode .t3-col-right {
   display: flex;
   flex-direction: column;
-  gap: clamp(5px, 1vh, 10px);
+  gap: clamp(4px, 0.85vh, 9px);
   min-height: 0;
   min-width: 0;
 }
 
-/* Vinstri dálkur á PC: Verkstæði + Álagsmælir -> Áskorun -> Stór MOHOST-sexhyrningur & Einkenni */
+/* Vinstri dálkur á PC: Verkstæði (ókrömd 2:1 hæð!) + Álagsmælir -> Áskorun -> Stór MOHOST-sexhyrningur & Einkenni */
 body.pc-mode .t3-col-left .t3-stage-row {
   order: 1;
   flex: 0 0 auto;
-  height: clamp(128px, 22vh, 215px);
+  height: clamp(162px, 27vh, 248px);
 }
-body.pc-mode .t3-col-left .t3-head-panel { order: 2; flex: 0 0 auto; }
-body.pc-mode .t3-col-left .t3-pc-moho    { order: 3; }
+body.pc-mode .t3-col-left .t3-head-panel {
+  order: 2;
+  flex: 0 0 auto;
+  padding: 5px 8px;
+}
+body.pc-mode .t3-col-left .t3-pc-moho { order: 3; }
 
 body.pc-mode .t3-scene {
   height: 100%;
   max-height: none;
 }
 body.pc-mode .t3-scene-cv-wrap {
+  flex: 1 1 0;
   min-height: 0;
   max-height: none;
   aspect-ratio: auto;
@@ -4276,40 +4523,50 @@ body.pc-mode .t3-hex-btn { display: none; }
 body.pc-mode .t3-pc-moho {
   display: flex;
   flex-direction: column;
-  gap: clamp(3px, 0.7vh, 7px);
+  gap: clamp(2px, 0.55vh, 6px);
   flex: 1 1 0;
   min-height: 0;
   background: var(--panel-dark);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 #383028, 3px 3px 0 rgba(0, 0, 0, 0.55);
-  padding: clamp(5px, 0.9vh, 9px) 9px;
-  overflow-y: auto;
+  padding: clamp(4px, 0.7vh, 8px) 8px;
+  overflow: hidden;
 }
 body.pc-mode .t3-pc-moho-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--brass-hi);
+  flex-shrink: 0;
 }
 body.pc-mode .t3-pc-moho-body {
+  flex: 1 1 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(4px, 0.8vh, 8px);
+  justify-content: space-between;
+  gap: clamp(3px, 0.6vh, 6px);
 }
 body.pc-mode .t3-pc-moho .t3-hex-big-svg {
-  height: clamp(135px, 22vh, 215px);
+  flex: 1 1 0;
+  min-height: 110px;
+  max-height: clamp(120px, 21vh, 200px);
   width: auto;
   max-width: 100%;
 }
 body.pc-mode .t3-pc-moho .t3-moho-list {
   width: 100%;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
+  gap: 3px;
+  flex-shrink: 0;
 }
 body.pc-mode .t3-pc-moho .t3-moho-row {
-  padding: 3px 5px;
+  padding: 2px 5px;
+}
+body.pc-mode .t3-pc-moho .t3-traits-grid {
+  flex-shrink: 0;
 }
 
 /* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Rúmgóð hönd m/ stækkandi hover + Bjargráð */
@@ -4318,16 +4575,17 @@ body.pc-mode .t3-col-right {
   overflow: visible;
 }
 body.pc-mode .t3-board-zone {
+  flex: 0 0 auto;
   background: rgba(14, 18, 15, 0.42);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
-  padding: clamp(6px, 1vh, 10px) 12px;
-  gap: clamp(5px, 0.9vh, 8px);
+  padding: clamp(5px, 0.85vh, 9px) 12px;
+  gap: clamp(4px, 0.7vh, 7px);
 }
-body.pc-mode .t3-slots-wrap { gap: clamp(10px, 1.4vw, 18px); }
-body.pc-mode .t3-slots { gap: clamp(10px, 1.4vw, 18px); }
-body.pc-mode .t3-slot { width: clamp(78px, 13vh, 114px); }
-body.pc-mode .t3-play-btn { max-width: 340px; height: clamp(34px, 5vh, 42px); }
+body.pc-mode .t3-slots-wrap { gap: clamp(10px, 1.3vw, 18px); }
+body.pc-mode .t3-slots { gap: clamp(10px, 1.3vw, 18px); }
+body.pc-mode .t3-slot { width: clamp(72px, 12.2vh, 110px); }
+body.pc-mode .t3-play-btn { max-width: 340px; height: clamp(32px, 4.6vh, 40px); }
 
 body.pc-mode .t3-hand-wrap {
   flex: 1 1 0;
@@ -4336,16 +4594,16 @@ body.pc-mode .t3-hand-wrap {
 }
 body.pc-mode .t3-hand {
   min-height: 0;
-  padding: clamp(14px, 2.5vh, 28px) 10px 8px;
+  padding: clamp(10px, 2vh, 22px) 10px 6px;
   justify-content: center;
   gap: clamp(8px, 1vw, 14px);
   overflow: visible;
 }
 body.pc-mode .t3-hand .t3-card + .t3-card { margin-left: 0; }
 body.pc-mode .t3-card {
-  width: clamp(92px, 15.5vh, 130px);
-  flex: 0 1 clamp(92px, 15.5vh, 130px);
-  min-width: 82px;
+  width: clamp(86px, 14.5vh, 126px);
+  flex: 0 1 clamp(86px, 14.5vh, 126px);
+  min-width: 78px;
 }
 body.pc-mode .t3-slot .t3-card {
   width: 100%;
@@ -4751,10 +5009,6 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
                 </div>
                 <div class="t3-scene-cv-wrap">
                   <canvas id="workshop-cv" width="260" height="130"></canvas>
-                  <div class="t3-boom" aria-live="polite">
-                    <span id="t3-boom-num" class="t3-boom-num px"></span>
-                    <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
-                  </div>
                 </div>
               </div>
 
@@ -4835,6 +5089,18 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
               <div id="t3-pc-tools-head" class="t3-pc-tools-head px">BJARGRÁÐ</div>
               <div id="t3-pc-tools-list" class="t3-tools-list"></div>
             </div>
+          </div>
+
+          <!-- ÝKT STIGAPRENGJA / COMBO-SPREKKING (Í MIÐJU Á SPILABORÐINU Á PC!) -->
+          <div id="t3-boom" class="t3-boom" aria-live="polite">
+            <div class="t3-boom-rays" aria-hidden="true"></div>
+            <div class="t3-boom-ring" aria-hidden="true"></div>
+            <div class="t3-boom-top">
+              <span id="t3-boom-num" class="t3-boom-num px"></span>
+              <span id="t3-boom-mult" class="t3-boom-mult px"></span>
+            </div>
+            <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
+            <span id="t3-boom-sub" class="t3-boom-sub px"></span>
           </div>
         </div>
       </section>
@@ -5232,13 +5498,13 @@ const GLOSSARY = {
   },
   engagement: {
     tag: 'CMOP-E • TOWNSEND & POLATAJKO (2007) • BLS. 108',
-    title: 'Þátttaka (Occupational Engagement)',
-    text: 'Í CMOP-E nær þátttaka lengra en árangursrík framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó manneskja nái ekki að ljúka öllu verkefni skapar virk, merkingarbær þátttaka án ofálags raunverulega reynslu, sjálfstraust og framfarir.',
+    title: 'Þátttaka — Hvað þýðir „Flæði 0/2 · Merking 0/2“?',
+    text: 'Í CMOP-E nær þátttaka (Occupational Engagement) lengra en full framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó hindrun dagsins falli ekki alveg í 0 tryggir þú samt dýrmæta Þátttöku án bakslags með því að fylla ANNAN HVORN teljarann hér efst:',
     bullets: [
-      '<strong>Framkvæmd (Performance):</strong> Að ljúka verkefni dagsins að fullu.',
-      '<strong>Þátttaka (Engagement):</strong> Að taka virkan, merkingarbæran þátt í iðju og upplifa tilgang — jafnvel á erfiðum degi.'
+      '<strong>Flæði (0/2):</strong> Hversu margar lotur dagsins náðu inn í <strong>Just-Right Flæði (50–99% álag)</strong>. Að ná 2 lotum í flæði tryggir Þátttöku!',
+      '<strong>Merking (0/2 á degi 1–2, 0/3 á degi 3–7):</strong> Hversu mörg <strong>merkingarbær spil</strong> þú hefur spilað í dag — þ.e. <strong>COPM-markmiðsspil</strong>, <strong>Kjarnaverkefni</strong>, <strong>aðlöguð spil</strong> úr Eflingartíma, eða notuð <strong>Bjargráð</strong>.'
     ],
-    game: '<strong>Í leiknum:</strong> Ef lotur dagsins klárast án bakslags og þú hefur náð nægu flæði eða merkingarbærum iðjum færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar.'
+    game: '<strong>Í leiknum:</strong> Um leið og annar hvor teljarinn fyllist (án 100% bakslags) birtist <strong>✓ Þátttaka tryggð</strong> — þá færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar þó dagurinn klárist ekki.'
   },
   grading: {
     tag: 'IÐJUÞJÁLFUN • STIGBREYTING & JAFNVÆGI • BLS. 49–55',
@@ -6264,13 +6530,13 @@ function drawWorkshopStage(cv, timeIdx = 0, mood = 'thinking', blink = false) {
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
 
-  // Reikna innri pixlastærð út frá raunverulegri CSS stærð svo pixlar teygist ALDREI!
+  // Reikna innri pixlastærð með HEILTÖLUSKALA (1x) svo 128×128 persóna teiknist 1:1 án nokkurrar bjögunar!
   const rect = cv.getBoundingClientRect();
-  const cssW = rect.width > 40 ? rect.width : (pc ? 460 : tab ? 680 : 390);
-  const cssH = rect.height > 30 ? rect.height : (pc ? 230 : tab ? 140 : 84);
-  const pxScale = pc ? 2.4 : (tab ? 2.0 : 1.55);
-  const W = Math.max(140, Math.round(cssW / pxScale));
-  const H = Math.max(52, Math.round(cssH / pxScale));
+  const cssW = rect.width > 40 ? rect.width : (pc ? 420 : tab ? 520 : 320);
+  const cssH = rect.height > 30 ? rect.height : (pc ? 190 : tab ? 175 : 152);
+  const pxScale = Math.max(1, Math.floor(cssH / 145));
+  const W = Math.max(220, Math.round(cssW / pxScale));
+  const H = Math.max(138, Math.round(cssH / pxScale));
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
 
@@ -6288,58 +6554,57 @@ function drawWorkshopStage(cv, timeIdx = 0, mood = 'thinking', blink = false) {
   ][t];
 
   // Veggur (efri/neðri veggskipting) + hlýtt viðarvinnuborð neðst
-  const benchH = Math.max(10, Math.round(H * 0.22));
+  const benchH = Math.max(20, Math.round(H * 0.2));
   const benchY = H - benchH;
   const dadoY = Math.round(benchY * 0.68);
   p(0, 0, W, dadoY, skyCols.wall);
   p(0, dadoY, W, benchY - dadoY, skyCols.wallLo);
-  p(0, dadoY - 2, W, 2, 'rgba(0,0,0,0.28)');
+  p(0, dadoY - 2, W, 3, 'rgba(0,0,0,0.28)');
 
-  // HUD öryggisbil efst svo gluggi & spjald lendi EKKI undir MORGUNN-merkinu
-  const topSafe = Math.max(15, Math.round(H * 0.22));
-  const availH = Math.max(20, benchY - topSafe - 5);
+  // Nú er engin textastika ofan á striganum -> gluggi & verkfæratafla nýta rýmið snyrtilega!
+  const topSafe = Math.max(12, Math.round(H * 0.1));
+  const availH = Math.max(40, benchY - topSafe - 10);
 
   // Gluggi vinstra megin sem sýnir tíma dags (Morgunn -> Kvöld)
-  const gw = Math.min(Math.round(W * 0.26), Math.round(availH * 1.25));
-  const gh = Math.min(availH - 2, Math.round(gw * 0.82));
-  const gx = 10;
+  const gw = Math.min(Math.round(W * 0.25), Math.round(availH * 1.15));
+  const gh = Math.min(availH - 4, Math.round(gw * 0.82));
+  const gx = 12;
   const gy = topSafe + Math.max(0, Math.round((availH - gh) * 0.35));
   p(gx, gy, gw, gh, '#12100e');
-  p(gx + 2, gy + 2, gw - 4, Math.floor((gh - 4) / 2), skyCols.top);
-  p(gx + 2, gy + 2 + Math.floor((gh - 4) / 2), gw - 4, Math.ceil((gh - 4) / 2), skyCols.bot);
-  const sunSz = Math.max(4, Math.round(gh * 0.19));
-  const sunX = gx + 5 + Math.round(((gw - 12 - sunSz) * t) / 3);
-  const sunY = gy + 4 + (t === 1 ? 1 : t === 0 ? 4 : t === 2 ? Math.round(gh * 0.3) : 2);
+  p(gx + 3, gy + 3, gw - 6, Math.floor((gh - 6) / 2), skyCols.top);
+  p(gx + 3, gy + 3 + Math.floor((gh - 6) / 2), gw - 6, Math.ceil((gh - 6) / 2), skyCols.bot);
+  const sunSz = Math.max(7, Math.round(gh * 0.2));
+  const sunX = gx + 7 + Math.round(((gw - 16 - sunSz) * t) / 3);
+  const sunY = gy + 6 + (t === 1 ? 2 : t === 0 ? 6 : t === 2 ? Math.round(gh * 0.28) : 4);
   p(sunX, sunY, sunSz, sunSz, skyCols.sun);
-  p(gx + Math.floor(gw / 2) - 1, gy + 2, 2, gh - 4, '#12100e');
-  p(gx + 2, gy + Math.floor(gh / 2), gw - 4, 2, '#12100e');
+  p(gx + Math.floor(gw / 2) - 1, gy + 3, 3, gh - 6, '#12100e');
+  p(gx + 3, gy + Math.floor(gh / 2) - 1, gw - 6, 3, '#12100e');
   // Gluggakista
-  p(gx - 2, gy + gh, gw + 4, 3, '#4a3728');
-  p(gx - 2, gy + gh + 3, gw + 4, 1, '#12100e');
+  p(gx - 3, gy + gh, gw + 6, 4, '#4a3728');
+  p(gx - 3, gy + gh + 4, gw + 6, 2, '#12100e');
 
-  // Verkfæraspjald & gamla útvarpið í miðju
-  const pw = Math.min(Math.round(W * 0.3), Math.round(availH * 1.45));
-  const ph = Math.min(availH - 2, Math.round(pw * 0.72));
-  const px = gx + gw + Math.max(8, Math.round(W * 0.04));
-  const py = gy + 1;
-  if (px + pw < W - 56) {
+  // Verkfæraspjald & gamla útvarpið í miðju (skilur pláss fyrir 128px Jónas hægra megin!)
+  const rightSafe = W - 126;
+  const px = gx + gw + 12;
+  const pw = Math.min(Math.round(W * 0.28), Math.max(0, rightSafe - px - 8));
+  const ph = Math.min(availH - 6, Math.round(pw * 0.72));
+  const py = gy + 2;
+  if (pw >= 44 && ph >= 32) {
     p(px, py, pw, ph, '#12100e');
-    p(px + 2, py + 2, pw - 4, ph - 4, '#453526');
-    // Hamar & skrúfjárn
-    const toolH = Math.max(8, ph - 9);
-    p(px + 7, py + 5, 3, toolH, '#9ca3af');
-    p(px + 4, py + 5, 9, 4, '#6b7280');
-    if (pw > 38) {
-      p(px + 19, py + 5, 3, Math.round(toolH * 0.45), '#d97706');
-      p(px + 20, py + 5 + Math.round(toolH * 0.45), 1, Math.round(toolH * 0.5), '#e5e7eb');
+    p(px + 3, py + 3, pw - 6, ph - 6, '#453526');
+    const toolH = Math.max(14, ph - 14);
+    p(px + 10, py + 8, 4, toolH, '#9ca3af');
+    p(px + 6, py + 7, 12, 6, '#6b7280');
+    if (pw > 56) {
+      p(px + 25, py + 8, 5, Math.round(toolH * 0.44), '#d97706');
+      p(px + 26, py + 8 + Math.round(toolH * 0.44), 2, Math.round(toolH * 0.5), '#e5e7eb');
     }
-    // Gamla útvarpið á hillu ef pláss er
-    if (ph >= 26 && pw >= 52) {
-      const rx = px + pw - 26, ry = py + ph - 16;
-      p(rx, ry, 21, 12, '#12100e');
-      p(rx + 2, ry + 2, 17, 8, '#a46434');
-      p(rx + 4, ry + 3, 6, 5, '#3d2415');
-      p(rx + 12, ry + 3, 5, 3, '#4ade80');
+    if (ph >= 42 && pw >= 74) {
+      const rx = px + pw - 34, ry = py + ph - 22;
+      p(rx, ry, 28, 16, '#12100e');
+      p(rx + 2, ry + 2, 24, 12, '#a46434');
+      p(rx + 5, ry + 4, 8, 7, '#3d2415');
+      p(rx + 16, ry + 4, 7, 4, '#4ade80');
     }
   }
 
@@ -6412,13 +6677,17 @@ function redrawActiveScenes(blink = false) {
   } else if (S.phase === 'table') {
     const tv = S.tv2;
     const tIdx = tv ? Math.min(3, tv.playIdx) : 0;
-    const pMood = S.load >= 85 || (S.day === 4 && S.load >= 50)
-      ? 'pain'
-      : S.load >= 65
-      ? 'anxious'
-      : S.load >= 45
-      ? 'interested'
-      : (S.mood || 'thinking');
+    const pMood = typeof getTableClientMood === 'function'
+      ? getTableClientMood()
+      : (S.mood === 'gruff' || S.mood === 'angry'
+        ? 'gruff'
+        : S.load >= 85
+        ? (S.day === 4 ? 'pain' : 'anxious')
+        : S.day === 4 && S.load >= 50
+        ? 'pain'
+        : S.load >= 50
+        ? 'interested'
+        : 'tired');
     drawWorkshopStage(document.getElementById('workshop-cv'), tIdx, pMood, blink);
   } else if (S.phase === 'copm') {
     const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};
@@ -6592,9 +6861,9 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
       const sz = 128;
       drawJonasSheet(c, mood, blink, Math.round((W - sz) * 0.5), Math.max(-10, H - sz + 14), sz, sz, false);
     } else if (pc) {
-      // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — aldrei brotin tala!
-      const sz = H >= 240 ? 256 : 128;
-      const dx = 20;
+      // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — miðjaður í vinstri helming!
+      const sz = H >= 220 ? 256 : 128;
+      const dx = Math.max(8, Math.round(W * 0.23 - sz * 0.5));
       const dy = H - sz;
       drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
     } else {
@@ -6743,17 +7012,17 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
   }
 }
 
-// Jónas við vinnuborðið á spilaborðinu (1:1 ferningapixlar, passar á alla skjái!)
+// Jónas við vinnuborðið á spilaborðinu — 100% HREINN 1:1 (128×128) PIXLASKALI (engin kramin augabrún!)
 function drawJonasWorkshop(c, W, H, benchY, mood = 'thinking', vm = 'mobile', blink = false) {
-  const sc = benchY < 50 ? 0.68 : benchY < 75 ? 0.85 : 1.05;
-  const wsSheet = (JONAS_SMALL_SHEET && JONAS_SMALL_SHEET.complete && JONAS_SMALL_SHEET.naturalWidth) ? JONAS_SMALL_SHEET : JONAS_SHEET;
-  if (wsSheet && wsSheet.complete && wsSheet.naturalWidth) {
-    const sz = Math.round(74 * sc);
-    const ox = Math.round(W - sz - 6);
-    const oy = Math.round(benchY - sz + Math.round(sz * 0.14));
-    drawJonasSheet(c, mood, blink, ox, oy, sz, sz, false, wsSheet);
+  if (JONAS_SHEET && JONAS_SHEET.complete && JONAS_SHEET.naturalWidth) {
+    // Heiltölustærð 128×128 (1:1 við Aseprite!) — aldrei brotin tala!
+    const sz = 128;
+    const ox = Math.round(W - sz - Math.max(4, Math.round(W * 0.03)));
+    const oy = Math.round(benchY - sz + 22);
+    drawJonasSheet(c, mood, blink, ox, oy, sz, sz, false);
     return;
   }
+  const sc = benchY < 50 ? 0.68 : benchY < 75 ? 0.85 : 1.05;
   const ox = Math.round(W - 64 * sc - 8);
   const oy = Math.round(benchY - 56 * sc);
   const p = (x, y, w, h, col) => {
@@ -7816,11 +8085,13 @@ function toggleMobileMode() {
 let viewResizeTimer = null;
 if (typeof window !== 'undefined') {
   window.addEventListener('resize', () => {
-    if (manualModeOverride) return;
     clearTimeout(viewResizeTimer);
     viewResizeTimer = setTimeout(() => {
-      const detected = detectViewMode();
-      if (detected !== viewMode) applyViewMode(detected, true);
+      if (!manualModeOverride) {
+        const detected = detectViewMode();
+        if (detected !== viewMode) { applyViewMode(detected, true); return; }
+      }
+      if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
     }, 100);
   });
   try {
@@ -10353,13 +10624,22 @@ function buildDaySummary(outcome, stars = 0) {
     return (S && S.hand || []).find(h => h.uid === uid) || null;
   }
 
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function drawHandV3(count) {
     const maxH = Math.min(6, Math.max(4, count));
     let cursesInHand = S.hand.filter(h => CARDS[h.id]?.type === 'curse').length;
     while (S.hand.length < maxH) {
       if (S.drawPile.length === 0) {
         if (S.discard.length === 0) break;
-        S.drawPile = [...S.discard].sort(() => Math.random() - 0.5);
+        S.drawPile = shuffleArray(S.discard);
         S.discard = [];
       }
       let card = S.drawPile.pop();
@@ -10584,17 +10864,20 @@ function buildDaySummary(outcome, stars = 0) {
     corruptTick++;
     const pct = Math.max(0, Math.min(1, tv.hp / tv.maxHp));
     const fillX = Math.max(2, Math.round(W * pct));
-    const isLow = pct <= 0.3;
+    const isCorrupted = pct <= 0.30;
     const bursting = corruptBurst > 0;
     if (bursting) corruptBurst--;
 
+    // Corruption birtist AÐEINS þegar hindrunarstikan er komin niður í <= 30% (þegar hindrunin er við að brotna!)
+    if (!isCorrupted) return;
+
     // 1. Skríðandi pixla-corruption blettir & glitslínur innan hindrunarstikunnar
-    const count = bursting ? 28 : (isLow ? 20 : 14);
+    const count = bursting ? 26 : 18;
     for (let i = 0; i < count; i++) {
       const seed = (corruptTick * 17 + i * 53) % 997;
-      const x = seed % Math.max(1, fillX - 2);
+      const x = seed % Math.max(1, fillX - 1);
       const y = (seed * 7 + i * 3) % H;
-      const w = (seed % 5 === 0) ? (bursting ? 7 : 4) : (seed % 3 === 0 ? 2 : 1);
+      const w = (seed % 5 === 0) ? (bursting ? 6 : 4) : (seed % 3 === 0 ? 2 : 1);
       const h = (seed % 7 === 0) ? 2 : 1;
       const cols = bursting
         ? ['#0b050d', '#f43f5e', '#fdf2f8', '#c026d3', '#ecc26c']
@@ -10647,41 +10930,88 @@ function buildDaySummary(outcome, stars = 0) {
     }
   }
 
+  let boomClearTimer = null;
+
   // ==========================================================================
-  // STIGAPRENGJA (BOOM COUNTER + STAMP + SHAKE)
+  // ÝKT STIGAPRENGJA / COMBO-SPREKKING (Í MIÐJU Á SPILABORÐINU Á PC!)
   // ==========================================================================
-  function triggerBoom(totalDmg, comboName, mult) {
+  function triggerBoom(totalDmg, comboName, mult, inFlow = false) {
+    const wrap = byId('t3-boom');
     const num = byId('t3-boom-num');
+    const multEl = byId('t3-boom-mult');
     const st = byId('t3-boom-stamp');
+    const sub = byId('t3-boom-sub');
     const board = byId('t3-board');
-    if (!num || !st) return;
+    if (!wrap || !num || !st) return;
+
+    clearTimeout(boomClearTimer);
+    const isMega = mult >= 1.7 || (mult >= 1.3 && inFlow) || totalDmg >= 60;
+    const isCombo = mult > 1.0;
+
+    wrap.className = 't3-boom';
+    void wrap.offsetWidth;
+    wrap.classList.add('active');
+    if (isMega) wrap.classList.add('mega');
+    else if (isCombo) wrap.classList.add('combo');
+
     num.textContent = '';
+    if (multEl) { multEl.textContent = ''; multEl.classList.remove('hit'); }
     st.textContent = '';
     st.classList.remove('hit');
-    const steps = 7;
+    if (sub) sub.textContent = '';
+
+    const steps = isMega ? 8 : 6;
     for (let i = 1; i <= steps; i++) {
       setTimeout(() => {
-        num.textContent = `−${Math.round((totalDmg * i) / steps)}`;
+        num.textContent = `−${Math.round((totalDmg * i) / steps)}${isMega && i === steps ? '!' : ''}`;
         num.classList.remove('tick');
         void num.offsetWidth;
         num.classList.add('tick');
-      }, i * 22);
+      }, i * 20);
     }
+
     setTimeout(() => {
-      st.textContent = mult > 1 ? `${comboName} ×${mult.toFixed(1)}` : comboName;
+      st.textContent = comboName;
       st.classList.remove('hit');
       void st.offsetWidth;
       st.classList.add('hit');
-      if (board && (mult >= 1.4 || totalDmg >= 45)) {
-        board.classList.remove('shake');
-        void board.offsetWidth;
-        board.classList.add('shake');
+
+      if (multEl && isCombo) {
+        multEl.textContent = `×${mult.toFixed(1)}`;
+        multEl.classList.remove('hit');
+        void multEl.offsetWidth;
+        multEl.classList.add('hit');
       }
-    }, steps * 22 + 25);
-    setTimeout(() => {
+      if (sub && inFlow) {
+        sub.textContent = '★ 2× MOHOST FLÆÐI! ★';
+      }
+
+      // Flugeldar & kraftmikið skjáhristing beint á bak við combo-sprengjuna!
+      if (isCombo && typeof FX !== 'undefined' && typeof FX.firework === 'function') {
+        const wr = wrap.getBoundingClientRect();
+        const cx = wr.left + wr.width * 0.5;
+        const cy = wr.top + wr.height * 0.5;
+        FX.firework(cx, cy, isMega ? '#fde047' : '#ecc26c', isMega ? 'mega' : 'hit');
+        if (isMega) {
+          setTimeout(() => FX.firework(cx - 56, cy - 18, '#5eead4', 'hit'), 90);
+          setTimeout(() => FX.firework(cx + 56, cy - 18, '#f43f5e', 'hit'), 160);
+        }
+      }
+      if (board && (isCombo || totalDmg >= 40)) {
+        const cls = isMega ? 'mega-shake' : 'shake';
+        board.classList.remove('shake', 'mega-shake');
+        void board.offsetWidth;
+        board.classList.add(cls);
+      }
+    }, steps * 20 + 25);
+
+    boomClearTimer = setTimeout(() => {
+      wrap.className = 't3-boom';
       num.textContent = '';
+      if (multEl) multEl.textContent = '';
       st.textContent = '';
-    }, 1050);
+      if (sub) sub.textContent = '';
+    }, isMega ? 1320 : (isCombo ? 1120 : 880));
   }
 
   // ==========================================================================
@@ -11122,14 +11452,9 @@ function buildDaySummary(outcome, stars = 0) {
     buildHexSvg(byId('t3-hex-pc-svg'), pv, true);
     renderMohoListAndTraits(byId('t3-moho-pc-list'), byId('t3-traits-pc'), byId('t3-grad-pc'), pv);
 
-    // 3. Verkstæðissena (#workshop-cv) — endurteikna AÐEINS ef sena/geðslag/hamur breyttist!
-    const pMood = S.load >= 85 || (S.day === 4 && S.load >= 50)
-      ? 'pain'
-      : S.load >= 65
-      ? 'anxious'
-      : S.load >= 45
-      ? 'interested'
-      : (S.mood || 'thinking');
+    // 3. Verkstæðissena (#workshop-cv) — rétt svipbrigði fyrir hvert ástand!
+    // 1–2: default/þreyttur (<50%), 3–5: kvíðinn (85–99%), 6–8: reiður (óhentugt spil), 9–10: glaður/sáttur (50–84% Flæði), 12–14: verkjaður (Dagur 4)
+    const pMood = window.getTableClientMood();
     const wsCv = byId('workshop-cv');
     const sceneKey = `${partIdx}|${pMood}|${document.body.className.includes('pc-mode') ? 'p' : 'm'}|${S.day}`;
     if (wsCv && typeof drawWorkshopStage === 'function' && (sceneKey !== lastSceneKey || !oldRects)) {
@@ -11152,7 +11477,7 @@ function buildDaySummary(outcome, stars = 0) {
       if (engWrap) engWrap.classList.toggle('eng-ok', engReady);
       engEl.textContent = engReady
         ? '✓ Þátttaka tryggð'
-        : `Flæði ${tv.flowPlaysToday}/2 · Merk. ${tv.meaningfulPlaysToday}/${engNeed}`;
+        : `Flæði ${tv.flowPlaysToday}/2 · Merking ${tv.meaningfulPlaysToday}/${engNeed}`;
     }
 
     // 4. Lóðréttur pixel-hitamælir (0-49% Ró, 50-84% Flæði 2x, 85-99% Hætta, 100% Bakslag)
@@ -11665,7 +11990,7 @@ function buildDaySummary(outcome, stars = 0) {
     }
 
     if (SFX.comboHit) SFX.comboHit(ev.mult); else SFX.slam();
-    triggerBoom(ev.totalDmg, ev.comboName, ev.mult);
+    triggerBoom(ev.totalDmg, ev.comboName, ev.mult, ev.inFlow);
     if (headPanel && typeof FX !== 'undefined' && typeof FX.firework === 'function') {
       const br = headPanel.getBoundingClientRect();
       FX.firework(br.left + br.width * 0.45, br.top + br.height * 0.7, ev.inFlow ? '#ecc26c' : '#e05252', 'hit');
@@ -11961,6 +12286,7 @@ function buildDaySummary(outcome, stars = 0) {
     S.hitZoneCount = 0;
     S.flowStreak = 0;
     S.busy = false;
+    S.mood = 'tired';
     S.usedToolsToday = [];
     S.tblBubble = null;
 
@@ -11995,7 +12321,7 @@ function buildDaySummary(outcome, stars = 0) {
     };
     S.momentumNext = false;
 
-    S.drawPile = [...S.deck].sort(() => Math.random() - 0.5);
+    S.drawPile = shuffleArray(S.deck);
     S.discard = [];
     S.hand = [];
     drawHandV3(getTargetHandSize());
@@ -12003,6 +12329,15 @@ function buildDaySummary(outcome, stars = 0) {
 
     document.body.setAttribute('data-time', '0');
     render();
+  };
+
+  window.getTableClientMood = function getTableClientMood() {
+    if (!S) return 'tired';
+    if (S.mood === 'gruff' || S.mood === 'angry') return 'gruff';          // 6–8: reiður (óhentugt spil)
+    if (S.load >= 85) return S.day === 4 ? 'pain' : 'anxious';             // 3–5: kvíðinn (12–14: verkjaður á D4)
+    if (S.day === 4 && S.load >= 50) return 'pain';                        // 12–14: verkjaður á verkjadegi
+    if (S.load >= 50) return 'interested';                                 // 9–10: glaður/sáttur (Flæði!)
+    return 'tired';                                                        // 1–2: default / leiður / þreyttur
   };
 
   window.renderTable = function renderTable() {

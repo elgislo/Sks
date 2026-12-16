@@ -90,13 +90,13 @@ const GLOSSARY = {
   },
   engagement: {
     tag: 'CMOP-E • TOWNSEND & POLATAJKO (2007) • BLS. 108',
-    title: 'Þátttaka (Occupational Engagement)',
-    text: 'Í CMOP-E nær þátttaka lengra en árangursrík framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó manneskja nái ekki að ljúka öllu verkefni skapar virk, merkingarbær þátttaka án ofálags raunverulega reynslu, sjálfstraust og framfarir.',
+    title: 'Þátttaka — Hvað þýðir „Flæði 0/2 · Merking 0/2“?',
+    text: 'Í CMOP-E nær þátttaka (Occupational Engagement) lengra en full framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó hindrun dagsins falli ekki alveg í 0 tryggir þú samt dýrmæta Þátttöku án bakslags með því að fylla ANNAN HVORN teljarann hér efst:',
     bullets: [
-      '<strong>Framkvæmd (Performance):</strong> Að ljúka verkefni dagsins að fullu.',
-      '<strong>Þátttaka (Engagement):</strong> Að taka virkan, merkingarbæran þátt í iðju og upplifa tilgang — jafnvel á erfiðum degi.'
+      '<strong>Flæði (0/2):</strong> Hversu margar lotur dagsins náðu inn í <strong>Just-Right Flæði (50–99% álag)</strong>. Að ná 2 lotum í flæði tryggir Þátttöku!',
+      '<strong>Merking (0/2 á degi 1–2, 0/3 á degi 3–7):</strong> Hversu mörg <strong>merkingarbær spil</strong> þú hefur spilað í dag — þ.e. <strong>COPM-markmiðsspil</strong>, <strong>Kjarnaverkefni</strong>, <strong>aðlöguð spil</strong> úr Eflingartíma, eða notuð <strong>Bjargráð</strong>.'
     ],
-    game: '<strong>Í leiknum:</strong> Ef lotur dagsins klárast án bakslags og þú hefur náð nægu flæði eða merkingarbærum iðjum færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar.'
+    game: '<strong>Í leiknum:</strong> Um leið og annar hvor teljarinn fyllist (án 100% bakslags) birtist <strong>✓ Þátttaka tryggð</strong> — þá færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar þó dagurinn klárist ekki.'
   },
   grading: {
     tag: 'IÐJUÞJÁLFUN • STIGBREYTING & JAFNVÆGI • BLS. 49–55',

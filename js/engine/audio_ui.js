@@ -49,11 +49,13 @@ function toggleMobileMode() {
 let viewResizeTimer = null;
 if (typeof window !== 'undefined') {
   window.addEventListener('resize', () => {
-    if (manualModeOverride) return;
     clearTimeout(viewResizeTimer);
     viewResizeTimer = setTimeout(() => {
-      const detected = detectViewMode();
-      if (detected !== viewMode) applyViewMode(detected, true);
+      if (!manualModeOverride) {
+        const detected = detectViewMode();
+        if (detected !== viewMode) { applyViewMode(detected, true); return; }
+      }
+      if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
     }, 100);
   });
   try {

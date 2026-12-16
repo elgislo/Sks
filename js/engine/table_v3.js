@@ -53,13 +53,22 @@
     return (S && S.hand || []).find(h => h.uid === uid) || null;
   }
 
+  function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
   function drawHandV3(count) {
     const maxH = Math.min(6, Math.max(4, count));
     let cursesInHand = S.hand.filter(h => CARDS[h.id]?.type === 'curse').length;
     while (S.hand.length < maxH) {
       if (S.drawPile.length === 0) {
         if (S.discard.length === 0) break;
-        S.drawPile = [...S.discard].sort(() => Math.random() - 0.5);
+        S.drawPile = shuffleArray(S.discard);
         S.discard = [];
       }
       let card = S.drawPile.pop();
@@ -284,17 +293,20 @@
     corruptTick++;
     const pct = Math.max(0, Math.min(1, tv.hp / tv.maxHp));
     const fillX = Math.max(2, Math.round(W * pct));
-    const isLow = pct <= 0.3;
+    const isCorrupted = pct <= 0.30;
     const bursting = corruptBurst > 0;
     if (bursting) corruptBurst--;
 
+    // Corruption birtist AÐEINS þegar hindrunarstikan er komin niður í <= 30% (þegar hindrunin er við að brotna!)
+    if (!isCorrupted) return;
+
     // 1. Skríðandi pixla-corruption blettir & glitslínur innan hindrunarstikunnar
-    const count = bursting ? 28 : (isLow ? 20 : 14);
+    const count = bursting ? 26 : 18;
     for (let i = 0; i < count; i++) {
       const seed = (corruptTick * 17 + i * 53) % 997;
-      const x = seed % Math.max(1, fillX - 2);
+      const x = seed % Math.max(1, fillX - 1);
       const y = (seed * 7 + i * 3) % H;
-      const w = (seed % 5 === 0) ? (bursting ? 7 : 4) : (seed % 3 === 0 ? 2 : 1);
+      const w = (seed % 5 === 0) ? (bursting ? 6 : 4) : (seed % 3 === 0 ? 2 : 1);
       const h = (seed % 7 === 0) ? 2 : 1;
       const cols = bursting
         ? ['#0b050d', '#f43f5e', '#fdf2f8', '#c026d3', '#ecc26c']
@@ -347,41 +359,88 @@
     }
   }
 
+  let boomClearTimer = null;
+
   // ==========================================================================
-  // STIGAPRENGJA (BOOM COUNTER + STAMP + SHAKE)
+  // ÝKT STIGAPRENGJA / COMBO-SPREKKING (Í MIÐJU Á SPILABORÐINU Á PC!)
   // ==========================================================================
-  function triggerBoom(totalDmg, comboName, mult) {
+  function triggerBoom(totalDmg, comboName, mult, inFlow = false) {
+    const wrap = byId('t3-boom');
     const num = byId('t3-boom-num');
+    const multEl = byId('t3-boom-mult');
     const st = byId('t3-boom-stamp');
+    const sub = byId('t3-boom-sub');
     const board = byId('t3-board');
-    if (!num || !st) return;
+    if (!wrap || !num || !st) return;
+
+    clearTimeout(boomClearTimer);
+    const isMega = mult >= 1.7 || (mult >= 1.3 && inFlow) || totalDmg >= 60;
+    const isCombo = mult > 1.0;
+
+    wrap.className = 't3-boom';
+    void wrap.offsetWidth;
+    wrap.classList.add('active');
+    if (isMega) wrap.classList.add('mega');
+    else if (isCombo) wrap.classList.add('combo');
+
     num.textContent = '';
+    if (multEl) { multEl.textContent = ''; multEl.classList.remove('hit'); }
     st.textContent = '';
     st.classList.remove('hit');
-    const steps = 7;
+    if (sub) sub.textContent = '';
+
+    const steps = isMega ? 8 : 6;
     for (let i = 1; i <= steps; i++) {
       setTimeout(() => {
-        num.textContent = `−${Math.round((totalDmg * i) / steps)}`;
+        num.textContent = `−${Math.round((totalDmg * i) / steps)}${isMega && i === steps ? '!' : ''}`;
         num.classList.remove('tick');
         void num.offsetWidth;
         num.classList.add('tick');
-      }, i * 22);
+      }, i * 20);
     }
+
     setTimeout(() => {
-      st.textContent = mult > 1 ? `${comboName} ×${mult.toFixed(1)}` : comboName;
+      st.textContent = comboName;
       st.classList.remove('hit');
       void st.offsetWidth;
       st.classList.add('hit');
-      if (board && (mult >= 1.4 || totalDmg >= 45)) {
-        board.classList.remove('shake');
-        void board.offsetWidth;
-        board.classList.add('shake');
+
+      if (multEl && isCombo) {
+        multEl.textContent = `×${mult.toFixed(1)}`;
+        multEl.classList.remove('hit');
+        void multEl.offsetWidth;
+        multEl.classList.add('hit');
       }
-    }, steps * 22 + 25);
-    setTimeout(() => {
+      if (sub && inFlow) {
+        sub.textContent = '★ 2× MOHOST FLÆÐI! ★';
+      }
+
+      // Flugeldar & kraftmikið skjáhristing beint á bak við combo-sprengjuna!
+      if (isCombo && typeof FX !== 'undefined' && typeof FX.firework === 'function') {
+        const wr = wrap.getBoundingClientRect();
+        const cx = wr.left + wr.width * 0.5;
+        const cy = wr.top + wr.height * 0.5;
+        FX.firework(cx, cy, isMega ? '#fde047' : '#ecc26c', isMega ? 'mega' : 'hit');
+        if (isMega) {
+          setTimeout(() => FX.firework(cx - 56, cy - 18, '#5eead4', 'hit'), 90);
+          setTimeout(() => FX.firework(cx + 56, cy - 18, '#f43f5e', 'hit'), 160);
+        }
+      }
+      if (board && (isCombo || totalDmg >= 40)) {
+        const cls = isMega ? 'mega-shake' : 'shake';
+        board.classList.remove('shake', 'mega-shake');
+        void board.offsetWidth;
+        board.classList.add(cls);
+      }
+    }, steps * 20 + 25);
+
+    boomClearTimer = setTimeout(() => {
+      wrap.className = 't3-boom';
       num.textContent = '';
+      if (multEl) multEl.textContent = '';
       st.textContent = '';
-    }, 1050);
+      if (sub) sub.textContent = '';
+    }, isMega ? 1320 : (isCombo ? 1120 : 880));
   }
 
   // ==========================================================================
@@ -822,14 +881,9 @@
     buildHexSvg(byId('t3-hex-pc-svg'), pv, true);
     renderMohoListAndTraits(byId('t3-moho-pc-list'), byId('t3-traits-pc'), byId('t3-grad-pc'), pv);
 
-    // 3. Verkstæðissena (#workshop-cv) — endurteikna AÐEINS ef sena/geðslag/hamur breyttist!
-    const pMood = S.load >= 85 || (S.day === 4 && S.load >= 50)
-      ? 'pain'
-      : S.load >= 65
-      ? 'anxious'
-      : S.load >= 45
-      ? 'interested'
-      : (S.mood || 'thinking');
+    // 3. Verkstæðissena (#workshop-cv) — rétt svipbrigði fyrir hvert ástand!
+    // 1–2: default/þreyttur (<50%), 3–5: kvíðinn (85–99%), 6–8: reiður (óhentugt spil), 9–10: glaður/sáttur (50–84% Flæði), 12–14: verkjaður (Dagur 4)
+    const pMood = window.getTableClientMood();
     const wsCv = byId('workshop-cv');
     const sceneKey = `${partIdx}|${pMood}|${document.body.className.includes('pc-mode') ? 'p' : 'm'}|${S.day}`;
     if (wsCv && typeof drawWorkshopStage === 'function' && (sceneKey !== lastSceneKey || !oldRects)) {
@@ -852,7 +906,7 @@
       if (engWrap) engWrap.classList.toggle('eng-ok', engReady);
       engEl.textContent = engReady
         ? '✓ Þátttaka tryggð'
-        : `Flæði ${tv.flowPlaysToday}/2 · Merk. ${tv.meaningfulPlaysToday}/${engNeed}`;
+        : `Flæði ${tv.flowPlaysToday}/2 · Merking ${tv.meaningfulPlaysToday}/${engNeed}`;
     }
 
     // 4. Lóðréttur pixel-hitamælir (0-49% Ró, 50-84% Flæði 2x, 85-99% Hætta, 100% Bakslag)
@@ -1365,7 +1419,7 @@
     }
 
     if (SFX.comboHit) SFX.comboHit(ev.mult); else SFX.slam();
-    triggerBoom(ev.totalDmg, ev.comboName, ev.mult);
+    triggerBoom(ev.totalDmg, ev.comboName, ev.mult, ev.inFlow);
     if (headPanel && typeof FX !== 'undefined' && typeof FX.firework === 'function') {
       const br = headPanel.getBoundingClientRect();
       FX.firework(br.left + br.width * 0.45, br.top + br.height * 0.7, ev.inFlow ? '#ecc26c' : '#e05252', 'hit');
@@ -1661,6 +1715,7 @@
     S.hitZoneCount = 0;
     S.flowStreak = 0;
     S.busy = false;
+    S.mood = 'tired';
     S.usedToolsToday = [];
     S.tblBubble = null;
 
@@ -1695,7 +1750,7 @@
     };
     S.momentumNext = false;
 
-    S.drawPile = [...S.deck].sort(() => Math.random() - 0.5);
+    S.drawPile = shuffleArray(S.deck);
     S.discard = [];
     S.hand = [];
     drawHandV3(getTargetHandSize());
@@ -1703,6 +1758,15 @@
 
     document.body.setAttribute('data-time', '0');
     render();
+  };
+
+  window.getTableClientMood = function getTableClientMood() {
+    if (!S) return 'tired';
+    if (S.mood === 'gruff' || S.mood === 'angry') return 'gruff';          // 6–8: reiður (óhentugt spil)
+    if (S.load >= 85) return S.day === 4 ? 'pain' : 'anxious';             // 3–5: kvíðinn (12–14: verkjaður á D4)
+    if (S.day === 4 && S.load >= 50) return 'pain';                        // 12–14: verkjaður á verkjadegi
+    if (S.load >= 50) return 'interested';                                 // 9–10: glaður/sáttur (Flæði!)
+    return 'tired';                                                        // 1–2: default / leiður / þreyttur
   };
 
   window.renderTable = function renderTable() {
