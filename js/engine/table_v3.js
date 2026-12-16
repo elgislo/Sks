@@ -3,7 +3,6 @@
 // LÓÐRÉTTUM HITAMÆLI, DRAG-AND-DROP, TAP-TO-FOCUS & FLIP (js/engine/table_v3.js)
 // ============================================================================
 (() => {
-  const CARD_IMG_SRC = 'assets/cardtest.png';
   const SEG_COUNT = 16;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -574,7 +573,8 @@
     const evoNeed = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
     const evoXp = gSt ? (gSt.xp || 0) : 0;
     const coreSteps = isHeroCore ? (S.coreProjectSteps || 0) : 0;
-    const sig = `${st.name}|${st.desc}|${st.base}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
+    const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
+    const sig = `${frameSrc}|${def.art || ''}|${st.name}|${st.desc}|${st.base}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
 
     let el = cardEls.get(inst.uid);
     if (!el) {
@@ -583,7 +583,7 @@
       cardEls.set(inst.uid, el);
     }
 
-    const domCls = def.type === 'curse' ? 'junk-card' : isHeroCore ? 'gold-card' : (dom ? dom.cls : '');
+    const domCls = def.type === 'curse' ? 'junk-card' : def.type === 'core' ? 'gold-card' : (dom ? dom.cls : '');
     const nextCls = `t3-card ${domCls} ${def.isCopmGoal ? 'copm-card' : ''} ${isSyn ? 'synergy-hint' : ''} ${cmopAdaptMatch ? 'cmop-match-glow' : ''}`;
     if (el.className !== nextCls) el.className = nextCls;
 
@@ -622,7 +622,8 @@
         : `<div class="t3-c-foot"><span class="t3-c-dom">${dom ? dom.short : 'Iðja'}</span></div>`;
 
       el.innerHTML = `
-        <img class="t3-card-img" src="${CARD_IMG_SRC}" alt="" draggable="false">
+        <div class="t3-card-art"></div>
+        <img class="t3-card-img" src="${frameSrc}" alt="" draggable="false">
         ${ribbon}
         <span class="t3-c-role ${rm.cls} px">${rm.icon}</span>
         ${loadHtml}
@@ -633,6 +634,9 @@
           ${domFooterHtml}
           ${evoHtml}
         </div>`;
+      if (typeof renderCardArtInto === 'function') {
+        renderCardArtInto(el.querySelector('.t3-card-art'), def.art);
+      }
     }
 
     return el;

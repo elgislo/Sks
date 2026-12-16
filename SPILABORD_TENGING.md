@@ -1,6 +1,6 @@
-# Spilaborðið — Fullt kerfisyfirlit & Tenging á `nýttSpilaborð.html` (`SPILABORD_TENGING.md`)
+# Spilaborðið v3 — Fullt kerfisyfirlit & Samþætting (`SPILABORD_TENGING.md`)
 
-> **Tilgangur þessa skjals:** Að það sé **100% á hreinu** hvernig spilaborðið í *Skref fyrir skref* virkar í dag (`js/engine/table_v2.js`), nákvæmlega **hvað vantar** í grófu skelina (`../nýttSpilaborð.html`), og **hvað þarf að tengjast í hvað** til að gera hana að fullbúnu spilaborði v3 fyrir aðalleikinn.
+> **✅ STAÐA (v3.2.4 — LOKIÐ):** Spilaborð v3 er nú komið inn í leikinn ([js/engine/cards_core.js](js/engine/cards_core.js) + [js/engine/table_v3.js](js/engine/table_v3.js) + [css/table_v3.css](css/table_v3.css)) út frá hugmyndunum í `../NýttSpilaborð2.html`, aðlagað að litum leiksins og standard toppstiku. (`table_v2.js` og `table_v2.css` eru geymd ósnert til vara.)
 
 ---
 
@@ -152,17 +152,16 @@ Skjólstæðingur byrjar með 1 bjargráð (`starter: true`) og getur opnað fle
 
 ---
 
-## 4. Ráðlögð skref til að klára samþættinguna (hreinasta röðin)
+## 4. Hvað var innleitt í Spilaborði v3 (v3.2.4)
 
-1. **Skref 1 — Kljúfa sameiginlega spilakjarnann:** Færa `ROLE_META`, `DAY_PARTS_V2`, `DEFAULT_DAILY_CHALLENGES`, `getCardStats`, `getCardRole`, `makeCardEl`, `getDailyChallenge`, `getMohoBarInfo`, `buildDaySummary` úr `table_v2.js` yfir í nýja skrá `js/engine/cards_core.js` (hlaðin rétt á undan spilaborðinu í `index.html`). Þá brotna `workshop_end.js`, `copm_core.js`, `ehr_compendium.js` og `dev_tools.js` **aldrei** þegar skipt er um spilaborð!
-2. **Skref 2 — Flytja skelina inn í `#scr-tbl` + `css/table_v3.css` + `js/engine/table_v3.js`:**
-   - Halda FLIP-animeringu, drag-and-drop, tap-to-focus og 5-svæða mobile-skipulaginu úr `nýttSpilaborð.html`.
-   - Tengja við raunverulegt `S`, `S.tv2`, `CARDS`, `evaluateSelection()`, `playComboV2()` og `useToolV2()`.
-3. **Skref 3 — Bæta við hlutunum sem vantaði:**
-   - Rétt álagssvæði (`50–84%` Flæði / `85–99%` Hætta / `100%` Bakslag) + forskoðunarnál,
-   - `🧰` Bjargráðahnappur/skúffa (og full spjöld á PC),
-   - Samanfellanleg 6-sviða MOHOST + Einkenniskorta-skúffa (opin á PC),
-   - `<canvas id="workshop-cv">` inni í `.scene`,
-   - Alvöru spilakort (`drawArt`, litir, `★`, `%`, þróunarstika) + ríkari `#focus` yfirsýn.
-4. **Skref 4 — PC (16:9) & Tablet (3:4) stílar** í `table_v3.css` + tengja `FX.*` (rakettur úr raufum upp í `#segs`, `COMBO!`, XP-orbs í MOHOST-stikur, `shatterElement`).
-5. **Skref 5 — Prófa:** `node --check`, keyra reykpróf í gegnum alla 4 útgangana (Sigur, Þátttaka, Stöðnun, Bakslag + D3 `max2`, D4 `needPrep`, D5 `halfCool`, D6 `smallHand`), og keyra `pakka_prufu.ps1`!
+1. **Sameiginlegur spilakjarni (`js/engine/cards_core.js`):** Kljúfaði `ROLE_META`, `DAY_PARTS_V2`, `DEFAULT_DAILY_CHALLENGES`, `getCardStats`, `getCardRole`, `makeCardEl`, `getDailyChallenge`, `getMohoBarInfo`, `buildDaySummary` og `ensureStarterToolsUnlocked` frá spilaborðinu svo aðrir skjáir brotni aldrei.
+2. **Spilaborð v3 (`js/engine/table_v3.js` + `css/table_v3.css` + `#scr-tbl`):**
+   - **Standard `topbar`** (`DAGUR X • BORÐ` + `7 D.`) + litabreytur leiksins úr `css/style.css`.
+   - **MOHOST-sexhyrningur (6 svið, án emoja):** Lítill smellanlegur sexhyrningur í horninu á síma (opnar stóran læsilegan sexhyrning + 6 stikur + 3 Einkenniskort) og alltaf opinn stór sexhyrningur + 3×2 stikur á PC.
+   - **Verkstæðissena (`#workshop-cv`) & hreinn 1:1 Jónas (`128×128`):** Stöðustika (`MORGUNN · 08:30`, `Traust 50% ?`, `Flæði 0/2 · Merking 0/2 ?`) situr fyrir ofan strigann svo andlit skjólstæðings hylst aldrei; `getTableClientMood()` tengir rétt svipbrigði (1–2 default/þreyttur, 3–5 kvíðinn, 6–8 reiður, 9–10 glaður í Flæði, 12–14 verkjaður á D4).
+   - **Lóðréttur Just-Right álagsmælir við hliðina á senunni:** Raunveruleg mörk (`0–49%` Ró, `50–84%` Flæði `2×`, `85–99%` Hætta m/ neistum, `100%` Bakslag), blikkandi forskoðun og `?` hnappur utan á efra hægra horni.
+   - **Hindranar lífsorkustika (`#t3-hp-bar`):** Seinkuð gullin skaðaslóð, röndótt blikkandi forskoðun, fljótandi skaðatölur (`−54!`), og **16-bita pixel-art corruption** sem kveiknar við `≤ 30%` HP!
+   - **3 raufar, drag-and-drop, FLIP & spilakort (`assets/cardtest.png`, `5:7`):** Miðjuð spilanöfn, há-contrast hlutverkstákn (`⚡`, `🌿`, `🔧`, `✖`), MOHOST-flokkur neðst á venjulegum spilum (sleppt á hindranaspilum), Fisher-Yates stokkun, samhliða 60ms rakettuskothríð og ýkt combo-sprenging (`#t3-boom`) í miðjunni á spilaborðinu á PC!
+   - **Sími vs. PC stýringar:** Á síma opnar smellur stóran spilaglugga með `◀ ▶` örvum (drag kastar beint í rauf), og `▶` situr beint fyrir ofan `↩` (án texta) við hlið raufanna. Á PC setur 1 smellur beint í rauf og hover stækkar spilið og sýnir lýsingartextann beint á því!
+   - **Klínísk fræði (`?`-hnappar & leiðsögn):** `?`-hnappar við alla lykilþætti með heimildum í `glossary.js` (*Ayres*, *Csikszentmihalyi*, *Townsend & Polatajko*, *Christiansen & Haertl*, *McColl et al.*), og 5-skrefa Spotlight-leiðsögn í `tutorials.js` skrifuð í röddu iðjuþjálfa með sérstökum texta fyrir PC og síma.
+   - **Heildarskjáskölun (PC & Sími):** `body.pc-mode` læst í `100dvh` á öllum skjáum (0px síðuskroll, stærri spil/raufar/sexhyrningur á stórum skjám, 2-dálka MOHOST-stikur í Dagslokum, lagað Viðtal), og `body.mobile-mode` nýtir 100% hæð & breidd símans án 820px klippingar.

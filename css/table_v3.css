@@ -1219,6 +1219,34 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   filter: drop-shadow(0 0 4px #5eead4) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.7));
 }
 
+.t3-card-art {
+  position: absolute;
+  left: 10%;
+  top: 13.14%;
+  width: 81.6%;
+  height: 38.86%;
+  z-index: 1;
+  overflow: hidden;
+  background: #17131e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.t3-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+.t3-card-art canvas {
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  image-rendering: pixelated;
+}
 .t3-card-img {
   position: absolute;
   inset: 0;
@@ -1227,6 +1255,7 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
+  z-index: 2;
 }
 
 /* Hlutverk efst til vinstri — dökkur bakgrunnur + skær rammi fyrir hámarks skerpu/contrast! */
@@ -1975,7 +2004,7 @@ body.pc-mode .t3-slot .t3-card:hover {
 }
 body.pc-mode .t3-card:hover .t3-c-box {
   top: 40%;
-  background: rgba(214, 202, 224, 0.96);
+  background: rgba(244, 238, 226, 0.96);
   border: 1px solid #3c3147;
   padding: 3px 4px;
 }

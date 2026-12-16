@@ -1906,7 +1906,7 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 .lib-group-title { font-size: 12px; color: var(--brass-hi); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .lib-group-sub { font-size: 11.5px; color: #c7b8a1; margin-bottom: 8px; }
 .lib-cards-grid { display: flex; flex-wrap: wrap; gap: 9px; }
-.lib-cards-grid .vcard { margin-left: 0; width: 118px; height: 168px; padding: 6px; }
+.lib-cards-grid .vcard { margin-left: 0; width: 118px; height: 168px; padding: 0; }
 .lib-cards-grid .vc-art { height: 60px; margin-top: 8px; }
 .lib-cards-grid .vc-art canvas { width: 50px; height: 50px; }
 .lib-cards-grid .vc-name { font-size: 11px; min-height: 24px; margin-top: 4px; }
@@ -2037,12 +2037,13 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 /* SPILAKORT (.vcard — NOTAÐ Í SPILABORÐI v2, UMBUN, ÍHLUTUN & SAFNI) */
 /* ================================================================== */
 .vcard {
-  width: 148px; height: 210px; border-radius: 12px;
-  background: linear-gradient(175deg, #fbf6ea 0%, #e7dbc1 100%);
-  border: 3px solid #1c1814;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.48), inset 0 0 0 2px #fffdf7;
-  color: #1f1916; position: relative; display: flex; flex-direction: column; padding: 8px;
-  cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease;
+  width: 148px; height: 210px; border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55));
+  color: #1f1916; position: relative; display: block; padding: 0;
+  cursor: pointer; transition: transform 0.14s ease, filter 0.14s ease;
   margin-left: -6px; flex-shrink: 0;
 }
 /* Skörp pixel-horn á spilum utan spilaborðsins (Umbun, Íhlutun, Spilasafn, COPM) */
@@ -2051,54 +2052,99 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 }
 .vcard:first-child { margin-left: 0; }
 .vcard:hover:not(.selected):not(.curse) { transform: translateY(-10px) scale(1.04) !important; z-index: 25 !important; }
-.vcard.dom-vol { background: linear-gradient(175deg, #fff5dc 0%, #f5d693 100%); border-color: #b45309; }
-.vcard.dom-pat { background: linear-gradient(175deg, #f6edff 0%, #d8c0f7 100%); border-color: #6b21a8; }
-.vcard.dom-mot { background: linear-gradient(175deg, #e7fbee 0%, #b0e8c6 100%); border-color: #15803d; }
-.vcard.dom-env { background: linear-gradient(175deg, #e8f6ff 0%, #b3dcf7 100%); border-color: #0369a1; }
-.vcard.core { background: linear-gradient(165deg, #fff6cc 0%, #f5c85b 52%, #d4942a 100%); border-color: #78350f; }
-.vcard.adapted { box-shadow: 0 0 18px rgba(45, 212, 191, 0.72), inset 0 0 0 2.5px #2dd4bf; }
-.vcard.curse { background: linear-gradient(175deg, #431827 0%, #240c14 100%); border-color: #fb7185; color: #ffe4e6; }
-.vcard.selected { transform: translateY(-28px) scale(1.08) !important; z-index: 30 !important; box-shadow: 0 18px 30px rgba(0, 0, 0, 0.7), 0 0 0 3.5px #facc15; }
+.vcard.adapted { filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.85)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55)); }
+.vcard.curse { color: #1f1916; }
+.vcard.selected { transform: translateY(-28px) scale(1.08) !important; z-index: 30 !important; filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 12px 10px rgba(0, 0, 0, 0.7)); }
 .vcard.unplayable { filter: brightness(0.65) saturate(0.7); }
-.vcard.ws-picked { outline: 3px solid var(--teal-hi); transform: translateY(-6px) !important; }
-.vcard.goal-s1 { border-color: #0f766e !important; }
-.vcard.goal-s2 { border-color: #14b8a6 !important; }
-.vcard.goal-s3 { background: linear-gradient(165deg, #ecfeff 0%, #99f6e4 52%, #2dd4bf 100%) !important; border-color: #0f766e !important; }
+.vcard.ws-picked { filter: drop-shadow(0 0 5px var(--teal-hi)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.65)); transform: translateY(-6px) !important; }
 
-.vc-cost { position: absolute; top: -8px; left: -7px; width: 29px; height: 29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border: 2.5px solid #1f1712; color: #1c1308; font-size: 13px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.vc-art-layer {
+  position: absolute;
+  left: 10%;
+  top: 13.14%;
+  width: 81.6%;
+  height: 38.86%;
+  z-index: 1;
+  overflow: hidden;
+  background: #17131e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.vc-art-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+.vc-art-layer canvas {
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  image-rendering: pixelated;
+}
+.vc-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+.vc-box {
+  position: absolute;
+  top: 59%;
+  bottom: 8.5%;
+  left: 10.5%;
+  right: 10.5%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vc-cost { position: absolute; top: 3px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border: 2px solid #1f1712; color: #1c1308; font-size: 12px; display: flex; align-items: center; justify-content: center; z-index: 4; }
 .vcard.curse .vc-cost { background: #e11d48; color: #fff; }
-.vc-load { position: absolute; top: 6px; right: 6px; font-size: 10.5px; font-weight: 900; padding: 2px 5px; border-radius: 4px; background: #26161b; color: #fda4af; }
-.vc-load.cool { background: #0f2e2b; color: #5eead4; }
-.vc-art { width: 100%; height: 88px; border-radius: 6px; border: 2px solid #3c2f26; background: #1b1724; display: flex; align-items: center; justify-content: center; margin-top: 10px; overflow: hidden; }
-.vcard.curse .vc-art { border-color: #9f1239; background: #16090e; }
-.vc-art canvas { width: 72px; height: 72px; display: block; }
-.vc-name { font-size: 13px; font-weight: 900; text-align: center; line-height: 1.18; margin-top: 7px; min-height: 30px; display: flex; align-items: center; justify-content: center; }
-.vc-dom-row { display: flex; justify-content: space-between; align-items: center; gap: 3px; margin-top: 3px; font-size: 9px; font-weight: 900; }
-.vc-dom-pill { padding: 1px 5px; border-radius: 4px; color: #fff; white-space: nowrap; }
+.vc-load { position: absolute; top: 5px; right: 6px; font-size: 9.5px; font-weight: 900; padding: 1px 5px; border: 2px solid #141210; background: #47151b; color: #fecaca; z-index: 4; }
+.vc-load.cool { background: #0f3835; color: #99f6e4; }
+.vc-name { font-size: 11px; font-weight: 900; text-align: center; line-height: 1.12; margin: 0; color: #1a151c; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc-dom-row { display: flex; justify-content: space-between; align-items: center; gap: 2px; margin-top: 1px; font-size: 8px; font-weight: 900; }
+.vc-dom-pill { padding: 1px 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
 .vc-dom-pill.dom-vol { background: #b45309; } .vc-dom-pill.dom-pat { background: #7e22ce; }
 .vc-dom-pill.dom-mot { background: #15803d; } .vc-dom-pill.dom-env { background: #0369a1; }
-.vc-tag-mini { padding: 1px 4px; border-radius: 4px; background: rgba(24, 20, 18, 0.78); color: #fef3c7; font-size: 8.5px; white-space: nowrap; }
-.vc-adapt-stamp { position: absolute; top: 24px; left: 50%; transform: translateX(-50%) rotate(-4deg); background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; font-size: 8px; font-weight: 900; padding: 1px 5px; white-space: nowrap; z-index: 3; }
-.vc-goal-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; white-space: nowrap; z-index: 4; }
+.vc-dom-pill.dom-comm { background: #be185d; } .vc-dom-pill.dom-proc { background: #0f766e; }
+.vc-tag-mini { padding: 1px 4px; border-radius: 3px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; font-size: 7.5px; white-space: nowrap; }
+.vc-adapt-stamp { position: absolute; top: 24px; left: 50%; transform: translateX(-50%) rotate(-4deg); background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; font-size: 8px; font-weight: 900; padding: 1px 5px; white-space: nowrap; z-index: 5; }
+.vc-goal-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; white-space: nowrap; z-index: 5; }
 .vcard.goal-s3 .vc-goal-ribbon { background: #b45309; color: #fef3c7; border-color: #fde047; }
-.vc-core-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #78350f; color: #fef08a; border: 1.5px solid #fde047; white-space: nowrap; z-index: 4; }
-.vc-stat { margin-top: auto; text-align: center; font-size: 11.5px; font-weight: 900; padding: 3px 5px; background: rgba(31, 25, 22, 0.12); }
-.vcard.curse .vc-stat { background: rgba(251, 113, 133, 0.22); color: #fda4af; }
-.vc-cat-badge { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 900; padding: 1px 5px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; white-space: nowrap; }
+.vc-core-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #78350f; color: #fef08a; border: 1.5px solid #fde047; white-space: nowrap; z-index: 5; }
+.vc-stat { margin-top: auto; text-align: center; font-size: 9.5px; font-weight: 900; padding: 2px 4px; background: rgba(24, 20, 18, 0.14); color: #1a151c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcard.curse .vc-stat { background: rgba(127, 29, 29, 0.22); color: #4c0519; }
+.vc-cat-badge { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 900; padding: 1px 5px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; white-space: nowrap; z-index: 4; }
 .vcard.curse .vc-cat-badge { display: none; }
 
 body.mobile-mode .office-screen .vcard,
 body.mobile-mode .copm-overlay-card .vcard {
   width: 116px;
   height: 162px;
-  padding: 5px;
+  padding: 0;
 }
-body.mobile-mode .office-screen .vc-art,
-body.mobile-mode .copm-overlay-card .vc-art { height: 56px; margin-top: 6px; }
-body.mobile-mode .office-screen .vc-art canvas,
-body.mobile-mode .copm-overlay-card .vc-art canvas { width: 48px; height: 48px; }
+body.mobile-mode .office-screen .vc-cost,
+body.mobile-mode .copm-overlay-card .vc-cost { width: 22px; height: 22px; font-size: 10px; }
+body.mobile-mode .office-screen .vc-load,
+body.mobile-mode .copm-overlay-card .vc-load { font-size: 8.5px; padding: 1px 4px; }
 body.mobile-mode .office-screen .vc-name,
-body.mobile-mode .copm-overlay-card .vc-name { font-size: 11px; min-height: 24px; margin-top: 4px; }
+body.mobile-mode .copm-overlay-card .vc-name { font-size: 9.5px; }
+body.mobile-mode .office-screen .vc-stat,
+body.mobile-mode .copm-overlay-card .vc-stat { font-size: 8.5px; }
 
 /* ================================================================== */
 /* PC MODE (16:9 BREIÐSKJÁR) — SKIPULAG PER SKJÁ                      */

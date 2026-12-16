@@ -1,6 +1,32 @@
 // ============================================================================
-// 3. PIXEL ART SPRITES (24×24 icons for generic & client cards + portraits)
+// 3. PIXEL ART SPRITES (24×24 fallback icons + PNG card frames & artwork)
 // ============================================================================
+const CARD_ART_IMAGES = {
+  coffee: 'assets/cards/coffee.png'
+};
+
+function getCardFrameSrc(def) {
+  if (!def) return 'assets/frames/frame_pat.png';
+  if (def.type === 'curse') return 'assets/frames/frame_curse.png';
+  if (def.isCopmGoal) return 'assets/frames/frame_copm.png';
+  if (def.type === 'core') return 'assets/frames/frame_core.png';
+  if (def.domain && ['vol', 'pat', 'mot', 'env', 'comm', 'proc'].includes(def.domain)) {
+    return `assets/frames/frame_${def.domain}.png`;
+  }
+  return 'assets/frames/frame_pat.png';
+}
+
+function renderCardArtInto(container, art) {
+  if (!container) return;
+  const src = art && CARD_ART_IMAGES[art];
+  if (src) {
+    container.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+  } else {
+    container.innerHTML = '<canvas width="24" height="24"></canvas>';
+    drawArt(container.querySelector('canvas'), art);
+  }
+}
+
 function drawArt(cv, art) {
   const c = cv.getContext('2d'); c.clearRect(0, 0, 24, 24);
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };

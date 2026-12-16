@@ -1,7 +1,7 @@
 # Skref fyrir skref — Verkefnisyfirlit & Þráðastjórnun
 
 > **⚡ 30 sek. onboarding fyrir nýtt spjall:** Lestu þetta skjal fyrst.
-> * Fyrir **nýja spilaborðið (`nýttSpilaborð.html`) og nákvæma tengitöflu**: lestu [SPILABORD_TENGING.md](SPILABORD_TENGING.md).
+> * Fyrir **Spilaborð v3 (`table_v3.js`) og nákvæmt kerfisyfirlit**: lestu [SPILABORD_TENGING.md](SPILABORD_TENGING.md).
 > * Fyrir **allar 32 spilamyndir, rammaliti, hlutverk og bakgrunnsstærðir**: lestu [../spilakerfi_og_myndir.md](../spilakerfi_og_myndir.md).
 > * Fyrir **nánari CMOP-E hönnunarpælingar**: lestu [CMOP_E_HUGMYNDIR.md](CMOP_E_HUGMYNDIR.md).
 > * Snertu **aðeins** þær skrár sem tilheyra þínum þræði og uppfærðu **Þráðadagbókina** neðst (2–3 línur) þegar lotu lýkur.
@@ -46,15 +46,15 @@
 
 ---
 
-## 3. Hvar við erum núna (v3.1.2)
+## 3. Hvar við erum núna (v3.2.4)
 
 | Kerfi | Staða | Athugasemd |
 |---|---|---|
-| Möppuskipulag, pökkun & cache | ✅ Komið | 18 JS-skrár + `style.css` + `table_v2.css` + `assets/jonas_sheet.png` + `pakka_prufu.ps1` (með `?v=3.1.2` cache-busting) |
-| MOHOST (6 svið) + MOHO Áhugalisti | ✅ Komið | 2-flokka skimun (`R/I` vs `A/F`) með *Minnisblaði* á matsblaði, 1-þreps/dag hámark á spilaborði, zero-spoiler Sjúkraskrá |
-| CMOP-E + COPM (1–10) | ✅ Komið | Einfaldað COPM (2 tillögur af 6 → skjólstæðingur velur 1 + lifandi tölubreyting), CMOP-E linsa á Dagsáskorun/Bjargráð, Þátttaka vs. Framkvæmd, Eflingartími, Málsvörn, Iðjujafnvægi, *Use of Self* |
-| Dagslok & 4-skrefa Bjargráð | ✅ Komið | Sjálfkrafa þróunargluggi, allar 6 MOHOST stikur án enskuslettna, kista gefur öll 3 spilin + blævængs-flugeldar, 4-skrefa samtal um morgundaginn |
-| Spilaborð v3 (`table_v3.js`) | 🟢 Komið (v3.2) | Mobile-first spilaborð v3: leikjarlitir, standard topbar, MOHOST-sexhyrningur (mini + stór m/ 6 íslenskum nöfnum), lóðréttur pixel-hitamælir, 3 raufar, drag/focus/FLIP, `cardtest.png` (5:7) m/ MOHOST-nafni á spilum! (`table_v2` geymt til vara) |
+| Möppuskipulag, pökkun & cache | ✅ Komið | 19 JS-skrár (`cards_core.js` + `table_v3.js`) + `style.css` + `table_v3.css` + `assets/` (`jonas_sheet.png`, `cardtest.png`) + `pakka_prufu.ps1` (með base64-innbyggingu mynda & `?v=3.2.4`) |
+| MOHOST (6 svið) + MOHO Áhugalisti | ✅ Komið | 2-flokka skimun (`R/I` vs `A/F`) með *Minnisblaði* á matsblaði, 1-þreps/dag hámark á spilaborði, MOHOST-sexhyrningur (án emoja), zero-spoiler Sjúkraskrá |
+| CMOP-E + COPM (1–10) | ✅ Komið | Einfaldað COPM (2 tillögur af 6 → skjólstæðingur velur 1 + lifandi tölubreyting), CMOP-E linsa á Dagsáskorun/Bjargráð, Þátttaka vs. Framkvæmd, Eflingartími, Málsvörn, Iðjujafnvægi, *Use of Self*, `?`-hnappar m/ fræðiheimildum |
+| Dagslok & 4-skrefa Bjargráð | ✅ Komið | Sjálfkrafa þróunargluggi, 2-dálka MOHOST-stikur á PC, kista gefur öll 3 spilin + blævængs-flugeldar, 4-skrefa samtal um morgundaginn |
+| Spilaborð v3 (`table_v3.js`) | 🟢 Komið (v3.2.4) | Mobile-first + fljótandi 100dvh PC 2-dálka borð: leikjarlitir, standard topbar, MOHOST-sexhyrningur, lóðréttur Just-Right mælir, 30% pixel-art corruption lifebar, `cardtest.png` (5:7), hreinn 1:1 Jónas (`128×128`), ýkt combo-sprenging, mobile `◀ ▶` spilagluggi + PC 1-smellur & hover-stækkun! (`table_v2` geymt til vara) |
 | Myndir & Pixel-Art (`assets/`) | 🟡 Í vinnslu | `assets/jonas_sheet.png` tengt í `jonas.js`; 32 spilamyndir endurskoðaðar skv. bók í [../spilakerfi_og_myndir.md](../spilakerfi_og_myndir.md) og `card_icons.js` |
 | 1. skjólstæðingur (Jónas) | 🟢 Fullspilanlegur | 7 dagar, 4-skrefa bjargráðasamtöl, Málsvörn (Gylfi/Færibandið), *Gamla útvarpið* (`+40%` → trompspil `★52/+8%`), bakslag & krísa |
 | Fleiri persónur | ⚪ Óbyrjað | `_template.js` uppfært fyrir MOHOST + `toolUnlockTalks` + `advocacyOpts`; vantar 3–4 nýja skjólstæðinga & val í innhólfi |
@@ -69,9 +69,8 @@
 | Skrá / Mappa | Hlutverk | Hver á að breyta? |
 |---|---|---|
 | `index.html` | HTML-grind allra skjáa (`scr-title`..`scr-end`) + `<script>` röð með `?v=` | Aðalspjall / samþætting |
-| `css/style.css`, `css/table_v2.css` | Allt útlit, PC 2-dálka VN-hamur, Tablet/Mobile (`table_v2.css` fyrir spilaborð) | Útlits- / Spilaborðsþráður |
-| `../nýttSpilaborð.html` | **Gróf mobile-skel fyrir nýtt spilaborð v3** (raufar, drag/tap, nálarmælir, FLIP) — sjá [SPILABORD_TENGING.md](SPILABORD_TENGING.md)! | Spilaborðsþráður |
-| `js/engine/table_v2.js`, `js/engine/fx.js` | **Virka spilaborðið** (`startTable`, `renderTable`, `evaluateSelection`, `playComboV2`, `useToolV2`, `buildDaySummary`) + **sameiginleg spilahjálparföll** (`getCardStats`, `getCardRole`, `makeCardEl`, `getDailyChallenge`) + agna-/flugeldavél (`FX`) | Spilaborðsþráður |
+| `css/style.css`, `css/table_v3.css` | Allt útlit, 100dvh PC-skölun, full-screen Mobile & Tablet (`table_v3.css` fyrir Spilaborð v3) | Útlits- / Spilaborðsþráður |
+| `js/engine/cards_core.js`, `js/engine/table_v3.js`, `js/engine/fx.js` | **Sameiginlegur spilakjarni** (`getCardStats`, `getCardRole`, `makeCardEl`, `getDailyChallenge`, `buildDaySummary`) + **Virka Spilaborðið v3** (`startTable`, `renderTable`, `playComboV3`, `useToolV3`, Fisher-Yates, MOHOST-sexhyrningur, corruption lifebar, ýkt combo) + agna-/flugeldavél (`FX`) | Spilaborðsþráður |
 | `js/data/generic_cards.js` | 24 MOHOST-spil (6×4), 15 MOHO Áhugalista-spil (5×3), grunnspil & 5 hindranir | Spila- / Fræðaþráður |
 | `js/art/card_icons.js`, `js/art/scenes.js`, `assets/` | 32 spilamyndir (`drawArt`), bakgrunnar/senur (`drawVnScene`, `drawWorkshopStage`), `jonas_sheet.png` | Útlits- / Myndaþráður |
 | `js/clients/jonas.js`, `_template.js`, `registry.js` | Persónugögn, `mohostBand()`, `getStarterCardForMohost()`, `getMismatchReason()`, `CARDS` | Handrits- & Persónuþráður |
@@ -80,7 +79,7 @@
 | `js/engine/workshop_end.js` | Dagslok (stikur, kista m/ 3 spilum, 4-skrefa Bjargráða-samtal, Þátttaka, Bakslag, Krísa), Eflingartími (2 tillögur → skjólstæðingur velur 1), Útskrift/Brottfall | Fræða- / Aðalspjall |
 | `js/engine/state.js`, `ehr_compendium.js`, `audio_ui.js`, `dev_tools.js` | Staða `S`, `DOM_META`, `ADAPT_META`, `CMOP_LENS_META`, 1-þreps/dag MOHOST þak, Sjúkraskrá, Spilasafn, `SFX`, svindl | Aðalspjall |
 | `js/data/glossary.js`, `tutorials.js` | `?`-orðalisti og Leiðsögn | Fræðaþráður |
-| `js/engine/table.js` | *(Úrelt v1 öryggisafrit — EKKI hlaðið í `index.html`, ekki breyta)* | — |
+| `js/engine/table.js`, `js/engine/table_v2.js`, `css/table_v2.css` | *(Eldri v1/v2 öryggisafrit — EKKI hlaðin í `index.html`, ekki breyta)* | — |
 
 > **⚠️ Árekstraregla:** Aldrei láta tvo þræði breyta sömu skrá á sama tíma.
 
@@ -108,7 +107,7 @@
 - *Áætlaðar skrár:* `../nýttSpilaborð.html`, `js/engine/table_v2.js` (→ `table_v3.js`), `js/engine/fx.js`, `css/table_v2.css`, `js/data/generic_cards.js`, `js/art/card_icons.js`
 - **[2026-12-13 v2.6]** Breytt: `table_v2.js`, `fx.js`, `table_v2.css`, `style.css`, `index.html`, `jonas.js` • Gert: Innleiddi Dagskeðju-borðið (Lifebar, 1–3 spila blöndur, rakettur, `COMBO!`, MOHO Level-Up, 4-svæða mobile borð). • Næst: Endurhanna borð út frá `nýttSpilaborð.html`.
 - **[2026-12-15]** Breytt: `../nýttSpilaborð.html`, `../spilakerfi_og_myndir.md`, `card_icons.js`, `generic_cards.js` • Gert: Búin til gróf mobile-skel fyrir nýtt spilaborð (3 raufar, drag-and-drop & tap-to-focus, FLIP-animering, nálarmælir, 13-reita lifebar) og 32 spilamyndir endurskoðaðar skv. námsbók. • Næst: Tengja skelina við raunverulegu leikjavélina skv. [SPILABORD_TENGING.md](SPILABORD_TENGING.md).
-- **[2026-12-15 v3.2]** Breytt: `assets/cardtest.png`, `js/engine/cards_core.js`, `js/engine/table_v3.js`, `css/table_v3.css`, `index.html`, `js/data/tutorials.js`, `js/engine/dialogue.js`, `pakka_prufu.ps1`, `skref_fyrir_skref_stakt.html` • Gert: Smíðaði fullbúið mobile-first Spilaborð v3 í litum leiksins með standard topbar, MOHOST-sexhyrningi, lóðréttum pixel-hitamæli við hliðina á verkstæði, 3 raufum + drag/focus/FLIP, `cardtest.png` (5:7) m/ MOHOST-nafni á spilum og 2-dálka PC-borði. • Næst: Spilunarprófun á síma & fínpússun eftir endurgjöf.
+- **[2026-12-16 v3.2.4]** Breytt: `assets/cardtest.png`, `js/engine/cards_core.js`, `js/engine/table_v3.js`, `css/table_v3.css`, `css/style.css`, `index.html`, `js/data/tutorials.js`, `js/data/glossary.js`, `js/engine/dialogue.js`, `js/engine/audio_ui.js`, `js/art/scenes.js`, `js/clients/jonas.js`, `pakka_prufu.ps1`, `skref_fyrir_skref_stakt.html`, `VERKEFNI.md`, `MAPPA.md`, `SPILABORD_TENGING.md` • Gert: Smíðaði og fínpússaði fullbúið Spilaborð v3 (`cards_core.js` + `table_v3.js/css`) með MOHOST-sexhyrningi, lóðréttum Just-Right álagsmæli, 30% pixel-art corruption lifebar, `cardtest.png` (5:7) m/ miðjuðum heitum & há-contrast táknum, hreinum 1:1 `128×128` Jónasi (`jonas_sheet.png`) m/ réttri svipbrigðavörpun, mobile `◀ ▶` spilaglugga + `▶/↩` hægra megin, PC 1-smell/hover-stækkun + ýktri combo-sprengingu í miðju borðs, Fisher-Yates stokkun, `?`-hnöppum m/ fræðiheimildum, leiðsögn í röddu iðjuþjálfa, og 100dvh PC + full-screen Mobile skölun á öllum skjáum. • Næst: Myndir úr Aseprite (32 spilamyndir) & 7-daga balance-prófun.
 
 ### 🧵 Þráður 3 — Útlit, Myndir & Forsíða
 - *Áætlaðar skrár:* `css/style.css`, `css/table_v2.css`, `js/art/scenes.js`, `assets/*`, `index.html`

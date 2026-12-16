@@ -128,11 +128,17 @@ function makeCardEl(inst, onClick, extraCls = '') {
     ? `<div class="vc-core-ribbon px">${S && S.coreProjectDone ? '★ LOKIÐ' : `★ ${(S && S.coreProjectSteps) || 0}/${ACTIVE_CLIENT.coreProject.maxSteps}`}</div>`
     : '';
   const goalStageCls = def.isCopmGoal ? `goal-s${st.stage || 1}` : '';
+  const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
   const d = document.createElement('div');
   d.className = `vcard ${domCls} ${def.type === 'core' ? 'core' : ''} ${goalStageCls} ${def.type === 'curse' ? 'curse' : ''} ${st.adaptType ? 'adapted' : ''} ${extraCls}`;
   d.dataset.uid = inst.uid;
-  d.innerHTML = `${goalRibbon}<div class="vc-cost px">${def.type === 'curse' ? '✖' : rm.icon}</div><div class="vc-load px ${st.load <= 0 ? 'cool' : ''}">${loadTxt}</div>${adaptBadge}<div class="vc-art"><canvas width="24" height="24"></canvas></div><div class="vc-name">${st.name}</div>${domRow}<div class="vc-stat">${statTxt}</div>`;
-  drawArt(d.querySelector('canvas'), def.art);
+  d.innerHTML = `<div class="vc-art-layer"></div><img class="vc-frame-img" src="${frameSrc}" alt="" draggable="false">${goalRibbon}<div class="vc-cost px">${def.type === 'curse' ? '✖' : rm.icon}</div><div class="vc-load px ${st.load <= 0 ? 'cool' : ''}">${loadTxt}</div>${adaptBadge}<div class="vc-box"><div class="vc-name">${st.name}</div>${domRow}<div class="vc-stat">${statTxt}</div></div>`;
+  if (typeof renderCardArtInto === 'function') {
+    renderCardArtInto(d.querySelector('.vc-art-layer'), def.art);
+  } else {
+    d.querySelector('.vc-art-layer').innerHTML = '<canvas width="24" height="24"></canvas>';
+    drawArt(d.querySelector('.vc-art-layer canvas'), def.art);
+  }
   d.onclick = onClick;
   return d;
 }
