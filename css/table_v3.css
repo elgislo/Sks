@@ -1842,12 +1842,12 @@ body.pc-mode .t3-col-right {
 body.pc-mode .t3-col-left .t3-stage-row {
   order: 1;
   flex: 0 0 auto;
-  height: clamp(162px, 27vh, 248px);
+  height: clamp(168px, 28vh, 290px);
 }
 body.pc-mode .t3-col-left .t3-head-panel {
   order: 2;
   flex: 0 0 auto;
-  padding: 5px 8px;
+  padding: clamp(6px, 0.9vh, 10px) 10px;
 }
 body.pc-mode .t3-col-left .t3-pc-moho { order: 3; }
 
@@ -1866,20 +1866,20 @@ body.pc-mode .t3-hex-btn { display: none; }
 body.pc-mode .t3-pc-moho {
   display: flex;
   flex-direction: column;
-  gap: clamp(2px, 0.55vh, 6px);
+  gap: clamp(4px, 0.8vh, 9px);
   flex: 1 1 0;
   min-height: 0;
   background: var(--panel-dark);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 #383028, 3px 3px 0 rgba(0, 0, 0, 0.55);
-  padding: clamp(4px, 0.7vh, 8px) 8px;
+  padding: clamp(6px, 1vh, 10px) 10px;
   overflow: hidden;
 }
 body.pc-mode .t3-pc-moho-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 10px;
+  font-size: clamp(10.5px, 1.15vh, 13px);
   color: var(--brass-hi);
   flex-shrink: 0;
 }
@@ -1889,73 +1889,78 @@ body.pc-mode .t3-pc-moho-body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: clamp(3px, 0.6vh, 6px);
+  justify-content: center;
+  gap: clamp(6px, 1vh, 12px);
 }
 body.pc-mode .t3-pc-moho .t3-hex-big-svg {
   flex: 1 1 0;
-  min-height: 110px;
-  max-height: clamp(120px, 21vh, 200px);
-  width: auto;
-  max-width: 100%;
+  min-height: 120px;
+  max-height: 360px;
+  width: 100%;
+  max-width: 420px;
 }
 body.pc-mode .t3-pc-moho .t3-moho-list {
   width: 100%;
   grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
+  gap: 5px;
   flex-shrink: 0;
 }
 body.pc-mode .t3-pc-moho .t3-moho-row {
-  padding: 2px 5px;
+  padding: clamp(3px, 0.5vh, 6px) 6px;
 }
 body.pc-mode .t3-pc-moho .t3-traits-grid {
   flex-shrink: 0;
 }
 
-/* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Rúmgóð hönd m/ stækkandi hover + Bjargráð */
+/* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Stór, skýr spilahönd m/ hover + Bjargráð */
 body.pc-mode .t3-col-right {
   justify-content: space-between;
+  gap: clamp(8px, 1.4vh, 16px);
   overflow: visible;
 }
 body.pc-mode .t3-board-zone {
   flex: 0 0 auto;
-  background: rgba(14, 18, 15, 0.42);
+  background: rgba(14, 18, 15, 0.44);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
-  padding: clamp(5px, 0.85vh, 9px) 12px;
-  gap: clamp(4px, 0.7vh, 7px);
+  padding: clamp(8px, 1.3vh, 14px) 16px;
+  gap: clamp(6px, 1.1vh, 12px);
 }
-body.pc-mode .t3-slots-wrap { gap: clamp(10px, 1.3vw, 18px); }
-body.pc-mode .t3-slots { gap: clamp(10px, 1.3vw, 18px); }
-body.pc-mode .t3-slot { width: clamp(72px, 12.2vh, 110px); }
-body.pc-mode .t3-play-btn { max-width: 340px; height: clamp(32px, 4.6vh, 40px); }
+body.pc-mode .t3-slots-wrap { gap: clamp(12px, 1.6vw, 22px); }
+body.pc-mode .t3-slots { gap: clamp(12px, 1.6vw, 22px); }
+body.pc-mode .t3-slot { width: clamp(86px, 15vh, 152px); }
+body.pc-mode .t3-play-btn { max-width: 380px; height: clamp(36px, 5.2vh, 46px); font-size: clamp(13px, 1.5vh, 16px); }
 
 body.pc-mode .t3-hand-wrap {
   flex: 1 1 0;
   justify-content: center;
+  gap: 6px;
   min-height: 0;
 }
 body.pc-mode .t3-hand {
   min-height: 0;
-  padding: clamp(10px, 2vh, 22px) 10px 6px;
+  padding: clamp(14px, 2.4vh, 28px) 12px 10px;
   justify-content: center;
-  gap: clamp(8px, 1vw, 14px);
+  gap: clamp(10px, 1.2vw, 18px);
   overflow: visible;
 }
 body.pc-mode .t3-hand .t3-card + .t3-card { margin-left: 0; }
 body.pc-mode .t3-card {
-  width: clamp(86px, 14.5vh, 126px);
-  flex: 0 1 clamp(86px, 14.5vh, 126px);
-  min-width: 78px;
+  width: clamp(102px, 18vh, 174px);
+  flex: 0 1 clamp(102px, 18vh, 174px);
+  min-width: 88px;
 }
 body.pc-mode .t3-slot .t3-card {
   width: 100%;
   min-width: 0;
   flex: none;
 }
-body.pc-mode .t3-c-name { font-size: clamp(8.5px, 1.25vh, 10.5px); }
-body.pc-mode .t3-c-dom  { font-size: clamp(7.2px, 1.05vh, 8.6px); }
-body.pc-mode .t3-c-pow  { font-size: clamp(8px, 1.15vh, 9.5px); }
+body.pc-mode .t3-c-name { font-size: clamp(9.5px, 1.4vh, 13.5px); }
+body.pc-mode .t3-c-dom  { font-size: clamp(8px, 1.15vh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-pow  { font-size: clamp(9px, 1.3vh, 12px); }
+body.pc-mode .t3-c-load { font-size: clamp(8.5px, 1.15vh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-role { min-width: clamp(21px, 2.5vh, 28px); height: clamp(21px, 2.5vh, 28px); font-size: clamp(11px, 1.5vh, 15px); }
+body.pc-mode .t3-c-desc { font-size: clamp(8px, 1.1vh, 10.5px); }
 
 /* Á PC: Þegar hoverað er yfir spil fer það upp, stækkar og sýnir textann beint á spilinu! */
 body.pc-mode .t3-hand .t3-card:hover {
