@@ -5,13 +5,107 @@ let S = null;
 let HIST = [];
 let histIdx = -1;
 
+// Erfiðleikastig: 'novice' (Nýliði — sjálfvirk skráning í viðtölum) | 'ot' (Iðjuþjálfi — handvirkt mat)
+let gameDifficulty = 'novice';
+try {
+  const savedDiff = localStorage.getItem('skref_diff');
+  if (savedDiff === 'novice' || savedDiff === 'ot') gameDifficulty = savedDiff;
+} catch (e) {}
+let diffModalForStart = false;
+let diffPendingChoice = null;
+
+function isNoviceMode() {
+  return ((S && S.difficulty) || gameDifficulty) === 'novice';
+}
+
+function syncDifficultyUI() {
+  const isOt = !isNoviceMode();
+  const label = isOt ? '🩺 IÐJUÞJÁLFI' : '🌱 NÝLIÐI';
+  const topBtn = document.getElementById('btn-diff-top');
+  if (topBtn) {
+    topBtn.textContent = label;
+    topBtn.classList.toggle('is-ot', isOt);
+  }
+  const mobBtn = document.getElementById('btn-diff-mob');
+  if (mobBtn) {
+    mobBtn.textContent = label;
+    mobBtn.classList.toggle('is-ot', isOt);
+  }
+}
+
+const DIFF_DESCRIPTIONS = {
+  novice: '<strong>🌱 Nýliði (mælt með í fyrsta sinn):</strong> Fyrir þig sem þekkir ekki hugtök iðjuþjálfunar eða vilt einfaldari byrjun. Þú einbeitir þér að því að hlusta og spila — leikurinn fyllir 6 MOHOST-sviðin sjálfkrafa inn þegar þú svarar vel, en þú velur sjálf(ur) áhugamál og félagslegt umhverfi á matsblaðinu.<br><span style="font-size:11.5px; color:var(--paper-muted);">Þú getur alltaf skipt yfir í Iðjuþjálfa seinna efst í stikunni.</span>',
+  ot: '<strong>🩺 Iðjuþjálfi (meiri áskorun):</strong> Fyrir þig sem þekkir hugtök iðjuþjálfunar eða vilt fulla stjórn. Þú lest sjálf(ur) í svör skjólstæðingsins og fyllir út allt matsblaðið sjálf(ur).<br><span style="font-size:11.5px; color:var(--paper-muted);">Þú getur alltaf skipt yfir í Nýliða seinna efst í stikunni.</span>'
+};
+
+function openDifficultyModal(forStart = false) {
+  diffModalForStart = !!forStart;
+  diffPendingChoice = forStart ? null : (isNoviceMode() ? 'novice' : 'ot');
+  const titleEl = document.getElementById('diff-pop-title');
+  const cancelBtn = document.getElementById('btn-diff-cancel');
+  if (titleEl) titleEl.textContent = forStart ? 'Veldu erfiðleikastig áður en vakt hefst' : 'Skipta um erfiðleikastig';
+  if (cancelBtn) cancelBtn.textContent = forStart ? 'Til baka' : 'Loka';
+  renderDifficultyModalState();
+  document.getElementById('diff-pop')?.classList.remove('hidden');
+  if (typeof SFX !== 'undefined') SFX.tap();
+}
+
+function selectDifficultyOption(mode) {
+  diffPendingChoice = mode === 'ot' ? 'ot' : 'novice';
+  renderDifficultyModalState();
+  if (typeof SFX !== 'undefined') SFX.tap();
+}
+
+function renderDifficultyModalState() {
+  const bNov = document.getElementById('diff-opt-novice');
+  const bOt = document.getElementById('diff-opt-ot');
+  const descEl = document.getElementById('diff-desc-box');
+  const confBtn = document.getElementById('btn-diff-confirm');
+  if (bNov) bNov.classList.toggle('selected', diffPendingChoice === 'novice');
+  if (bOt) bOt.classList.toggle('selected', diffPendingChoice === 'ot');
+  if (descEl) {
+    descEl.innerHTML = diffPendingChoice
+      ? DIFF_DESCRIPTIONS[diffPendingChoice]
+      : 'Smelltu á <strong>Nýliði</strong> eða <strong>Iðjuþjálfi</strong> hér að ofan til að lesa stutta lýsingu og staðfesta.';
+  }
+  if (confBtn) {
+    confBtn.disabled = !diffPendingChoice;
+    confBtn.textContent = !diffPendingChoice
+      ? 'VELDU ERFIÐLEIKASTIG'
+      : diffModalForStart
+      ? `▶ STAÐFESTA (${diffPendingChoice === 'novice' ? 'NÝLIÐI' : 'IÐJUÞJÁLFI'})`
+      : `✓ STAÐFESTA (${diffPendingChoice === 'novice' ? 'NÝLIÐI' : 'IÐJUÞJÁLFI'})`;
+  }
+}
+
+function closeDifficultyModal() {
+  document.getElementById('diff-pop')?.classList.add('hidden');
+  if (typeof SFX !== 'undefined') SFX.tap();
+}
+
+function confirmDifficultySelection() {
+  if (!diffPendingChoice) return;
+  gameDifficulty = diffPendingChoice;
+  try { localStorage.setItem('skref_diff', gameDifficulty); } catch (e) {}
+  if (S) S.difficulty = gameDifficulty;
+  syncDifficultyUI();
+  document.getElementById('diff-pop')?.classList.add('hidden');
+  if (diffModalForStart) {
+    diffModalForStart = false;
+    beginCareerAfterDifficulty();
+  } else {
+    if (typeof SFX !== 'undefined') SFX.trait(2);
+    if (S && S.phase !== 'title') render(true);
+  }
+}
+
 const DOM_META = {
-  vol:  { icon:'🔥', short:'Hvatning',  full:'Hvatning til iðju (Motivation)',             cls:'dom-vol',  col:'#f59e0b' },
-  pat:  { icon:'🔄', short:'Mynstur',   full:'Iðjumynstur (Pattern of Occupation)',        cls:'dom-pat',  col:'#a855f7' },
-  comm: { icon:'💬', short:'Samskipti', full:'Samskiptafærni (Communication)',             cls:'dom-comm', col:'#f472b6' },
-  proc: { icon:'🧩', short:'Úrvinnsla', full:'Úrvinnslufærni (Process Skills)',            cls:'dom-proc', col:'#2dd4bf' },
-  mot:  { icon:'💪', short:'Hreyfing',  full:'Hreyfifærni (Motor Skills)',                 cls:'dom-mot',  col:'#10b981' },
-  env:  { icon:'🏠', short:'Umhverfi',  full:'Umhverfi (Environment)',                     cls:'dom-env',  col:'#38bdf8' }
+  vol:  { icon:'🔥', short:'Hvatning',  pillar:'Vilji',          full:'Hvatning til iðju (Motivation)',             cls:'dom-vol',  col:'#f59e0b' },
+  pat:  { icon:'🔄', short:'Mynstur',   pillar:'Vanamynstur',    full:'Iðjumynstur (Pattern of Occupation)',        cls:'dom-pat',  col:'#a855f7' },
+  comm: { icon:'💬', short:'Samskipti', pillar:'Framkvæmdageta', full:'Samskiptafærni (Communication)',             cls:'dom-comm', col:'#f472b6' },
+  proc: { icon:'🧩', short:'Úrvinnsla', pillar:'Framkvæmdageta', full:'Úrvinnslufærni (Process Skills)',            cls:'dom-proc', col:'#2dd4bf' },
+  mot:  { icon:'💪', short:'Hreyfing',  pillar:'Framkvæmdageta', full:'Hreyfifærni (Motor Skills)',                 cls:'dom-mot',  col:'#10b981' },
+  env:  { icon:'🏠', short:'Umhverfi',  pillar:'Umhverfi',       full:'Umhverfi (Environment)',                     cls:'dom-env',  col:'#38bdf8' }
 };
 
 const ADAPT_META = {
@@ -22,17 +116,20 @@ const ADAPT_META = {
 
 function buildClientTraits() {
   const c = ACTIVE_CLIENT || {};
-  const ints = (c.trueInterests || ['manual', 'quiet']).map(k => INTEREST_META[k]?.short || k).join('/');
-  const socLbl = c.trueSocialPref === 'group' ? 'HÓPUR' : 'EINVERA';
-  const socRule = c.trueSocialPref === 'group' ? 'Hópspil: +6' : 'Einvera: +6';
-  // Finna sterkasta MOHOST-svið skjólstæðings (t.d. proc hjá Jónasi) — 100% almennt!
-  const initM = c.mohostInit || {};
-  const bestKey = MOHOST_KEYS.reduce((a, b) => ((initM[b] || 0) > (initM[a] || 0) ? b : a), 'proc');
-  const bestDm = DOM_META[bestKey] || DOM_META.proc;
+  const mp = c.mohoProfile || {};
+  const ints = (c.trueInterests || ['manual', 'adl']).map(k => INTEREST_META[k]?.short || k).join('/');
+  const valObj = mp.value || {
+    code: 'GILDI: SJÁLFSTÆÐI',
+    rule: 'Gildisspil: +5 & +1% Traust'
+  };
+  const roleObj = mp.role || {
+    code: `HLUTVERK: ${(c.job || 'FAGMAÐUR').toUpperCase()}`,
+    rule: 'Hlutverksspil: +5'
+  };
   return [
-    { id:'interests', code:`ÁHUGI: ${ints.toUpperCase()}`, rule:'Áhugaspil: +8', kind:'riasec', help:'interests', revealed:false, locked:false },
-    { id:'strength',  code:`STYRKUR: ${bestDm.short.toUpperCase()}`, rule:`${bestDm.short}: +6`, kind:'ocean', help:'mohost', revealed:false, locked:false, domainKey: bestKey },
-    { id:'social',    code:`STÍLL: ${socLbl}`, rule:socRule, kind:'ocean', help:'mohost', revealed:false, locked:false }
+    { id:'interests', code:`ÁHUGI: ${ints.toUpperCase()}`, rule:'Áhugaspil: +6', kind:'riasec', help:'interests', revealed:false, locked:false },
+    { id:'value',     code:valObj.code,                    rule:valObj.rule,    kind:'ocean',  help:'moho',      revealed:false, locked:false },
+    { id:'role',      code:roleObj.code,                   rule:roleObj.rule,   kind:'ocean',  help:'habits',    revealed:false, locked:false }
   ];
 }
 
@@ -45,7 +142,7 @@ function init() {
   });
 
   S = {
-    playerName: 'Iðjuþjálfi', day: 1, maxDays: ACTIVE_CLIENT.maxDays, maxRelapses: ACTIVE_CLIENT.maxRelapses, phase: 'title',
+    playerName: 'Iðjuþjálfi', difficulty: gameDifficulty, day: 1, maxDays: ACTIVE_CLIENT.maxDays, maxRelapses: ACTIVE_CLIENT.maxRelapses, phase: 'title',
     refRejected: false,
     interviewSub: 'qa', askedIds: [], solvedIds: [], missedIds: [], clues: [], activeQId: null, activeReplyOrder: [0,1,2,3],
     dlgSpeaker: `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age})`, dlgSpeakerCls: '', dlgText: '', dlgFb: null, showGylfi: false,
@@ -61,6 +158,14 @@ function init() {
     interestsRev: [],
     guessSocialPref: null,
     socialPrefRev: false,
+    valueRev: false,
+    roleRev: false,
+
+    // MOHO: Trú á eigin áhrifamátt (Personal Causation: 'low' | 'steady' | 'strong') & Venjur (Habits)
+    personalCausation: (ACTIVE_CLIENT.mohoProfile && ACTIVE_CLIENT.mohoProfile.initCausation) || 'low',
+    pcFlowProgress: 0,
+    seenLowCausationTip: false,
+    cardPlayCounts: {},
 
     diagConfirmed: false,
     fuDiagDoneDay: 0,
@@ -91,7 +196,7 @@ function init() {
     coreUnlocked: false,
     seenTut: [],
     deck: [],
-    score: 0, target: 130, load: 18, turn: 1, maxTurns: 4,
+    score: 0, target: 240, load: 18, turn: 1, maxTurns: 4,
     drawPile: [], hand: [], discard: [],
     selUid: null, busy: false, lastOutcome: 'none', hitZoneCount: 0, flowStreak: 0,
     rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewEngagementPicked: false,
@@ -179,20 +284,22 @@ function navHistory(dir) {
 }
 
 // ============================================================================
-// DECKBUILDER: 6 MOHOST SVIÐ + 2 MOHO ÁHUGALISTA-SPIL + GRUNNSPIL + HINDRANIR
+// DECKBUILDER: MOHO ÁHUGALISTI (6 IÐJUSPIL) + 2 GRUNNSPIL + HINDRANIR
+// (Styrkur spilanna kemur úr MOHOST FAIR-stiginu, ekki úr aðskildum MOHOST-spilum!)
 // ============================================================================
 function syncDeckFromDiagnosis() {
   const slots = [];
-  // 1. 6 MOHOST svið (1 spil per svið: R/I/ómetið -> létt 'low', A/F -> öflugt 'high')
-  MOHOST_KEYS.forEach(k => {
-    const g = S.guessMohost[k];
-    slots.push({ slotKey: `mohost_${k}`, id: getStarterCardForMohost(k, g) });
-  });
-  // 2. 2 MOHO Áhugalista-spil (með völdum félagsstíl solo/group; ef óvalið -> hlutlaust handverk/rólegt)
   const soc = S.guessSocialPref || 'solo';
-  const ints = (S.guessInterests && S.guessInterests.length) ? S.guessInterests : [];
-  if (ints[0]) slots.push({ slotKey: 'interest_0', id: getStarterCardForInterest(ints[0], soc) });
-  if (ints[1]) slots.push({ slotKey: 'interest_1', id: getStarterCardForInterest(ints[1], soc) });
+  const chosenInts = (S.guessInterests && S.guessInterests.length) ? [...S.guessInterests] : [];
+  // Ef spilarinn skildi Áhugalista eftir auðan í byrjun, bætum við 1 hlutlausum daglegra-athafna flokki (ADL)
+  const effectiveInts = chosenInts.length ? chosenInts : ['adl'];
+
+  effectiveInts.slice(0, 2).forEach((intKey, iIdx) => {
+    const ids = getStarterCardsForInterest(intKey, soc);
+    ids.forEach((cid, cIdx) => {
+      slots.push({ slotKey: `int_${iIdx}_${cIdx}`, id: cid });
+    });
+  });
 
   const swaps = [];
   if (S.deck.length === 0) {
@@ -200,6 +307,7 @@ function syncDeckFromDiagnosis() {
       S.deck.push({ uid: `st_${sl.slotKey}_${idx}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
     });
     S.deck.push({ uid: 'st_base_breather', id: 'gen_breather', adapted: false, slotKey: 'base_breather' });
+    S.deck.push({ uid: 'st_base_steps', id: 'gen_steps', adapted: false, slotKey: 'base_steps' });
     const sc = ACTIVE_CLIENT.starterCurses || ['curse_clutter', 'curse_clutter'];
     sc.forEach((cid, i) => S.deck.push({ uid: `cur_init_${i}_${Date.now()}`, id: cid, adapted: false }));
     if (S.pendingCurses && S.pendingCurses.length) {
@@ -210,6 +318,7 @@ function syncDeckFromDiagnosis() {
       S.deck.push({ uid: `core_proj_${ACTIVE_CLIENT.coreProject.cardId}`, id: ACTIVE_CLIENT.coreProject.cardId, adapted: false });
     }
   } else {
+    const newKeys = new Set(slots.map(s => s.slotKey));
     slots.forEach((sl) => {
       const existing = S.deck.find(d => d.slotKey === sl.slotKey);
       if (existing) {
@@ -222,6 +331,8 @@ function syncDeckFromDiagnosis() {
         swaps.push(`+ ${CARDS[sl.id]?.name || sl.id}`);
       }
     });
+    // Fjarlægja gömul interest-slot sem voru fjarlægð ef færri en 2 áhugamál valin
+    S.deck = S.deck.filter(d => !d.slotKey || !d.slotKey.startsWith('int_') || newKeys.has(d.slotKey));
   }
   S.lastDeckSwaps = swaps;
   return swaps;
@@ -230,6 +341,13 @@ function syncDeckFromDiagnosis() {
 function beginCareer() {
   const raw = document.getElementById('ot-name-input').value.trim();
   S.playerName = raw || 'Iðjuþjálfi';
+  openDifficultyModal(true);
+}
+
+function beginCareerAfterDifficulty() {
+  const raw = document.getElementById('ot-name-input').value.trim();
+  S.playerName = raw || S.playerName || 'Iðjuþjálfi';
+  S.difficulty = gameDifficulty;
   S.phase = 'referral'; S.refRejected = false;
   SFX.slam(); render();
 }
@@ -301,10 +419,72 @@ function restart() { SFX.tap(); init(); }
 // FAIR kvarðinn úr MOHOST (Parkinson et al., 2006 — bók bls. 124–125)
 function riaf(v) { return v < 32 ? 'R' : v < 48 ? 'I' : v < 65 ? 'A' : 'F'; }
 function mohoLevel(v) {
-  if (v < 32) return { code:'R', label:'R • Hamlar',   short:'R', desc:'Restricts — hamlar daglegri þátttöku',       col:'#fb7185' };
-  if (v < 48) return { code:'I', label:'I • Hindrar',  short:'I', desc:'Inhibits — krefst mikillar fyrirhafnar',     col:'#f59e0b' };
-  if (v < 65) return { code:'A', label:'A • Leyfir',   short:'A', desc:'Allows — styður daglega þátttöku',           col:'#a3e635' };
-  return           { code:'F', label:'F • Auðveldar', short:'F', desc:'Facilitates — styrkleiki (+6 stigabónus!)', col:'#4ade80' };
+  if (v < 32) return { code:'R', label:'R • Hamlar',    short:'R', desc:'Restricts — kemur verulega í veg fyrir daglega þátttöku', col:'#fb7185', mult:0.70 };
+  if (v < 48) return { code:'I', label:'I • Hindrar',   short:'I', desc:'Inhibits — krefst mikillar fyrirhafnar í þátttöku',       col:'#f59e0b', mult:0.85 };
+  if (v < 65) return { code:'A', label:'A • Leyfir',    short:'A', desc:'Allows — nægir til að leyfa daglega þátttöku',            col:'#a3e635', mult:1.00 };
+  return           { code:'F', label:'F • Auðveldar', short:'F', desc:'Facilitates — styður virkt við og auðveldar þátttöku',    col:'#4ade80', mult:1.25 };
+}
+
+function getMohostStrengthMult(domainKey) {
+  if (!domainKey || !S || !S.mohost || S.mohost[domainKey] === undefined) return 1.0;
+  return mohoLevel(Math.round(S.mohost[domainKey])).mult;
+}
+
+// Sýnileiki styrks: Ef MOHOST-sviðið var metið rétt sérðu styrkinn; ef rangt/ómetið birtist ?
+function isMohostDomainKnown(domainKey) {
+  if (!domainKey) return true;
+  if (!S || S.phase === 'title' || S.phase === 'referral') return true;
+  return !!(S.mohostRev && S.mohostRev[domainKey]);
+}
+
+// MOHO: Venjur (Habits — Vanamynstur)
+const HABIT_THRESHOLD = 3;
+function getCardHabitCount(cardId) {
+  return (S && S.cardPlayCounts && S.cardPlayCounts[cardId]) || 0;
+}
+function isCardHabit(cardId) {
+  return getCardHabitCount(cardId) >= HABIT_THRESHOLD;
+}
+
+// MOHO: Trú á eigin áhrifamátt (Personal Causation — Vilji)
+function getPersonalCausationMeta(level) {
+  const lv = level || (S && S.personalCausation) || 'low';
+  if (lv === 'strong') {
+    return {
+      id: 'strong', icon: '⭐', short: 'Sterk trú', label: 'Sterk trú á áhrifamætti', col: '#fde047',
+      desc: 'Öflug trú á eigin getu — öll Aðalverk fá +15% aukakraft!'
+    };
+  }
+  if (lv === 'steady') {
+    return {
+      id: 'steady', icon: '💪', short: 'Stöðug trú', label: 'Stöðug trú á áhrifamætti', col: '#86efac',
+      desc: 'Treystir sér í öll verkefni sjálfur! Fleiri sigrar lyfta trúnni á Sterkt stig.'
+    };
+  }
+  return {
+    id: 'low', icon: '🌱', short: 'Lág trú', label: 'Lág trú á áhrifamætti', col: '#fbbf24',
+    desc: 'Örugg skref fyrst: þung Aðalverk þarf að para við Undirbúning (🔧) eða Ró (🌿) þar til árangur í Flæði byggir upp trúna.'
+  };
+}
+
+function advancePersonalCausation(flowGain = 0, dayWon = false) {
+  if (!S) return { promoted: false };
+  const prev = S.personalCausation || 'low';
+  S.pcFlowProgress = (S.pcFlowProgress || 0) + flowGain;
+  let next = prev;
+  if (prev === 'low' && (S.pcFlowProgress >= 3 || (dayWon && (S.winStreak || 0) >= 2))) {
+    next = 'steady';
+  } else if (prev === 'steady' && ((S.winStreak || 0) >= 3 || S.pcFlowProgress >= 7)) {
+    next = 'strong';
+  }
+  S.personalCausation = next;
+  return { promoted: next !== prev, from: prev, to: next };
+}
+
+function dropPersonalCausationOnRelapse() {
+  if (!S) return;
+  S.personalCausation = 'low';
+  S.pcFlowProgress = 0;
 }
 
 // Hámark 1 MOHOST þrepahækkun á dag á hvert svið (umfram-XP bíður á brúninni!)

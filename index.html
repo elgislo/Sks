@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3.2.6" />
-  <link rel="stylesheet" href="css/table_v3.css?v=3.2.6" />
+  <link rel="stylesheet" href="css/style.css?v=3.3.3" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.3.4" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
@@ -74,7 +74,9 @@
       </div>
       <div class="topbar-right">
         <span id="deadline-pill" class="deadline-pill px hidden">7 D.</span>
+        <button onclick="openDifficultyModal(false)" id="btn-diff-top" class="mini-btn btn-diff-accent mob-hide hidden" title="Skipta um erfiðleikastig (Nýliði / Iðjuþjálfi)">🌱 NÝLIÐI</button>
         <button onclick="openEhrModal()" id="btn-ehr-top" class="mini-btn btn-ehr-accent mob-hide hidden" title="Opna sjúkraskrá skjólstæðings (COPM 1–10 tafla, MOHO, prófíll & tilvísun)">SJÚKRASKRÁ</button>
+        <button onclick="openGlossaryMenu()" id="btn-theory-top" class="mini-btn mob-hide btn-theory-accent" title="Opna fræðahorn iðjuþjálfunar (MOHO, MOHOST, CMOP-E, COPM, Áhugalisti o.fl.)">FRÆÐI</button>
         <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spil í MOHOST, MOHO Áhugalista, COPM-markmiðum og Kjarnaverkefni">SPILASAFN</button>
         <button onclick="openTutorialForCurrentPage()" id="btn-tut-top" class="mini-btn btn-gold-accent" title="Opna stutta leiðsögn fyrir þessa síðu">LEIÐSÖGN</button>
         <button onclick="openCheatModal()" class="mini-btn cheat-btn mob-hide" title="Prófunar- og svindlvalmynd">SVINDL</button>
@@ -93,6 +95,10 @@
         <div class="mob-menu-row">
           <button onclick="openEhrModal(); closeMobMenu();" class="mini-btn btn-ehr-accent" style="justify-content:center;">SJÚKRASKRÁ</button>
           <button onclick="openLibrary(); closeMobMenu();" class="mini-btn btn-teal-accent" style="justify-content:center;">SPILASAFN</button>
+        </div>
+        <div class="mob-menu-row">
+          <button onclick="openGlossaryMenu(); closeMobMenu();" class="mini-btn btn-theory-accent" style="justify-content:center;">FRÆÐI</button>
+          <button id="btn-diff-mob" onclick="openDifficultyModal(false); closeMobMenu();" class="mini-btn btn-diff-accent" style="justify-content:center;">🌱 NÝLIÐI</button>
         </div>
         <div class="mob-menu-row">
           <button onclick="openCheatModal(); closeMobMenu();" class="mini-btn cheat-btn" style="justify-content:center;">SVINDL</button>
@@ -257,13 +263,6 @@
           <div class="vn-speech-box">
             <div class="vn-speech-head mono">
               <span id="dlg-speaker" class="speaker-pill px">JÓNAS (34)</span>
-              <span class="dlg-fr-bar">
-                <span id="lbl-dlg-theory" class="mob-hide" style="opacity:0.75;">Fræði:</span>
-                <button onclick="openHelp('mohost')" class="fr-chip">MOHOST?</button>
-                <button onclick="openHelp('cmope')" class="fr-chip">CMOP-E?</button>
-                <button onclick="openHelp('copm')" class="fr-chip">COPM?</button>
-                <button id="btn-dlg-role" onclick="openHelp('interests')" class="fr-chip">Áhugi?</button>
-              </span>
             </div>
             <div id="dlg-text" class="dlg-speech-text"></div>
             <div id="dlg-fb" class="dlg-feedback hidden"></div>
@@ -302,7 +301,7 @@
                 <div id="t3-rule" class="t3-rule"></div>
                 <div class="t3-meta-row">
                   <div id="t3-lotur" class="t3-lotur"></div>
-                  <div id="t3-hp-txt" class="t3-hp-txt px">130 / 130</div>
+                  <div id="t3-hp-txt" class="t3-hp-txt px">240 / 240</div>
                 </div>
                 <div id="t3-hp-bar" class="t3-hp-bar">
                   <div id="t3-hp-trail" class="t3-hp-trail" style="width:100%;"></div>
@@ -332,6 +331,10 @@
                       <span id="t3-trust">Traust 50%</span>
                       <button type="button" onclick="openHelp('trust')" class="q-help q-mini" title="Um Traust &amp; Use of Self">?</button>
                     </span>
+                    <span id="t3-pc-wrap" class="t3-pill-badge">
+                      <span id="t3-pc">🌱 Lág trú</span>
+                      <button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Um Trú á eigin áhrifamátt (MOHO)">?</button>
+                    </span>
                     <span id="t3-engage-wrap" class="t3-pill-badge">
                       <span id="t3-engage">Flæði 0/2</span>
                       <button type="button" onclick="openHelp('engagement')" class="q-help q-mini" title="Um CMOP-E Þátttöku">?</button>
@@ -340,6 +343,7 @@
                 </div>
                 <div class="t3-scene-cv-wrap">
                   <canvas id="workshop-cv" width="260" height="130"></canvas>
+                  <div id="t3-pc-bubble" class="t3-pc-bubble hidden" role="status"></div>
                 </div>
               </div>
 
@@ -350,7 +354,7 @@
                   <div class="t3-th-z calm"></div>
                   <div class="t3-th-z flow"></div>
                   <div class="t3-th-z danger"></div>
-                  <span class="t3-th-2x px">2×</span>
+                  <span class="t3-th-2x px">3×</span>
                   <div id="t3-th-fill" class="t3-th-fill"></div>
                   <div id="t3-th-ghost" class="t3-th-ghost"></div>
                   <div id="t3-th-needle" class="t3-th-needle"></div>
@@ -372,8 +376,8 @@
                 <div id="t3-moho-pc-list" class="t3-moho-list"></div>
               </div>
               <div class="t3-traits-sec-head px">
-                <span>EINKENNISKORT</span>
-                <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini" title="Um Einkenniskort">?</button>
+                <span>MOHO-KORT (ÁHUGI · GILDI · HLUTVERK)</span>
+                <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini" title="Um MOHO-kort">?</button>
               </div>
               <div id="t3-traits-pc" class="t3-traits-grid"></div>
             </div>
@@ -545,23 +549,56 @@
     </div><!-- /.game-frame -->
   </div><!-- /.stage -->
 
-  <!-- CLINICAL (?) GLOSSARY POPUP -->
+  <!-- ERFIÐLEIKASTIG (NÝLIÐI / IÐJUÞJÁLFI) MODAL -->
+  <div id="diff-pop" class="pop-backdrop hidden" onclick="closeDifficultyModal()">
+    <div class="pop-card pixel-pop" onclick="event.stopPropagation()" style="max-width:500px;">
+      <div id="diff-pop-tag" class="pop-tag px">⚙ ERFIÐLEIKASTIG</div>
+      <h3 id="diff-pop-title" class="px" style="margin:0 0 10px; font-size:16px;">Veldu erfiðleikastig</h3>
+      <div class="diff-grid">
+        <button type="button" id="diff-opt-novice" class="diff-opt-btn" onclick="selectDifficultyOption('novice')">
+          <div class="diff-opt-ico">🌱</div>
+          <div class="diff-opt-name px">NÝLIÐI</div>
+          <div class="diff-opt-sub">Mælt með í fyrsta sinn</div>
+        </button>
+        <button type="button" id="diff-opt-ot" class="diff-opt-btn" onclick="selectDifficultyOption('ot')">
+          <div class="diff-opt-ico">🩺</div>
+          <div class="diff-opt-name px">IÐJUÞJÁLFI</div>
+          <div class="diff-opt-sub">Meiri áskorun</div>
+        </button>
+      </div>
+      <div id="diff-desc-box" class="pop-callout diff-desc-box">
+        Smelltu á erfiðleikastig hér að ofan til að lesa stutta lýsingu.
+      </div>
+      <div class="diff-actions">
+        <button type="button" id="btn-diff-cancel" onclick="closeDifficultyModal()" class="choice-btn" style="text-align:center; padding:10px;">Til baka</button>
+        <button type="button" id="btn-diff-confirm" onclick="confirmDifficultySelection()" class="cta-brass" style="padding:10px;" disabled>▶ STAÐFESTA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLINICAL (?) GLOSSARY & FRÆÐI HUB POPUP -->
   <div id="help-pop" class="pop-backdrop hidden" onclick="closeHelp()">
     <div class="pop-card pixel-pop" onclick="event.stopPropagation()">
       <div id="help-tag" class="pop-tag px">IÐJUÞJÁLFUN</div>
       <h3 id="help-title" class="px" style="margin:0 0 10px; font-size:16px;"></h3>
-      <p id="help-text" style="margin:0 0 10px; font-size:13.5px; line-height:1.55;"></p>
-      <ul id="help-bullets" class="help-bullets hidden"></ul>
-      <div id="help-game" class="pop-callout"></div>
-      <button id="btn-help-close" onclick="closeHelp()" class="cta-brass">Skil — loka</button>
+      <div id="help-menu-view" class="hidden"></div>
+      <div id="help-detail-view">
+        <p id="help-text" style="margin:0 0 10px; font-size:13.5px; line-height:1.55;"></p>
+        <ul id="help-bullets" class="help-bullets hidden"></ul>
+        <div id="help-game" class="pop-callout"></div>
+      </div>
+      <div class="help-footer-btns">
+        <button id="btn-help-back" onclick="openGlossaryMenu()" class="choice-btn hidden" style="text-align:center; padding:10px;">◀ Til baka í fræðilista</button>
+        <button id="btn-help-close" onclick="closeHelp()" class="cta-brass" style="padding:10px;">Skil — loka</button>
+      </div>
     </div>
   </div>
 
-  <!-- SPOTLIGHT TABLE GUIDE (4 SHORT INTERACTIVE STEPS!) -->
+  <!-- SPOTLIGHT TABLE GUIDE (6 SHORT INTERACTIVE STEPS!) -->
   <div id="spot-dim" class="spot-dim hidden" onclick="nextSpotlightStep()"></div>
   <div id="spot-card" class="spot-card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <span id="spot-step-lbl" class="px" style="font-size:11.5px; color:#facc15;">🧭 LEIÐSÖGN • SKREF 1/4</span>
+      <span id="spot-step-lbl" class="px" style="font-size:11.5px; color:#facc15;">🧭 LEIÐSÖGN • SKREF 1/6</span>
       <button id="btn-spot-off" onclick="disableSpotlightTutorial()" class="mini-btn" style="padding:3px 8px; font-size:11px;">✖ Slökkva</button>
     </div>
     <div id="spot-text" style="font-size:13.5px; line-height:1.45;"></div>
@@ -682,7 +719,7 @@
       <div class="lib-head">
         <div>
           <div id="lib-title" class="px" style="color:var(--brass-hi); font-size:16px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
-          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn MOHOST &amp; MOHO Áhugalista-spil (endurnýtanleg fyrir alla skjólstæðinga) + COPM markmið &amp; Kjarnaverkefni. Smelltu á spil til að sjá rök!</div>
+          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn MOHO Áhugalista-iðjuspil (endurnýtanleg fyrir alla skjólstæðinga, styrkur stjórnast af MOHOST) + COPM markmið &amp; Kjarnaverkefni. Smelltu á spil til að sjá rök!</div>
         </div>
         <button id="btn-lib-close" onclick="closeLibrary()" class="mini-btn" style="padding:6px 12px;">✖ Loka</button>
       </div>
@@ -717,7 +754,7 @@
       </div>
       <div id="t3-moho-modal-list" class="t3-moho-list"></div>
       <div class="t3-traits-sec-head px">
-        <span>EINKENNISKORT SKJÓLSTÆÐINGS</span>
+        <span>MOHO-KORT (ÁHUGI · GILDI · HLUTVERK)</span>
         <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini">?</button>
       </div>
       <div id="t3-traits-modal" class="t3-traits-grid"></div>
@@ -735,29 +772,29 @@
   </div>
 
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
-  <script src="js/data/glossary.js?v=3.2.1"></script>
-  <script src="js/data/tutorials.js?v=3.2.1"></script>
-  <script src="js/data/generic_cards.js?v=3.2.1"></script>
-  <script src="js/art/card_icons.js?v=3.2.5"></script>
-  <script src="js/art/scenes.js?v=3.2.6"></script>
+  <script src="js/data/glossary.js?v=3.3.2"></script>
+  <script src="js/data/tutorials.js?v=3.3.2"></script>
+  <script src="js/data/generic_cards.js?v=3.3.0"></script>
+  <script src="js/art/card_icons.js?v=3.3.4"></script>
+  <script src="js/art/scenes.js?v=3.3.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas.js?v=3.2.6"></script>
-  <script src="js/clients/registry.js?v=3.2.3"></script>
+  <script src="js/clients/jonas.js?v=3.3.2"></script>
+  <script src="js/clients/registry.js?v=3.3.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
-  <script src="js/engine/audio_ui.js?v=3.2.3"></script>
-  <script src="js/engine/state.js?v=3.2.1"></script>
-  <script src="js/engine/dev_tools.js?v=3.2.1"></script>
-  <script src="js/engine/dialogue.js?v=3.2.1"></script>
-  <script src="js/engine/fx.js?v=3.2.1"></script>
-  <script src="js/engine/cards_core.js?v=3.2.5"></script>
-  <script src="js/engine/table_v3.js?v=3.2.5"></script>
-  <script src="js/engine/workshop_end.js?v=3.2.1"></script>
-  <script src="js/engine/copm_core.js?v=3.2.1"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.2.1"></script>
+  <script src="js/engine/audio_ui.js?v=3.3.0"></script>
+  <script src="js/engine/state.js?v=3.3.2"></script>
+  <script src="js/engine/dev_tools.js?v=3.3.0"></script>
+  <script src="js/engine/dialogue.js?v=3.3.1"></script>
+  <script src="js/engine/fx.js?v=3.3.2"></script>
+  <script src="js/engine/cards_core.js?v=3.3.3"></script>
+  <script src="js/engine/table_v3.js?v=3.3.3"></script>
+  <script src="js/engine/workshop_end.js?v=3.3.2"></script>
+  <script src="js/engine/copm_core.js?v=3.3.0"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.3.0"></script>
 
   <!-- 4. Ræsing -->
-  <script src="js/main.js?v=3.2.1"></script>
+  <script src="js/main.js?v=3.3.0"></script>
 </body>
 </html>

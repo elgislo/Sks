@@ -18,7 +18,7 @@ function renderEhrModal() {
   document.getElementById('ehr-header-txt').textContent = `🖥️ SJÚKRASKRÁ • ${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age} ÁRA) • DAGUR ${S.day}/${S.maxDays}`;
   const tabs = [
     { id:'mat', lbl:'📊 Mat (COPM & MOHOST)' },
-    { id:'profile', lbl:'🧭 CMOP-E & Prófíll' },
+    { id:'profile', lbl:'🧭 MOHO & CMOP-E Prófíll' },
     { id:'ref', lbl:'📄 Tilvísun (Læknabréf)' }
   ];
   document.getElementById('ehr-tabs').innerHTML = tabs.map(t =>
@@ -72,7 +72,10 @@ function renderEhrModal() {
 
     body.innerHTML = `
       <div class="ehr-panel">
-        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📋 COPM – 1–10 SKRÁNING (KJARNAMATSTÆKI CMOP-E)</div>
+        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+          <span>📋 COPM – 1–10 SKRÁNING (KJARNAMATSTÆKI CMOP-E)</span>
+          <button type="button" onclick="openHelp('copm')" class="q-help q-mini" title="Um COPM">?</button>
+        </div>
         <div style="font-size:11.5px; color:#94a3b8; margin-bottom:6px;">
           Framkvæmd: <strong>${(S.copmInitPerf ?? S.copmInit).toFixed(1)} → ${S.copmPerf.toFixed(1)}</strong> (<strong style="color:${gP >= 2 ? '#4ade80' : '#facc15'};">ΔF ${fmtD(gP)}</strong>) •
           Ánægja: <strong>${(S.copmInitSat ?? S.copmInit).toFixed(1)} → ${S.copmSat.toFixed(1)}</strong> (<strong style="color:${gS >= 2 ? '#4ade80' : '#facc15'};">ΔÁ ${fmtD(gS)}</strong>) •
@@ -84,7 +87,10 @@ function renderEhrModal() {
         </table>
       </div>
       <div class="ehr-panel">
-        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📊 MOHOST SKIMUN (6 SVIÐ • FAIR: R / I / A / F)</div>
+        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+          <span>📊 MOHOST SKIMUN (6 SVIÐ • FAIR: R / I / A / F)</span>
+          <button type="button" onclick="openHelp('mohost')" class="q-help q-mini" title="Um MOHOST">?</button>
+        </div>
         <table class="ehr-table">
           <thead><tr><th>Svið</th><th>Staða</th><th>Túlkun</th></tr></thead>
           <tbody>${mohostRows}</tbody>
@@ -109,8 +115,35 @@ function renderEhrModal() {
       ? S.interestsRev.map(i => `<strong style="color:#4ade80;">✓ ${INTEREST_META[i]?.icon || ''} ${INTEREST_META[i]?.name || i}</strong>`).join(', ')
       : '<span style="color:#94a3b8;">Engin áhugamál staðfest enn</span>';
     const socTxt = S.socialPrefRev
-      ? `<strong style="color:#4ade80;">✓ ${ACTIVE_CLIENT.trueSocialPref === 'group' ? '👥 Hópur / félagsskapur' : '🧘 Einvera / ró'}</strong>`
+      ? `<strong style="color:#4ade80;">✓ ${ACTIVE_CLIENT.trueSocialPref === 'group' ? '👥 Hópur / félagsskapur' : '👤 Einvera / rólegt umhverfi'}</strong>`
       : (S.guessSocialPref ? `<span style="color:#facc15;">${S.guessSocialPref === 'group' ? 'Hópur' : 'Einvera'} (óstaðfest)</span>` : '<span style="color:#94a3b8;">Ómetið</span>');
+
+    const mp = (ACTIVE_CLIENT && ACTIVE_CLIENT.mohoProfile) || {};
+    const pcm = typeof getPersonalCausationMeta === 'function' ? getPersonalCausationMeta(S.personalCausation) : { icon:'🌱', label:'Lág trú', col:'#fbbf24', desc:'' };
+    const valTxt = S.valueRev && mp.value
+      ? `<strong style="color:#4ade80;">✓ ${mp.value.short}</strong> — ${mp.value.full}`
+      : '<span style="color:#94a3b8;">Óuppgötvað (hlustaðu eftir gildum í viðtali)</span>';
+    const roleTxt = S.roleRev && mp.role
+      ? `<strong style="color:#4ade80;">✓ ${mp.role.short}</strong> — ${mp.role.full}`
+      : '<span style="color:#94a3b8;">Óuppgötvað (hlustaðu eftir hlutverkum í viðtali)</span>';
+    const habitNames = Object.entries(S.cardPlayCounts || {})
+      .filter(([, cnt]) => cnt >= HABIT_THRESHOLD)
+      .map(([cid]) => CARDS[cid]?.name || cid);
+    const habitsTxt = habitNames.length
+      ? `<strong style="color:#5eead4;">🔄 ${habitNames.join(', ')}</strong> (−5% álag)`
+      : '<span style="color:#94a3b8;">Engin spil orðin að venju enn (spilaðu sama iðjuspili 3×)</span>';
+    const capRows = ['comm', 'proc', 'mot'].map(k => {
+      const dm = DOM_META[k];
+      return S.mohostRev[k]
+        ? `${dm.icon} ${dm.short}: <strong style="color:${mohoLevel(S.mohost[k]).col};">${mohoLevel(S.mohost[k]).code}</strong>`
+        : `${dm.icon} ${dm.short}: <span style="color:#94a3b8;">?</span>`;
+    }).join(' • ');
+    const envPhysTxt = S.mohostRev.env && mp.envPhysical
+      ? mp.envPhysical
+      : '<span style="color:#94a3b8;">Skimaðu efnislegt umhverfi í viðtali og á matsblaði.</span>';
+    const envSocTxt = S.socialPrefRev && mp.envSocial
+      ? mp.envSocial
+      : socTxt;
 
     const cp = ACTIVE_CLIENT.coreProject;
     const cpTxt = !S.coreProjectUnlocked
@@ -134,18 +167,46 @@ function renderEhrModal() {
       : '<div style="color:#94a3b8; font-size:12px;">Engar viðtalsathugasemdir skráðar enn.</div>';
 
     body.innerHTML = `
+      <div class="ehr-panel" style="border-left-color:#38bdf8;">
+        <div class="px" style="font-size:12px; color:#38bdf8; margin-bottom:5px; display:flex; align-items:center; gap:6px;">
+          <span>📖 MOHO — LÍKAN UM IÐJU MANNSINS (4 STOÐIR)</span>
+          <button type="button" onclick="openHelp('moho')" class="q-help q-mini" title="Um MOHO">?</button>
+        </div>
+        <table class="ehr-table"><tbody>
+          <tr><td><strong>1. Vilji</strong> <button type="button" onclick="openHelp('vol')" class="q-help q-mini" title="Um Vilja">?</button><br><span style="font-size:10px; color:#94a3b8;">Volition</span></td><td>
+            • <strong>Áhugamál</strong> <button type="button" onclick="openHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalista">?</button><strong>:</strong> ${intTxt}<br>
+            • <strong>Gildi:</strong> ${valTxt}<br>
+            • <strong>Trú á áhrifamætti</strong> <button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Um Trú á eigin áhrifamátt">?</button><strong>:</strong> <strong style="color:${pcm.col};">${pcm.icon} ${pcm.label}</strong>
+          </td></tr>
+          <tr><td><strong>2. Vanamynstur</strong> <button type="button" onclick="openHelp('habits')" class="q-help q-mini" title="Um Venjur &amp; Hlutverk">?</button><br><span style="font-size:10px; color:#94a3b8;">Habituation</span></td><td>
+            • <strong>Hlutverk:</strong> ${roleTxt}<br>
+            • <strong>Venjur:</strong> ${habitsTxt}
+          </td></tr>
+          <tr><td><strong>3. Framkvæmdageta</strong> <button type="button" onclick="openHelp('mohost')" class="q-help q-mini" title="Um færnisvið í MOHOST">?</button><br><span style="font-size:10px; color:#94a3b8;">Performance Capacity</span></td><td>${capRows}</td></tr>
+          <tr><td><strong>4. Umhverfi</strong> <button type="button" onclick="openHelp('env')" class="q-help q-mini" title="Um Umhverfi">?</button><br><span style="font-size:10px; color:#94a3b8;">Environment</span></td><td>
+            • <strong>Efnislegt:</strong> ${envPhysTxt}<br>
+            • <strong>Félagslegt:</strong> ${envSocTxt}
+          </td></tr>
+        </tbody></table>
+      </div>
       <div class="ehr-panel" style="border-left-color:#facc15;">
-        <div class="px" style="font-size:12px; color:#facc15; margin-bottom:5px;">✨ CMOP-E • ANDLEG VÍDD &amp; KJARNAVERKEFNI</div>
+        <div class="px" style="font-size:12px; color:#facc15; margin-bottom:5px; display:flex; align-items:center; gap:6px;">
+          <span>✨ CMOP-E • ANDLEG VÍDD &amp; KJARNAVERKEFNI</span>
+          <button type="button" onclick="openHelp('cmope')" class="q-help q-mini" title="Um CMOP-E">?</button>
+        </div>
         <div>${cpTxt}</div>
         <div style="margin-top:6px; font-size:12px;"><strong>📈 Framkvæmd vs. Þátttaka í vikunni:</strong> ${histTxt}</div>
       </div>
       <div class="ehr-panel">
-        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">🤝 THERAPEUTIC USE OF SELF (MEÐFERÐARLEG NOTKUN Á SJÁLFINU)</div>
+        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+          <span>🤝 THERAPEUTIC USE OF SELF (MEÐFERÐARLEG NOTKUN Á SJÁLFINU)</span>
+          <button type="button" onclick="openHelp('trust')" class="q-help q-mini" title="Um Traust &amp; Use of Self">?</button>
+        </div>
         <div style="font-size:12.5px;"><strong style="color:${uos.col};">${uos.style}</strong> — ${uos.note}</div>
       </div>
       <div class="ehr-panel">
-        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📋 SKRÁÐ MOHOST &amp; MOHO ÁHUGAMAT</div>
-        <table class="ehr-table"><tbody>${mRows}<tr><td>MOHO Áhugalisti</td><td>${intTxt}</td></tr><tr><td>Félagsþörf</td><td>${socTxt}</td></tr></tbody></table>
+        <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">📋 SKRÁÐ MOHOST SKIMUN (6 SVIÐ)</div>
+        <table class="ehr-table"><tbody>${mRows}</tbody></table>
       </div>
       <div class="ehr-panel">
         <div class="px" style="font-size:12px; color:#5eead4; margin-bottom:4px;">🛠️ EFLINGARAÐGERÐIR (CMOP-E) &amp; BJARGRÁÐ</div>
@@ -177,7 +238,7 @@ function renderEhrModal() {
 // 14. SPILASAFN / CARD COMPENDIUM (MOHOST + MOHO ÁHUGALISTI + COPM + HINDRANIR)
 // ============================================================================
 let libTab = 'all';
-let libSelectedId = 'mh_vol_low';
+let libSelectedId = 'int_man_bench';
 
 function openLibrary() {
   document.getElementById('lib-pop').classList.remove('hidden');
@@ -193,7 +254,6 @@ function renderLibrary() {
   const allList = Object.entries(CARDS).filter(([k]) => k !== 'curse_distrust').map(([, v]) => v);
   const counts = {
     all: allList.length,
-    mohost: allList.filter(c => c.group === 'mohost').length,
     interest: allList.filter(c => c.group === 'interest').length,
     copm: allList.filter(c => c.group === 'copm').length,
     core: allList.filter(c => c.group === 'core').length,
@@ -201,7 +261,6 @@ function renderLibrary() {
   };
   const tabs = [
     { id:'all', lbl:`Allt (${counts.all})` },
-    { id:'mohost', lbl:`MOHOST 6 svið (${counts.mohost})` },
     { id:'interest', lbl:`MOHO Áhugalisti (${counts.interest})` },
     { id:'copm', lbl:`COPM Markmið (${counts.copm})` },
     { id:'core', lbl:`Kjarnaverkefni & Bjargráð (${counts.core})` },
@@ -222,28 +281,22 @@ function renderLibrary() {
       (sub ? `<div class="lib-group-sub">${sub}</div>` : '');
     const grid = document.createElement('div'); grid.className = 'lib-cards-grid';
     cards.forEach(c => {
-      grid.appendChild(makeCardEl({ uid:`lib_${c.id}`, id:c.id, adapted:false }, () => selectLibCard(c.id), libSelectedId === c.id ? 'lib-sel' : ''));
+      grid.appendChild(makeCardEl({ uid:`lib_${c.id}`, id:c.id, adapted:false }, () => selectLibCard(c.id), libSelectedId === c.id ? 'lib-sel' : '', { ignoreMohost: true }));
     });
     box.appendChild(grid);
     listEl.appendChild(box);
   };
 
-  if (libTab === 'all' || libTab === 'mohost') {
-    MOHOST_KEYS.forEach(k => {
-      const dm = DOM_META[k];
-      addSection(`${dm.icon} MOHOST • ${dm.full}`, 'Létt byrjunarspil (R/I), öflugt styrkleikaspil (A/F) og framhaldsspil í umbun.', allList.filter(c => c.group === 'mohost' && c.mohostDomain === k));
-    });
-  }
   if (libTab === 'all' || libTab === 'interest') {
     Object.values(INTEREST_META).forEach(m => {
-      addSection(`${m.icon} MOHO ÁHUGALISTI • ${m.name}`, m.desc, allList.filter(c => c.group === 'interest' && c.interestKey === m.id));
+      addSection(`${m.icon} MOHO ÁHUGALISTI • ${m.name}`, `${m.desc} (Styrkur hvers spils breytist eftir MOHOST-sviðinu sínu.)`, allList.filter(c => c.group === 'interest' && c.interestKey === m.id));
     });
   }
   if (libTab === 'all') {
-    addSection('ALMENNT GRUNNSPIL', 'Fylgir öllum skjólstæðingum frá Degi 1.', allList.filter(c => c.group === 'base'));
+    addSection('ALMENN GRUNNSPIL', 'Fylgja öllum skjólstæðingum frá Degi 1.', allList.filter(c => c.group === 'base'));
   }
   if (libTab === 'all' || libTab === 'copm') {
-    addSection(`COPM MARKMIÐSSPIL (CMOP-E) • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Iðja sem lokamarkmið — fyllir sýnilega Evolution-stiku (Stig I → II → III).', allList.filter(c => c.group === 'copm'));
+    addSection(`COPM MARKMIÐSSPIL (CMOP-E) • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Iðja sem lokamarkmið — fyllir sýnilega framvindustiku (Stig I → II → III).', allList.filter(c => c.group === 'copm'));
   }
   if (libTab === 'all' || libTab === 'core') {
     addSection(`✨ ANDLEG VÍDD / KJARNAVERKEFNI & BJARGRÁÐ • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Gullspjaldið opnast með góðri hlustun; bjargráðaspil opnast við bakslag / Samstarf.', allList.filter(c => c.group === 'core'));
@@ -263,8 +316,7 @@ function renderLibMeta() {
     : c.group === 'curse'
     ? `<span class="lib-badge cur">🚫 HINDRUN</span>`
     : `<span class="lib-badge gen">🌐 ALMENNT SPIL (Allir skjólstæðingar)</span>`;
-  const catLabel = c.group === 'mohost' ? `MOHOST • ${DOM_META[c.mohostDomain]?.short || c.mohostDomain} (${c.mohostTier === 'low' ? 'R/I' : c.mohostTier === 'high' ? 'A/F' : 'Umbun'})`
-    : c.group === 'interest' ? `Áhugi • ${INTEREST_META[c.interestKey]?.short || c.interestKey}`
+  const catLabel = c.group === 'interest' ? `MOHO Áhugi • ${INTEREST_META[c.interestKey]?.short || c.interestKey}`
     : c.group === 'copm' ? `COPM • ${c.area}`
     : c.group === 'base' ? 'Grunnspil'
     : c.group === 'core' ? (c.isCopingCard ? `Bjargráðaspil (${ACTIVE_CLIENT.name})` : `Kjarnaverkefni (${ACTIVE_CLIENT.name})`)
@@ -293,7 +345,7 @@ function renderLibMeta() {
     ${inDeck ? `<div style="font-size:12px; color:#22c55e; font-weight:800; text-align:center;">✓ Þetta spil er í virka stokknum þínum núna!</div>` : ''}
   `;
   const pvWrap = document.getElementById('lib-meta-preview');
-  const bigCard = makeCardEl({ uid:`meta_${c.id}`, id:c.id, adapted:false }, () => {});
+  const bigCard = makeCardEl({ uid:`meta_${c.id}`, id:c.id, adapted:false }, () => {}, '', { ignoreMohost: true });
   bigCard.style.marginLeft = '0';
   pvWrap.appendChild(bigCard);
 }

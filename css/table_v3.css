@@ -1200,13 +1200,10 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   filter: drop-shadow(0 0 2px var(--card-col, var(--brass))) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.7));
 }
 
-/* Sviðs- & sérspilalitir */
-.t3-card.dom-vol   { --card-col: #f59e0b; }
-.t3-card.dom-pat   { --card-col: #a855f7; }
-.t3-card.dom-comm  { --card-col: #f472b6; }
-.t3-card.dom-proc  { --card-col: #2dd4bf; }
-.t3-card.dom-mot   { --card-col: #10b981; }
-.t3-card.dom-env   { --card-col: #38bdf8; }
+/* Hlutverka- & sérspilalitir (Grænn = Skipulag/Undirb., Appelsínugulur = Aðalverk, Blár = Ró/Hvíld) */
+.t3-card.role-prep { --card-col: #10b981; }
+.t3-card.role-work { --card-col: #f59e0b; }
+.t3-card.role-calm { --card-col: #38bdf8; }
 .t3-card.gold-card { --card-col: #ecc26c; }
 .t3-card.copm-card { --card-col: #48b8b0; }
 .t3-card.junk-card { --card-col: #b52b2b; filter: saturate(0.7) brightness(0.85) drop-shadow(0 3px 0 rgba(0,0,0,0.7)); }
@@ -1258,8 +1255,9 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   z-index: 2;
 }
 
-/* Hlutverk efst til vinstri — dökkur bakgrunnur + skær rammi fyrir hámarks skerpu/contrast! */
+/* Hlutverkstákn efst til vinstri falið að svo stöddu (rammalitur sýnir hlutverk!) */
 .t3-c-role {
+  display: none !important;
   position: absolute;
   top: 4px;
   left: 5px;
@@ -1391,8 +1389,8 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   line-height: 1.15;
   padding: 1px 4px;
   background: #1a161c;
-  color: var(--card-col, #ece4cf);
-  border-left: 3px solid var(--card-col, #5c5244);
+  color: var(--dom-col, var(--card-col, #ece4cf));
+  border-left: 3px solid var(--dom-col, var(--card-col, #5c5244));
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
@@ -2054,4 +2052,106 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
   .t3-thermo, .t3-boom-num, .t3-boom-stamp {
     animation: none !important;
   }
+}
+
+/* MOHO viðbætur: Ómetið MOHOST (★?), Venjur (🔄 VENJA) & Trú á eigin áhrifamátt */
+.t3-c-pow.unknown {
+  color: #fde68a;
+  border-style: dashed;
+  background: rgba(24, 18, 12, 0.92);
+}
+.t3-c-ribbon.habit {
+  background: linear-gradient(180deg, #0f766e, #115e59);
+  color: #ccfbf1;
+  border-color: #5eead4;
+}
+.t3-pill-badge.pc-low {
+  border-color: #d97706;
+}
+.t3-pill-badge.pc-strong {
+  border-color: #eab308;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.25);
+}
+
+/* Lág trú á eigin áhrifamætti — 4 sjónrænar & textalegar leiðbeiningar á borðinu */
+.t3-scene-cv-wrap { position: relative; }
+.t3-pc-bubble {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  max-width: 62%;
+  background: var(--paper-hi, #f6eedc);
+  color: var(--paper-ink, #1e1610);
+  border: 2px solid var(--ink-black, #141210);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
+  padding: 5px 8px;
+  font-size: 11px;
+  line-height: 1.3;
+  font-weight: 700;
+  z-index: 12;
+  pointer-events: none;
+  animation: t3PcPop 0.18s ease-out;
+}
+.t3-pc-bubble::after {
+  content: '';
+  position: absolute;
+  right: -7px;
+  bottom: 8px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--ink-black, #141210);
+}
+@keyframes t3PcPop {
+  from { opacity: 0; transform: translateY(4px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.t3-pc-warn-tag {
+  display: inline-block;
+  background: #78350f;
+  color: #fde68a;
+  border: 1px solid #f59e0b;
+  padding: 1px 6px;
+  font-size: 10px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.t3-slot.need-support {
+  border-color: #5eead4;
+  background: rgba(20, 184, 166, 0.16);
+  animation: t3SlotPulse 1.1s ease-in-out infinite;
+}
+.t3-slot.need-support::before {
+  content: '+ 🔧 / 🌿';
+  font-size: 11px;
+  font-weight: 800;
+  color: #99f6e4;
+  text-align: center;
+  line-height: 1.2;
+}
+@keyframes t3SlotPulse {
+  0%, 100% { box-shadow: inset 0 0 0 2px rgba(94, 234, 212, 0.25); }
+  50% { box-shadow: 0 0 10px rgba(94, 234, 212, 0.65), inset 0 0 0 2px rgba(94, 234, 212, 0.65); }
+}
+
+.t3-card.support-needed-glow {
+  outline: 2px solid #5eead4;
+  box-shadow: 0 0 12px rgba(94, 234, 212, 0.65);
+  transform: translateY(-4px);
+}
+
+.t3-play-btn.pc-locked,
+.t3-play-mob.pc-locked {
+  background: #78350f;
+  color: #fde68a;
+  border-color: var(--ink-black);
+  outline: 2px solid #f59e0b;
+  cursor: pointer;
+}
+.t3-play-btn.pc-locked:hover,
+.t3-play-mob.pc-locked:hover {
+  background: #92400e;
 }

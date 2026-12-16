@@ -137,27 +137,46 @@
 
     const triggers = [];
     const tInt = S.traits.find(j => j.id === 'interests');
-    const tStr = S.traits.find(j => j.id === 'strength');
-    const tSoc = S.traits.find(j => j.id === 'social');
+    const tVal = S.traits.find(j => j.id === 'value');
+    const tRol = S.traits.find(j => j.id === 'role');
+    const mp = (ACTIVE_CLIENT && ACTIVE_CLIENT.mohoProfile) || {};
+    const valCfg = mp.value || {};
+    const rolCfg = mp.role || {};
+    const matchesCfg = (cfg, def) => {
+      if (!cfg || !def) return false;
+      if (Array.isArray(cfg.matchGroups) && cfg.matchGroups.includes(def.group)) return true;
+      if (Array.isArray(cfg.matchInterests) && def.interestKey && cfg.matchInterests.includes(def.interestKey)) return true;
+      if (Array.isArray(cfg.matchDomains) && def.domain && cfg.matchDomains.includes(def.domain)) return true;
+      return false;
+    };
+
+    // MOHO Trú á eigin áhrifamátt (Personal Causation — Leið A: „Örugg skref fyrst“)
+    const pcLevel = (S && S.personalCausation) || 'low';
+    const hasHeavyWork = insts.some((inst, i) => roles[i] === 'work' && getCardStats(inst).load >= 14);
+    const causationBlocked = (pcLevel === 'low') && (hasHeavyWork || countW >= 2) && countP === 0 && countC === 0;
 
     insts.forEach(inst => {
       const st = getCardStats(inst);
       if (st.comboBonus) mult = +(mult + st.comboBonus).toFixed(1);
     });
-    if (tv.doubleDmgNext) mult = +(mult * 2.0).toFixed(1);
+    if (tv.doubleDmgNext) mult = +(mult * 1.5).toFixed(1);
 
     let totalRaw = 0;
     let totalStrainDelta = comboStrain;
     let hasKnownMismatch = false;
+    let hasUnknownStrength = false;
     let needPrepPenalty = false;
     let cmopMatchCount = 0;
+    let valueTrustGain = 0;
+    let pcStrongBonus = false;
     const perCard = [];
 
     insts.forEach((inst, i) => {
       const def = CARDS[inst.id];
       const st = getCardStats(inst);
       const role = roles[i];
-      const mismatch = isCardMismatch(def);
+      if (!st.strengthKnown) hasUnknownStrength = true;
+      const mismatch = isCardMismatch(def, inst);
       const applyMismatch = mismatch && (revealUnknownMismatch || (S.testedMismatches || []).includes(inst.id));
       if (applyMismatch) hasKnownMismatch = true;
 
@@ -169,17 +188,19 @@
         load += 12;
       } else {
         if (tInt && tInt.revealed && !tInt.locked && def.group === 'interest' && (ACTIVE_CLIENT.trueInterests || []).includes(def.interestKey)) {
-          dmg += 8; if (!triggers.includes('interests')) triggers.push('interests');
+          dmg += 6; if (!triggers.includes('interests')) triggers.push('interests');
         }
-        if (tStr && tStr.revealed && !tStr.locked && def.domain && def.domain === tStr.domainKey) {
-          dmg += 6; if (!triggers.includes('strength')) triggers.push('strength');
+        if (tVal && tVal.revealed && !tVal.locked && matchesCfg(valCfg, def)) {
+          dmg += 5; valueTrustGain = 1;
+          if (!triggers.includes('value')) triggers.push('value');
         }
-        if (tSoc && tSoc.revealed && !tSoc.locked) {
-          const matchSoc = (ACTIVE_CLIENT.trueSocialPref === 'solo' && (st.solo || def.socialMode === 'solo'))
-            || (ACTIVE_CLIENT.trueSocialPref === 'group' && def.socialMode === 'group');
-          if (matchSoc) { dmg += 6; if (!triggers.includes('social')) triggers.push('social'); }
+        if (tRol && tRol.revealed && !tRol.locked && matchesCfg(rolCfg, def)) {
+          dmg += 5; if (!triggers.includes('role')) triggers.push('role');
         }
-        if (def.domain && riaf(S.mohost[def.domain] ?? 34) === 'F') dmg += 6;
+        if (pcLevel === 'strong' && role === 'work') {
+          dmg = Math.round(dmg * 1.15);
+          pcStrongBonus = true;
+        }
         if (st.adaptType && ADAPT_META[st.adaptType] && ch.cmopLens && ADAPT_META[st.adaptType].cmopLens === ch.cmopLens) {
           dmg = Math.round(dmg * 1.2);
           cmopMatchCount++;
@@ -188,6 +209,7 @@
 
       if (ruleOn && ch.ruleType === 'needPrep' && role === 'work' && countP === 0) {
         dmg = Math.max(4, Math.round(dmg * 0.5));
+        load += 10;
         needPrepPenalty = true;
       }
       if (ruleOn && ch.ruleType === 'halfCool' && load < 0) {
@@ -200,7 +222,11 @@
     });
 
     if (ruleOn && ch.ruleType === 'strainUp') {
-      totalStrainDelta += ch.ruleSoftened ? 4 : 8;
+      const extra = ch.strainExtra || 14;
+      totalStrainDelta += ch.ruleSoftened ? Math.round(extra / 2) : extra;
+    }
+    if (ruleOn && ch.ruleType === 'smallHand') {
+      totalStrainDelta += ch.strainExtra || 8;
     }
     if (tv.zeroLoadNext && totalStrainDelta > 0) totalStrainDelta = 0;
 
@@ -210,13 +236,12 @@
     const inFlow = !willBust && nextLoad >= 50;
 
     const mohoGains = { vol: 0, pat: 0, comm: 0, proc: 0, mot: 0, env: 0 };
-    const streakBonus = Math.min(2, S.winStreak || 0);
     if (!willBust) {
       perCard.forEach(c => {
         if (c.def.domain && mohoGains[c.def.domain] !== undefined && !c.applyMismatch) {
-          const baseGain = inFlow ? 6 : 3;
-          mohoGains[c.def.domain] += baseGain + streakBonus;
-          if (c.st.adaptType === 'env') mohoGains.env += 2;
+          const baseGain = inFlow ? 3 : 1;
+          mohoGains[c.def.domain] += baseGain;
+          if (c.st.adaptType === 'env') mohoGains.env += 1;
         }
       });
     }
@@ -225,7 +250,8 @@
       insts, perCard, roles, comboName, mult, comboStrain, totalRaw,
       totalDmg: willBust ? 0 : totalDmg,
       totalStrainDelta, nextLoad, willBust, inFlow,
-      mohoGains, triggers, hasKnownMismatch, needPrepPenalty, cmopMatchCount
+      mohoGains, triggers, hasKnownMismatch, hasUnknownStrength, causationBlocked,
+      valueTrustGain, pcStrongBonus, needPrepPenalty, cmopMatchCount
     };
   }
 
@@ -411,7 +437,7 @@
         multEl.classList.add('hit');
       }
       if (sub && inFlow) {
-        sub.textContent = '★ 2× MOHOST FLÆÐI! ★';
+        sub.textContent = '★ 3× MOHOST FLÆÐI! ★';
       }
 
       // Flugeldar & kraftmikið skjáhristing beint á bak við combo-sprengjuna!
@@ -507,8 +533,11 @@
         const anchor = i === 0 || i === 3 ? 'middle' : (i === 1 || i === 2 ? 'start' : 'end');
         const dx = i === 1 || i === 2 ? 6 : (i === 4 || i === 5 ? -6 : 0);
         const dy = i === 0 ? -6 : (i === 3 ? 14 : 4);
-        const ltrCol = info.lv.code === 'F' ? '#ecc26c' : info.lv.code === 'A' ? '#86efac' : '#f0e8d8';
-        const suffix = info.effGain > 0 ? (info.willLevelUp ? `→${info.nextLv.code}!` : `+${info.effGain}`) : info.lv.code;
+        const known = isMohostDomainKnown(k);
+        const ltrCol = !known ? '#fbbf24' : info.lv.code === 'F' ? '#ecc26c' : info.lv.code === 'A' ? '#86efac' : '#f0e8d8';
+        const suffix = !known
+          ? (info.effGain > 0 ? `? +${info.effGain}` : '?')
+          : (info.effGain > 0 ? (info.willLevelUp ? `→${info.nextLv.code}!` : `+${info.effGain}`) : info.lv.code);
         html += `<text x="${(lx + dx).toFixed(1)}" y="${(ly + dy).toFixed(1)}" text-anchor="${anchor}" fill="${dm.col}" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="800">${dm.short} <tspan fill="${ltrCol}">${suffix}</tspan></text>`;
       }
     });
@@ -529,8 +558,11 @@
         const dm = DOM_META[k];
         const gain = pv ? (pv.mohoGains[k] || 0) : 0;
         const info = getMohoBarInfo(k, S.mohost[k] ?? 34, gain);
-        const metGoal = info.lv.code === 'F';
-        const tag = info.atDailyCap
+        const known = isMohostDomainKnown(k);
+        const metGoal = known && info.lv.code === 'F';
+        const tag = !known
+          ? `<span class="t3-mr-ltr px" title="Ómetið MOHOST-svið — styrkur spilanna er falinn (?)">${info.effGain > 0 ? `?+${info.effGain}` : '?'}</span>`
+          : info.atDailyCap
           ? `<span class="t3-mr-ltr px">MAX</span>`
           : info.effGain > 0
           ? `<span class="t3-mr-ltr m-F px">${info.willLevelUp ? `→${info.nextLv.code}!` : `+${info.effGain}`}</span>`
@@ -538,8 +570,8 @@
         return `<button type="button" id="t3-moho-${k}" onclick="openHelp('${k}')" class="t3-moho-row ${info.effGain > 0 ? 'will-up' : ''} ${metGoal ? 'goal-met' : ''}" style="--dom-col:${dm.col};">
           <div class="t3-mr-top"><strong style="color:${dm.col};">${dm.short}</strong>${tag}</div>
           <div class="t3-mr-bar">
-            <div class="t3-mr-fill" style="width:${info.pct}%;"></div>
-            ${info.projPct > 0 ? `<div class="t3-mr-proj" style="left:${info.pct}%; width:${info.projPct}%;"></div>` : ''}
+            <div class="t3-mr-fill" style="width:${known ? info.pct : 16}%;"></div>
+            ${info.projPct > 0 ? `<div class="t3-mr-proj" style="left:${known ? info.pct : 16}%; width:${info.projPct}%;"></div>` : ''}
           </div>
         </button>`;
       }).join('');
@@ -557,24 +589,25 @@
   // ==========================================================================
   // CARD ELEMENT BUILDER (CACHED DOM — ENGIN innerHTML ENDURSMÍÐI VIÐ SMELL!)
   // ==========================================================================
-  function getOrBuildCardEl(inst, synRoles, ch) {
+  function getOrBuildCardEl(inst, synRoles, ch, needSupportGlow = false) {
     const def = CARDS[inst.id];
     const st = getCardStats(inst);
     const role = getCardRole(def, st);
     const rm = ROLE_META[role];
     const dom = def.domain && DOM_META[def.domain] ? DOM_META[def.domain] : null;
     const isHeroCore = ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId;
-    const mismatchKnown = isCardMismatch(def) && (S.testedMismatches || []).includes(inst.id);
+    const mismatchKnown = isCardMismatch(def, inst) && (S.testedMismatches || []).includes(inst.id);
     const cmopAdaptMatch = !!(st.adaptType && ADAPT_META[st.adaptType] && ch.cmopLens && ADAPT_META[st.adaptType].cmopLens === ch.cmopLens);
     const isSlotted = (S.tv2.slots || []).includes(inst.uid);
     const isSyn = !isSlotted && synRoles.includes(role);
+    const isSupportGlow = needSupportGlow && !isSlotted && (role === 'prep' || role === 'calm');
 
     const gSt = def.isCopmGoal ? getGoalState(def.goalId) : null;
     const evoNeed = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
     const evoXp = gSt ? (gSt.xp || 0) : 0;
     const coreSteps = isHeroCore ? (S.coreProjectSteps || 0) : 0;
-    const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
-    const sig = `${frameSrc}|${def.art || ''}|${st.name}|${st.desc}|${st.base}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
+    const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def, st) : 'assets/frames/frame_env.png';
+    const sig = `${frameSrc}|${def.art || ''}|${st.name}|${st.desc}|${st.base}|${st.strengthKnown ? 1 : 0}|${st.isHabit ? 1 : 0}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
 
     let el = cardEls.get(inst.uid);
     if (!el) {
@@ -584,7 +617,7 @@
     }
 
     const domCls = def.type === 'curse' ? 'junk-card' : def.type === 'core' ? 'gold-card' : (dom ? dom.cls : '');
-    const nextCls = `t3-card ${domCls} ${def.isCopmGoal ? 'copm-card' : ''} ${isSyn ? 'synergy-hint' : ''} ${cmopAdaptMatch ? 'cmop-match-glow' : ''}`;
+    const nextCls = `t3-card ${domCls} ${rm.cls} ${def.isCopmGoal ? 'copm-card' : ''} ${isSyn ? 'synergy-hint' : ''} ${isSupportGlow ? 'support-needed-glow' : ''} ${cmopAdaptMatch ? 'cmop-match-glow' : ''}`;
     if (el.className !== nextCls) el.className = nextCls;
 
     if (el._sig !== sig) {
@@ -596,7 +629,9 @@
         : isHeroCore
         ? `<div class="t3-c-ribbon core px">${S.coreProjectDone ? '★ LOKIÐ' : `★ ${coreSteps}/${ACTIVE_CLIENT.coreProject.maxSteps}`}</div>`
         : (st.adaptType && ADAPT_META[st.adaptType])
-        ? `<div class="t3-c-ribbon px">${ADAPT_META[st.adaptType].stamp}</div>`
+        ? `<div class="t3-c-ribbon px">${ADAPT_META[st.adaptType].stamp}${st.isHabit ? ' 🔄' : ''}</div>`
+        : st.isHabit
+        ? `<div class="t3-c-ribbon habit px">🔄 VENJA</div>`
         : '';
 
       const loadHtml = def.type === 'curse'
@@ -609,7 +644,9 @@
 
       const powLabel = def.type === 'curse'
         ? '—'
-        : `★${st.base}${mismatchKnown ? '!' : ''}`;
+        : st.strengthKnown
+        ? `★${st.base}${mismatchKnown ? '!' : ''}`
+        : `★?${mismatchKnown ? '!' : ''}`;
 
       const descText = st.desc || def.shortStat || '';
 
@@ -619,7 +656,7 @@
 
       const domFooterHtml = def.type === 'curse'
         ? ''
-        : `<div class="t3-c-foot"><span class="t3-c-dom">${dom ? dom.short : 'Iðja'}</span></div>`;
+        : `<div class="t3-c-foot"><span class="t3-c-dom" style="--dom-col:${dom ? dom.col : '#ece4cf'};">${dom ? dom.short : 'Iðja'}</span></div>`;
 
       el.innerHTML = `
         <div class="t3-card-art"></div>
@@ -627,7 +664,7 @@
         ${ribbon}
         <span class="t3-c-role ${rm.cls} px">${rm.icon}</span>
         ${loadHtml}
-        ${def.type === 'curse' ? '' : `<span class="t3-c-pow px">${powLabel}</span>`}
+        ${def.type === 'curse' ? '' : `<span class="t3-c-pow ${st.strengthKnown ? '' : 'unknown'} px" title="${st.strengthKnown ? 'Styrkur úr MOHOST' : 'Ómetið MOHOST-svið: mettu rétt á matsblaði til að sjá styrk'}">${powLabel}</span>`}
         <div class="t3-c-box">
           <div class="t3-c-name">${st.name}</div>
           <div class="t3-c-desc">${descText}</div>
@@ -670,7 +707,7 @@
     const isCurse = def.type === 'curse';
     const maxP = getMaxPickCount();
     const openSlot = (S.tv2.slots || []).findIndex((u, i) => i < maxP && !u);
-    const mismatchKnown = isCardMismatch(def) && (S.testedMismatches || []).includes(inst.id);
+    const mismatchKnown = isCardMismatch(def, inst) && (S.testedMismatches || []).includes(inst.id);
 
     const cardEl = getOrBuildCardEl(inst, [], ch);
     if (cardEl.parentElement !== cardWrap) cardWrap.appendChild(cardEl);
@@ -689,12 +726,15 @@
     const tags = [];
     if (dom) {
       const lv = mohoLevel(S.mohost[def.domain] ?? 34);
-      tags.push(`<span class="t3-fi-tag" style="border-color:${dom.col}; color:${dom.col};">MOHOST: ${dom.short} (${lv.label})</span>`);
+      const domStat = st.strengthKnown ? lv.label : '? (ómetið)';
+      tags.push(`<span class="t3-fi-tag" style="border-color:${dom.col}; color:${dom.col};">MOHOST: ${dom.short} (${domStat})</span>`);
     }
     tags.push(`<span class="t3-fi-tag">${rm.icon} ${rm.short}</span>`);
     if (!isCurse) {
-      tags.push(`<span class="t3-fi-tag">Kraftur ★${st.base}</span>`);
+      tags.push(`<span class="t3-fi-tag">Kraftur ${st.strengthKnown ? `★${st.base}` : `★? <button type="button" onclick="openHelp('mohost')" class="q-help q-mini" title="Af hverju er styrkur falinn?">?</button>`}</span>`);
       tags.push(`<span class="t3-fi-tag">Álag ${st.load > 0 ? `+${st.load}%` : `${st.load}%`}</span>`);
+      if (st.isHabit) tags.push(`<span class="t3-fi-tag" style="border-color:#5eead4; color:#0f766e;">🔄 Venja <button type="button" onclick="openHelp('habits')" class="q-help q-mini" title="Um Venjur í MOHO">?</button></span>`);
+      else if (st.habitCount > 0) tags.push(`<span class="t3-fi-tag">Venja ${st.habitCount}/${HABIT_THRESHOLD} <button type="button" onclick="openHelp('habits')" class="q-help q-mini" title="Um Venjur í MOHO">?</button></span>`);
     }
     if (st.draw) tags.push(`<span class="t3-fi-tag">+${st.draw} spil næst</span>`);
     if (st.adaptType && ADAPT_META[st.adaptType]) tags.push(`<span class="t3-fi-tag">${ADAPT_META[st.adaptType].name}</span>`);
@@ -704,6 +744,8 @@
       extraNote = '<div style="font-size:11px; color:#991b1b; font-weight:700;">Hindrunarspil má ekki setja í rauf — unnið burt með Fræðslu &amp; Þjálfun í Eflingartíma.</div>';
     } else if (mismatchKnown) {
       extraNote = '<div style="font-size:11px; color:#991b1b; font-weight:700;">⚠️ Passar illa við skjólstæðing (minni kraftur, +12% álag, −5% Traust).</div>';
+    } else if (!st.strengthKnown) {
+      extraNote = '<div style="font-size:11px; color:#92400e; font-weight:700;">? Styrkur falinn: mettu þetta MOHOST-svið rétt á matsblaði til að sjá styrk spilsins.</div>';
     }
 
     const actionHtml = isCurse
@@ -770,6 +812,49 @@
   }
 
   // ==========================================================================
+  // FIRST-ENCOUNTER TIP: LOW PERSONAL CAUSATION (SÝNT 1× Í LEIK)
+  // ==========================================================================
+  function maybeShowLowCausationTip() {
+    if (!S || S.seenLowCausationTip || S.busy) return;
+    const spotOpen = byId('spot-card') && !byId('spot-card').classList.contains('hidden');
+    const tutOpen = byId('tut-pop') && !byId('tut-pop').classList.contains('hidden');
+    const helpOpen = byId('help-pop') && !byId('help-pop').classList.contains('hidden');
+    if (spotOpen || tutOpen || helpOpen) return;
+
+    S.seenLowCausationTip = true;
+    const pop = byId('help-pop');
+    if (!pop) return;
+    byId('help-menu-view')?.classList.add('hidden');
+    byId('help-detail-view')?.classList.remove('hidden');
+    byId('btn-help-back')?.classList.add('hidden');
+    const closeBtn = byId('btn-help-close');
+    if (closeBtn) closeBtn.textContent = 'Skil — bæti við stuðningi';
+    const tagEl = byId('help-tag');
+    if (tagEl) tagEl.textContent = '🌱 MOHO • TRÚ Á EIGIN ÁHRIFAMÁTT';
+    const titleEl = byId('help-title');
+    if (titleEl) titleEl.textContent = `Af hverju treystir ${ACTIVE_CLIENT.name} sér ekki strax í þetta?`;
+    const txtEl = byId('help-text');
+    if (txtEl) {
+      txtEl.textContent = `Þegar trú á eigin áhrifamætti (Personal Causation) er lág treystir ${ACTIVE_CLIENT.name} sér ekki til að takast á við þungt Aðalverk (⚡) eitt og sér — jafnvel þótt iðjan sé áhugaverð.`;
+    }
+    const bEl = byId('help-bullets');
+    if (bEl) {
+      bEl.innerHTML = [
+        '<li><strong>Bættu við stuðningi núna:</strong> Settu <strong>Undirbúning (🔧)</strong> eða <strong>Ró (🌿)</strong> í auðu raufina við hliðina á Aðalverkinu (glóandi spil á hendi).</li>',
+        '<li><strong>Byggðu upp trúna:</strong> Spilaðu 3 lotur í <strong>Flæði</strong> (50–84% álag) til að lyfta trúnni í <em>Stöðuga</em> — þá opnast öll Aðalverk ein og sér.</li>',
+        '<li><strong>Forðastu bakslag:</strong> Ef álag springur í 100% fellur trúin aftur niður um eitt þrep.</li>'
+      ].join('');
+      bEl.classList.remove('hidden');
+    }
+    const gameEl = byId('help-game');
+    if (gameEl) {
+      gameEl.innerHTML = `<strong>💡 Ábending:</strong> Þú getur alltaf smellt á <strong>🌱 Lág trú</strong> efst á borðinu eða <strong>?</strong> takkann til að rifja upp fræðina.`;
+    }
+    pop.classList.remove('hidden');
+    if (typeof SFX !== 'undefined') SFX.tap();
+  }
+
+  // ==========================================================================
   // MASTER RENDER TABLE v3
   // ==========================================================================
   function renderTableV3(oldRects = null) {
@@ -796,7 +881,8 @@
 
     const selUids = getSelectedUids();
     const pv = selUids.length > 0 ? evaluateSelection(selUids, false) : null;
-    const synRoles = getSynergyRoles();
+    const needSupport = !!(pv && pv.causationBlocked);
+    const synRoles = needSupport ? ['prep', 'calm'] : getSynergyRoles();
     const partIdx = Math.min(3, tv.playIdx);
 
     document.body.setAttribute('data-time', String(partIdx));
@@ -841,10 +927,11 @@
     }
 
     const hpAfter = pv && !pv.willBust ? Math.max(0, tv.hp - pv.totalDmg) : tv.hp;
+    const hideDmgPv = !!(pv && pv.hasUnknownStrength);
     const hpTxt = byId('t3-hp-txt');
     if (hpTxt) {
       hpTxt.innerHTML = pv && !pv.willBust
-        ? `${tv.hp} / ${tv.maxHp} <span class="t3-cost">→ ${hpAfter}</span>`
+        ? `${tv.hp} / ${tv.maxHp} <span class="t3-cost">→ ${hideDmgPv ? '?' : hpAfter}</span>`
         : `${tv.hp} / ${tv.maxHp}`;
     }
 
@@ -854,7 +941,7 @@
     const hpGhost = byId('t3-hp-ghost');
     const hpPct = Math.max(0, Math.min(100, (tv.hp / tv.maxHp) * 100));
     const afterPct = Math.max(0, Math.min(100, (hpAfter / tv.maxHp) * 100));
-    const ghostW = pv && !pv.willBust && pv.totalDmg > 0 ? Math.max(0, hpPct - afterPct) : 0;
+    const ghostW = pv && !pv.willBust && !hideDmgPv && pv.totalDmg > 0 ? Math.max(0, hpPct - afterPct) : 0;
     if (hpFill) hpFill.style.width = `${hpPct.toFixed(1)}%`;
     if (hpTrail) hpTrail.style.width = `${hpPct.toFixed(1)}%`;
     if (hpGhost) {
@@ -894,6 +981,17 @@
       lastSceneKey = sceneKey;
       drawWorkshopStage(wsCv, partIdx, pMood, false);
     }
+    const pcBubble = byId('t3-pc-bubble');
+    if (pcBubble) {
+      if (needSupport) {
+        const quote = (ACTIVE_CLIENT.mohoProfile && ACTIVE_CLIENT.mohoProfile.lowCausationQuote)
+          || '„Ég treysti mér ekki beint í þetta einn og sér — getum við byrjað með smá undirbúningi eða ró fyrst?“';
+        pcBubble.textContent = quote;
+        pcBubble.classList.remove('hidden');
+      } else {
+        pcBubble.classList.add('hidden');
+      }
+    }
     const timeEl = byId('t3-time');
     if (timeEl) timeEl.textContent = `${DAY_PARTS_V2[partIdx].name} · ${DAY_PARTS_V2[partIdx].clock}`;
 
@@ -901,6 +999,18 @@
     if (trustEl) {
       trustEl.textContent = `Traust ${S.trust}%`;
       trustEl.style.color = S.trust < 35 ? '#fca5a5' : S.trust < 55 ? '#fde68a' : '#86efac';
+    }
+    const pcEl = byId('t3-pc');
+    const pcWrap = byId('t3-pc-wrap');
+    if (pcEl && typeof getPersonalCausationMeta === 'function') {
+      const pcm = getPersonalCausationMeta(S.personalCausation);
+      pcEl.textContent = `${pcm.icon} ${pcm.short}`;
+      pcEl.style.color = pcm.col;
+      if (pcWrap) {
+        pcWrap.title = `${pcm.label}: ${pcm.desc}`;
+        pcWrap.classList.toggle('pc-low', pcm.id === 'low');
+        pcWrap.classList.toggle('pc-strong', pcm.id === 'strong');
+      }
     }
     const engEl = byId('t3-engage');
     const engWrap = byId('t3-engage-wrap');
@@ -958,15 +1068,20 @@
     const promptEl = byId('t3-prompt');
     const mohoLiveEl = byId('t3-moho-live');
     if (promptEl) {
-      if (pv) {
+      if (pv && pv.causationBlocked) {
+        promptEl.innerHTML = `<span class="t3-pc-warn-tag px">🌱 LÁG TRÚ Á ÁHRIFAMÆTTI</span><button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Hvað þýðir Trú á eigin áhrifamátt?">?</button> <span>${ACTIVE_CLIENT.name} treystir sér ekki í þungt Aðalverk eitt og sér — bættu við <strong>Undirbúningi (🔧)</strong> eða <strong>Ró (🌿)</strong>! <span style="opacity:0.85;">(Flæði ${S.pcFlowProgress || 0}/3 til að byggja upp trúna)</span></span>`;
+      } else if (pv) {
         const notes = [];
         if (pv.willBust) notes.push(`<span class="t3-warn">SPRENGIR Í 100%!</span>`);
+        if (pv.hasUnknownStrength) notes.push(`<span class="t3-warn">Ómetið MOHOST (?)</span>`);
         if (pv.hasKnownMismatch) notes.push(`<span class="t3-warn">Óhentugt spil</span>`);
-        if (pv.needPrepPenalty) notes.push(`<span class="t3-warn">Vantar Undirb. (50%)</span>`);
+        if (pv.needPrepPenalty) notes.push(`<span class="t3-warn">Vantar Undirb. (50% &amp; +10% álag)</span>`);
+        if (pv.pcStrongBonus) notes.push(`<span class="t3-good">⭐ Sterk trú +15%</span>`);
         if (pv.cmopMatchCount > 0) notes.push(`<span class="t3-good">CMOP-E +20%</span>`);
-        if (pv.inFlow && !pv.willBust) notes.push(`<span class="t3-good">Flæði 2× MOHOST!</span>`);
+        if (pv.inFlow && !pv.willBust) notes.push(`<span class="t3-good">Flæði 3× MOHOST!</span>`);
 
         const loadArrow = `${curLoad}%→${pv.nextLoad}%`;
+        const dmgDisp = pv.hasUnknownStrength ? '?' : pv.totalDmg;
         let bonusTxt = '';
         if (pv.mult > 1.0) {
           const strainBonus = pv.comboStrain < 0 ? ` · ${pv.comboStrain}% álagsbónus` : pv.comboStrain > 0 ? ` · +${pv.comboStrain}% áhlaup` : '';
@@ -974,7 +1089,7 @@
         } else if (selUids.length === 1 && maxP > 1 && !pv.willBust) {
           bonusTxt = ` <span style="color:var(--muted);">· Bættu við spili f. ×1.2–×1.8 blöndu!</span>`;
         }
-        promptEl.innerHTML = `<span class="t3-combo-tag px">${pv.comboName} ×${pv.mult.toFixed(1)}</span><strong>−${pv.totalDmg}</strong> · ${loadArrow}${bonusTxt}${notes.join('')}`;
+        promptEl.innerHTML = `<span class="t3-combo-tag px">${pv.comboName} ×${pv.mult.toFixed(1)}</span><strong>−${dmgDisp}</strong> · ${loadArrow}${bonusTxt}${notes.join('')}`;
       } else {
         promptEl.innerHTML = tv.lastComboNote
           ? `<span style="color:#99f6e4; font-weight:700;">${tv.lastComboNote}</span>`
@@ -985,7 +1100,7 @@
     }
 
     if (mohoLiveEl) {
-      if (pv && !pv.willBust) {
+      if (pv && !pv.willBust && !pv.causationBlocked) {
         const chips = [];
         MOHOST_KEYS.forEach(k => {
           const g = pv.mohoGains[k] || 0;
@@ -1006,6 +1121,10 @@
     }
 
     // 6. Raufar & Stýrihnappar
+    let firstOpenSlot = -1;
+    for (let i = 0; i < maxP; i++) {
+      if (!tv.slots[i]) { firstOpenSlot = i; break; }
+    }
     for (let i = 0; i < 3; i++) {
       const slotEl = byId(`t3-s${i}`);
       if (!slotEl) continue;
@@ -1013,10 +1132,11 @@
       const uid = tv.slots[i];
       slotEl.classList.toggle('locked', isLocked);
       slotEl.classList.toggle('filled', !isLocked && !!uid);
+      slotEl.classList.toggle('need-support', needSupport && !isLocked && i === firstOpenSlot);
       if (uid && !isLocked) {
         const inst = findInst(uid);
         if (inst && focusUid !== uid) {
-          slotEl.appendChild(getOrBuildCardEl(inst, synRoles, ch));
+          slotEl.appendChild(getOrBuildCardEl(inst, synRoles, ch, false));
         }
       }
     }
@@ -1037,17 +1157,29 @@
         playMob.className = 't3-play-mob px';
         playMob.textContent = '▶';
       }
+    } else if (pv.causationBlocked) {
+      if (playBtn) {
+        playBtn.disabled = S.busy;
+        playBtn.className = 't3-play-btn px pc-locked';
+        playBtn.textContent = '🌱 LÁG TRÚ — BÆTTU VIÐ 🔧 EÐA 🌿 (SMELLTU F. SKÝRINGU)';
+      }
+      if (playMob) {
+        playMob.disabled = S.busy;
+        playMob.className = 't3-play-mob px pc-locked';
+        playMob.textContent = '🌱';
+      }
     } else {
       const isCombo = !pv.willBust && pv.mult > 1.0;
       const cls = pv.willBust ? 'danger' : isCombo ? 'combo-ready' : 'ready';
+      const dmgDisp = pv.hasUnknownStrength ? '?' : pv.totalDmg;
       if (playBtn) {
         playBtn.disabled = S.busy;
         playBtn.className = `t3-play-btn px ${cls}`;
         playBtn.textContent = pv.willBust
           ? '💥 SPRENGIR Í 100%!'
           : isCombo
-          ? `▶ SPILA BLÖNDU (−${pv.totalDmg})`
-          : `▶ SPILA (−${pv.totalDmg})`;
+          ? `▶ SPILA BLÖNDU (−${dmgDisp})`
+          : `▶ SPILA (−${dmgDisp})`;
       }
       if (playMob) {
         playMob.disabled = S.busy;
@@ -1066,7 +1198,7 @@
     }
     if (handEl) {
       handVisible.forEach((inst, idx) => {
-        const cardEl = getOrBuildCardEl(inst, synRoles, ch);
+        const cardEl = getOrBuildCardEl(inst, synRoles, ch, needSupport);
         if (handEl.children[idx] !== cardEl) {
           handEl.insertBefore(cardEl, handEl.children[idx] || null);
         }
@@ -1078,6 +1210,9 @@
     renderTools(ch);
 
     if (oldRects) flipCards(oldRects);
+    if (needSupport && !S.seenLowCausationTip && !S.busy) {
+      maybeShowLowCausationTip();
+    }
   }
 
   // ==========================================================================
@@ -1313,7 +1448,13 @@
     const tv = S.tv2;
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const ev = evaluateSelection(selUids, true);
-    if (!ev) return;
+    if (!ev || ev.causationBlocked) {
+      if (ev && ev.causationBlocked) {
+        if (typeof SFX !== 'undefined') SFX.tap();
+        if (typeof openHelp === 'function') openHelp('personalCausation');
+      }
+      return;
+    }
 
     S.busy = true;
     focusUid = null;
@@ -1328,6 +1469,7 @@
       S.trust = Math.max(0, S.trust - 22);
       S.mood = 'anxious';
       S.lastOutcome = 'relapse';
+      if (typeof dropPersonalCausationOnRelapse === 'function') dropPersonalCausationOnRelapse();
       S.deck.push({ uid: `trauma_${Date.now()}`, id: 'curse_doubt', adapted: false });
       const tr = S.traits.find(j => !j.locked);
       if (tr) tr.locked = true;
@@ -1414,12 +1556,23 @@
     S.score += ev.totalDmg;
     S.load = ev.nextLoad;
     tv.maxLoadToday = Math.max(tv.maxLoadToday, S.load);
+    let pcPromoNote = '';
     if (ev.inFlow) {
       S.hitZoneCount = (S.hitZoneCount || 0) + 1;
       S.flowStreak = (S.flowStreak || 0) + 1;
       tv.flowPlaysToday++;
+      if (typeof advancePersonalCausation === 'function') {
+        const pcRes = advancePersonalCausation(1, false);
+        if (pcRes.promoted) {
+          const pcm = getPersonalCausationMeta(pcRes.to);
+          pcPromoNote = ` · ${pcm.icon} ${pcm.label}!`;
+        }
+      }
     } else {
       S.flowStreak = 0;
+    }
+    if (ev.valueTrustGain > 0) {
+      S.trust = Math.min(100, S.trust + ev.valueTrustGain);
     }
 
     if (SFX.comboHit) SFX.comboHit(ev.mult); else SFX.slam();
@@ -1429,15 +1582,18 @@
       FX.firework(br.left + br.width * 0.45, br.top + br.height * 0.7, ev.inFlow ? '#ecc26c' : '#e05252', 'hit');
     }
 
-    // Núllstilla eins-leiks bjargráð
+    // Núllstilla eins-leiks bjargráð (geyma hvort regla var þögguð í þessa lotu fyrir lokakælingu)
+    const wasRuleMuted = !!tv.ruleMuted;
     tv.ruleMuted = false;
     tv.zeroLoadNext = false;
     tv.doubleDmgNext = false;
 
-    // 4. Mismatch, COPM þróun, Kjarnaverkefni & Merkingarbær spil
+    // 4. Mismatch, MOHO Venjur, COPM þróun, Kjarnaverkefni & Merkingarbær spil
     let mismatchCard = null;
     let coreCompletedNow = false;
     let bonusDraw = 0;
+    const newHabits = [];
+    if (!S.cardPlayCounts) S.cardPlayCounts = {};
 
     ev.perCard.forEach(c => {
       if (c.mismatch) {
@@ -1447,6 +1603,13 @@
         tv.mismatchCountToday++;
         mismatchCard = c.def;
       } else {
+        if (c.def.type !== 'curse') {
+          const prevCnt = S.cardPlayCounts[c.def.id] || 0;
+          S.cardPlayCounts[c.def.id] = prevCnt + 1;
+          if (prevCnt < HABIT_THRESHOLD && S.cardPlayCounts[c.def.id] >= HABIT_THRESHOLD) {
+            newHabits.push(c.st.name);
+          }
+        }
         const isMeaningful = c.def.isCopmGoal || c.def.isCopingCard || !!c.st.adaptType
           || (ACTIVE_CLIENT.coreProject && c.def.id === ACTIVE_CLIENT.coreProject.cardId);
         if (isMeaningful) tv.meaningfulPlaysToday++;
@@ -1530,9 +1693,10 @@
     tv.slots = [null, null, null];
     tv.selected = [];
     tv.bonusDrawNext = Math.min(1, bonusDraw);
+    const habitNote = newHabits.length ? ` · 🔄 Ný venja: ${newHabits.join(', ')} (−5% álag)!` : '';
     tv.lastComboNote = mismatchCard
       ? `Óhentugt spil: ${getComplaintForCard(mismatchCard)}`
-      : `${ev.comboName} (−${ev.totalDmg})${ev.inFlow ? ' · 2× MOHOST Flæði!' : ''}`;
+      : `${ev.comboName} (−${ev.totalDmg})${ev.inFlow ? ' · 3× MOHOST Flæði!' : ''}${pcPromoNote}${habitNote}`;
     S.mood = S.load >= 85 ? 'anxious' : mismatchCard ? 'gruff' : 'interested';
 
     const needsPause = levelUps.length > 0 || coreCompletedNow || tv.hp <= 0 || tv.playsLeft <= 0 || S.trust <= 10;
@@ -1564,15 +1728,17 @@
 
       const stars = 1 + (tv.flowPlaysToday >= 1 ? 1 : 0) + ((tv.playsLeft >= 1 || tv.maxLoadToday < 85) ? 1 : 0);
       S.winStreak = (S.winStreak || 0) + 1;
+      if (typeof advancePersonalCausation === 'function') advancePersonalCausation(0, true);
       S.totalStars = (S.totalStars || 0) + stars;
       S.momentumNext = true;
       S.lastOutcome = tv.flowPlaysToday > 0 ? 'zone_win' : 'win';
       S.trust = Math.min(100, S.trust + (tv.flowPlaysToday > 0 ? 7 : 4));
-      MOHOST_KEYS.forEach(k => {
-        const r = applyMohostGain(k, 2);
-        if (r.applied > 0) tv.mohoGainedToday[k] += r.applied;
-        if (r.leveledUp) tv.mohoLevelUpsToday.push({ k, oldLv: r.oldLv, newLv: r.newLv });
-      });
+      const weakestDom = [...MOHOST_KEYS].sort((a, b) => (S.mohost[a] ?? 34) - (S.mohost[b] ?? 34))[0];
+      if (weakestDom) {
+        const r = applyMohostGain(weakestDom, 2);
+        if (r.applied > 0) tv.mohoGainedToday[weakestDom] += r.applied;
+        if (r.leveledUp) tv.mohoLevelUpsToday.push({ k: weakestDom, oldLv: r.oldLv, newLv: r.newLv });
+      }
       (S.copmActiveGoals || []).forEach(g => {
         g.prevP = g.p; g.prevS = g.s;
         g.p = Math.min(10, +(g.p + 0.5).toFixed(1));
@@ -1613,9 +1779,11 @@
       return;
     }
 
-    // 8. Næsta lota: −8% kæling og fylla hönd
+    // 8. Næsta lota: −8% kæling (0% á halfCool-degi nema mildað/þaggað) og fylla hönd
     const old = snapCards();
-    if (S.load > 0) S.load = Math.max(0, S.load - 8);
+    const halfCoolActive = !wasRuleMuted && !tv.ruleMutedAllDay && tv.challenge.ruleType === 'halfCool';
+    const turnCool = halfCoolActive ? (tv.challenge.ruleSoftened ? 4 : 0) : 8;
+    if (S.load > 0 && turnCool > 0) S.load = Math.max(0, S.load - turnCool);
     drawHandV3(getTargetHandSize());
     tv.bonusDrawNext = 0;
     S.busy = false;
@@ -1670,7 +1838,7 @@
       tv.lastComboNote = `${tool.name}: ný spil á hendi & ${tool.loadDelta}% álag!${matchNote}`;
     } else if (tool.effect === 'doubleDmg') {
       tv.doubleDmgNext = true;
-      tv.lastComboNote = `${tool.name}: 2× kraftur á næstu blöndu!${matchNote}`;
+      tv.lastComboNote = `${tool.name}: 1,5× kraftur á næstu blöndu!${matchNote}`;
     } else if (tool.effect === 'extraPlay') {
       tv.playsLeft++;
       tv.maxPlays++;

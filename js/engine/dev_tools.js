@@ -7,17 +7,21 @@ function cheatStartDay1(allCorrect) {
   S.day = 1; S.coreUnlocked = false; S.deck = []; S.diagConfirmed = true; S.fuDiagDoneDay = 0;
   if (allCorrect) {
     MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]); S.mohostRev[k] = true; });
-    S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+    S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'adl'])];
     S.interestsRev = [...S.guessInterests];
     S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
     S.socialPrefRev = true;
+    S.valueRev = true;
+    S.roleRev = true;
     S.traits.forEach(t => { t.revealed = true; t.locked = false; });
   } else {
     MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]) === 'RI' ? 'AF' : 'RI'; S.mohostRev[k] = false; });
-    S.guessInterests = ['creative', 'social'];
+    S.guessInterests = ['cultural', 'social'];
     S.interestsRev = [];
     S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref === 'solo' ? 'group' : 'solo';
     S.socialPrefRev = false;
+    S.valueRev = false;
+    S.roleRev = false;
     S.traits.forEach(t => { t.revealed = false; t.locked = false; });
   }
   syncDeckFromDiagnosis();
@@ -46,10 +50,12 @@ function ensureCopmGoalForCheat(count = 1) {
 function ensurePreparedForCheat() {
   if (S.phase === 'title') S.playerName = document.getElementById('ot-name-input')?.value.trim() || 'Iðjuþjálfi';
   MOHOST_KEYS.forEach(k => { S.guessMohost[k] = S.mohostTrue[k]; S.mohostRev[k] = true; });
-  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'adl'])];
   S.interestsRev = [...S.guessInterests];
   S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
   S.socialPrefRev = true;
+  S.valueRev = true;
+  S.roleRev = true;
   S.traits.forEach(t => { t.revealed = true; });
   S.diagConfirmed = true;
   if (S.deck.length === 0) syncDeckFromDiagnosis();
@@ -98,6 +104,7 @@ function cheatFinishDay(outcome) {
     closeCheatModal(); SFX.win(); openReward();
   } else if (outcome === 'relapse') {
     S.load = 100; S.relapses++; S.trust = Math.max(15, S.trust - 22); S.mood = 'anxious';
+    if (typeof dropPersonalCausationOnRelapse === 'function') dropPersonalCausationOnRelapse();
     S.deck.push({ uid:`ch_tr_${Date.now()}`, id:'curse_doubt', adapted:false });
     const t = S.traits.find(x => !x.locked); if (t) t.locked = true;
     buildDaySummary('relapse', 0);

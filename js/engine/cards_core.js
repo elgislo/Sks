@@ -18,39 +18,39 @@ const DAY_PARTS_V2 = [
 ];
 
 const DEFAULT_DAILY_CHALLENGES = [
-  { id: 'def_d1', day: 1, name: 'Fyrsti dagurinn við borðið', art: 'tidy', hp: 130, ruleType: 'none', cmopLens: 'occ',
+  { id: 'def_d1', day: 1, name: 'Fyrsti dagurinn við borðið', art: 'tidy', hp: 240, ruleType: 'none', cmopLens: 'occ',
     previewHint: 'Iðjuáskorun: Fyrsti dagurinn (engin mínus-regla).',
     rule: 'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
     intro: '„Tökum fyrsta daginn skref fyrir skref og sjáum hvað virkar.“' },
-  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 160, ruleType: 'strainUp', cmopLens: 'env',
-    previewHint: 'Umhverfisáskorun: Mikið áreiti (+8% auka álag á leik).',
-    rule: 'Auka áreiti: +8% auka álag á hvern leik!',
+  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 310, ruleType: 'strainUp', strainExtra: 14, cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Mikið áreiti (+14% auka álag á leik).',
+    rule: 'Auka áreiti: +14% auka álag á hvern leik!',
     intro: '„Það er mikil traffík og hávaði í kringum mig í dag.“' },
-  { id: 'def_d3', day: 3, name: 'Þröngur tímarammi', art: 'checklist', hp: 180, ruleType: 'max2', cmopLens: 'env',
+  { id: 'def_d3', day: 3, name: 'Þröngur tímarammi', art: 'checklist', hp: 320, ruleType: 'max2', cmopLens: 'env',
     previewHint: 'Umhverfisáskorun: Óreiða & þröngur tími (hámark 2 spil í blöndu).',
     rule: 'Hámark 2 spil í hverri blöndu í dag!',
     intro: '„Ég næ bara að einbeita mér að litlu í einu í dag.“' },
-  { id: 'def_d4', day: 4, name: 'Stífur verkjadagur', art: 'stretch', hp: 200, ruleType: 'needPrep', cmopLens: 'person',
-    previewHint: 'Manneskjuáskorun: Verkjadagur (Aðalverk gera 50% minni kraft án Undirbúnings).',
-    rule: 'Aðalverk gera 50% minni kraft án Undirbúnings!',
+  { id: 'def_d4', day: 4, name: 'Stífur verkjadagur', art: 'stretch', hp: 420, ruleType: 'needPrep', cmopLens: 'person',
+    previewHint: 'Manneskjuáskorun: Verkjadagur (Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings).',
+    rule: 'Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings!',
     intro: '„Líkaminn er stífur í morgun — undirbúningur skiptir öllu í dag.“' },
-  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 215, ruleType: 'halfCool', cmopLens: 'env',
-    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (Ró-spil kæla um helming).',
-    rule: 'Ró-spil kæla bara um helming í dag!',
+  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 490, ruleType: 'halfCool', cmopLens: 'env',
+    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (Ró-spil kæla um helming & engin kæling milli lota).',
+    rule: 'Ró-spil kæla um helming & engin kæling milli lota!',
     intro: '„Hausinn nær varla að slaka á milli verkefna í dag.“' },
-  { id: 'def_d6', day: 6, name: 'Svefnlaus nótt', art: 'rest', hp: 230, ruleType: 'smallHand', cmopLens: 'person',
-    previewHint: 'Manneskjuáskorun: Svefnlaus nótt (bara 4 spil á hendi í stað 5).',
-    rule: 'Bara 4 spil á hendi í stað 5!',
+  { id: 'def_d6', day: 6, name: 'Svefnlaus nótt', art: 'rest', hp: 540, ruleType: 'smallHand', strainExtra: 8, cmopLens: 'person',
+    previewHint: 'Manneskjuáskorun: Svefnlaus nótt (bara 4 spil á hendi & +8% auka álag á leik).',
+    rule: 'Bara 4 spil á hendi í stað 5 & +8% auka álag á leik!',
     intro: '„Þreytan situr í mér eftir slæma nótt.“' },
-  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 255, ruleType: 'strainUp', cmopLens: 'occ',
-    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (+8% auka álag á leik).',
-    rule: 'Fullt útskriftarálag: +8% auka álag á hvern leik!',
+  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 650, ruleType: 'strainUp', strainExtra: 16, cmopLens: 'occ',
+    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (+16% auka álag á leik).',
+    rule: 'Fullt útskriftarálag: +16% auka álag á hvern leik!',
     intro: '„Síðasti dagurinn — sýnum hvað við höfum byggt upp!“' }
 ];
 
-function getCardStats(inst) {
+function getCardStats(inst, opts = {}) {
   const def = CARDS[inst.id];
-  if (!def) return { name: '?', load: 0, base: 10, shortStat: '', desc: '', draw: 0, solo: false, adaptType: null, stage: 0, coreStep: 0, comboBonus: 0, roleHint: null };
+  if (!def) return { name: '?', load: 0, base: 10, rawBase: 10, shortStat: '', desc: '', draw: 0, solo: false, adaptType: null, stage: 0, coreStep: 0, comboBonus: 0, roleHint: null, strengthKnown: true, isHabit: false, habitCount: 0 };
   const at = inst.adaptType || (inst.adapted ? 'env' : null);
   let name = def.name, load = def.load, base = def.base;
   let shortStat = def.shortStat, desc = def.desc;
@@ -92,7 +92,24 @@ function getCardStats(inst) {
   else if (at === 'occ') { base += 6; load = load > 0 ? Math.max(2, load - 5) : load - 2; }
   else if (at === 'person') { load = load > 0 ? Math.max(2, load - 8) : load - 4; draw = Math.max(draw, 1); }
 
-  return { name, load, base, shortStat, desc, draw, solo, adaptType: at, stage, coreStep, comboBonus, roleHint };
+  const rawBase = base;
+  // MOHOST styrkskölun (R=0.70, I=0.85, A=1.00, F=1.25) — raunverulegt MOHOST-stig stýrir styrk spilanna!
+  if (!opts.ignoreMohost && def.type !== 'curse' && def.domain && typeof getMohostStrengthMult === 'function') {
+    base = Math.max(4, Math.round(base * getMohostStrengthMult(def.domain)));
+  }
+
+  // MOHO Venjur (Habituation): iðjuspil sem spilað er 3+ sinnum verður venja (−5% álag / −3% betri kæling!)
+  const habitCount = (!opts.ignoreMohost && def.type !== 'curse' && typeof getCardHabitCount === 'function') ? getCardHabitCount(def.id) : 0;
+  const isHabit = (!opts.ignoreMohost && def.type !== 'curse' && typeof isCardHabit === 'function') ? isCardHabit(def.id) : false;
+  if (isHabit) {
+    load = load > 0 ? Math.max(0, load - 5) : load - 3;
+  }
+
+  const strengthKnown = (opts.ignoreMohost || def.type === 'curse' || typeof isMohostDomainKnown !== 'function')
+    ? true
+    : isMohostDomainKnown(def.domain);
+
+  return { name, load, base, rawBase, shortStat, desc, draw, solo, adaptType: at, stage, coreStep, comboBonus, roleHint, strengthKnown, isHabit, habitCount };
 }
 
 function getCardRole(def, st) {
@@ -107,18 +124,27 @@ function getCardRole(def, st) {
   return 'work';
 }
 
-function makeCardEl(inst, onClick, extraCls = '') {
-  const def = CARDS[inst.id], st = getCardStats(inst);
+function makeCardEl(inst, onClick, extraCls = '', opts = {}) {
+  const def = CARDS[inst.id], st = getCardStats(inst, opts);
   const role = getCardRole(def, st);
   const rm = ROLE_META[role];
   const loadTxt = def.type === 'curse' ? 'HINDR' : st.load > 0 ? `+${st.load}%` : `${st.load}%`;
-  const statTxt = def.type === 'curse' ? def.shortStat : (st.adaptType && ADAPT_META[st.adaptType] ? `★${st.base} ${ADAPT_META[st.adaptType].stamp}` : st.shortStat);
+  const powTxt = st.strengthKnown ? `★${st.base}` : '★?';
+  const statTxt = def.type === 'curse'
+    ? def.shortStat
+    : (st.adaptType && ADAPT_META[st.adaptType]
+      ? `${powTxt} ${ADAPT_META[st.adaptType].stamp}`
+      : `${powTxt}${st.isHabit ? ' · 🔄 VENJA' : st.draw ? ' · +1 spil' : ''}`);
   const dom = def.domain && DOM_META[def.domain] ? DOM_META[def.domain] : null;
   const domCls = (def.type !== 'curse' && dom) ? dom.cls : '';
   const domRow = (def.type !== 'curse' && dom)
     ? `<div class="vc-dom-row"><span class="vc-dom-pill ${dom.cls}">${dom.short}</span><span class="vc-tag-mini">${rm.short}</span></div>`
     : '';
-  const adaptBadge = (st.adaptType && ADAPT_META[st.adaptType]) ? `<div class="vc-adapt-stamp px">${ADAPT_META[st.adaptType].stamp}</div>` : '';
+  const adaptBadge = (st.adaptType && ADAPT_META[st.adaptType])
+    ? `<div class="vc-adapt-stamp px">${ADAPT_META[st.adaptType].stamp}</div>`
+    : st.isHabit
+    ? `<div class="vc-adapt-stamp px">🔄 VENJA</div>`
+    : '';
   const isHeroCore = ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId;
   const gSt = def.isCopmGoal ? getGoalState(def.goalId) : null;
   const need = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
@@ -128,7 +154,7 @@ function makeCardEl(inst, onClick, extraCls = '') {
     ? `<div class="vc-core-ribbon px">${S && S.coreProjectDone ? '★ LOKIÐ' : `★ ${(S && S.coreProjectSteps) || 0}/${ACTIVE_CLIENT.coreProject.maxSteps}`}</div>`
     : '';
   const goalStageCls = def.isCopmGoal ? `goal-s${st.stage || 1}` : '';
-  const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
+  const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def, st) : 'assets/frames/frame_env.png';
   const d = document.createElement('div');
   d.className = `vcard ${domCls} ${def.type === 'core' ? 'core' : ''} ${goalStageCls} ${def.type === 'curse' ? 'curse' : ''} ${st.adaptType ? 'adapted' : ''} ${extraCls}`;
   d.dataset.uid = inst.uid;

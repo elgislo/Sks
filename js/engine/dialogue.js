@@ -13,6 +13,8 @@ function render(skipHist = false) {
   }
   document.getElementById('deadline-pill').classList.toggle('hidden', isPre);
   document.getElementById('btn-ehr-top')?.classList.toggle('hidden', isPre);
+  document.getElementById('btn-diff-top')?.classList.toggle('hidden', S.phase === 'title');
+  if (typeof syncDifficultyUI === 'function') syncDifficultyUI();
   document.getElementById('boss-memo').classList.toggle('hidden', isPre || S.phase === 'end');
 
   if (S.phase === 'title') {
@@ -186,6 +188,57 @@ function askInitQ(qid) {
   renderDlg();
 }
 
+function syncRevealedTraitsFromDiag() {
+  if (!S || !S.traits) return;
+  const tInt = S.traits.find(t => t.id === 'interests');
+  if (tInt && (ACTIVE_CLIENT.trueInterests || []).every(i => S.interestsRev.includes(i))) tInt.revealed = true;
+  const tVal = S.traits.find(t => t.id === 'value');
+  if (tVal && (S.valueRev || (S.mohostRev && S.mohostRev.vol && S.coreProjectUnlocked))) tVal.revealed = true;
+  const tRol = S.traits.find(t => t.id === 'role');
+  if (tRol && (S.roleRev || (S.mohostRev && S.mohostRev.pat && S.interestsRev.length >= 1))) tRol.revealed = true;
+}
+
+// Afhjúpar Gildi & Hlutverk (Vilji + Vanamynstur) þegar spilari hlustar vel í viðtali (bæði í Nýliða- og Iðjuþjálfaham!)
+function applyInterviewProfileReveals(reveals) {
+  if (!Array.isArray(reveals) || !reveals.length) return [];
+  const notes = [];
+  const mp = (ACTIVE_CLIENT && ACTIVE_CLIENT.mohoProfile) || {};
+  reveals.forEach(item => {
+    if (!item || !item.type) return;
+    if (item.type === 'value' && !S.valueRev) {
+      S.valueRev = true;
+      notes.push(`Gildi: ${(mp.value && mp.value.short) || 'staðfest'}`);
+    } else if (item.type === 'role' && !S.roleRev) {
+      S.roleRev = true;
+      notes.push(`Hlutverk: ${(mp.role && mp.role.short) || ACTIVE_CLIENT.job}`);
+    }
+  });
+  if (notes.length) syncRevealedTraitsFromDiag();
+  return notes;
+}
+
+// Gagnadrifin sjálfvirk skráning í Nýliðaham (fyllir AÐEINS MOHOST-sviðin 6; spilari velur Áhugamál & Félagslegt umhverfi sjálfur!)
+function applyNoviceReveals(reveals) {
+  if (!isNoviceMode() || !Array.isArray(reveals) || !reveals.length) return [];
+  const addedLabels = [];
+  reveals.forEach(item => {
+    if (!item || item.type !== 'mohost') return;
+    if (item.key && S.mohostTrue[item.key]) {
+      const band = mohostBand(S.mohostTrue[item.key]);
+      S.guessMohost[item.key] = band;
+      if (!S.mohostRev[item.key]) {
+        S.mohostRev[item.key] = true;
+        const dm = DOM_META[item.key];
+        addedLabels.push(`${dm ? dm.short : item.key} (${band === 'AF' ? 'A/F' : 'R/I'})`);
+      }
+    }
+  });
+  if (addedLabels.length) {
+    syncRevealedTraitsFromDiag();
+  }
+  return addedLabels;
+}
+
 // 4-TIER ANSWER SYSTEM + Therapeutic Use of Self + 'Efi' hindrance on very_wrong!
 function answerInterviewReply(idx) {
   const q = getActiveQ(); if (!q) return;
@@ -195,6 +248,11 @@ function answerInterviewReply(idx) {
   S.trust = Math.max(5, Math.min(100, S.trust + rep.trust + uosBonus));
   S.mood = rep.mood; S.dlgText = rep.resp;
 
+  const profileNotes = (rep.tier === 'best' || rep.tier === 'good') ? applyInterviewProfileReveals(rep.reveals) : [];
+  const autoFilled = (rep.tier === 'best' || rep.tier === 'good') ? applyNoviceReveals(rep.reveals) : [];
+  const allAuto = [...profileNotes, ...autoFilled];
+  const autoNote = allAuto.length ? ` • 📋 Skráð: ${allAuto.join(', ')}` : '';
+
   if (rep.tier === 'best') {
     if (!S.solvedIds.includes(q.id)) {
       S.solvedIds.push(q.id);
@@ -202,13 +260,13 @@ function answerInterviewReply(idx) {
     }
     S.missedIds = S.missedIds.filter(id => id !== q.id);
     const triggeredCore = q.unlocksCoreProject && !S.coreProjectUnlocked;
-    S.dlgFb = { kind: 'pos', text: `${rep.fb}${uosBonus ? ' (+1 Hlustun)' : ''} • 📝 Athugasemd skráð!${triggeredCore ? ' • ✨ Andleg vídd / Kjarnaverkefni opnað!' : ''}` };
+    S.dlgFb = { kind: 'pos', text: `${rep.fb}${uosBonus ? ' (+1 Hlustun)' : ''} • 📝 Athugasemd skráð!${autoNote}${triggeredCore ? ' • ✨ Andleg vídd / Kjarnaverkefni opnað!' : ''}` };
     SFX.trait(1);
     if (triggeredCore) unlockCoreProject(false);
   } else if (rep.tier === 'good') {
     if (!S.missedIds.includes(q.id) && !S.solvedIds.includes(q.id)) S.missedIds.push(q.id);
-    S.dlgFb = { kind: 'pos', text: rep.fb };
-    SFX.tap();
+    S.dlgFb = { kind: 'pos', text: `${rep.fb}${autoNote}` };
+    if (autoFilled.length) SFX.trait(0); else SFX.tap();
   } else if (rep.tier === 'very_wrong') {
     if (!S.missedIds.includes(q.id) && !S.solvedIds.includes(q.id)) S.missedIds.push(q.id);
     if (S.deck.length > 0) S.deck.push({ uid: `cur_efi_${Date.now()}`, id: 'curse_efi', adapted: false });
@@ -234,25 +292,30 @@ const CLIPBOARD_HELP = {
   mohost: {
     tag: 'MOHO SKIMUNARTÆKI • 6 SVIÐ (FAIR)',
     title: 'MOHOST — Skimun á 6 sviðum (R/I vs. A/F)',
-    text: 'MOHOST (Model of Human Occupation Screening Tool, Parkinson et al.) skimar 6 svið út frá tilvísun, viðtali og áhorfi. Á matsblaðinu flokkarðu hvert svið í annan af tveimur hópum:',
+    text: 'MOHOST (Model of Human Occupation Screening Tool, Parkinson et al.) mælir allar 4 stoðir MOHO (Vilja, Vanamynstur, Framkvæmdagetu og Umhverfi) á FAIR-kvarða. Á matsblaðinu meturðu upphafsstöðu hvers sviðs:',
     bullets: [
-      '<strong>R/I • Hindrar (Restricts / Inhibits):</strong> Kemur í veg fyrir eða krefst mikillar fyrirhafnar — fær létt, verndandi byrjunarspil.',
-      '<strong>A/F • Styður (Allows / Facilitates):</strong> Styður eða auðveldar daglega þátttöku — þolir öflugra byrjunarspil.'
+      '<strong>R/I • Hamlar / Hindrar (Restricts / Inhibits):</strong> Kemur í veg fyrir eða krefst mikillar fyrirhafnar (veikari styrkur á spilum í þessu sviði).',
+      '<strong>A/F • Leyfir / Auðveldar (Allows / Facilitates):</strong> Styður eða auðveldar daglega þátttöku (fullur eða aukinn styrkur á spilum!).'
     ],
-    game: '<strong>Í leiknum:</strong> Þegar svið er staðfest skráist nákvæma FAIR-staðan (R / I / A / F) í Sjúkraskrá og á spilaborðið! Þú mátt skilja óviss svið eftir óákveðin og uppfæra seinna.'
+    game: '<strong>Í leiknum:</strong> Rétt mat afhjúpar <strong>styrk allra spila</strong> í því MOHOST-sviði á borðinu. Ef svið er rangt metið eða ómetið birtist styrkurinn sem <strong>★?</strong>!'
   },
   interests: {
     tag: 'MOHO • MODIFIED INTEREST CHECKLIST',
-    title: 'MOHO Áhugalisti & Félagsþörf',
-    text: 'Áhugalistinn (Kielhofner & Neville) kortleggur raunveruleg dagleg áhugamál skjólstæðingsins (5 flokkar) og hvort hann hleður betur í einveru eða félagsskap.',
+    title: 'MOHO Áhugalisti (5 flokkar) & Félagslegt umhverfi',
+    text: 'Modified Interest Checklist (Kielhofner & Neville) kortleggur dagleg áhugamál í 5 flokkum (hluti af Vilja í MOHO), ásamt því hvaða félagslega umhverfi styður skjólstæðinginn best.',
     bullets: Object.values(INTEREST_META).map(m => `<strong>${m.icon} ${m.name}:</strong> ${m.desc}`),
-    game: '<strong>Í leiknum:</strong> Veldu 2 áhugamál + Einveru/Hóp. Það ræður hvaða áhugaspil fara í byrjunarstokkinn og birtast í verðlaunum!'
+    game: '<strong>Í leiknum:</strong> Þeir 2 áhugaflokkar sem þú velur ákveða <strong>hvaða iðjuspil fara í stokkinn</strong> — veljirðu rangt áhugamál færðu samt þau spil, en skjólstæðingurinn sýnir minni áhuga á þeim!'
   }
 };
 
 function openClipboardHelp(key) {
   const g = CLIPBOARD_HELP[key];
   if (!g) { openHelp(key); return; }
+  document.getElementById('help-menu-view')?.classList.add('hidden');
+  document.getElementById('help-detail-view')?.classList.remove('hidden');
+  document.getElementById('btn-help-back')?.classList.add('hidden');
+  const closeBtn = document.getElementById('btn-help-close');
+  if (closeBtn) closeBtn.textContent = 'Skil — loka';
   document.getElementById('help-tag').textContent = g.tag;
   document.getElementById('help-title').textContent = g.title;
   document.getElementById('help-text').textContent = g.text;
@@ -303,6 +366,12 @@ function renderDeductionPanel(isFollowUp = false) {
   const el = document.getElementById('dlg-deduce'); el.classList.remove('hidden');
   const lockedForDay = isFollowUp ? (S.fuDiagDoneDay >= S.day || allDiagConfirmed()) : S.diagConfirmed;
   const filledM = MOHOST_KEYS.filter(k => !!S.guessMohost[k]).length;
+  const revMCount = MOHOST_KEYS.filter(k => S.mohostRev[k]).length;
+  const noviceBannerHtml = isNoviceMode()
+    ? `<div class="novice-auto-banner">${revMCount >= 6
+        ? '🌱 <strong>Nýliði:</strong> Öll 6 MOHOST-sviðin fylltust sjálfkrafa inn í grænu! Veldu nú sjálf(ur) <strong>2 áhugamál og félagslegt umhverfi</strong> hér neðst (þau ákveða spilastokkinn þinn!) og smelltu á „Staðfesta“.'
+        : `🌱 <strong>Nýliði:</strong> Svör þín fylltu sjálfkrafa inn <strong>${revMCount}/6 MOHOST-svið</strong> í grænu. Veldu nú sjálf(ur) <strong>2 áhugamál og félagslegt umhverfi</strong> hér neðst (og þú mátt fylla inn það sem vantar í MOHOST eða ná því í kvöldsamtölum).`}</div>`
+    : '';
 
   el.innerHTML = `
     <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; border-bottom:3px solid var(--ink-black); padding-bottom:5px;">
@@ -312,12 +381,13 @@ function renderDeductionPanel(isFollowUp = false) {
         <span class="mono" style="background:var(--ink-black); color:var(--brass-hi); padding:1px 6px; font-size:9.5px;">MOHOST-6</span>
       </div>
     </div>
+    ${noviceBannerHtml}
 
     <div class="clip-sec-head mono">
-      <span>MOHOST • 6 SVIÐ (R/I vs. A/F • ${filledM}/6)</span>
+      <span>MOHOST • 6 SVIÐ (4 STOÐIR MOHO • ${filledM}/6)</span>
       <button onclick="openClipboardHelp('mohost')" class="q-help q-mini" title="Útskýring á MOHOST skimun">?</button>
     </div>
-    <div style="font-size:10.5px; color:var(--paper-muted); margin-bottom:5px;">R/I = Hindrar (þarf stuðning) • A/F = Styður (styrkleiki) — má skilja óviss svið eftir óákveðin!</div>
+    <div style="font-size:10.5px; color:var(--paper-muted); margin-bottom:5px;">Rétt MOHOST-mat sýnir <strong>styrk spilanna</strong> á borðinu (rangt eða ómetið birtist sem <strong>★?</strong>).</div>
 
     <div>
       ${MOHOST_KEYS.map(k => {
@@ -326,12 +396,13 @@ function renderDeductionPanel(isFollowUp = false) {
         const gv = S.guessMohost[k] ? mohostBand(S.guessMohost[k]) : null;
         const dot = rev ? '<span class="ded-status-dot" style="color:var(--stamp-green);">✓</span>' : gv ? '<span class="ded-status-dot" style="color:var(--brass-lo);">✓</span>' : '<span class="ded-status-dot" style="color:var(--paper-muted);">?</span>';
         const bandOpts = [
-          { val:'RI', lbl: (rev && trueBand === 'RI') ? `✓ R/I (${tv})` : 'R/I • Hindrar' },
-          { val:'AF', lbl: (rev && trueBand === 'AF') ? `✓ A/F (${tv})` : 'A/F • Styður' }
+          { val:'RI', lbl: (rev && trueBand === 'RI') ? `✓ R/I (${tv})` : 'R/I • Hamlar/Hindrar' },
+          { val:'AF', lbl: (rev && trueBand === 'AF') ? `✓ A/F (${tv})` : 'A/F • Leyfir/Auðveldar' }
         ];
         return `<div class="deduce-row">
-          <span class="mono" style="font-weight:700; display:inline-flex; align-items:center; gap:3px; font-size:11.5px;">
+          <span class="mono" style="font-weight:700; display:inline-flex; align-items:center; gap:3px; font-size:11.5px; flex-wrap:wrap;">
             ${dot}${dm.icon} ${dm.short}
+            <span style="font-size:9px; opacity:0.7; font-weight:600;">(${dm.pillar})</span>
             <button onclick="openHelp('${k}')" class="q-help q-mini" title="${dm.full}">?</button>
           </span>
           <div class="deduce-btns">${bandOpts.map(o => {
@@ -344,7 +415,7 @@ function renderDeductionPanel(isFollowUp = false) {
     </div>
 
     <div class="clip-sec-head mono" style="margin-top:10px;">
-      <span>MOHO ÁHUGALISTI (${S.guessInterests.length}/2) &amp; FÉLAGSÞÖRF</span>
+      <span>MOHO ÁHUGALISTI (VILJI • ${S.guessInterests.length}/2) → ÁKVEÐUR SPILASTOKK</span>
       <button onclick="openClipboardHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalistann">?</button>
     </div>
 
@@ -359,9 +430,9 @@ function renderDeductionPanel(isFollowUp = false) {
     </div>
 
     <div class="deduce-row deduce-social-row" style="border-bottom:none; margin-top:4px;">
-      <span class="mono" style="font-weight:700; font-size:11px;">Félagsþörf:</span>
+      <span class="mono" style="font-weight:700; font-size:11px; display:inline-flex; align-items:center; gap:4px;">Félagslegt umhverfi: <button type="button" onclick="openHelp('env')" class="q-help q-mini" title="Um Umhverfi í MOHO">?</button></span>
       <div class="deduce-btns">
-        ${[{k:'solo', lbl:'🧘 Einvera / ró'}, {k:'group', lbl:'👥 Hópur / félagssk.'}].map(o => {
+        ${[{k:'solo', lbl:'👤 Einvera / rólegt'}, {k:'group', lbl:'👥 Hópur / félagsskapur'}].map(o => {
           const isGreen = S.socialPrefRev && ACTIVE_CLIENT.trueSocialPref === o.k;
           const isSel = !isGreen && S.guessSocialPref === o.k;
           return `<button onclick="setSocialPrefGuess('${o.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(S.socialPrefRev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
@@ -411,6 +482,8 @@ function cheatFinishInitInterview() {
       S.solvedIds.push(q.id);
       if (q.clue && !S.clues.includes(q.clue)) S.clues.push(q.clue);
       recordUseOfSelf('best');
+      if (best.reveals) applyInterviewProfileReveals(best.reveals);
+      if (isNoviceMode() && best.reveals) applyNoviceReveals(best.reveals);
       trustGain += (best.trust || 4);
       if (q.unlocksCoreProject && !S.coreProjectUnlocked) {
         unlockCoreProject(true);
@@ -450,8 +523,10 @@ function cheatPickBestFu() {
 }
 function cheatFillCorrectDiag(isFollowUp) {
   MOHOST_KEYS.forEach(k => { S.guessMohost[k] = mohostBand(S.mohostTrue[k]); });
-  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'])];
+  S.guessInterests = [...(ACTIVE_CLIENT.trueInterests || ['manual', 'adl'])];
   S.guessSocialPref = ACTIVE_CLIENT.trueSocialPref || 'solo';
+  S.valueRev = true;
+  S.roleRev = true;
   confirmDiagnosis(isFollowUp);
 }
 
@@ -472,25 +547,24 @@ function confirmDiagnosis(isFollowUp) {
   }
 
   // Afhjúpa Einkenniskort ef viðeigandi hluti var staðfestur
-  const tInt = S.traits.find(t => t.id === 'interests');
-  if (tInt && (ACTIVE_CLIENT.trueInterests || []).every(i => S.interestsRev.includes(i))) tInt.revealed = true;
-  const tStr = S.traits.find(t => t.id === 'strength');
-  if (tStr && tStr.domainKey && S.mohostRev[tStr.domainKey]) tStr.revealed = true;
-  const tSoc = S.traits.find(t => t.id === 'social');
-  if (tSoc && S.socialPrefRev) tSoc.revealed = true;
+  syncRevealedTraitsFromDiag();
 
   syncDeckFromDiagnosis();
   S.diagConfirmed = true;
   if (isFollowUp) S.fuDiagDoneDay = S.day;
 
   const totalGreen = MOHOST_KEYS.filter(k => S.mohostRev[k]).length + S.interestsRev.length + (S.socialPrefRev ? 1 : 0);
-  if (newHits > 0) { S.trust = Math.min(100, S.trust + Math.min(8, newHits * 2)); SFX.win(); }
+  const revMohostCount = MOHOST_KEYS.filter(k => S.mohostRev[k]).length;
+  const noviceAutoBonus = (isNoviceMode() && !isFollowUp && revMohostCount > 0) ? Math.min(2, Math.floor(revMohostCount / 3)) : 0;
+  const trustBonus = Math.min(8, newHits * 2 + noviceAutoBonus);
+  if (trustBonus > 0) { S.trust = Math.min(100, S.trust + trustBonus); SFX.win(); }
   else SFX.tap();
 
   const swapNote = (isFollowUp && S.lastDeckSwaps && S.lastDeckSwaps.length)
     ? ` • Stokkur uppfærður (${S.lastDeckSwaps.join(', ')})`
     : '';
-  S.dlgFb = { kind: 'pos', text: `✓ MOHOST & Áhugamat skráð (${totalGreen}/9 atriði staðfest í grænu)${swapNote}.` };
+  const trustNote = trustBonus > 0 ? ` (+${trustBonus}% Traust)` : '';
+  S.dlgFb = { kind: 'pos', text: `✓ MOHOST & Áhugamat skráð (${totalGreen}/9 atriði staðfest í grænu)${trustNote}${swapNote}.` };
   renderDlg();
 }
 

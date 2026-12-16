@@ -1,10 +1,10 @@
 # Spilaborðið v3 — Fullt kerfisyfirlit & Samþætting (`SPILABORD_TENGING.md`)
 
-> **✅ STAÐA (v3.2.4 — LOKIÐ):** Spilaborð v3 er nú komið inn í leikinn ([js/engine/cards_core.js](js/engine/cards_core.js) + [js/engine/table_v3.js](js/engine/table_v3.js) + [css/table_v3.css](css/table_v3.css)) út frá hugmyndunum í `../NýttSpilaborð2.html`, aðlagað að litum leiksins og standard toppstiku. (`table_v2.js` og `table_v2.css` eru geymd ósnert til vara.)
+> **✅ STAÐA (v3.3.0 — UPPFÆRT):** Spilaborð v3 ([js/engine/cards_core.js](js/engine/cards_core.js) + [js/engine/table_v3.js](js/engine/table_v3.js) + [css/table_v3.css](css/table_v3.css)) er nú tengt við nýja **MOHO / MOHOST v3.3.0 kerfið** (MOHOST styrkskölun + `★?`, MOHO-kort *Áhugi/Gildi/Hlutverk*, `🔄 Venjur` og *Trú á eigin áhrifamætti*). Sjá einnig [KERFISYFIRLIT_SPIL_OG_MOHO.md](KERFISYFIRLIT_SPIL_OG_MOHO.md) fyrir hreint balance-yfirlit.
 
 ---
 
-## 1. Hvernig spilaborðið virkar í raun (Allar reglur & mekaník í v3.1)
+## 1. Hvernig spilaborðið virkar í raun (Allar reglur & mekaník í v3.3.0)
 
 ### 1.1 Upphaf dags (`startTable()`)
 Þegar spilari fer af COPM/Eflingartíma inn á spilaborðið keyrir `startTable()`:
@@ -31,7 +31,9 @@ Hvert spil á hendi hefur:
 - **Grunntölur** úr `getCardStats(inst)`:
   - Tekur mið af COPM-þróunarstigi (`Stig I/II/III`) + `goalLoadMod` + `goalBaseMod` (frá 2-tillagna COPM-vali!),
   - Tekur mið af Kjarnaverkefnisskrefi (`S.coreProjectSteps` 0..3 — hjá Jónasi byrjar útvarpið í **`+40%` álagi / `★26`** og verður á skrefi 3 **trompspil `★52 / +8% / +1 spil / +0.3×`**!),
-  - Tekur mið af CMOP-E aðlögunarstimpli úr Eflingartíma (`env`: `−10%` álag / `+4` kraftur; `occ`: `+6` kraftur / `−5%` álag; `person`: `−8%` álag / `+1` spil).
+  - Tekur mið af CMOP-E aðlögunarstimpli úr Eflingartíma (`env`: `−10%` álag / `+4` kraftur; `occ`: `+6` kraftur / `−5%` álag; `person`: `−8%` álag / `+1` spil),
+  - **MOHOST styrkskölun (`getMohostStrengthMult`):** Margfaldar grunnstyrk eftir raunverulegri FAIR-stöðu viðkomandi sviðs: **`R` `×0.70` • `I` `×0.85` • `A` `×1.00` • `F` `×1.25`**. Ef sviðið er ómetið/rangt metið (`!S.mohostRev[domain]`) birtist styrkurinn sem **`★?`** (og forskoðun sýnir **`−?`**).
+  - **MOHO Venjur (`isCardHabit`):** Spil sem spilað er **3 sinnum** fær **`🔄 VENJA`** og **`−5%` minna álag** (`−3%` betri kæling á Ró-spilum).
 - **Hlutverk (`getCardRole(def, st)`):**
   - `🔧 prep` (Undirbúningur): `roleHint === 'prep'` eða `draw > 0`
   - `⚡ work` (Aðalverk): jákvætt álag (sjálfgefið)
@@ -54,13 +56,16 @@ Hvert spil á hendi hefur:
 **Aukabónusar & refsingar ofan á hvert spil:**
 - **COPM Stig III / Kjarnatromp (`st.comboBonus`):** Bætir `+0.2×` til `+0.3×` beint við margfaldarann.
 - **Bjargráðið `doubleDmg` (10 mín. lotur):** Tvöfaldar margfaldarann (`×2.0`).
-- **Staðfest Einkenniskort (`S.traits`, ó-læst):**
-  - Áhugamál (`interests`): **`+8`** á spil úr sönnum áhugaflokki skjólstæðings.
-  - MOHOST styrkleiki (`strength`): **`+6`** á spil úr sterkasta MOHOST-sviði.
-  - Félagsþörf (`social`): **`+6`** ef `solo`/`group` passar við skjólstæðing.
-- **MOHOST `F`-þrep (Auðveldar):** **`+6`** á öll spil í sviði sem hefur náð `F` (≥65%).
+- **Staðfest MOHO-kort (`S.traits`, ó-læst):**
+  - **Áhugi** (`interests`): **`+6`** á spil úr sönnum áhugaflokki skjólstæðings.
+  - **Gildi** (`value`): **`+5`** & **`+1%` Traust** á spil sem tengjast gildi skjólstæðings (`mohoProfile.value`).
+  - **Hlutverk** (`role`): **`+5`** á spil sem tengjast hlutverki skjólstæðings (`mohoProfile.role`).
+- **MOHO Trú á eigin áhrifamætti (`S.personalCausation`):**
+  - `low` (byrjun / eftir bakslag): Þung Aðalverk (`role === 'work' && load >= 14`) eða 2 Aðalverk saman eru læst nema pöruð við Undirbúning (`🔧`) eða Ró (`🌿`).
+  - `steady` (2 Flæði-lotur eða sigraður dagur): Öll spil og blöndur opin.
+  - `strong` (5 Flæði-lotur eða 2 sigrar í röð): **`+15%`** aukakraftur á öll Aðalverk!
 - **CMOP-E aðlögunar-samsvörun:** **`+20%`** kraftur ef `st.adaptType` passar við `ch.cmopLens` dagsins!
-- **Mismatch (`isCardMismatch(def)`):** Ef of þungt `high` MOHOST-spil á `R/I` sviði, rangur félagsstíll eða óhentugt áhugamál: **`×0.45` kraftur**, **`+12%` álag**, **`−5%` Traust**, **`−2` Hvatning** (og merkist með `⚠️` eftir 1. skipti sem spilarinn rekur sig á það!).
+- **Mismatch (`isCardMismatch(def, inst)`):** Ef áhugaspil úr byrjunarstokk passar ekki við `trueInterests` (spil úr kistu `fromChest: true` sleppa) eða rangt félagslegt umhverfi (`group` vs. `solo`): **`×0.45` kraftur**, **`+12%` álag**, **`−5%` Traust**, **`−2` Hvatning** (merkist með `!` eftir 1. prófun).
 - **Reglur dagsáskorunar (`ch.ruleType`, nema þaggað með Bjargráði):**
   - `strainUp` (D2, D7): `+8%` auka álag á hverja lotu (`+4%` ef mildað með Málsvörn).
   - `max2` (D3): **Hámark 2 spil í blöndu** (3. raufin læst!).
@@ -74,7 +79,7 @@ Hvert spil á hendi hefur:
 - **`0–49%` (Rólegt):** Öruggt, en hægari bati (`+3` MOHOST á spilað svið, `+1` þróun á COPM-markmiðsspil, Kjarnaverkefni færist **ekki** áfram).
 - **`50–84%` (🔥 Just-Right Flæði):** **`2×` MOHOST-bati** (`+6` + sigurröðbónus `0..2`), **`+2` þróun** á COPM-markmiðsspil, færir **Kjarnaverkefnið áfram (+1 skref)**, telur inn í *CMOP-E Þátttöku* (`flowPlaysToday++`)!
 - **`85–99%` (⚠️ Hættusvæði — enn í Flæði!):** Sama **`2×` MOHOST** og Flæði, en rauður jaðar / hristingur varar við að næsta plús-spil geti sprengt í 100%!
-- **`100%+` (💥 BAKSLAG!):** Lotan stöðvast strax! **`S.relapses++`**, **`−22%` Traust**, hindrunin **`curse_doubt` („Get þetta ekki“)** fer í stokkinn, 1 Einkenniskort læsist, `showRelapseCrashOverlay()` keyrir → `handleRelapseTransition()`.
+- **`100%+` (💥 BAKSLAG!):** Lotan stöðvast strax! **`S.relapses++`**, **`−22%` Traust**, **Trú á eigin áhrifamætti fellur í `low`**, hindrunin **`curse_doubt` („Get þetta ekki“)** fer í stokkinn, 1 MOHO-kort læsist, `showRelapseCrashOverlay()` keyrir → `handleRelapseTransition()`.
 - **Kæling milli lota:** Í lok hverrar venjulegrar lotu lækkar álag sjálfkrafa um **`−8%`**.
 
 ---

@@ -99,14 +99,35 @@ const CLIENT_NAFN = {
   ],
 
   // --------------------------------------------------------------------------
-  // 3. KLÍNÍSKUR PRÓFÍLL (6 svið MOHOST [FAIR: R/I/A/F] + MOHO Áhugalisti [2 af 5] + Félagsþörf)
+  // 3. KLÍNÍSKUR PRÓFÍLL (6 svið MOHOST [FAIR: R/I/A/F] + MOHO Áhugalisti [2 af 5] + MOHO prófíll)
   // R (Hamlar) < 32 | I (Hindrar) 32–47 | A (Leyfir) 48–64 | F (Auðveldar) >= 65
-  // Áhugaflokkar: 'manual' | 'physical' | 'social' | 'creative' | 'quiet'
+  // Áhugaflokkar: 'manual' | 'physical' | 'social' | 'adl' | 'cultural'
   // --------------------------------------------------------------------------
   mohostInit: { vol: 38, pat: 34, comm: 40, proc: 46, mot: 30, env: 30 },
   trueMohost: { vol: 'I', pat: 'I', comm: 'I', proc: 'I', mot: 'R', env: 'R' },
-  trueInterests: ['manual', 'quiet'],
-  trueSocialPref: 'solo', // 'solo' | 'group'
+  trueInterests: ['manual', 'adl'],
+  trueSocialPref: 'solo', // Félagslegt umhverfi: 'solo' | 'group'
+  mohoProfile: {
+    initCausation: 'low', // 'low' | 'steady' | 'strong'
+    value: {
+      code: 'GILDI: SJÁLFSTÆÐI',
+      short: 'Sjálfstæði',
+      full: 'Hvað skiptir skjólstæðinginn mestu máli í lífinu.',
+      rule: 'Gildisspil: +5 & +1% Traust',
+      matchGroups: ['copm', 'core'],
+      matchInterests: ['adl']
+    },
+    role: {
+      code: 'HLUTVERK: FAGMAÐUR',
+      short: 'Lykilhlutverk',
+      full: 'Innra hlutverk skjólstæðingsins (Vanamynstur).',
+      rule: 'Hlutverksspil: +5',
+      matchDomains: ['proc'],
+      matchInterests: ['manual']
+    },
+    envPhysical: 'Lýsing á efnislegu umhverfi (rými, áhöld, hindranir).',
+    envSocial: 'Lýsing á félagslegu umhverfi (stuðningur, einvera/hópur, kröfur).'
+  },
   starterCurses: ['curse_clutter', 'curse_clutter'],
 
   // --------------------------------------------------------------------------
@@ -136,10 +157,10 @@ const CLIENT_NAFN = {
     }
   ],
   advocacyOpts: [
-    { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:5, env:5 } }
+    { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:3, env:3 } }
   ],
   dailyChallenges: [
-    { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:130, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
+    { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:240, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
   ],
   relapseScenarios: [
     {
@@ -231,7 +252,13 @@ const CLIENT_NAFN = {
   },
 
   // --------------------------------------------------------------------------
-  // 9. FYRSTA VIÐTAL (4–5 spurningar, hver með 4 svörum: very_wrong, wrong, ok, best)
+  // 9. FYRSTA VIÐTAL (3 spurningar = 2 MOHOST-svið á spurningu; 4 svör á spurningu:
+  //    1 best [bæði MOHOST], 2 good [sitt hvort MOHOST], 1 very_wrong [ekkert + Efi])
+  //    • Áhugamál og Félagslegt umhverfi koma fram sem context clues í svörunum
+  //      og spilarinn velur þau ALLTAF sjálfur á matsblaðinu (í báðum erfiðleikastigum!).
+  //    • `reveals` stýrir:
+  //      { type: 'mohost', key: 'vol'|'pat'|'comm'|'proc'|'mot'|'env' }  (sjálfvirkt í Nýliða)
+  //      { type: 'value' } | { type: 'role' }                            (MOHO-kort í báðum hömum)
   // --------------------------------------------------------------------------
   interviewQs: [
     {
@@ -240,10 +267,10 @@ const CLIENT_NAFN = {
       a: '„Svar skjólstæðingsins við spurningunni.“',
       clue: '📝 Vísbending sem birtist í athugasemdum ef spilarinn velur besta svarið.',
       replies: [
-        { tier: 'very_wrong', label: '„Mjög rangt svar (lækkar traust mikið + bætir við Vantrausti).“', react: '„Hvað meinarðu eiginlega?!“' },
-        { tier: 'wrong',      label: '„Rangt svar (lækkar traust lítið).“', react: '„Nei, þú ert ekki alveg að skilja mig.“' },
-        { tier: 'ok',         label: '„Ágætt svar (hækkar traust lítið, engin vísbending).“', react: '„Já, svona nokkurn veginn.“' },
-        { tier: 'best',       label: '„Besta, opna spurningin (hækkar traust mikið + gefur vísbendingu!).“', react: '„Já! Loksins einhver sem spyr almennilega.“' }
+        { tier: 'very_wrong', label: '„Mjög rangt svar (lækkar traust mikið + bætir við Efa).“', trust: -11, mood: 'gruff', resp: '„Hvað meinarðu eiginlega?!“', fb: '⚠️ -11% Traust.' },
+        { tier: 'good',       label: '„Gott svar A (nær fyrri hlutanum).“', trust: 2, mood: 'interested', resp: '„Já, það passar við þann hluta.“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'pat' }] },
+        { tier: 'good',       label: '„Gott svar B (nær seinni hlutanum).“', trust: 2, mood: 'interested', resp: '„Já, nákvæmlega þannig er umhverfið.“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'env' }] },
+        { tier: 'best',       label: '„Besta, opna spurningin (nær báðum hlutum + gefur vísbendingu!).“', trust: 4, mood: 'interested', resp: '„Já! Loksins einhver sem spyr almennilega.“', fb: '✓ +4% Traust.', reveals: [{ type: 'mohost', key: 'pat' }, { type: 'mohost', key: 'env' }] }
       ]
     }
   ],

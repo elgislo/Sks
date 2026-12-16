@@ -2,18 +2,23 @@
 // 3. PIXEL ART SPRITES (24×24 fallback icons + PNG card frames & artwork)
 // ============================================================================
 const CARD_ART_IMAGES = {
-  coffee: 'assets/cards/coffee.png'
+  coffee: 'assets/cards/coffee.png',
+  meal: 'assets/cards/meal.png',
+  rest: 'assets/cards/rest.png',
+  event: 'assets/cards/event.png'
 };
 
-function getCardFrameSrc(def) {
-  if (!def) return 'assets/frames/frame_pat.png';
+function getCardFrameSrc(def, st) {
+  if (!def) return 'assets/frames/frame_env.png';
   if (def.type === 'curse') return 'assets/frames/frame_curse.png';
   if (def.isCopmGoal) return 'assets/frames/frame_copm.png';
   if (def.type === 'core') return 'assets/frames/frame_core.png';
-  if (def.domain && ['vol', 'pat', 'mot', 'env', 'comm', 'proc'].includes(def.domain)) {
-    return `assets/frames/frame_${def.domain}.png`;
-  }
-  return 'assets/frames/frame_pat.png';
+  const role = typeof getCardRole === 'function'
+    ? getCardRole(def, st)
+    : (def.roleHint || ((st ? st.load : def.load) < 0 ? 'calm' : (st ? st.draw : def.draw) ? 'prep' : 'work'));
+  if (role === 'prep') return 'assets/frames/frame_mot.png'; // Grænn — Undirbúningur / Skipulag
+  if (role === 'calm') return 'assets/frames/frame_env.png'; // Blár — Ró / Hvíld
+  return 'assets/frames/frame_vol.png';                      // Appelsínugulur — Aðalverk / Athöfn
 }
 
 function renderCardArtInto(container, art) {

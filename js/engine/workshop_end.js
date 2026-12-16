@@ -6,8 +6,14 @@
 function buildClientNeedChestChoices() {
   const ownedIds = new Set((S.deck || []).map(d => d.id));
   const weakOrder = [...MOHOST_KEYS].sort((a, b) => (S.mohost[a] ?? 34) - (S.mohost[b] ?? 34));
-  const trueInts = ACTIVE_CLIENT.trueInterests || ['manual', 'quiet'];
-  const allRewards = Object.values(GENERIC_CARDS).filter(c => c.group !== 'curse' && c.group !== 'base');
+  const trueInts = ACTIVE_CLIENT.trueInterests || ['manual', 'adl'];
+  const trueSoc = ACTIVE_CLIENT.trueSocialPref || 'solo';
+  // Öll almenn MOHO-iðjuspil sem passa félagslega umhverfi skjólstæðings
+  const allOccupations = Object.values(GENERIC_CARDS).filter(c =>
+    c.group === 'interest' && (!c.socialMode || c.socialMode === 'any' || c.socialMode === trueSoc)
+  );
+  const clientInterestsPool = allOccupations.filter(c => trueInts.includes(c.interestKey));
+  const clientAndAdlPool = allOccupations.filter(c => trueInts.includes(c.interestKey) || c.interestKey === 'adl');
 
   const picks = [];
   const tryAdd = (pool) => {
@@ -22,43 +28,47 @@ function buildClientNeedChestChoices() {
     return false;
   };
 
-  // 1. Veikasta MOHOST-sviðið sem skjólstæðingnum finnst hann vanta
+  // 1. Raunveruleg MOHO-iðja fyrir veikasta MOHOST-sviðið
   const w0 = weakOrder[0];
-  tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.domain === w0));
+  if (!tryAdd(clientAndAdlPool.filter(c => c.domain === w0))) {
+    tryAdd(allOccupations.filter(c => c.domain === w0));
+  }
 
-  // 2. Annað veikasta MOHOST-sviðið (eða róandi spil ef álag fór hátt í dag)
+  // 2. Annað veikasta MOHOST-sviðið (eða róandi iðja ef álag fór hátt í dag)
   const w1 = weakOrder[1];
   const highStrainToday = (S.tv2 && S.tv2.maxLoadToday >= 80);
   if (highStrainToday) {
-    if (!tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.load < 0))) {
-      tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.domain === w1));
+    if (!tryAdd(clientAndAdlPool.filter(c => c.load < 0))) {
+      tryAdd(allOccupations.filter(c => c.load < 0));
     }
   } else {
-    tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.domain === w1));
+    if (!tryAdd(clientAndAdlPool.filter(c => c.domain === w1))) {
+      tryAdd(allOccupations.filter(c => c.domain === w1));
+    }
   }
 
-  // 3. Áhugasvið skjólstæðingsins (eða 3. veikasta MOHOST-sviðið)
-  if (!tryAdd(allRewards.filter(c => c.group === 'interest' && trueInts.includes(c.interestKey)))) {
+  // 3. Iðja úr raunverulegu áhugamáli skjólstæðingsins
+  if (!tryAdd(clientInterestsPool)) {
     const w2 = weakOrder[2];
-    tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.domain === w2));
+    tryAdd(allOccupations.filter(c => c.domain === w2));
   }
 
   // Fylling ef enn vantar upp í 3
   for (const k of weakOrder) {
     if (picks.length >= 3) break;
-    tryAdd(allRewards.filter(c => c.group === 'mohost' && !c.starter && c.domain === k));
+    tryAdd(allOccupations.filter(c => c.domain === k));
   }
-  for (const id of ['mh_pat_rew1', 'mh_proc_rew1', 'mh_env_rew1']) {
-    if (picks.length < 3 && !picks.includes(id)) picks.push(id);
+  for (const id of ['int_adl_rest', 'int_man_plan', 'int_phy_walk']) {
+    if (picks.length < 3 && !picks.includes(id) && CARDS[id]) picks.push(id);
   }
 
   const weakNames = weakOrder.slice(0, 2).map(k => DOM_META[k].short);
   const needQuote = highStrainToday
-    ? `„Álagið fór hátt í dag og mér finnst mig vanta betri tök á <strong>${weakNames[0]}</strong> og smá ró — þessi þrjú koma upp í hugann.“`
-    : `„Mér líður eins og mig vanti mest stuðning í <strong>${weakNames[0]}</strong> og <strong>${weakNames[1]}</strong> — þessi þrjú spretta upp í hugann.“`;
+    ? `„Álagið fór hátt í dag og mér finnst mig vanta betri tök á <strong>${weakNames[0]}</strong> og smá ró — þessar þrjár iðjur koma upp í hugann.“`
+    : `„Mér líður eins og mig vanti mest æfingu í <strong>${weakNames[0]}</strong> og <strong>${weakNames[1]}</strong> — þessar þrjár iðjur koma upp í hugann.“`;
 
   return {
-    choices: picks.slice(0, 3).map((id, i) => ({ uid:`r_${S.day}_${i}`, id, adapted:false })),
+    choices: picks.slice(0, 3).map((id, i) => ({ uid:`r_${S.day}_${i}`, id, adapted:false, fromChest:true })),
     needQuote
   };
 }
@@ -106,7 +116,7 @@ function openRewardChest() {
     S.rewPickedCardNames = [];
     (S.rewChoices || []).forEach((inst, i) => {
       if (CARDS[inst.id]) {
-        S.deck.push({ uid:`dk_${Date.now()}_${i}`, id:inst.id, adapted:false });
+        S.deck.push({ uid:`dk_${Date.now()}_${i}`, id:inst.id, adapted:false, fromChest:true });
         S.rewPickedCardNames.push(CARDS[inst.id].name);
       }
     });
@@ -895,9 +905,9 @@ function submitWsProposals() {
     inst.adapted = true;
     inst.adaptType = chosen;
     S.trust = Math.min(100, S.trust + 3);
-    if (chosen === 'env') applyMohostGain('env', 5);
-    else if (chosen === 'occ') applyMohostGain('proc', 5);
-    else applyMohostGain('mot', 5);
+    if (chosen === 'env') applyMohostGain('env', 3);
+    else if (chosen === 'occ') applyMohostGain('proc', 3);
+    else applyMohostGain('mot', 3);
 
     if (def.isCopmGoal) addGoalEvolutionXp(def.goalId, 1);
     if (!S.adaptLog) S.adaptLog = [];
@@ -941,7 +951,7 @@ function executeCoachingReframe(curseUid, style) {
   S.deck = S.deck.filter(d => d.uid !== curseUid);
   const trustGain = style === 'reframe' ? 4 : 2;
   S.trust = Math.min(100, S.trust + trustGain);
-  applyMohostGain('vol', 4);
+  applyMohostGain('vol', 3);
   if (!S.coachLog) S.coachLog = [];
   S.coachLog.push(`${cDef.name} (${style === 'reframe' ? 'Endurrammun' : 'Skref-fyrir-skref'})`);
   S.wsClientNote = style === 'reframe'
@@ -1014,19 +1024,19 @@ function renderWorkshop() {
     propsEl.classList.remove('hidden');
     propsEl.innerHTML = `
       <button onclick="toggleWsHubProposal('adapt')" class="ws-prop-card ${picked.includes('adapt') ? 'picked' : ''}" ${hasAdaptable ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:var(--accent); margin-bottom:4px;">${picked.includes('adapt') ? '✓ ' : ''}🛠️ AÐLAGA (Adapting)</div>
+        <div class="px" style="font-size:12px; color:var(--accent); margin-bottom:4px;">${picked.includes('adapt') ? '✓ ' : ''}🛠️ AÐLAGA (Efnislegt umhverfi / Iðja / Færni)</div>
         <div style="font-size:11.5px; color:var(--muted);">Aðlaga 1 spil með CMOP-E stimpli (🏠 Umhverfi / 🛠️ Iðja / 🧠 Færni) fyrir morgundaginn.</div>
       </button>
       <button onclick="toggleWsHubProposal('advocate')" class="ws-prop-card ${picked.includes('advocate') ? 'picked' : ''}" ${availAdvs.length ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:#38bdf8; margin-bottom:4px;">${picked.includes('advocate') ? '✓ ' : ''}📢 MÁLSVÖRN (Advocating) ${availAdvs.length ? `(${availAdvs.length})` : ''}</div>
+        <div class="px" style="font-size:12px; color:#38bdf8; margin-bottom:4px;">${picked.includes('advocate') ? '✓ ' : ''}📢 MÁLSVÖRN (Félags- &amp; stofnanaumhverfi) ${availAdvs.length ? `(${availAdvs.length})` : ''}</div>
         <div style="font-size:11.5px; color:var(--muted);">${availAdvs.length ? 'Tala máli skjólstæðings við vinnuveitanda / Færibandið — mýkir erfiða framtíðardaga!' : 'Engin ný málsvörn tiltæk í dag (opnast á D2–D3).'}</div>
       </button>
       <button onclick="toggleWsHubProposal('coach')" class="ws-prop-card ${picked.includes('coach') ? 'picked' : ''}" ${curses.length ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:#fb7185; margin-bottom:4px;">${picked.includes('coach') ? '✓ ' : ''}🧭 FRÆÐA &amp; ÞJÁLFA (${curses.length} hindr.)</div>
+        <div class="px" style="font-size:12px; color:#fb7185; margin-bottom:4px;">${picked.includes('coach') ? '✓ ' : ''}🧭 FRÆÐA &amp; ÞJÁLFA (Menningarlegt umhverfi &amp; Vilji · ${curses.length})</div>
         <div style="font-size:11.5px; color:var(--muted);">${curses.length ? 'Endurramma og losa 1 hindrunarspil (Óreiða / Efi / Mótþrói / Bakslag) með samtali.' : 'Engar virkar hindranir í stokknum!'}</div>
       </button>
       <button onclick="toggleWsHubProposal('collab')" class="ws-prop-card ${picked.includes('collab') ? 'picked' : ''}">
-        <div class="px" style="font-size:12px; color:#4ade80; margin-bottom:4px;">${picked.includes('collab') ? '✓ ' : ''}🤝 SAMSTARF (Collaborating)</div>
+        <div class="px" style="font-size:12px; color:#4ade80; margin-bottom:4px;">${picked.includes('collab') ? '✓ ' : ''}🤝 SAMSTARF (Vilji &amp; Vanamynstur)</div>
         <div style="font-size:11.5px; color:var(--muted);">Undirbúa morgundaginn saman í ró (+4% Traust, −8% upphafsálag &amp; framvinda í markmiði).</div>
       </button>
     `;
@@ -1149,6 +1159,6 @@ function renderEnd() {
     b.innerHTML = `<em>${dq}</em><br><br><strong>Klínísk hugleiðing:</strong> Þegar álag fer ítrekað yfir þolmörk eða traust rofnar brotnar trú skjólstæðings á eigin getu. Virk hlustun, aðlögun og hófleg stigbreyting skipta sköpum.${summaryHtml}`;
   } else {
     SFX.crash(); t.textContent = '⏳ TÍMINN RANN ÚT (FÆRIBANDIÐ)'; t.style.color = '#f59e0b';
-    b.innerHTML = `${S.maxDays} dagar á Færibandinu liðu án þess að bæði <strong>MOHOST (allt A/F, ≥2 F)</strong> og <strong>COPM (+2.0)</strong> næðust.<br><br><strong>Klínísk hugleiðing:</strong> Nýttu 50–99% Flæðissvæðið fyrir 2× MOHOST-bata, CMOP-E eflingu og Þátttöku-verðlaunin á erfiðum dögum!${summaryHtml}`;
+    b.innerHTML = `${S.maxDays} dagar á Færibandinu liðu án þess að bæði <strong>MOHOST (allt A/F, ≥2 F)</strong> og <strong>COPM (+2.0)</strong> næðust.<br><br><strong>Klínísk hugleiðing:</strong> Nýttu 50–99% Flæðissvæðið fyrir 3× MOHOST-bata, CMOP-E eflingu og Þátttöku-verðlaunin á erfiðum dögum!${summaryHtml}`;
   }
 }

@@ -553,7 +553,7 @@ const FX = (() => {
     if (!el) return;
     const isMega = mult >= 1.7 || isFlow;
     el.className = `combo-slam px ${isMega ? 'mega' : ''}`;
-    el.innerHTML = `<div class="cs-kicker">${isFlow ? '★ 2× MOHO FLÆÐI ★' : '★ COMBO! ★'}</div><div class="cs-title">${name} ×${mult.toFixed(1)}</div><div class="cs-sub">−${dmg} HP</div>`;
+    el.innerHTML = `<div class="cs-kicker">${isFlow ? '★ 3× MOHO FLÆÐI ★' : '★ COMBO! ★'}</div><div class="cs-title">${name} ×${mult.toFixed(1)}</div><div class="cs-sub">−${dmg} HP</div>`;
     el.classList.remove('hidden');
     void el.offsetWidth;
     el.classList.add('show');

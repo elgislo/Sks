@@ -65,61 +65,61 @@ function drawSecondaryPortrait(cv) {
 }
 
 // ============================================================================
-// MOHOST + MOHO ÁHUGALISTI SPILAÚTHLUTUN & MISMATCH (100% ALMENNT!)
+// MOHO ÁHUGALISTI SPILAÚTHLUTUN & MOHOST SÝNILEIKI / MISMATCH (100% ALMENNT!)
 // ============================================================================
 function mohostBand(code) {
   return (code === 'A' || code === 'F' || code === 'AF') ? 'AF' : 'RI';
 }
 
 function fmtMohostGuess(code) {
-  if (code === 'AF') return 'A/F • Styður';
-  if (code === 'RI') return 'R/I • Hindrar';
+  if (code === 'AF') return 'A/F • Leyfir / Auðveldar';
+  if (code === 'RI') return 'R/I • Hamlar / Hindrar';
   return code || '?';
 }
 
-function getStarterCardForMohost(domainKey, fairGuess) {
-  // Ef R/I (eða ómetið = varfærið létt) -> létt 'low' byrjunarspil; ef A/F -> öflugt 'high' spil!
-  const tier = (fairGuess === 'A' || fairGuess === 'F' || fairGuess === 'AF') ? 'high' : 'low';
-  const found = Object.values(GENERIC_CARDS).find(c =>
-    c.group === 'mohost' && c.mohostDomain === domainKey && c.mohostTier === tier && c.starter
-  );
-  return found ? found.id : 'gen_breather';
-}
-
-function getStarterCardForInterest(interestKey, socialPref) {
-  const mode = socialPref === 'group' ? 'group' : 'solo';
-  const exact = Object.values(GENERIC_CARDS).find(c =>
-    c.group === 'interest' && c.interestKey === interestKey && c.socialMode === mode && c.starter
-  );
-  if (exact) return exact.id;
-  const any = Object.values(GENERIC_CARDS).find(c => c.group === 'interest' && c.interestKey === interestKey && c.starter);
-  return any ? any.id : 'int_man_solo';
-}
-
-function getMismatchReason(def) {
-  if (!def || !ACTIVE_CLIENT) return null;
-  // 1. MOHOST þyngd: Ef öflugt ('high') MOHOST-spil er notað á sviði sem er í raun R/I hjá skjólstæðingi -> of þungt!
-  if (def.group === 'mohost' && def.mohostTier === 'high') {
-    const curCode = (typeof S !== 'undefined' && S && S.mohost && S.mohost[def.mohostDomain] !== undefined)
-      ? riaf(Math.round(S.mohost[def.mohostDomain]))
-      : (ACTIVE_CLIENT.trueMohost ? ACTIVE_CLIENT.trueMohost[def.mohostDomain] : 'A');
-    if (curCode === 'R' || curCode === 'I') return 'mohostHigh';
-  }
-  // 2. MOHO Áhugalisti: Ef áhugaspil passar ekki við áhugasvið skjólstæðings
-  if (def.group === 'interest') {
-    const trueInts = ACTIVE_CLIENT.trueInterests || [];
-    if (trueInts.length && !trueInts.includes(def.interestKey)) return 'interest';
-    if (def.socialMode && def.socialMode !== 'any' && ACTIVE_CLIENT.trueSocialPref && def.socialMode !== ACTIVE_CLIENT.trueSocialPref) {
-      return 'social';
+// Skilar allt að 3 byrjunarspilum úr völdum flokki MOHO Áhugalista (með tilliti til félagslegs umhverfis)
+function getStarterCardsForInterest(interestKey, socialEnv) {
+  const mode = socialEnv === 'group' ? 'group' : 'solo';
+  const all = Object.values(GENERIC_CARDS).filter(c => c.group === 'interest' && c.interestKey === interestKey);
+  const starters = all.filter(c => c.starter);
+  // Ef skjólstæðingur er metinn í hópnum og til er hópspil í flokknum, skiptum einu solo-verki út fyrir hópspil
+  if (mode === 'group') {
+    const grpCard = all.find(c => !c.starter && c.socialMode === 'group');
+    const soloIdx = starters.findIndex(c => c.socialMode === 'solo' && c.roleHint === 'work');
+    if (grpCard && soloIdx >= 0) {
+      const list = [...starters];
+      list.splice(soloIdx, 1, grpCard);
+      return list.map(c => c.id);
     }
   }
-  // 3. Félagsþörf á öðrum spilum
-  if (def.socialMode === 'group' && ACTIVE_CLIENT.trueSocialPref === 'solo') return 'social';
+  return starters.slice(0, 3).map(c => c.id);
+}
+
+// Samhæfi ef eldri tilvísun kallar á stakt áhugaspil
+function getStarterCardForInterest(interestKey, socialEnv) {
+  const list = getStarterCardsForInterest(interestKey, socialEnv);
+  return list[0] || 'int_man_bench';
+}
+
+function getMismatchReason(def, inst = null) {
+  if (!def || !ACTIVE_CLIENT) return null;
+  if (def.type === 'curse' || def.group === 'base' || def.group === 'copm' || def.group === 'core') return null;
+
+  // 1. MOHO Áhugalisti: Ef áhugaspil úr völdum flokki passar ekki við raunveruleg áhugamál skjólstæðings
+  //    (Spil sem skjólstæðingur sjálfur lagði til úr dagsloka-kistu valda ekki áhuga-árekstri!)
+  if (def.group === 'interest' && !(inst && inst.fromChest)) {
+    const trueInts = ACTIVE_CLIENT.trueInterests || [];
+    if (trueInts.length && !trueInts.includes(def.interestKey)) return 'interest';
+  }
+  // 2. Félagslegt umhverfi (MOHO Umhverfi): t.d. hópspil fyrir skjólstæðing sem hleður í einveru
+  if (def.socialMode && def.socialMode !== 'any' && ACTIVE_CLIENT.trueSocialPref && def.socialMode !== ACTIVE_CLIENT.trueSocialPref) {
+    return 'social';
+  }
   return null;
 }
 
-function isCardMismatch(def) {
-  return !!getMismatchReason(def);
+function isCardMismatch(def, inst = null) {
+  return !!getMismatchReason(def, inst);
 }
 
 // Hleður sjálfgefnum fyrsta skjólstæðingi við ræsingu
