@@ -134,17 +134,18 @@ canvas {
   overflow: hidden;
 }
 
-/* PC MODE: Fyllir 100% skjáhæð á ÖLLUM skjáum leiksins án nokkurs síðuskrolls! */
+/* PC MODE: Fyllir 100% skjáhæð (upp að 16:9/16:10 hlutfalli) á ÖLLUM skjáum leiksins án síðuskrolls! */
 body.pc-mode {
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
   padding: 6px 12px 8px;
+  justify-content: center;
 }
 body.pc-mode .stage {
   width: min(98vw, 1520px);
   max-width: 1520px;
-  height: 100%;
+  height: min(100%, calc(min(98vw, 1520px) * 0.60 + 86px), 920px);
   min-height: 0;
 }
 body.pc-mode .topbar {
@@ -1916,7 +1917,7 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 .lib-group-title { font-size: 12px; color: var(--brass-hi); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .lib-group-sub { font-size: 11.5px; color: #c7b8a1; margin-bottom: 8px; }
 .lib-cards-grid { display: flex; flex-wrap: wrap; gap: 9px; }
-.lib-cards-grid .vcard { margin-left: 0; width: 118px; height: 168px; padding: 6px; }
+.lib-cards-grid .vcard { margin-left: 0; width: 118px; height: 168px; padding: 0; }
 .lib-cards-grid .vc-art { height: 60px; margin-top: 8px; }
 .lib-cards-grid .vc-art canvas { width: 50px; height: 50px; }
 .lib-cards-grid .vc-name { font-size: 11px; min-height: 24px; margin-top: 4px; }
@@ -2047,12 +2048,13 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 /* SPILAKORT (.vcard — NOTAÐ Í SPILABORÐI v2, UMBUN, ÍHLUTUN & SAFNI) */
 /* ================================================================== */
 .vcard {
-  width: 148px; height: 210px; border-radius: 12px;
-  background: linear-gradient(175deg, #fbf6ea 0%, #e7dbc1 100%);
-  border: 3px solid #1c1814;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.48), inset 0 0 0 2px #fffdf7;
-  color: #1f1916; position: relative; display: flex; flex-direction: column; padding: 8px;
-  cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease;
+  width: 148px; height: 210px; border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55));
+  color: #1f1916; position: relative; display: block; padding: 0;
+  cursor: pointer; transition: transform 0.14s ease, filter 0.14s ease;
   margin-left: -6px; flex-shrink: 0;
 }
 /* Skörp pixel-horn á spilum utan spilaborðsins (Umbun, Íhlutun, Spilasafn, COPM) */
@@ -2061,54 +2063,99 @@ body.in-deduce #scr-dlg .clipboard-wrap {
 }
 .vcard:first-child { margin-left: 0; }
 .vcard:hover:not(.selected):not(.curse) { transform: translateY(-10px) scale(1.04) !important; z-index: 25 !important; }
-.vcard.dom-vol { background: linear-gradient(175deg, #fff5dc 0%, #f5d693 100%); border-color: #b45309; }
-.vcard.dom-pat { background: linear-gradient(175deg, #f6edff 0%, #d8c0f7 100%); border-color: #6b21a8; }
-.vcard.dom-mot { background: linear-gradient(175deg, #e7fbee 0%, #b0e8c6 100%); border-color: #15803d; }
-.vcard.dom-env { background: linear-gradient(175deg, #e8f6ff 0%, #b3dcf7 100%); border-color: #0369a1; }
-.vcard.core { background: linear-gradient(165deg, #fff6cc 0%, #f5c85b 52%, #d4942a 100%); border-color: #78350f; }
-.vcard.adapted { box-shadow: 0 0 18px rgba(45, 212, 191, 0.72), inset 0 0 0 2.5px #2dd4bf; }
-.vcard.curse { background: linear-gradient(175deg, #431827 0%, #240c14 100%); border-color: #fb7185; color: #ffe4e6; }
-.vcard.selected { transform: translateY(-28px) scale(1.08) !important; z-index: 30 !important; box-shadow: 0 18px 30px rgba(0, 0, 0, 0.7), 0 0 0 3.5px #facc15; }
+.vcard.adapted { filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.85)) drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55)); }
+.vcard.curse { color: #1f1916; }
+.vcard.selected { transform: translateY(-28px) scale(1.08) !important; z-index: 30 !important; filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 12px 10px rgba(0, 0, 0, 0.7)); }
 .vcard.unplayable { filter: brightness(0.65) saturate(0.7); }
-.vcard.ws-picked { outline: 3px solid var(--teal-hi); transform: translateY(-6px) !important; }
-.vcard.goal-s1 { border-color: #0f766e !important; }
-.vcard.goal-s2 { border-color: #14b8a6 !important; }
-.vcard.goal-s3 { background: linear-gradient(165deg, #ecfeff 0%, #99f6e4 52%, #2dd4bf 100%) !important; border-color: #0f766e !important; }
+.vcard.ws-picked { filter: drop-shadow(0 0 5px var(--teal-hi)) drop-shadow(0 6px 0 rgba(0, 0, 0, 0.65)); transform: translateY(-6px) !important; }
 
-.vc-cost { position: absolute; top: -8px; left: -7px; width: 29px; height: 29px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border: 2.5px solid #1f1712; color: #1c1308; font-size: 13px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.vc-art-layer {
+  position: absolute;
+  left: 10%;
+  top: 13.14%;
+  width: 81.6%;
+  height: 38.86%;
+  z-index: 1;
+  overflow: hidden;
+  background: #17131e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.vc-art-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+.vc-art-layer canvas {
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  image-rendering: pixelated;
+}
+.vc-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 2;
+}
+.vc-box {
+  position: absolute;
+  top: 59%;
+  bottom: 8.5%;
+  left: 10.5%;
+  right: 10.5%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3px 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.vc-cost { position: absolute; top: 3px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef08a, #d97706); border: 2px solid #1f1712; color: #1c1308; font-size: 12px; display: flex; align-items: center; justify-content: center; z-index: 4; }
 .vcard.curse .vc-cost { background: #e11d48; color: #fff; }
-.vc-load { position: absolute; top: 6px; right: 6px; font-size: 10.5px; font-weight: 900; padding: 2px 5px; border-radius: 4px; background: #26161b; color: #fda4af; }
-.vc-load.cool { background: #0f2e2b; color: #5eead4; }
-.vc-art { width: 100%; height: 88px; border-radius: 6px; border: 2px solid #3c2f26; background: #1b1724; display: flex; align-items: center; justify-content: center; margin-top: 10px; overflow: hidden; }
-.vcard.curse .vc-art { border-color: #9f1239; background: #16090e; }
-.vc-art canvas { width: 72px; height: 72px; display: block; }
-.vc-name { font-size: 13px; font-weight: 900; text-align: center; line-height: 1.18; margin-top: 7px; min-height: 30px; display: flex; align-items: center; justify-content: center; }
-.vc-dom-row { display: flex; justify-content: space-between; align-items: center; gap: 3px; margin-top: 3px; font-size: 9px; font-weight: 900; }
-.vc-dom-pill { padding: 1px 5px; border-radius: 4px; color: #fff; white-space: nowrap; }
+.vc-load { position: absolute; top: 5px; right: 6px; font-size: 9.5px; font-weight: 900; padding: 1px 5px; border: 2px solid #141210; background: #47151b; color: #fecaca; z-index: 4; }
+.vc-load.cool { background: #0f3835; color: #99f6e4; }
+.vc-name { font-size: 11px; font-weight: 900; text-align: center; line-height: 1.12; margin: 0; color: #1a151c; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc-dom-row { display: flex; justify-content: space-between; align-items: center; gap: 2px; margin-top: 1px; font-size: 8px; font-weight: 900; }
+.vc-dom-pill { padding: 1px 4px; border-radius: 3px; color: #fff; white-space: nowrap; }
 .vc-dom-pill.dom-vol { background: #b45309; } .vc-dom-pill.dom-pat { background: #7e22ce; }
 .vc-dom-pill.dom-mot { background: #15803d; } .vc-dom-pill.dom-env { background: #0369a1; }
-.vc-tag-mini { padding: 1px 4px; border-radius: 4px; background: rgba(24, 20, 18, 0.78); color: #fef3c7; font-size: 8.5px; white-space: nowrap; }
-.vc-adapt-stamp { position: absolute; top: 24px; left: 50%; transform: translateX(-50%) rotate(-4deg); background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; font-size: 8px; font-weight: 900; padding: 1px 5px; white-space: nowrap; z-index: 3; }
-.vc-goal-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; white-space: nowrap; z-index: 4; }
+.vc-dom-pill.dom-comm { background: #be185d; } .vc-dom-pill.dom-proc { background: #0f766e; }
+.vc-tag-mini { padding: 1px 4px; border-radius: 3px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; font-size: 7.5px; white-space: nowrap; }
+.vc-adapt-stamp { position: absolute; top: 24px; left: 50%; transform: translateX(-50%) rotate(-4deg); background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; font-size: 8px; font-weight: 900; padding: 1px 5px; white-space: nowrap; z-index: 5; }
+.vc-goal-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #0f766e; color: #ccfbf1; border: 1.5px solid #5eead4; white-space: nowrap; z-index: 5; }
 .vcard.goal-s3 .vc-goal-ribbon { background: #b45309; color: #fef3c7; border-color: #fde047; }
-.vc-core-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #78350f; color: #fef08a; border: 1.5px solid #fde047; white-space: nowrap; z-index: 4; }
-.vc-stat { margin-top: auto; text-align: center; font-size: 11.5px; font-weight: 900; padding: 3px 5px; background: rgba(31, 25, 22, 0.12); }
-.vcard.curse .vc-stat { background: rgba(251, 113, 133, 0.22); color: #fda4af; }
-.vc-cat-badge { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 900; padding: 1px 5px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; white-space: nowrap; }
+.vc-core-ribbon { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 8px; font-weight: 900; padding: 1px 6px; background: #78350f; color: #fef08a; border: 1.5px solid #fde047; white-space: nowrap; z-index: 5; }
+.vc-stat { margin-top: auto; text-align: center; font-size: 9.5px; font-weight: 900; padding: 2px 4px; background: rgba(24, 20, 18, 0.14); color: #1a151c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vcard.curse .vc-stat { background: rgba(127, 29, 29, 0.22); color: #4c0519; }
+.vc-cat-badge { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 8.5px; font-weight: 900; padding: 1px 5px; background: rgba(24, 20, 18, 0.82); color: #fef3c7; white-space: nowrap; z-index: 4; }
 .vcard.curse .vc-cat-badge { display: none; }
 
 body.mobile-mode .office-screen .vcard,
 body.mobile-mode .copm-overlay-card .vcard {
   width: 116px;
   height: 162px;
-  padding: 5px;
+  padding: 0;
 }
-body.mobile-mode .office-screen .vc-art,
-body.mobile-mode .copm-overlay-card .vc-art { height: 56px; margin-top: 6px; }
-body.mobile-mode .office-screen .vc-art canvas,
-body.mobile-mode .copm-overlay-card .vc-art canvas { width: 48px; height: 48px; }
+body.mobile-mode .office-screen .vc-cost,
+body.mobile-mode .copm-overlay-card .vc-cost { width: 22px; height: 22px; font-size: 10px; }
+body.mobile-mode .office-screen .vc-load,
+body.mobile-mode .copm-overlay-card .vc-load { font-size: 8.5px; padding: 1px 4px; }
 body.mobile-mode .office-screen .vc-name,
-body.mobile-mode .copm-overlay-card .vc-name { font-size: 11px; min-height: 24px; margin-top: 4px; }
+body.mobile-mode .copm-overlay-card .vc-name { font-size: 9.5px; }
+body.mobile-mode .office-screen .vc-stat,
+body.mobile-mode .copm-overlay-card .vc-stat { font-size: 8.5px; }
 
 /* ================================================================== */
 /* PC MODE (16:9 BREIÐSKJÁR) — SKIPULAG PER SKJÁ                      */
@@ -2158,28 +2205,38 @@ body.pc-mode .stamp-bar {
 }
 body.pc-mode .stamp-block { padding: clamp(14px, 2vh, 26px) 12px; font-size: clamp(11.5px, 0.95vw, 15px); }
 
-/* 2. Viðtal & 5.5 COPM á PC: Persóna vinstra megin, texti & svör hægra megin (klippist ALDREI af að ofan!) */
+/* 2. Viðtal & 5.5 COPM á PC: Persóna vinstra megin, texti & svör hægra megin (miðjað lóðrétt, klippist ALDREI af að ofan!) */
 body.pc-mode .vn-bottom-overlay {
   left: auto;
   right: 2%;
   top: 46px;
   bottom: 2.2%;
   max-height: none;
-  width: min(52%, 680px);
+  width: min(54%, 740px);
   justify-content: flex-start;
-  gap: clamp(5px, 0.85vh, 10px);
+  gap: clamp(6px, 1vh, 11px);
   overflow-y: auto;
   padding-right: 4px;
 }
 body.pc-mode .vn-speech-box {
   margin-top: auto;
-  padding: clamp(8px, 1vw, 15px);
-  font-size: clamp(12px, 0.94vw, 14.5px);
+  padding: clamp(10px, 1.1vw, 16px);
+  font-size: clamp(13px, 1.05vw, 15.5px);
   flex-shrink: 0;
 }
+body.pc-mode .vn-choices {
+  margin-bottom: auto;
+}
+body.pc-mode .speaker-pill {
+  font-size: clamp(10.5px, 0.85vw, 12px);
+}
+body.pc-mode .fr-chip {
+  font-size: clamp(9.5px, 0.78vw, 11px);
+  padding: 2px 6px;
+}
 body.pc-mode .choice-btn {
-  padding: clamp(6px, 0.85vh, 10px) clamp(9px, 1vw, 13px);
-  font-size: clamp(11.5px, 0.9vw, 13.5px);
+  padding: clamp(8px, 1vh, 11px) clamp(10px, 1.1vw, 14px);
+  font-size: clamp(12px, 0.96vw, 14.5px);
 }
 body.pc-mode .vn-phone-call { right: auto; left: 32%; top: 52px; }
 body.pc-mode .copm-overlay-wrap { top: 46px; width: min(56%, 720px); justify-content: flex-start; overflow-y: auto; }
@@ -2260,6 +2317,7 @@ body.pc-mode #scr-rew .office-paper,
 body.pc-mode #scr-ws .office-paper {
   max-width: none;
   width: 100%;
+  margin: auto 0;
   padding: clamp(10px, 1.2vh, 16px) clamp(12px, 1.4vw, 18px);
   background: rgba(236, 228, 207, 0.96);
   box-shadow: inset 2px 2px 0 var(--paper-hi), 6px 6px 0 rgba(0, 0, 0, 0.65);
@@ -2294,9 +2352,7 @@ body.pc-mode #scr-rew.is-relapse .office-desk-body {
   justify-content: flex-start;
 }
 body.pc-mode #scr-rew.is-relapse .office-paper {
-  margin-top: auto;
-}
-body.pc-mode #scr-rew.is-relapse .office-paper {
+  margin: auto 0;
   background: transparent;
   box-shadow: none;
 }
@@ -3876,6 +3932,34 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   filter: drop-shadow(0 0 4px #5eead4) drop-shadow(0 5px 0 rgba(0, 0, 0, 0.7));
 }
 
+.t3-card-art {
+  position: absolute;
+  left: 10%;
+  top: 13.14%;
+  width: 81.6%;
+  height: 38.86%;
+  z-index: 1;
+  overflow: hidden;
+  background: #17131e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.t3-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  image-rendering: pixelated;
+}
+.t3-card-art canvas {
+  width: auto;
+  height: 82%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  image-rendering: pixelated;
+}
 .t3-card-img {
   position: absolute;
   inset: 0;
@@ -3884,6 +3968,7 @@ body.tablet-mode .t3-right-actions { align-self: center; margin-top: 0; }
   object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
+  z-index: 2;
 }
 
 /* Hlutverk efst til vinstri — dökkur bakgrunnur + skær rammi fyrir hámarks skerpu/contrast! */
@@ -4449,11 +4534,12 @@ body.phase-table.pc-mode {
   min-height: 0;
   overflow: hidden;
   padding: 6px 12px 8px;
+  justify-content: center;
 }
 body.phase-table.pc-mode .stage {
   width: min(98vw, 1520px);
   max-width: 1520px;
-  height: 100%;
+  height: min(100%, calc(min(98vw, 1520px) * 0.60 + 86px), 920px);
   min-height: 0;
 }
 body.phase-table.pc-mode .topbar {
@@ -4477,6 +4563,7 @@ body.phase-table.pc-mode .game-frame {
 body.pc-mode #scr-tbl.t3-root {
   overflow: hidden;
   height: 100%;
+  container-type: size;
 }
 body.pc-mode .t3-board {
   height: 100%;
@@ -4484,13 +4571,13 @@ body.pc-mode .t3-board {
   display: grid;
   grid-template-columns: clamp(330px, 38%, 480px) minmax(0, 1fr);
   gap: clamp(8px, 1.1vw, 14px);
-  padding: clamp(5px, 0.9vh, 10px) clamp(8px, 1.1vw, 14px);
+  padding: clamp(5px, 1cqh, 10px) clamp(8px, 1.1vw, 14px);
 }
 body.pc-mode .t3-col-left,
 body.pc-mode .t3-col-right {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.85vh, 9px);
+  gap: clamp(4px, 0.95cqh, 9px);
   min-height: 0;
   min-width: 0;
 }
@@ -4499,12 +4586,12 @@ body.pc-mode .t3-col-right {
 body.pc-mode .t3-col-left .t3-stage-row {
   order: 1;
   flex: 0 0 auto;
-  height: clamp(168px, 28vh, 290px);
+  height: clamp(168px, 31cqh, 290px);
 }
 body.pc-mode .t3-col-left .t3-head-panel {
   order: 2;
   flex: 0 0 auto;
-  padding: clamp(6px, 0.9vh, 10px) 10px;
+  padding: clamp(6px, 1cqh, 10px) 10px;
 }
 body.pc-mode .t3-col-left .t3-pc-moho { order: 3; }
 
@@ -4572,7 +4659,7 @@ body.pc-mode .t3-pc-moho .t3-traits-grid {
 /* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Stór, skýr spilahönd m/ hover + Bjargráð */
 body.pc-mode .t3-col-right {
   justify-content: space-between;
-  gap: clamp(8px, 1.4vh, 16px);
+  gap: clamp(8px, 1.5cqh, 16px);
   overflow: visible;
 }
 body.pc-mode .t3-board-zone {
@@ -4580,13 +4667,13 @@ body.pc-mode .t3-board-zone {
   background: rgba(14, 18, 15, 0.44);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
-  padding: clamp(8px, 1.3vh, 14px) 16px;
-  gap: clamp(6px, 1.1vh, 12px);
+  padding: clamp(8px, 1.4cqh, 14px) 16px;
+  gap: clamp(6px, 1.2cqh, 12px);
 }
 body.pc-mode .t3-slots-wrap { gap: clamp(12px, 1.6vw, 22px); }
 body.pc-mode .t3-slots { gap: clamp(12px, 1.6vw, 22px); }
-body.pc-mode .t3-slot { width: clamp(86px, 15vh, 152px); }
-body.pc-mode .t3-play-btn { max-width: 380px; height: clamp(36px, 5.2vh, 46px); font-size: clamp(13px, 1.5vh, 16px); }
+body.pc-mode .t3-slot { width: clamp(86px, 16.5cqh, 152px); }
+body.pc-mode .t3-play-btn { max-width: 380px; height: clamp(36px, 5.8cqh, 46px); font-size: clamp(13px, 1.65cqh, 16px); }
 
 body.pc-mode .t3-hand-wrap {
   flex: 1 1 0;
@@ -4596,15 +4683,15 @@ body.pc-mode .t3-hand-wrap {
 }
 body.pc-mode .t3-hand {
   min-height: 0;
-  padding: clamp(14px, 2.4vh, 28px) 12px 10px;
+  padding: clamp(14px, 2.6cqh, 28px) 12px 10px;
   justify-content: center;
   gap: clamp(10px, 1.2vw, 18px);
   overflow: visible;
 }
 body.pc-mode .t3-hand .t3-card + .t3-card { margin-left: 0; }
 body.pc-mode .t3-card {
-  width: clamp(102px, 18vh, 174px);
-  flex: 0 1 clamp(102px, 18vh, 174px);
+  width: clamp(102px, 20cqh, 174px);
+  flex: 0 1 clamp(102px, 20cqh, 174px);
   min-width: 88px;
 }
 body.pc-mode .t3-slot .t3-card {
@@ -4612,12 +4699,12 @@ body.pc-mode .t3-slot .t3-card {
   min-width: 0;
   flex: none;
 }
-body.pc-mode .t3-c-name { font-size: clamp(9.5px, 1.4vh, 13.5px); }
-body.pc-mode .t3-c-dom  { font-size: clamp(8px, 1.15vh, 11px); padding: 2px 5px; }
-body.pc-mode .t3-c-pow  { font-size: clamp(9px, 1.3vh, 12px); }
-body.pc-mode .t3-c-load { font-size: clamp(8.5px, 1.15vh, 11px); padding: 2px 5px; }
-body.pc-mode .t3-c-role { min-width: clamp(21px, 2.5vh, 28px); height: clamp(21px, 2.5vh, 28px); font-size: clamp(11px, 1.5vh, 15px); }
-body.pc-mode .t3-c-desc { font-size: clamp(8px, 1.1vh, 10.5px); }
+body.pc-mode .t3-c-name { font-size: clamp(9.5px, 1.55cqh, 13.5px); }
+body.pc-mode .t3-c-dom  { font-size: clamp(8px, 1.28cqh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-pow  { font-size: clamp(9px, 1.45cqh, 12px); }
+body.pc-mode .t3-c-load { font-size: clamp(8.5px, 1.28cqh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-role { min-width: clamp(21px, 2.8cqh, 28px); height: clamp(21px, 2.8cqh, 28px); font-size: clamp(11px, 1.65cqh, 15px); }
+body.pc-mode .t3-c-desc { font-size: clamp(8px, 1.22cqh, 10.5px); }
 
 /* Á PC: Þegar hoverað er yfir spil fer það upp, stækkar og sýnir textann beint á spilinu! */
 body.pc-mode .t3-hand .t3-card:hover {
@@ -4632,7 +4719,7 @@ body.pc-mode .t3-slot .t3-card:hover {
 }
 body.pc-mode .t3-card:hover .t3-c-box {
   top: 40%;
-  background: rgba(214, 202, 224, 0.96);
+  background: rgba(244, 238, 226, 0.96);
   border: 1px solid #3c3147;
   padding: 3px 4px;
 }
@@ -6079,8 +6166,34 @@ GENERIC_CARDS.curse_distrust = GENERIC_CARDS.curse_efi;
   <script>
 // --- js\art\card_icons.js ---
 // ============================================================================
-// 3. PIXEL ART SPRITES (24×24 icons for generic & client cards + portraits)
+// 3. PIXEL ART SPRITES (24×24 fallback icons + PNG card frames & artwork)
 // ============================================================================
+const CARD_ART_IMAGES = {
+  coffee: 'assets/cards/coffee.png'
+};
+
+function getCardFrameSrc(def) {
+  if (!def) return 'assets/frames/frame_pat.png';
+  if (def.type === 'curse') return 'assets/frames/frame_curse.png';
+  if (def.isCopmGoal) return 'assets/frames/frame_copm.png';
+  if (def.type === 'core') return 'assets/frames/frame_core.png';
+  if (def.domain && ['vol', 'pat', 'mot', 'env', 'comm', 'proc'].includes(def.domain)) {
+    return `assets/frames/frame_${def.domain}.png`;
+  }
+  return 'assets/frames/frame_pat.png';
+}
+
+function renderCardArtInto(container, art) {
+  if (!container) return;
+  const src = art && CARD_ART_IMAGES[art];
+  if (src) {
+    container.innerHTML = `<img src="${src}" alt="" draggable="false">`;
+  } else {
+    container.innerHTML = '<canvas width="24" height="24"></canvas>';
+    drawArt(container.querySelector('canvas'), art);
+  }
+}
+
 function drawArt(cv, art) {
   const c = cv.getContext('2d'); c.clearRect(0, 0, 24, 24);
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
@@ -6226,8 +6339,17 @@ function drawEntranceScene(cv) {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const W = pc ? 250 : (tab ? 260 : 215);
-  const H = pc ? 290 : (tab ? 125 : 130);
+  const rect = cv.getBoundingClientRect();
+  const hasRect = rect.width > 40 && rect.height > 40;
+  let W, H;
+  if (pc && hasRect) {
+    const pxScale = Math.max(2, Math.min(Math.floor(rect.width / 205), Math.floor(rect.height / 195)));
+    W = Math.max(205, Math.round(rect.width / pxScale));
+    H = Math.max(195, Math.round(rect.height / pxScale));
+  } else {
+    W = pc ? 250 : (tab ? 260 : 215);
+    H = pc ? 290 : (tab ? 125 : 130);
+  }
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
   const c = cv.getContext('2d');
@@ -6235,9 +6357,9 @@ function drawEntranceScene(cv) {
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   c.clearRect(0, 0, W, H);
 
-  const floorY = pc ? 214 : 96;
-  const ox = pc ? 18 : (tab ? 22 : 0);
-  const oy = pc ? 90 : 0;
+  const floorY = pc ? Math.round(H * 0.78) : 96;
+  const ox = pc ? Math.max(4, Math.round((W - 215) / 2)) : (tab ? 22 : 0);
+  const oy = pc ? Math.max(20, floorY - 124) : 0;
 
   // Veggur & gólf
   p(0, 0, W, H, '#1b2029');
@@ -6246,7 +6368,7 @@ function drawEntranceScene(cv) {
   p(0, floorY - 2, W, 2, '#090b0f');
 
   // Flúorljós efst
-  const lx = ox + 72, ly = pc ? 36 : 10;
+  const lx = ox + 72, ly = pc ? Math.max(22, oy - 34) : 10;
   p(lx - 4, ly - 2, 78, 9, '#0c0e13');
   p(lx, ly, 70, 5, '#d9f99d');
   p(ox + 52, ly + 5, 110, floorY - (ly + 5), 'rgba(217, 249, 157, 0.055)');
@@ -6330,22 +6452,25 @@ function drawCrtClientPortrait(cv, mood = 'tired', blink = false) {
 function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const wallMid = pc ? Math.round(H * 0.56) : (tab ? Math.round(H * 0.49) : Math.round(H * 0.49));
+  const wallMid = pc ? Math.round(H * 0.58) : (tab ? Math.round(H * 0.49) : Math.round(H * 0.49));
 
   if (roomType === 'sunset') {
     // Kvöldroði í viðtalsherberginu (COPM Endurmat / Útskrift)
     p(0, 0, W, H, '#32262f');
     p(0, wallMid, W, H - wallMid, '#241b22');
     p(0, wallMid - 3, W, 3, '#171116');
-    const gx = pc ? 28 : (tab ? 20 : 14);
-    const gw = pc ? 130 : (tab ? 116 : 96);
-    p(gx, 34, gw, 108, '#140f13');
-    p(gx + 4, 38, gw - 8, 32, '#4d3354');
-    p(gx + 4, 70, gw - 8, 32, '#a84b4b');
-    p(gx + 4, 102, gw - 8, 36, '#e08e45');
-    p(gx + Math.floor(gw / 2) - 16, 98, 32, 32, '#fde047');
-    p(gx + Math.floor(gw / 2) - 2, 38, 3, 100, '#140f13');
-    p(gx + 4, 88, gw - 8, 3, '#140f13');
+    const gx = pc ? Math.max(16, Math.round(W * 0.04)) : (tab ? 20 : 14);
+    const gy = pc ? Math.max(24, Math.round(H * 0.11)) : 34;
+    const gw = pc ? Math.round(Math.min(148, Math.max(112, W * 0.26))) : (tab ? 116 : 96);
+    const gh = pc ? Math.round(Math.min(126, Math.max(94, wallMid - gy - 12))) : 108;
+    const bandH = Math.floor((gh - 8) / 3);
+    p(gx, gy, gw, gh, '#140f13');
+    p(gx + 4, gy + 4, gw - 8, bandH, '#4d3354');
+    p(gx + 4, gy + 4 + bandH, gw - 8, bandH, '#a84b4b');
+    p(gx + 4, gy + 4 + bandH * 2, gw - 8, gh - 8 - bandH * 2, '#e08e45');
+    p(gx + Math.floor(gw / 2) - 16, gy + gh - 44, 32, 32, '#fde047');
+    p(gx + Math.floor(gw / 2) - 2, gy + 4, 3, gh - 8, '#140f13');
+    p(gx + 4, gy + Math.floor(gh * 0.5), gw - 8, 3, '#140f13');
     p(0, 0, W, H, 'rgba(253, 186, 116, 0.07)');
     return;
   }
@@ -6355,15 +6480,17 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
     p(0, 0, W, H, '#241d21');
     p(0, wallMid, W, H - wallMid, '#191418');
     p(0, wallMid - 3, W, 3, '#0e0b0d');
-    const dx = pc ? 26 : 16;
-    p(dx, 28, 76, 132, '#0c0a0d');
-    p(dx + 4, 32, 68, 124, '#3d2c22');
-    p(dx + 10, 40, 56, 48, '#1c2633');
-    p(dx + 12, 42, 52, 44, '#293a4d');
+    const dx = pc ? Math.max(18, Math.round(W * 0.05)) : 16;
+    const dy = pc ? Math.max(28, Math.round(H * 0.12)) : 28;
+    const dh = pc ? Math.max(120, Math.round(H * 0.50)) : 132;
+    p(dx, dy, 76, dh, '#0c0a0d');
+    p(dx + 4, dy + 4, 68, dh - 8, '#3d2c22');
+    p(dx + 10, dy + 12, 56, 48, '#1c2633');
+    p(dx + 12, dy + 14, 52, 44, '#293a4d');
     // Rauður útgangs-merki efst
-    p(dx + 18, 12, 40, 11, '#0c0a0d');
-    p(dx + 20, 14, 36, 7, '#991b1b');
-    p(dx + 26, 16, 24, 3, '#fecaca');
+    p(dx + 18, Math.max(10, dy - 16), 40, 11, '#0c0a0d');
+    p(dx + 20, Math.max(12, dy - 14), 36, 7, '#991b1b');
+    p(dx + 26, Math.max(14, dy - 12), 24, 3, '#fecaca');
     p(0, 0, W, H, 'rgba(225, 29, 72, 0.09)');
     return;
   }
@@ -6434,21 +6561,24 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
   p(0, wallMid, W, H - wallMid, '#2a2e28');
   p(0, wallMid - 3, W, 3, '#1b1e1a');
   // Gluggi með rimlagardínum vinstra megin
-  const winW = pc ? 96 : (tab ? 84 : Math.min(68, Math.round(W * 0.36)));
-  const winY = Math.min(36, Math.max(10, Math.round(H * 0.14)));
-  const winH = Math.min(96, Math.max(52, H - winY - 18));
-  p(12, winY, winW, winH, '#181b18');
-  p(16, winY + 4, winW - 8, winH - 8, '#536875');
-  for (let y = winY + 8; y < winY + winH - 6; y += 7) p(16, y, winW - 8, 3, '#36454f');
-  // Klínískt veggspjald hægra megin
-  const px = pc ? Math.min(270, W - 64) : (tab ? Math.min(232, W - 60) : Math.max(108, W - 56));
-  const py = Math.min(44, winY + 6);
-  p(px, py, 48, 62, '#1a1815');
-  p(px + 3, py + 3, 42, 56, '#c7bc9f');
-  p(px + 7, py + 8, 34, 7, '#a63434');
-  p(px + 7, py + 21, 28, 3, '#4a443b');
-  p(px + 7, py + 29, 32, 3, '#4a443b');
-  p(px + 7, py + 37, 22, 3, '#4a443b');
+  const winX = pc ? Math.max(12, Math.round(W * 0.028)) : 12;
+  const winW = pc ? Math.round(Math.min(114, Math.max(88, W * 0.21))) : (tab ? 84 : Math.min(68, Math.round(W * 0.36)));
+  const winY = pc ? Math.max(24, Math.round(H * 0.12)) : Math.min(36, Math.max(10, Math.round(H * 0.14)));
+  const winH = pc ? Math.round(Math.min(116, Math.max(82, wallMid - winY - 12))) : Math.min(96, Math.max(52, H - winY - 18));
+  p(winX, winY, winW, winH, '#181b18');
+  p(winX + 4, winY + 4, winW - 8, winH - 8, '#536875');
+  for (let y = winY + 8; y < winY + winH - 6; y += 7) p(winX + 4, y, winW - 8, 3, '#36454f');
+  // Klínískt veggspjald hægra megin við glugga
+  const postW = pc ? Math.round(Math.min(54, Math.max(46, W * 0.095))) : 48;
+  const postH = pc ? Math.round(postW * 1.28) : 62;
+  const px = pc ? Math.min(Math.round(W * 0.36), W - postW - 16) : (tab ? Math.min(232, W - 60) : Math.max(108, W - 56));
+  const py = pc ? winY + 6 : Math.min(44, winY + 6);
+  p(px, py, postW, postH, '#1a1815');
+  p(px + 3, py + 3, postW - 6, postH - 6, '#c7bc9f');
+  p(px + 7, py + 8, postW - 14, 7, '#a63434');
+  p(px + 7, py + 21, Math.round((postW - 14) * 0.82), 3, '#4a443b');
+  p(px + 7, py + 29, Math.round((postW - 14) * 0.94), 3, '#4a443b');
+  p(px + 7, py + 37, Math.round((postW - 14) * 0.65), 3, '#4a443b');
 
   const nm = normalizeVisualMood(mood);
   if (nm === 'stress') p(0, 0, W, H, 'rgba(239, 68, 68, 0.08)');
@@ -6479,10 +6609,19 @@ function drawVnScene(cv, opts = {}) {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  // Reikna innri striga út frá raunverulegri CSS stærð með heiltöluskala (2x) svo pixlar teygist ALDREI!
+  // Reikna innri striga út frá raunverulegri CSS stærð með heiltöluskala svo pixlar teygist ALDREI og hlutföll haldist rétt á PC!
   const rect = cv.getBoundingClientRect();
   const hasRect = rect.width > 40 && rect.height > 40;
-  const pxScale = hasRect && rect.height < 160 ? 1 : 2;
+  let pxScale;
+  if (!hasRect) {
+    pxScale = 2;
+  } else if (pc) {
+    const byH = Math.floor(rect.height / 245);
+    const byW = Math.floor(rect.width / 360);
+    pxScale = Math.max(2, Math.min(byH, byW));
+  } else {
+    pxScale = rect.height < 160 ? 1 : 2;
+  }
   const W = opts.width || (hasRect ? Math.max(140, Math.round(rect.width / pxScale)) : (pc ? 480 : (tab ? 300 : 190)));
   const H = opts.height || (hasRect ? Math.max(96, Math.round(rect.height / pxScale)) : (pc ? 290 : (tab ? 400 : 170)));
   if (cv.width !== W) cv.width = W;
@@ -6867,8 +7006,9 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
       drawJonasSheet(c, mood, blink, Math.round((W - sz) * 0.5), Math.max(-10, H - sz + 14), sz, sz, false);
     } else if (pc) {
       // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — miðjaður í vinstri helming!
-      const sz = H >= 220 ? 256 : 128;
-      const dx = Math.max(8, Math.round(W * 0.23 - sz * 0.5));
+      const sz = H >= 210 ? 256 : 128;
+      const minDx = -Math.round(sz * 0.14);
+      const dx = Math.max(minDx, Math.round(W * 0.22 - sz * 0.5));
       const dy = H - sz;
       drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
     } else {
@@ -10462,11 +10602,17 @@ function makeCardEl(inst, onClick, extraCls = '') {
     ? `<div class="vc-core-ribbon px">${S && S.coreProjectDone ? '★ LOKIÐ' : `★ ${(S && S.coreProjectSteps) || 0}/${ACTIVE_CLIENT.coreProject.maxSteps}`}</div>`
     : '';
   const goalStageCls = def.isCopmGoal ? `goal-s${st.stage || 1}` : '';
+  const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
   const d = document.createElement('div');
   d.className = `vcard ${domCls} ${def.type === 'core' ? 'core' : ''} ${goalStageCls} ${def.type === 'curse' ? 'curse' : ''} ${st.adaptType ? 'adapted' : ''} ${extraCls}`;
   d.dataset.uid = inst.uid;
-  d.innerHTML = `${goalRibbon}<div class="vc-cost px">${def.type === 'curse' ? '✖' : rm.icon}</div><div class="vc-load px ${st.load <= 0 ? 'cool' : ''}">${loadTxt}</div>${adaptBadge}<div class="vc-art"><canvas width="24" height="24"></canvas></div><div class="vc-name">${st.name}</div>${domRow}<div class="vc-stat">${statTxt}</div>`;
-  drawArt(d.querySelector('canvas'), def.art);
+  d.innerHTML = `<div class="vc-art-layer"></div><img class="vc-frame-img" src="${frameSrc}" alt="" draggable="false">${goalRibbon}<div class="vc-cost px">${def.type === 'curse' ? '✖' : rm.icon}</div><div class="vc-load px ${st.load <= 0 ? 'cool' : ''}">${loadTxt}</div>${adaptBadge}<div class="vc-box"><div class="vc-name">${st.name}</div>${domRow}<div class="vc-stat">${statTxt}</div></div>`;
+  if (typeof renderCardArtInto === 'function') {
+    renderCardArtInto(d.querySelector('.vc-art-layer'), def.art);
+  } else {
+    d.querySelector('.vc-art-layer').innerHTML = '<canvas width="24" height="24"></canvas>';
+    drawArt(d.querySelector('.vc-art-layer canvas'), def.art);
+  }
   d.onclick = onClick;
   return d;
 }
@@ -10579,7 +10725,6 @@ function buildDaySummary(outcome, stars = 0) {
 // LÓÐRÉTTUM HITAMÆLI, DRAG-AND-DROP, TAP-TO-FOCUS & FLIP (js/engine/table_v3.js)
 // ============================================================================
 (() => {
-  const CARD_IMG_SRC = 'data:image/png;base64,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';
   const SEG_COUNT = 16;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -11150,7 +11295,8 @@ function buildDaySummary(outcome, stars = 0) {
     const evoNeed = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
     const evoXp = gSt ? (gSt.xp || 0) : 0;
     const coreSteps = isHeroCore ? (S.coreProjectSteps || 0) : 0;
-    const sig = `${st.name}|${st.desc}|${st.base}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
+    const frameSrc = typeof getCardFrameSrc === 'function' ? getCardFrameSrc(def) : 'assets/frames/frame_pat.png';
+    const sig = `${frameSrc}|${def.art || ''}|${st.name}|${st.desc}|${st.base}|${st.load}|${st.stage}|${evoXp}|${coreSteps}|${S.coreProjectDone ? 1 : 0}|${st.adaptType || ''}|${mismatchKnown ? 1 : 0}`;
 
     let el = cardEls.get(inst.uid);
     if (!el) {
@@ -11159,7 +11305,7 @@ function buildDaySummary(outcome, stars = 0) {
       cardEls.set(inst.uid, el);
     }
 
-    const domCls = def.type === 'curse' ? 'junk-card' : isHeroCore ? 'gold-card' : (dom ? dom.cls : '');
+    const domCls = def.type === 'curse' ? 'junk-card' : def.type === 'core' ? 'gold-card' : (dom ? dom.cls : '');
     const nextCls = `t3-card ${domCls} ${def.isCopmGoal ? 'copm-card' : ''} ${isSyn ? 'synergy-hint' : ''} ${cmopAdaptMatch ? 'cmop-match-glow' : ''}`;
     if (el.className !== nextCls) el.className = nextCls;
 
@@ -11198,7 +11344,8 @@ function buildDaySummary(outcome, stars = 0) {
         : `<div class="t3-c-foot"><span class="t3-c-dom">${dom ? dom.short : 'Iðja'}</span></div>`;
 
       el.innerHTML = `
-        <img class="t3-card-img" src="${CARD_IMG_SRC}" alt="" draggable="false">
+        <div class="t3-card-art"></div>
+        <img class="t3-card-img" src="${frameSrc}" alt="" draggable="false">
         ${ribbon}
         <span class="t3-c-role ${rm.cls} px">${rm.icon}</span>
         ${loadHtml}
@@ -11209,6 +11356,9 @@ function buildDaySummary(outcome, stars = 0) {
           ${domFooterHtml}
           ${evoHtml}
         </div>`;
+      if (typeof renderCardArtInto === 'function') {
+        renderCardArtInto(el.querySelector('.t3-card-art'), def.art);
+      }
     }
 
     return el;

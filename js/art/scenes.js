@@ -27,8 +27,17 @@ function drawEntranceScene(cv) {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const W = pc ? 250 : (tab ? 260 : 215);
-  const H = pc ? 290 : (tab ? 125 : 130);
+  const rect = cv.getBoundingClientRect();
+  const hasRect = rect.width > 40 && rect.height > 40;
+  let W, H;
+  if (pc && hasRect) {
+    const pxScale = Math.max(2, Math.min(Math.floor(rect.width / 205), Math.floor(rect.height / 195)));
+    W = Math.max(205, Math.round(rect.width / pxScale));
+    H = Math.max(195, Math.round(rect.height / pxScale));
+  } else {
+    W = pc ? 250 : (tab ? 260 : 215);
+    H = pc ? 290 : (tab ? 125 : 130);
+  }
   if (cv.width !== W) cv.width = W;
   if (cv.height !== H) cv.height = H;
   const c = cv.getContext('2d');
@@ -36,9 +45,9 @@ function drawEntranceScene(cv) {
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   c.clearRect(0, 0, W, H);
 
-  const floorY = pc ? 214 : 96;
-  const ox = pc ? 18 : (tab ? 22 : 0);
-  const oy = pc ? 90 : 0;
+  const floorY = pc ? Math.round(H * 0.78) : 96;
+  const ox = pc ? Math.max(4, Math.round((W - 215) / 2)) : (tab ? 22 : 0);
+  const oy = pc ? Math.max(20, floorY - 124) : 0;
 
   // Veggur & gólf
   p(0, 0, W, H, '#1b2029');
@@ -47,7 +56,7 @@ function drawEntranceScene(cv) {
   p(0, floorY - 2, W, 2, '#090b0f');
 
   // Flúorljós efst
-  const lx = ox + 72, ly = pc ? 36 : 10;
+  const lx = ox + 72, ly = pc ? Math.max(22, oy - 34) : 10;
   p(lx - 4, ly - 2, 78, 9, '#0c0e13');
   p(lx, ly, 70, 5, '#d9f99d');
   p(ox + 52, ly + 5, 110, floorY - (ly + 5), 'rgba(217, 249, 157, 0.055)');
@@ -131,22 +140,25 @@ function drawCrtClientPortrait(cv, mood = 'tired', blink = false) {
 function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   const pc = vm === 'pc', tab = vm === 'tablet';
-  const wallMid = pc ? Math.round(H * 0.56) : (tab ? Math.round(H * 0.49) : Math.round(H * 0.49));
+  const wallMid = pc ? Math.round(H * 0.58) : (tab ? Math.round(H * 0.49) : Math.round(H * 0.49));
 
   if (roomType === 'sunset') {
     // Kvöldroði í viðtalsherberginu (COPM Endurmat / Útskrift)
     p(0, 0, W, H, '#32262f');
     p(0, wallMid, W, H - wallMid, '#241b22');
     p(0, wallMid - 3, W, 3, '#171116');
-    const gx = pc ? 28 : (tab ? 20 : 14);
-    const gw = pc ? 130 : (tab ? 116 : 96);
-    p(gx, 34, gw, 108, '#140f13');
-    p(gx + 4, 38, gw - 8, 32, '#4d3354');
-    p(gx + 4, 70, gw - 8, 32, '#a84b4b');
-    p(gx + 4, 102, gw - 8, 36, '#e08e45');
-    p(gx + Math.floor(gw / 2) - 16, 98, 32, 32, '#fde047');
-    p(gx + Math.floor(gw / 2) - 2, 38, 3, 100, '#140f13');
-    p(gx + 4, 88, gw - 8, 3, '#140f13');
+    const gx = pc ? Math.max(16, Math.round(W * 0.04)) : (tab ? 20 : 14);
+    const gy = pc ? Math.max(24, Math.round(H * 0.11)) : 34;
+    const gw = pc ? Math.round(Math.min(148, Math.max(112, W * 0.26))) : (tab ? 116 : 96);
+    const gh = pc ? Math.round(Math.min(126, Math.max(94, wallMid - gy - 12))) : 108;
+    const bandH = Math.floor((gh - 8) / 3);
+    p(gx, gy, gw, gh, '#140f13');
+    p(gx + 4, gy + 4, gw - 8, bandH, '#4d3354');
+    p(gx + 4, gy + 4 + bandH, gw - 8, bandH, '#a84b4b');
+    p(gx + 4, gy + 4 + bandH * 2, gw - 8, gh - 8 - bandH * 2, '#e08e45');
+    p(gx + Math.floor(gw / 2) - 16, gy + gh - 44, 32, 32, '#fde047');
+    p(gx + Math.floor(gw / 2) - 2, gy + 4, 3, gh - 8, '#140f13');
+    p(gx + 4, gy + Math.floor(gh * 0.5), gw - 8, 3, '#140f13');
     p(0, 0, W, H, 'rgba(253, 186, 116, 0.07)');
     return;
   }
@@ -156,15 +168,17 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
     p(0, 0, W, H, '#241d21');
     p(0, wallMid, W, H - wallMid, '#191418');
     p(0, wallMid - 3, W, 3, '#0e0b0d');
-    const dx = pc ? 26 : 16;
-    p(dx, 28, 76, 132, '#0c0a0d');
-    p(dx + 4, 32, 68, 124, '#3d2c22');
-    p(dx + 10, 40, 56, 48, '#1c2633');
-    p(dx + 12, 42, 52, 44, '#293a4d');
+    const dx = pc ? Math.max(18, Math.round(W * 0.05)) : 16;
+    const dy = pc ? Math.max(28, Math.round(H * 0.12)) : 28;
+    const dh = pc ? Math.max(120, Math.round(H * 0.50)) : 132;
+    p(dx, dy, 76, dh, '#0c0a0d');
+    p(dx + 4, dy + 4, 68, dh - 8, '#3d2c22');
+    p(dx + 10, dy + 12, 56, 48, '#1c2633');
+    p(dx + 12, dy + 14, 52, 44, '#293a4d');
     // Rauður útgangs-merki efst
-    p(dx + 18, 12, 40, 11, '#0c0a0d');
-    p(dx + 20, 14, 36, 7, '#991b1b');
-    p(dx + 26, 16, 24, 3, '#fecaca');
+    p(dx + 18, Math.max(10, dy - 16), 40, 11, '#0c0a0d');
+    p(dx + 20, Math.max(12, dy - 14), 36, 7, '#991b1b');
+    p(dx + 26, Math.max(14, dy - 12), 24, 3, '#fecaca');
     p(0, 0, W, H, 'rgba(225, 29, 72, 0.09)');
     return;
   }
@@ -235,21 +249,24 @@ function drawRoomBackdrop(c, W, H, roomType, mood, vm) {
   p(0, wallMid, W, H - wallMid, '#2a2e28');
   p(0, wallMid - 3, W, 3, '#1b1e1a');
   // Gluggi með rimlagardínum vinstra megin
-  const winW = pc ? 96 : (tab ? 84 : Math.min(68, Math.round(W * 0.36)));
-  const winY = Math.min(36, Math.max(10, Math.round(H * 0.14)));
-  const winH = Math.min(96, Math.max(52, H - winY - 18));
-  p(12, winY, winW, winH, '#181b18');
-  p(16, winY + 4, winW - 8, winH - 8, '#536875');
-  for (let y = winY + 8; y < winY + winH - 6; y += 7) p(16, y, winW - 8, 3, '#36454f');
-  // Klínískt veggspjald hægra megin
-  const px = pc ? Math.min(270, W - 64) : (tab ? Math.min(232, W - 60) : Math.max(108, W - 56));
-  const py = Math.min(44, winY + 6);
-  p(px, py, 48, 62, '#1a1815');
-  p(px + 3, py + 3, 42, 56, '#c7bc9f');
-  p(px + 7, py + 8, 34, 7, '#a63434');
-  p(px + 7, py + 21, 28, 3, '#4a443b');
-  p(px + 7, py + 29, 32, 3, '#4a443b');
-  p(px + 7, py + 37, 22, 3, '#4a443b');
+  const winX = pc ? Math.max(12, Math.round(W * 0.028)) : 12;
+  const winW = pc ? Math.round(Math.min(114, Math.max(88, W * 0.21))) : (tab ? 84 : Math.min(68, Math.round(W * 0.36)));
+  const winY = pc ? Math.max(24, Math.round(H * 0.12)) : Math.min(36, Math.max(10, Math.round(H * 0.14)));
+  const winH = pc ? Math.round(Math.min(116, Math.max(82, wallMid - winY - 12))) : Math.min(96, Math.max(52, H - winY - 18));
+  p(winX, winY, winW, winH, '#181b18');
+  p(winX + 4, winY + 4, winW - 8, winH - 8, '#536875');
+  for (let y = winY + 8; y < winY + winH - 6; y += 7) p(winX + 4, y, winW - 8, 3, '#36454f');
+  // Klínískt veggspjald hægra megin við glugga
+  const postW = pc ? Math.round(Math.min(54, Math.max(46, W * 0.095))) : 48;
+  const postH = pc ? Math.round(postW * 1.28) : 62;
+  const px = pc ? Math.min(Math.round(W * 0.36), W - postW - 16) : (tab ? Math.min(232, W - 60) : Math.max(108, W - 56));
+  const py = pc ? winY + 6 : Math.min(44, winY + 6);
+  p(px, py, postW, postH, '#1a1815');
+  p(px + 3, py + 3, postW - 6, postH - 6, '#c7bc9f');
+  p(px + 7, py + 8, postW - 14, 7, '#a63434');
+  p(px + 7, py + 21, Math.round((postW - 14) * 0.82), 3, '#4a443b');
+  p(px + 7, py + 29, Math.round((postW - 14) * 0.94), 3, '#4a443b');
+  p(px + 7, py + 37, Math.round((postW - 14) * 0.65), 3, '#4a443b');
 
   const nm = normalizeVisualMood(mood);
   if (nm === 'stress') p(0, 0, W, H, 'rgba(239, 68, 68, 0.08)');
@@ -280,10 +297,19 @@ function drawVnScene(cv, opts = {}) {
   if (!cv) return;
   const vm = getSceneViewMode();
   const pc = vm === 'pc', tab = vm === 'tablet';
-  // Reikna innri striga út frá raunverulegri CSS stærð með heiltöluskala (2x) svo pixlar teygist ALDREI!
+  // Reikna innri striga út frá raunverulegri CSS stærð með heiltöluskala svo pixlar teygist ALDREI og hlutföll haldist rétt á PC!
   const rect = cv.getBoundingClientRect();
   const hasRect = rect.width > 40 && rect.height > 40;
-  const pxScale = hasRect && rect.height < 160 ? 1 : 2;
+  let pxScale;
+  if (!hasRect) {
+    pxScale = 2;
+  } else if (pc) {
+    const byH = Math.floor(rect.height / 245);
+    const byW = Math.floor(rect.width / 360);
+    pxScale = Math.max(2, Math.min(byH, byW));
+  } else {
+    pxScale = rect.height < 160 ? 1 : 2;
+  }
   const W = opts.width || (hasRect ? Math.max(140, Math.round(rect.width / pxScale)) : (pc ? 480 : (tab ? 300 : 190)));
   const H = opts.height || (hasRect ? Math.max(96, Math.round(rect.height / pxScale)) : (pc ? 290 : (tab ? 400 : 170)));
   if (cv.width !== W) cv.width = W;

@@ -1821,11 +1821,12 @@ body.phase-table.pc-mode {
   min-height: 0;
   overflow: hidden;
   padding: 6px 12px 8px;
+  justify-content: center;
 }
 body.phase-table.pc-mode .stage {
   width: min(98vw, 1520px);
   max-width: 1520px;
-  height: 100%;
+  height: min(100%, calc(min(98vw, 1520px) * 0.60 + 86px), 920px);
   min-height: 0;
 }
 body.phase-table.pc-mode .topbar {
@@ -1849,6 +1850,7 @@ body.phase-table.pc-mode .game-frame {
 body.pc-mode #scr-tbl.t3-root {
   overflow: hidden;
   height: 100%;
+  container-type: size;
 }
 body.pc-mode .t3-board {
   height: 100%;
@@ -1856,13 +1858,13 @@ body.pc-mode .t3-board {
   display: grid;
   grid-template-columns: clamp(330px, 38%, 480px) minmax(0, 1fr);
   gap: clamp(8px, 1.1vw, 14px);
-  padding: clamp(5px, 0.9vh, 10px) clamp(8px, 1.1vw, 14px);
+  padding: clamp(5px, 1cqh, 10px) clamp(8px, 1.1vw, 14px);
 }
 body.pc-mode .t3-col-left,
 body.pc-mode .t3-col-right {
   display: flex;
   flex-direction: column;
-  gap: clamp(4px, 0.85vh, 9px);
+  gap: clamp(4px, 0.95cqh, 9px);
   min-height: 0;
   min-width: 0;
 }
@@ -1871,12 +1873,12 @@ body.pc-mode .t3-col-right {
 body.pc-mode .t3-col-left .t3-stage-row {
   order: 1;
   flex: 0 0 auto;
-  height: clamp(168px, 28vh, 290px);
+  height: clamp(168px, 31cqh, 290px);
 }
 body.pc-mode .t3-col-left .t3-head-panel {
   order: 2;
   flex: 0 0 auto;
-  padding: clamp(6px, 0.9vh, 10px) 10px;
+  padding: clamp(6px, 1cqh, 10px) 10px;
 }
 body.pc-mode .t3-col-left .t3-pc-moho { order: 3; }
 
@@ -1944,7 +1946,7 @@ body.pc-mode .t3-pc-moho .t3-traits-grid {
 /* Hægri dálkur á PC: Snyrtileg mottu-hólf fyrir raufar + Stór, skýr spilahönd m/ hover + Bjargráð */
 body.pc-mode .t3-col-right {
   justify-content: space-between;
-  gap: clamp(8px, 1.4vh, 16px);
+  gap: clamp(8px, 1.5cqh, 16px);
   overflow: visible;
 }
 body.pc-mode .t3-board-zone {
@@ -1952,13 +1954,13 @@ body.pc-mode .t3-board-zone {
   background: rgba(14, 18, 15, 0.44);
   border: 3px solid var(--ink-black);
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.05);
-  padding: clamp(8px, 1.3vh, 14px) 16px;
-  gap: clamp(6px, 1.1vh, 12px);
+  padding: clamp(8px, 1.4cqh, 14px) 16px;
+  gap: clamp(6px, 1.2cqh, 12px);
 }
 body.pc-mode .t3-slots-wrap { gap: clamp(12px, 1.6vw, 22px); }
 body.pc-mode .t3-slots { gap: clamp(12px, 1.6vw, 22px); }
-body.pc-mode .t3-slot { width: clamp(86px, 15vh, 152px); }
-body.pc-mode .t3-play-btn { max-width: 380px; height: clamp(36px, 5.2vh, 46px); font-size: clamp(13px, 1.5vh, 16px); }
+body.pc-mode .t3-slot { width: clamp(86px, 16.5cqh, 152px); }
+body.pc-mode .t3-play-btn { max-width: 380px; height: clamp(36px, 5.8cqh, 46px); font-size: clamp(13px, 1.65cqh, 16px); }
 
 body.pc-mode .t3-hand-wrap {
   flex: 1 1 0;
@@ -1968,15 +1970,15 @@ body.pc-mode .t3-hand-wrap {
 }
 body.pc-mode .t3-hand {
   min-height: 0;
-  padding: clamp(14px, 2.4vh, 28px) 12px 10px;
+  padding: clamp(14px, 2.6cqh, 28px) 12px 10px;
   justify-content: center;
   gap: clamp(10px, 1.2vw, 18px);
   overflow: visible;
 }
 body.pc-mode .t3-hand .t3-card + .t3-card { margin-left: 0; }
 body.pc-mode .t3-card {
-  width: clamp(102px, 18vh, 174px);
-  flex: 0 1 clamp(102px, 18vh, 174px);
+  width: clamp(102px, 20cqh, 174px);
+  flex: 0 1 clamp(102px, 20cqh, 174px);
   min-width: 88px;
 }
 body.pc-mode .t3-slot .t3-card {
@@ -1984,12 +1986,12 @@ body.pc-mode .t3-slot .t3-card {
   min-width: 0;
   flex: none;
 }
-body.pc-mode .t3-c-name { font-size: clamp(9.5px, 1.4vh, 13.5px); }
-body.pc-mode .t3-c-dom  { font-size: clamp(8px, 1.15vh, 11px); padding: 2px 5px; }
-body.pc-mode .t3-c-pow  { font-size: clamp(9px, 1.3vh, 12px); }
-body.pc-mode .t3-c-load { font-size: clamp(8.5px, 1.15vh, 11px); padding: 2px 5px; }
-body.pc-mode .t3-c-role { min-width: clamp(21px, 2.5vh, 28px); height: clamp(21px, 2.5vh, 28px); font-size: clamp(11px, 1.5vh, 15px); }
-body.pc-mode .t3-c-desc { font-size: clamp(8px, 1.1vh, 10.5px); }
+body.pc-mode .t3-c-name { font-size: clamp(9.5px, 1.55cqh, 13.5px); }
+body.pc-mode .t3-c-dom  { font-size: clamp(8px, 1.28cqh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-pow  { font-size: clamp(9px, 1.45cqh, 12px); }
+body.pc-mode .t3-c-load { font-size: clamp(8.5px, 1.28cqh, 11px); padding: 2px 5px; }
+body.pc-mode .t3-c-role { min-width: clamp(21px, 2.8cqh, 28px); height: clamp(21px, 2.8cqh, 28px); font-size: clamp(11px, 1.65cqh, 15px); }
+body.pc-mode .t3-c-desc { font-size: clamp(8px, 1.22cqh, 10.5px); }
 
 /* Á PC: Þegar hoverað er yfir spil fer það upp, stækkar og sýnir textann beint á spilinu! */
 body.pc-mode .t3-hand .t3-card:hover {

@@ -113,6 +113,7 @@
 - *Áætlaðar skrár:* `css/style.css`, `css/table_v2.css`, `js/art/scenes.js`, `assets/*`, `index.html`
 - **[2026-12-13]** Breytt: `index.html`, `style.css`, `table_v2.css`, `scenes.js`, `jonas.js` • Gert: 16-bita pixel-art / Papers-Please heildarútlit (Mobile / Tablet / PC 16:9).
 - **[2026-12-15]** Breytt: `assets/jonas_sheet.png`, `js/clients/jonas.js`, `js/art/scenes.js`, `css/style.css` • Gert: Tengdi Aseprite spritesheet (`jonas_sheet.png`) við portrett, viðtal og verkstæði Jónasar. • Næst: Fleiri bakgrunnar & spilamyndir.
+- **[2026-12-16 v3.2.6]** Breytt: `css/style.css`, `css/table_v3.css`, `js/art/scenes.js`, `js/clients/jonas.js`, `index.html`, `skref_fyrir_skref_stakt.html` • Gert: Lagði PC-skölun: kvikur heiltöluskali (`pxScale`) í `drawVnScene`/`drawEntranceScene` svo Jónas og herbergismunir skali rétt á stórum PC-skjám, takmarkaði hæð `.stage` við ~16:9/16:10 hlutfall (`max 920px`, lóðrétt miðjað), miðjaði viðtals- og dagslokabox lóðrétt, og notaði `container-type: size` (`cqh`) á Spilaborði v3. • Næst: Fleiri bakgrunnar & spilamyndir.
 
 ### 🧵 Þráður 4 — Fræði, CMOP-E & Dagslok
 - *Áætlaðar skrár:* `CMOP_E_HUGMYNDIR.md`, `SPILABORD_TENGING.md`, `js/data/glossary.js`, `js/data/tutorials.js`, `js/engine/copm_core.js`, `js/engine/workshop_end.js`, `js/engine/dialogue.js`

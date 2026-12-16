@@ -120,8 +120,9 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
       drawJonasSheet(c, mood, blink, Math.round((W - sz) * 0.5), Math.max(-10, H - sz + 14), sz, sz, false);
     } else if (pc) {
       // Hreinn heiltöluskali (2x = 256 ef pláss er, annars 1x = 128) — miðjaður í vinstri helming!
-      const sz = H >= 220 ? 256 : 128;
-      const dx = Math.max(8, Math.round(W * 0.23 - sz * 0.5));
+      const sz = H >= 210 ? 256 : 128;
+      const minDx = -Math.round(sz * 0.14);
+      const dx = Math.max(minDx, Math.round(W * 0.22 - sz * 0.5));
       const dy = H - sz;
       drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);
     } else {
