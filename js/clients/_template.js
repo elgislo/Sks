@@ -1,0 +1,333 @@
+// ============================================================================
+// SNIÐMÁT FYRIR NÝJAN SKJÓLSTÆÐING (_template.js)
+// ============================================================================
+// NOTKUN (þú eða gervigreind):
+//   1. Afritaðu þessa skrá í t.d. js/clients/sara.js
+//   2. Breyttu CLIENT_NAFN í t.d. CLIENT_SARA og fylltu út alla reiti hér að neðan.
+//   3. Bættu við script-tögi fyrir js/clients/sara.js í index.html (fyrir ofan registry.js).
+//   4. Bættu CLIENT_SARA í CLIENTS-listann í js/clients/registry.js.
+//
+// GILDAR TEIKNINGAR FYRIR `art` (úr js/art/card_icons.js):
+//   radio, tidy, coffee, stretch, walk, rest, blueprint, pacing, checklist,
+//   swim, code, paint, wood, garden, group, breath, music, book, event, cook,
+//   heart, shield, curse
+//
+// GILD MOHOST-SVIÐ FYRIR `domain` (6 svið):
+//   'vol' (Hvatning), 'pat' (Iðjumynstur), 'comm' (Samskiptafærni),
+//   'proc' (Úrvinnslufærni), 'mot' (Hreyfifærni), 'env' (Umhverfi)
+// ============================================================================
+
+const CLIENT_NAFN = {
+  id: 'nafn_id',                        // Stutt auðkenni (lágstafir, engir íslenskir stafir)
+  name: 'Nafn',                         // Nefnifall (t.d. 'Sara')
+  inflections: {                        // Íslenskar beygingar notaðar í viðmóti
+    nom: 'Nafn',                        // Hér er ... (Sara)
+    acc: 'Nafn',                        // Ræða við ... (Söru)
+    dat: 'Nafni',                       // Svara ... (Söru)
+    gen: 'Nafns'                        // Stokk ... (Söru)
+  },
+  age: 30,
+  job: 'Starfsheiti',
+  maxDays: 7,                           // Normið er 7 dagar (má breyta per skjólstæðing)
+  maxRelapses: 3,                       // 3. bakslag ræsir krísusamtalið (crisisTalk)
+  copmInit: 2.5,                        // Upphafsmeðaltal ef ekkert markmið er enn valið
+
+  // Valfrjálst: 64×64 pixlateikning. Ef sleppt (null) notar leikurinn einfalda varamynd.
+  // mood getur verið: 'tired', 'gruff', 'anxious', 'thinking', 'interested'
+  drawPortrait: null,                   // (cv, mood, blink) => { ... }
+  drawSecondaryPortrait: null,          // Valfrjáls aukapersóna í samtölum (t.d. maki/yfirmaður)
+
+  // Valfrjálst: Stærri pixel-art viðtalssena & herbergisval (ef sleppt birtist 64×64 myndin snyrtilega í ramma)
+  visuals: {
+    vnRoom: 'clinic',                   // Herbergi í viðtölum: 'clinic' | 'sunset' | 'ot_office' | 'doorway'
+    copmRoom: 'sunset',                 // Herbergi í COPM endurmati
+    officeRoom: 'ot_office',            // Bakgrunnur í skrifstofu iðjuþjálfans
+    drawVnCharacter: null,              // (ctx, W, H, mood, viewMode, blink) => { ... }
+    drawWorkshopChar: null              // (ctx, W, H, benchY, mood, viewMode, blink) => { ... }
+  },
+
+  // Hvaða sena úr getFollowUpScene(S) keyrir eftir hvern dag:
+  followUpDayMap: {
+    1: 'day1', 2: 'day2', 3: 'day3', 4: 'day4', 5: 'day5', 6: 'day6', 7: 'day7_grad'
+  },
+  phoneDays: [],                        // Dagar sem byrja með símhringingarhljóði (t.d. [2, 5])
+
+  openingGreeting: (playerName) =>
+    `„Sæll ${playerName}… [fyrsta setning skjólstæðings þegar tilvísun er samþykkt].“`,
+  crisisSavedLine: (playerName) =>
+    `„…Allt í lagi ${playerName}. Ég gef þessu einn allra síðasta séns.“`,
+  dropoutQuote: (playerName) =>
+    `„Heyrðu ${playerName}… ég held þetta sé bara búið hjá mér.“`,
+
+  // --------------------------------------------------------------------------
+  // 1. FALIÐ KJARNAVERKEFNI (Core Project — Brian Little, gullspjald)
+  // Opnast ef spilarinn velur 'best' svar í spurningu merktri unlocksCoreProject: true
+  // --------------------------------------------------------------------------
+  coreProject: {
+    cardId: 'nafn_core_project',        // Verður að vera til í coreCards hér neðar (með isCoreProject: true)
+    title: 'Heiti kjarnaverkefnis',
+    maxSteps: 3,
+    unlockIntro: 'Stuttur texti sem birtist þegar gullspjaldið opnast.',
+    steps: [
+      { name:'★ Skref 1', cost:2, base:26, load:40, roleHint:'work', shortStat:'★26 • 1/3', desc:'Skref 1/3 (+40% álag í upphafi — krefst fórnar til að byggja upp trompspil!).', bubble:'„...“' },
+      { name:'★ Skref 2', cost:2, base:36, load:36, roleHint:'work', shortStat:'★36 • 2/3', desc:'Skref 2/3 í Flæði.', bubble:'„...“' },
+      { name:'★ Skref 3', cost:2, base:46, load:32, roleHint:'work', shortStat:'★46 • 3/3!', desc:'Skref 3/3 í Flæði!', bubble:'„...“' },
+      { name:'★ Lokið (Tromp!)', cost:1, base:52, load:8, draw:1, comboBonus:0.3, roleHint:'work', shortStat:'★52 • TROMP!', desc:'Bónussaga kláruð — öflugasta trompspil stokksins!', bubble:'„...“' }
+    ],
+    completeTitle: '✨ KJARNAVERKEFNI LOKIÐ!',
+    completeStory: 'Stutt bónussaga sem birtist þegar öll 3 skrefin klárast.'
+  },
+
+  // --------------------------------------------------------------------------
+  // 2. COPM MARKMIÐSSPIL (hluti af CMOP-E: 6–8 iðjur — raunverulegar + gildrur)
+  // fit: 'great' | 'ok' | 'bad' • importance: 1–10 • area: 'Sjálfsumönnun' | 'Framleiðni' | 'Tómstundir'
+  // --------------------------------------------------------------------------
+  copmPool: [
+    {
+      id: 'cg_1', area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
+      title: 'Dæmi um gott COPM markmið',
+      impQuote: '„9/10 í mikilvægi — þetta skiptir mig raunverulega máli.“',
+      negoPrompt: '„Ég vil helst klára allt strax á morgun!“',
+      reactPick: '„Já! Þetta skiptir mig raunverulega máli.“',
+      stages: [
+        { name:'Markmið I',   base:18, load:16, shortStat:'★18', desc:'Stig I.' },
+        { name:'Markmið II',  base:24, load:11, draw:1, shortStat:'★24 • +1 spil', desc:'Stig II.' },
+        { name:'Markmið III', base:31, load:5,  draw:1, comboBonus:0.2, shortStat:'★31 • +1 & +0.2×', desc:'Stig III.' }
+      ]
+    }
+    // Bættu við fleiri tillögum (t.d. 3 'great', 2 'ok', 2–3 'bad' gildrur með reactReject)
+  ],
+
+  // --------------------------------------------------------------------------
+  // 3. KLÍNÍSKUR PRÓFÍLL (6 svið MOHOST [FAIR: R/I/A/F] + MOHO Áhugalisti [2 af 5] + MOHO prófíll)
+  // R (Hamlar) < 32 | I (Hindrar) 32–47 | A (Leyfir) 48–64 | F (Auðveldar) >= 65
+  // Áhugaflokkar: 'manual' | 'physical' | 'social' | 'adl' | 'cultural'
+  // --------------------------------------------------------------------------
+  mohostInit: { vol: 38, pat: 34, comm: 40, proc: 46, mot: 30, env: 30 },
+  trueMohost: { vol: 'I', pat: 'I', comm: 'I', proc: 'I', mot: 'R', env: 'R' },
+  trueInterests: ['manual', 'adl'],
+  trueSocialPref: 'solo', // Félagslegt umhverfi: 'solo' | 'group'
+  mohoProfile: {
+    initCausation: 'low', // 'low' | 'steady' | 'strong'
+    value: {
+      code: 'GILDI: SJÁLFSTÆÐI',
+      short: 'Sjálfstæði',
+      full: 'Hvað skiptir skjólstæðinginn mestu máli í lífinu.',
+      rule: 'Gildisspil: +5 & +1% Traust',
+      matchGroups: ['copm', 'core'],
+      matchInterests: ['adl']
+    },
+    role: {
+      code: 'HLUTVERK: FAGMAÐUR',
+      short: 'Lykilhlutverk',
+      full: 'Innra hlutverk skjólstæðingsins (Vanamynstur).',
+      rule: 'Hlutverksspil: +5',
+      matchDomains: ['proc'],
+      matchInterests: ['manual']
+    },
+    envPhysical: 'Lýsing á efnislegu umhverfi (rými, áhöld, hindranir).',
+    envSocial: 'Lýsing á félagslegu umhverfi (stuðningur, einvera/hópur, kröfur).'
+  },
+  starterCurses: ['curse_clutter', 'curse_clutter'],
+
+  // --------------------------------------------------------------------------
+  // 4. BJARGRÁÐ (með CMOP-E linsu: 'person' | 'env' | 'occ'), MÁLSVÖRN & BAKSLAG
+  // --------------------------------------------------------------------------
+  copingTools: [
+    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, desc: '🧠 Manneskja • -22% álag (1× á dag).', quote: '„Þetta hjálpaði strax.“' }
+  ],
+  // 4-skrefa Bjargráða-samtöl eftir nýtt spil í Dagslokum (3 svör í hverju skrefi: wrong / closed / open!)
+  toolUnlockTalks: [
+    {
+      toolId: 'cope_2',
+      forDays: [2, 3],
+      topic: 'Áskorun morgundagsins',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Á morgun bíður mín erfið áskorun…“',
+          opts: [
+            { kind:'wrong', label:'Rangt svar (lækkar traust & endar samtal).', resp:'„Nei takk…“' },
+            { kind:'closed', label:'Tæknilega rétt, gefur traust en lokað svar (endar samtal!).', resp:'„Takk, við sjáum til á morgun.“' },
+            { kind:'open', label:'Opið könnandi svar (heldur samtalinu áfram í skref 2/4!).', resp:'„Satt best að segja…“' }
+          ]
+        }
+        // Bættu við skrefum 2, 3 og 4 (4. 'open' svarið stingur upp á bjargráðinu og opnar það varanlega!)
+      ]
+    }
+  ],
+  advocacyOpts: [
+    { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:3, env:3 } }
+  ],
+  dailyChallenges: [
+    { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:240, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
+  ],
+  relapseScenarios: [
+    {
+      emotionTag: 'BUGUÐ / PIRRAÐUR',
+      mood: 'anxious',
+      monologue: '„Hér segir skjólstæðingurinn frá veikleika sínum eftir bakslag.“',
+      options: [
+        { tier: 'worst', label: 'Of harkaleg eða rangt rammað tillaga.', resp: '„Nei, þetta hjálpar mér ekki.“', trustDelta: -6 },
+        { tier: 'good',  toolId: 'cope_1', label: 'Góð tillaga (opnar bjargráð).', resp: '„Ókei, prófum það.“', trustDelta: 3 },
+        { tier: 'best',  toolId: 'cope_1', cardId: 'nafn_cope_card', label: 'Besta tillagan (opnar bjargráð + spil!).', resp: '„Já! Þetta meikar algjörlega sense.“', trustDelta: 5 }
+      ]
+    }
+  ],
+  mismatchComplaints: {
+    mohostHigh: '„Úff… þetta er of þungt fyrir mig eins og staðan er núna!“',
+    social: '„Félagslega umhverfið í þessu hentar mér ekki.“',
+    interest: '„Þetta vekur engan áhuga hjá mér.“'
+  },
+
+  // --------------------------------------------------------------------------
+  // 5. 3. BAKSLAG: KRÍSUSAMTAL (3 skref, engar vísbendingar — 1 rétt af 3 í hverju)
+  // --------------------------------------------------------------------------
+  crisisTalk: [
+    {
+      mood: 'gruff',
+      text: '„Ég er hætt(ur). Ég sé engan tilgang í þessu lengur.“',
+      opts: [
+        { ok: false, label: 'Rangt svar 1 (of almennt / klisja).' },
+        { ok: false, label: 'Rangt svar 2 (fer gegn persónuleika skjólstæðings).' },
+        { ok: true,  label: 'Rétt svar sem sýnir djúpan skilning á skjólstæðingnum.' }
+      ]
+    }
+    // Bættu við skrefi 2 og 3
+  ],
+
+  // --------------------------------------------------------------------------
+  // 6. LÆKNATILVÍSUN (birtist á tölvuskjá áður en 1. viðtal hefst)
+  // --------------------------------------------------------------------------
+  referral: {
+    from: 'Dr. ... (Heilsugæsla)',
+    icd: 'ICD-10: ...',
+    urgency: 'Forgangur: Venjulegur',
+    duration: 'Úthlutaður meðferðartími: 7 dagar',
+    jargon: 'Læknabréf á fagtungumáli...'
+  },
+
+  // --------------------------------------------------------------------------
+  // 7. EINSTAKLINGSBUNDIN SPIL (kjarnaverkefni + bjargráðaspil + sértæk spil)
+  // --------------------------------------------------------------------------
+  coreCards: {
+    nafn_core_project: {
+      id: 'nafn_core_project', isCoreProject: true, art: 'heart', name: '★ Kjarnaverkefni',
+      type: 'core', cost: 1, base: 22, load: 24, tag: 'R/I', shortStat: '★22 • 1/3',
+      desc: 'Gullspjald kjarnaverkefnis.', domain: 'vol', solo: true,
+      group: 'core', clientId: 'nafn_id', catKey: 'CORE', catVal: 'Nafn',
+      metaWhy: 'Falið kjarnaverkefni skjólstæðings.'
+    },
+    nafn_cope_card: {
+      id: 'nafn_cope_card', art: 'breath', name: 'Bjargráðaspil',
+      type: 'core', cost: 0, base: 8, load: -20, tag: 'C', shortStat: '0⚡ • -20% álag',
+      desc: '0⚡ einstaklingsbundið bjargráðaspil.', domain: 'pat', solo: true, copingCard: true,
+      group: 'core', clientId: 'nafn_id', catKey: 'CORE', catVal: 'Nafn',
+      metaWhy: 'Opnast við besta svar í bakslags-samtali eða við hátt traust.'
+    }
+  },
+
+  // --------------------------------------------------------------------------
+  // 8. DAGSÓGNIR (1–3 ógnir á dag fyrir daga 1–7)
+  // type: 'clutter' | 'pain' | 'none'
+  // --------------------------------------------------------------------------
+  threats: {
+    1: [
+      { icon:'📦', name:'Dæmi um ógn', desc:'Í lok lotu: +20% álag nema þú spilir ákveðinni tegund spils!', type:'clutter' },
+      { icon:'⚡', name:'Álagstoppur', desc:'Í lok lotu: +20% álag nema þú spilir kælispili!', type:'pain' },
+      { icon:'🏁', name:'Lokalota', desc:'Engin aukaógn — lokaðu deginum í Flæði!', type:'none' }
+    ]
+    // Dagar 2..7
+  },
+
+  // Skilaboð yfirmanns á hverjum degi (fyrir banner efst)
+  memos: {
+    1: (p) => `Velkomin(n) á Færibandið, ${p}! Þú færð 7 daga með nýjum skjólstæðingi.`,
+    2: () => 'Dagur 2 — fylgstu með álaginu!',
+    3: () => 'Dagur 3 — COPM endurmat í lok dags.',
+    4: () => 'Dagur 4 — hálfnað með vikuna.',
+    5: () => 'Dagur 5 — annað COPM endurmat.',
+    6: () => 'Dagur 6 — síðasti undirbúningur fyrir lokadag.',
+    7: () => 'Dagur 7 — LOKADAGUR!'
+  },
+
+  // --------------------------------------------------------------------------
+  // 9. FYRSTA VIÐTAL (3 spurningar = 2 MOHOST-svið á spurningu; 4 svör á spurningu:
+  //    1 best [bæði MOHOST], 2 good [sitt hvort MOHOST], 1 very_wrong [ekkert + Efi])
+  //    • Áhugamál og Félagslegt umhverfi koma fram sem context clues í svörunum
+  //      og spilarinn velur þau ALLTAF sjálfur á matsblaðinu (í báðum erfiðleikastigum!).
+  //    • `reveals` stýrir:
+  //      { type: 'mohost', key: 'vol'|'pat'|'comm'|'proc'|'mot'|'env' }  (sjálfvirkt í Nýliða)
+  //      { type: 'value' } | { type: 'role' }                            (MOHO-kort í báðum hömum)
+  // --------------------------------------------------------------------------
+  interviewQs: [
+    {
+      id: 'q1', q: 'Spurning í 1. viðtali?', mood: 'thinking',
+      unlocksCoreProject: true,         // Valfrjálst: 'best' svar opnar kjarnaverkefnið!
+      a: '„Svar skjólstæðingsins við spurningunni.“',
+      clue: '📝 Vísbending sem birtist í athugasemdum ef spilarinn velur besta svarið.',
+      replies: [
+        { tier: 'very_wrong', label: '„Mjög rangt svar (lækkar traust mikið + bætir við Efa).“', trust: -11, mood: 'gruff', resp: '„Hvað meinarðu eiginlega?!“', fb: '⚠️ -11% Traust.' },
+        { tier: 'good',       label: '„Gott svar A (nær fyrri hlutanum).“', trust: 2, mood: 'interested', resp: '„Já, það passar við þann hluta.“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'pat' }] },
+        { tier: 'good',       label: '„Gott svar B (nær seinni hlutanum).“', trust: 2, mood: 'interested', resp: '„Já, nákvæmlega þannig er umhverfið.“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'env' }] },
+        { tier: 'best',       label: '„Besta, opna spurningin (nær báðum hlutum + gefur vísbendingu!).“', trust: 4, mood: 'interested', resp: '„Já! Loksins einhver sem spyr almennilega.“', fb: '✓ +4% Traust.', reveals: [{ type: 'mohost', key: 'pat' }, { type: 'mohost', key: 'env' }] }
+      ]
+    }
+  ],
+
+  // Markvissar eftirfylgnispurningar (birtast AÐEINS ef eitthvað á matsblaði er óstaðfest/rangt)
+  // • `targets`: hvaða atriði spurningin hjálpar við ('vol','pat','comm','proc','mot','env','interests','social')
+  // • `isCoreUnlockQ: true` + `unlockDay: 1..4` + `unlocksCoreProject: true` fyrir 3. spurningu (Kjarnaverkefni)
+  extraClueQs: [
+    {
+      id: 'ex_ref_pat_env', targets: ['pat', 'env'],
+      q: '„Hvað í taktinum eða umhverfinu reyndist erfiðast í dag?“', mood: 'thinking',
+      a: '„Svar skjólstæðings um það sem var erfitt.“',
+      clue: '📝 Eftirfylgni: Vísbending um Mynstur & Umhverfi.',
+      replies: [
+        { tier: 'very_wrong', label: '„Mjög rangt.“', trust: -10, mood: 'gruff', resp: '„...“', fb: '⚠️ -10% Traust.' },
+        { tier: 'good',       label: '„Gott A.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'pat' }] },
+        { tier: 'good',       label: '„Gott B.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'env' }] },
+        { tier: 'best',       label: '„Best!“', trust: 5, mood: 'interested', resp: '„...“', fb: '✓ +5% Traust.', reveals: [{ type: 'mohost', key: 'pat' }, { type: 'mohost', key: 'env' }] }
+      ]
+    },
+    {
+      id: 'ex_core_d2', unlockDay: 2, isCoreUnlockQ: true, unlocksCoreProject: true,
+      q: '„Er eitthvað eitt persónulegt verkefni sem þig langar enn að klára?“', mood: 'thinking',
+      a: '„Svar skjólstæðings um kjarnaverkefnið.“',
+      clue: '✨ Kjarnaverkefni skjólstæðings.',
+      replies: [
+        { tier: 'very_wrong', label: '„Mjög rangt.“', trust: -11, mood: 'gruff', resp: '„...“', fb: '⚠️ -11% Traust.' },
+        { tier: 'wrong',      label: '„Rangt.“', trust: -4, mood: 'gruff', resp: '„...“', fb: '⚠️ -4% Traust.' },
+        { tier: 'good',       label: '„Gott.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.' },
+        { tier: 'best',       label: '„Best (opnar Kjarnaverkefni)!“', trust: 6, mood: 'interested', resp: '„...“', fb: '✓ +6% Traust.' }
+      ]
+    }
+  ],
+
+  // --------------------------------------------------------------------------
+  // 10. SÖGUSENUR MILLI DAGA (eftir spilaborð á hverjum degi)
+  // --------------------------------------------------------------------------
+  getFollowUpScene(S) {
+    // S.fuScene kemur úr followUpDayMap[S.day]; S.lastOutcome er 'zone_win' | 'win' | 'safe_fail' | 'relapse'
+    if (S.fuScene === 'day7_grad') {
+      return {
+        isGraduation: true,
+        lines: [
+          { sp: `${this.name.toUpperCase()} (${this.age})`, cls: '', mood: 'interested', text: `„Takk fyrir alla hjálpina, ${S.playerName}!“` }
+        ],
+        choices: [
+          { label: `🎓 „Til hamingju með útskriftina, ${this.name}!“ ▶`, finishGrad: true, gold: true }
+        ]
+      };
+    }
+    return {
+      lines: [
+        { sp: `${this.name.toUpperCase()} (${this.age})`, cls: '', mood: S.lastOutcome === 'relapse' ? 'anxious' : 'thinking', text: '„Við tölum betur saman eftir daginn í dag.“' }
+      ],
+      choices: [
+        { label: '„Segðu mér hvernig dagurinn gekk.“', trust: 4, vol: 4, mood: 'interested', resp: '„Takk fyrir að spyrja.“' }
+      ]
+    };
+  }
+};
