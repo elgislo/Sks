@@ -2,7 +2,7 @@
 // 9. MASTER RENDER & 10. VIÐTAL + MOHOST SKIMUN & MOHO ÁHUGALISTI
 // ============================================================================
 function render(skipHist = false) {
-  ['scr-title', 'scr-referral', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ws', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+  ['scr-title', 'scr-referral', 'scr-email', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ws', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
   document.body.classList.toggle('phase-table', S.phase === 'table');
   if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
   const isPre = S.phase === 'title' || S.phase === 'referral';
@@ -29,7 +29,7 @@ function render(skipHist = false) {
     document.getElementById('phase-lbl').textContent = 'INNHÓLF • TILVÍSUN';
     document.getElementById('scr-referral').classList.remove('hidden');
     renderReferral();
-    if (!skipHist) { pushHistory(); maybeShowTutorial('referral'); }
+    if (!skipHist) pushHistory();
     return;
   }
 
@@ -46,17 +46,19 @@ function render(skipHist = false) {
 
   const labels = {
     init_dlg:`DAGUR ${S.day} • 1. VIÐTAL`,
+    email:`DAGUR ${S.day} • MORGUNPÓSTUR`,
     copm:`DAGUR ${S.day} • COPM MAT`,
     table:`DAGUR ${S.day} • BORÐ`,
     reward:`DAGUR ${S.day} • UPPGJÖR`,
     fu_dlg:`DAGUR ${S.day} • KVÖLDSAMTAL`,
-    workshop:`DAGUR ${S.day} • EFLINGARTÍMI`,
+    workshop:`DAGUR ${S.day} • EFLING`,
     crisis:`🚨 KRÍSUSAMTAL`,
     end:`NIÐURSTAÐA`
   };
   document.getElementById('phase-lbl').textContent = labels[S.phase] || 'FÆRIBANDIÐ';
 
   if (S.phase === 'init_dlg' || S.phase === 'fu_dlg') { document.getElementById('scr-dlg').classList.remove('hidden'); renderDlg(skipHist); return; }
+  else if (S.phase === 'email') { document.getElementById('scr-email').classList.remove('hidden'); renderMorningEmail(); if (!skipHist) maybeShowTutorial('email'); }
   else if (S.phase === 'copm') { document.getElementById('scr-copm').classList.remove('hidden'); renderCopmScreen(); if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false); if (!skipHist) maybeShowTutorial('copm'); }
   else if (S.phase === 'table') { document.getElementById('scr-tbl').classList.remove('hidden'); renderTable(); if (!skipHist) maybeShowTutorial('table'); }
   else if (S.phase === 'reward') { document.getElementById('scr-rew').classList.remove('hidden'); renderReward(); if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false); if (!skipHist) maybeShowTutorial('reward'); }
@@ -553,6 +555,12 @@ function confirmDiagnosis(isFollowUp) {
   S.diagConfirmed = true;
   if (isFollowUp) S.fuDiagDoneDay = S.day;
 
+  // Öryggisnet: Ef spilarinn nær 100% réttu mati án þess að hafa enn opnað Kjarnaverkefnið
+  const unlockedCoreVia100 = allDiagConfirmed() && !S.coreProjectUnlocked && !!ACTIVE_CLIENT.coreProject;
+  if (unlockedCoreVia100) {
+    unlockCoreProject(false, 'diag_100');
+  }
+
   const totalGreen = MOHOST_KEYS.filter(k => S.mohostRev[k]).length + S.interestsRev.length + (S.socialPrefRev ? 1 : 0);
   const revMohostCount = MOHOST_KEYS.filter(k => S.mohostRev[k]).length;
   const noviceAutoBonus = (isNoviceMode() && !isFollowUp && revMohostCount > 0) ? Math.min(2, Math.floor(revMohostCount / 3)) : 0;
@@ -586,10 +594,65 @@ function applyFollowUpLine() {
   S.dlgSpeaker = ln.sp; S.dlgSpeakerCls = ln.cls || ''; S.showGylfi = !!ln.gylfi; S.mood = ln.mood || S.mood; S.dlgText = ln.text;
 }
 
+function getMissingDiagTargets() {
+  const missing = [];
+  MOHOST_KEYS.forEach(k => {
+    if (!S.mohostRev || !S.mohostRev[k]) missing.push(k);
+  });
+  const trueInts = ACTIVE_CLIENT.trueInterests || [];
+  if (trueInts.some(i => !(S.interestsRev || []).includes(i))) {
+    missing.push('interests');
+  }
+  if (!S.socialPrefRev) {
+    missing.push('social');
+  }
+  return missing;
+}
+
 function getAvailableFollowUpQs() {
-  const freshExtras = EXTRA_CLUE_QS.filter(q => q.unlockDay <= S.day && !S.askedIds.includes(q.id));
-  const missedInitial = INTERVIEW_QS.filter(q => !S.solvedIds.includes(q.id) && !S.askedIds.includes(`fu_${S.day}_${q.id}`));
-  return [...freshExtras, ...missedInitial];
+  // Ef allt á matsblaðinu er þegar staðfest rétt birtist framhaldsviðtal / MOHOST-uppfærsla EKKI!
+  if (allDiagConfirmed()) return [];
+
+  const missing = getMissingDiagTargets();
+  const missingSet = new Set(missing);
+
+  // 1. Allt að 2 nýjar markvissar eftirfylgnispurningar út frá því sem er óstaðfest / rangt
+  const targetedExtras = EXTRA_CLUE_QS
+    .filter(q => !q.isCoreUnlockQ && !S.askedIds.includes(q.id) && !S.solvedIds.includes(q.id))
+    .map(q => {
+      const targets = Array.isArray(q.targets) ? q.targets : [];
+      const hits = targets.filter(t => missingSet.has(t)).length;
+      return { q, hits };
+    })
+    .filter(item => item.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .map(item => item.q);
+
+  const picked = targetedExtras.slice(0, 2);
+
+  // Varaleið ef spilari er þegar búinn með nýju markvissu spurningarnar en á enn ólokið úr 1. viðtali
+  if (picked.length < 2) {
+    const missedInitial = INTERVIEW_QS.filter(q =>
+      !S.solvedIds.includes(q.id) &&
+      !S.askedIds.includes(`fu_${S.day}_${q.id}`) &&
+      !picked.some(p => p.id === q.id)
+    );
+    picked.push(...missedInitial.slice(0, 2 - picked.length));
+  }
+
+  // 2. Þriðja spurningin: tækifæri til að opna Kjarnaverkefnið á Dögum 1–4 ef ekki enn opið!
+  if (!S.coreProjectUnlocked && ACTIVE_CLIENT.coreProject && S.day <= 4) {
+    const corePool = EXTRA_CLUE_QS.filter(q =>
+      q.isCoreUnlockQ &&
+      (q.unlockDay || 1) <= S.day &&
+      !S.askedIds.includes(q.id) &&
+      !S.solvedIds.includes(q.id)
+    );
+    const exactCore = corePool.find(q => q.unlockDay === S.day) || corePool[0];
+    if (exactCore) picked.push(exactCore);
+  }
+
+  return picked;
 }
 
 function renderFollowUpScene(chEl) {
@@ -633,7 +696,7 @@ function renderFollowUpScene(chEl) {
 
     document.getElementById('dlg-text').textContent = S.fuReactionText;
     const isRelapse = S.lastOutcome === 'relapse';
-    const canInterview = availQs.length > 0 || canRediagnose;
+    const canInterview = !allDiagConfirmed() && (availQs.length > 0 || canRediagnose);
     const nextCh = typeof getDailyChallenge === 'function' ? getDailyChallenge(Math.min(S.maxDays, S.day + 1)) : null;
     const previewLine = (nextCh && S.day < S.maxDays)
       ? `<div class="dlg-feedback pos" style="text-align:left; margin-bottom:6px;">📅 <strong>Viðvörun fyrir Dag ${S.day + 1}:</strong> ${nextCh.previewHint || nextCh.name}</div>`

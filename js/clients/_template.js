@@ -275,17 +275,32 @@ const CLIENT_NAFN = {
     }
   ],
 
-  // Aukaspurningar sem opnast í seinni viðtölum á ákveðnum dögum
+  // Markvissar eftirfylgnispurningar (birtast AÐEINS ef eitthvað á matsblaði er óstaðfest/rangt)
+  // • `targets`: hvaða atriði spurningin hjálpar við ('vol','pat','comm','proc','mot','env','interests','social')
+  // • `isCoreUnlockQ: true` + `unlockDay: 1..4` + `unlocksCoreProject: true` fyrir 3. spurningu (Kjarnaverkefni)
   extraClueQs: [
     {
-      id: 'xq1', unlockDay: 2, q: 'Framhaldsspurning á Degi 2?', mood: 'thinking',
-      a: '„Svar skjólstæðings.“',
-      clue: '📝 Aukavísbending fyrir MOHOST & MOHO Áhugalista.',
+      id: 'ex_ref_pat_env', targets: ['pat', 'env'],
+      q: '„Hvað í taktinum eða umhverfinu reyndist erfiðast í dag?“', mood: 'thinking',
+      a: '„Svar skjólstæðings um það sem var erfitt.“',
+      clue: '📝 Eftirfylgni: Vísbending um Mynstur & Umhverfi.',
       replies: [
-        { tier: 'very_wrong', label: '„Mjög rangt.“', react: '„...“' },
-        { tier: 'wrong',      label: '„Rangt.“', react: '„...“' },
-        { tier: 'ok',         label: '„Ágætt.“', react: '„...“' },
-        { tier: 'best',       label: '„Best!“', react: '„...“' }
+        { tier: 'very_wrong', label: '„Mjög rangt.“', trust: -10, mood: 'gruff', resp: '„...“', fb: '⚠️ -10% Traust.' },
+        { tier: 'good',       label: '„Gott A.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'pat' }] },
+        { tier: 'good',       label: '„Gott B.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.', reveals: [{ type: 'mohost', key: 'env' }] },
+        { tier: 'best',       label: '„Best!“', trust: 5, mood: 'interested', resp: '„...“', fb: '✓ +5% Traust.', reveals: [{ type: 'mohost', key: 'pat' }, { type: 'mohost', key: 'env' }] }
+      ]
+    },
+    {
+      id: 'ex_core_d2', unlockDay: 2, isCoreUnlockQ: true, unlocksCoreProject: true,
+      q: '„Er eitthvað eitt persónulegt verkefni sem þig langar enn að klára?“', mood: 'thinking',
+      a: '„Svar skjólstæðings um kjarnaverkefnið.“',
+      clue: '✨ Kjarnaverkefni skjólstæðings.',
+      replies: [
+        { tier: 'very_wrong', label: '„Mjög rangt.“', trust: -11, mood: 'gruff', resp: '„...“', fb: '⚠️ -11% Traust.' },
+        { tier: 'wrong',      label: '„Rangt.“', trust: -4, mood: 'gruff', resp: '„...“', fb: '⚠️ -4% Traust.' },
+        { tier: 'good',       label: '„Gott.“', trust: 2, mood: 'thinking', resp: '„...“', fb: '✓ +2% Traust.' },
+        { tier: 'best',       label: '„Best (opnar Kjarnaverkefni)!“', trust: 6, mood: 'interested', resp: '„...“', fb: '✓ +6% Traust.' }
       ]
     }
   ],

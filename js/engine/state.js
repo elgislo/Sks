@@ -190,7 +190,8 @@ function init() {
     copmPerf: ACTIVE_CLIENT.copmInit, copmSat: ACTIVE_CLIENT.copmInit,
     copmActiveGoals: [], // [{ id, importance, initP, initS, p, s, prevP, prevS, plays, flowPlays, xp, stage, forced, dayAdded }]
     copmMode: 'pick', copmStep: 'listen', copmPickSel: [], copmPickOrder: [], copmNegoTargetId: null, copmLastResult: null, copmJustEvolvedIds: [],
-    copmPickDaysDone: [], copmReassessDaysDone: [], relapsesAtLastCopm: 0,
+    copmPickDaysDone: [], copmReassessDaysDone: [], pendingCopmReassess: false, copmDeclinedTiers: [], copmPendingGoalId: null, relapsesAtLastCopm: 0,
+    morningEmailDoneDays: [], emailTalkId: null, emailStep: 0, emailOptOrder: [], emailThread: [], emailFb: null, emailDone: false, emailUnlocked: false,
     coreProjectUnlocked: false, coreProjectSteps: 0, coreProjectDone: false, corePlaysCount: 0,
     traits: buildClientTraits(),
     coreUnlocked: false,
@@ -199,9 +200,9 @@ function init() {
     score: 0, target: 240, load: 18, turn: 1, maxTurns: 4,
     drawPile: [], hand: [], discard: [],
     selUid: null, busy: false, lastOutcome: 'none', hitZoneCount: 0, flowStreak: 0,
-    rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewEngagementPicked: false,
+    rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewSpinDone: false, rewEngagementPicked: false,
     lastDaySummary: null,
-    wsMode: 'hub', wsStep: 'hub', wsTargetUid: null, wsProposals: [], wsClientNote: '', wsDone: false,
+    wsMode: 'hub', wsStep: 'hub', wsTargetUid: null, wsProposals: [], wsHubProposals: [], wsClientNote: '', wsResult: null, wsDone: false,
     adaptLog: [], coachLog: [], advocacyLog: [], endResult: null
   };
   render();
@@ -526,8 +527,29 @@ function mohostGradCheck() {
   return { ok, rCount, iCount, fCount, letters, label };
 }
 
-// COPM & Card Evolution hjálparföll
-function evoNeededForStage(stage) { return stage === 1 ? 3 : stage === 2 ? 5 : 0; }
+// COPM 3-þrepa stigbreyting (Varlegt / Passlegt / Metnaðarfullt) & Card Evolution hjálparföll
+const COPM_TIER_META = {
+  gentle: {
+    id: 'gentle', name: 'Varlegt skref', minTrust: 0,
+    loadMod: -4, baseMod: 0, needS1: 2, needS2: 3, comboS2: 0.15, comboS3: 0.30,
+    sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+  },
+  balanced: {
+    id: 'balanced', name: 'Passlegt skref', minTrust: 50,
+    loadMod: 0, baseMod: 2, needS1: 3, needS2: 4, comboS2: 0.25, comboS3: 0.50,
+    sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+  },
+  ambitious: {
+    id: 'ambitious', name: 'Metnaðarfullt stökk', minTrust: 65,
+    loadMod: 4, baseMod: 5, needS1: 3, needS2: 5, comboS2: 0.35, comboS3: 0.70,
+    sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+  }
+};
+
+function evoNeededForStage(stage, goalState = null) {
+  const tier = (goalState && goalState.tier && COPM_TIER_META[goalState.tier]) || COPM_TIER_META.balanced;
+  return stage === 1 ? tier.needS1 : stage === 2 ? tier.needS2 : 0;
+}
 function goalStageFromP(p) { return p >= 7 ? 3 : p >= 4 ? 2 : 1; }
 function getGoalDef(goalId) { return (ACTIVE_CLIENT.copmPool || []).find(g => g.id === goalId) || null; }
 function getGoalState(goalId) { return (S && S.copmActiveGoals) ? (S.copmActiveGoals.find(g => g.id === goalId) || null) : null; }
@@ -582,6 +604,10 @@ setInterval(() => {
   if (S.phase === 'referral') {
     if (typeof drawCrtClientPortrait === 'function') drawCrtClientPortrait(document.getElementById('ref-port'), 'tired', blink);
     else drawClientPortrait(document.getElementById('ref-port'), 'tired', blink);
+  }
+  if (S.phase === 'email') {
+    if (typeof drawCrtClientPortrait === 'function') drawCrtClientPortrait(document.getElementById('email-port'), S.mood || 'anxious', blink);
+    else drawClientPortrait(document.getElementById('email-port'), S.mood || 'anxious', blink);
   }
   if ((S.phase === 'init_dlg' || S.phase === 'fu_dlg' || S.phase === 'crisis' || S.phase === 'copm') && !document.body.classList.contains('in-deduce')) {
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);

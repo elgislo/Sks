@@ -20,7 +20,7 @@ function fmtCopmVal(v) {
   return Number.isInteger(r) ? `${r}` : r.toFixed(1).replace('.', ',');
 }
 
-// Bætir Evolution-reynslu á Markmiðsspil (sýnileg stika á spilinu!) og þróar þegar stika fyllist
+// Bætir Evolution-reynslu á Markmiðsspil og þróar þegar stika fyllist (Stig III triggerar COPM Endurmat!)
 function addGoalEvolutionXp(goalId, xpGain) {
   const gSt = getGoalState(goalId);
   if (!gSt || xpGain <= 0) return { evolved: false, goal: gSt };
@@ -28,7 +28,7 @@ function addGoalEvolutionXp(goalId, xpGain) {
   let evolved = false;
   let newStage = gSt.stage || 1;
   while (newStage < 3) {
-    const need = evoNeededForStage(newStage);
+    const need = evoNeededForStage(newStage, gSt);
     if (gSt.xp >= need) {
       gSt.xp -= need;
       newStage++;
@@ -42,6 +42,9 @@ function addGoalEvolutionXp(goalId, xpGain) {
     if (gSt.p < minP) {
       gSt.prevP = gSt.p;
       gSt.p = minP;
+    }
+    if (newStage >= 3) {
+      S.pendingCopmReassess = true;
     }
     syncCopmAvg();
   }
@@ -86,120 +89,103 @@ function applyCopmReassessmentNumbers() {
   return evolvedIds;
 }
 
+function pickNextPersonalCopmGoal() {
+  const activeIds = new Set((S.copmActiveGoals || []).map(g => g.id));
+  const usedAreas = new Set((S.copmActiveGoals || []).map(g => getGoalDef(g.id)?.area).filter(Boolean));
+  const avail = (ACTIVE_CLIENT.copmPool || []).filter(g => !activeIds.has(g.id) && g.fit !== 'bad');
+  if (!avail.length) return null;
+  // Forgangsraða ólíku COPM-sviði til að byggja náttúrulega upp Iðjujafnvægi!
+  const diffArea = avail.find(g => !usedAreas.has(g.area));
+  return diffArea || avail[0];
+}
+
 function openCopmScreen(mode = 'pick') {
   S.phase = 'copm';
   S.copmMode = mode; // 'pick' | 'reassess'
-  S.copmStep = 'pick'; // 'pick' (veldu 2 af 6) -> 'done' (hann velur 1 + spila-popp & breyting!)
+  S.copmStep = 'pick'; // 'pick' (veldu 1 af 3 þrepum: Varlegt / Passlegt / Metnaðarfullt) -> 'done'
   S.copmPickSel = [];
+  S.copmDeclinedTiers = [];
+  S.copmDeclineMsg = '';
   S.copmLastResult = null;
   S.copmJustEvolvedIds = [];
   if (mode === 'pick') {
-    const activeIds = new Set((S.copmActiveGoals || []).map(g => g.id));
-    const pool = (ACTIVE_CLIENT.copmPool || []).filter(g => !activeIds.has(g.id));
-    const goods = pool.filter(g => g.fit !== 'bad').sort(() => Math.random() - 0.5).slice(0, 3);
-    const bads = pool.filter(g => g.fit === 'bad').sort(() => Math.random() - 0.5).slice(0, 3);
-    S.copmPickOrder = [...goods, ...bads].sort(() => Math.random() - 0.5).map(g => g.id);
+    const nextGoal = pickNextPersonalCopmGoal();
+    S.copmPendingGoalId = nextGoal ? nextGoal.id : null;
+    if (!nextGoal) { continueToMorningOrTable(); return; }
   } else if (mode === 'reassess') {
+    S.pendingCopmReassess = false;
     S.copmJustEvolvedIds = applyCopmReassessmentNumbers();
     if (S.copmJustEvolvedIds.length) SFX.win(); else SFX.trait(2);
   }
   SFX.tap(); render();
 }
 
-function toggleCopmPick(goalId) {
+function pickCopmTier(tierKey) {
   if (S.copmStep !== 'pick') return;
-  const idx = S.copmPickSel.indexOf(goalId);
-  if (idx >= 0) S.copmPickSel.splice(idx, 1);
-  else if (S.copmPickSel.length < 2) S.copmPickSel.push(goalId);
-  else S.copmPickSel.splice(0, 1, goalId);
-  SFX.tap();
-  renderCopmScreen();
-}
+  const tier = COPM_TIER_META[tierKey];
+  const gDef = getGoalDef(S.copmPendingGoalId);
+  if (!tier || !gDef) return;
 
-// SKJÓLSTÆÐINGUR VELUR 1 AF 2 TILLÖGUM OG SEGIR AF HVERJU -> SPILIÐ POPPAR UPP + BREYTING FADE-IN!
-function submitCopmTwoPicks() {
-  if (!S.copmPickSel || S.copmPickSel.length < 2) return;
-  const pickedDefs = S.copmPickSel.map(id => getGoalDef(id)).filter(Boolean);
-  const goods = pickedDefs.filter(g => g.fit !== 'bad').sort((a, b) => (b.importance || 5) - (a.importance || 5));
-  const bads = pickedDefs.filter(g => g.fit === 'bad');
-
-  let chosen = goods[0] || pickedDefs[0];
-  let trustDelta = 0, loadMod = 0, baseMod = 0, initSatMod = 0;
-  let kind = 'pos', reaction = '', changeTitle = '', changeDesc = '';
-
-  if (bads.length === 0) {
-    // Báðar tillögur passa vel!
-    chosen = goods[0];
-    trustDelta = 5;
-    loadMod = -4;
-    baseMod = 3;
-    recordUseOfSelf('best');
-    S.mood = 'interested';
-    reaction = `${chosen.reactPick || chosen.impQuote} „Mér finnst best að byrja á þessu (Mikilvægi ${chosen.importance || 8}/10).“`;
-    changeTitle = '✨ SAMSTILLT MARKMIÐ';
-    changeDesc = 'Báðar tillögur pössuðu við skjólstæðinginn — spilið fær <strong>+3 í kraft</strong> og <strong>−4% lægra álag</strong>!';
-  } else if (bads.length === 1) {
-    // Önnur góð, hin slæm — skjólstæðingur hafnar slæmu og velur góðu!
-    chosen = goods[0];
-    trustDelta = 0;
-    recordUseOfSelf('good');
-    S.mood = 'thinking';
-    const rejBit = bads[0].reactReject ? `${bads[0].reactReject} ` : '';
-    reaction = `${rejBit}„Ég vel frekar <strong>${chosen.title}</strong> — það passar miklu betur við mig.“`;
-    changeTitle = '⚖️ SKJÓLSTÆÐINGUR VALDI BETRI LEIÐ';
-    changeDesc = 'Önnur tillagan passaði vel — markmiðsspilið fer óbreytt í stokkinn.';
-  } else {
-    // Báðar slæmar — mótþrói & þyngra álag!
-    chosen = pickedDefs[0];
-    trustDelta = -8;
-    loadMod = 6;
-    initSatMod = -1;
-    kind = 'neg';
-    recordUseOfSelf('very_wrong');
-    S.mood = 'gruff';
-    S.deck.push({ uid: `cur_push_${Date.now()}`, id: 'curse_pushback', adapted: false });
-    reaction = `${chosen.reactPick || chosen.reactReject || '„Ég skil ekki alveg þetta val… en ókei.“'}`;
-    changeTitle = '⚠️ MÓTÞRÓI';
-    changeDesc = 'Tillögurnar pössuðu illa — spilið byrjar <strong>+6% þyngra</strong> og hindrunin <strong>„Mótþrói“</strong> fer í stokkinn!';
+  // Samþykki byggist á Trausti — ef Traust er of lágt neitar skjólstæðingurinn!
+  if (S.trust < tier.minTrust) {
+    if (!S.copmDeclinedTiers) S.copmDeclinedTiers = [];
+    if (!S.copmDeclinedTiers.includes(tierKey)) S.copmDeclinedTiers.push(tierKey);
+    S.mood = 'anxious';
+    S.copmDeclineMsg = tierKey === 'ambitious'
+      ? `„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust og öryggi áður en ég fer svona hratt. Veljum frekar minna skref.“`
+      : `„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — eigum við ekki að byrja varlegar?“`;
+    SFX.crash();
+    renderCopmScreen();
+    return;
   }
 
-  S.trust = Math.max(5, Math.min(100, S.trust + trustDelta));
-  const initS = Math.max(1, chosen.initS + initSatMod);
-  const s0 = chosen.stages[0];
+  const s0 = gDef.stages[0];
   const newGoalState = {
-    id: chosen.id, importance: chosen.importance || 7,
-    initP: chosen.initP, initS,
-    p: chosen.initP, s: initS, prevP: chosen.initP, prevS: initS,
+    id: gDef.id,
+    tier: tierKey,
+    importance: gDef.importance || 8,
+    initP: gDef.initP, initS: gDef.initS,
+    p: gDef.initP, s: gDef.initS, prevP: gDef.initP, prevS: gDef.initS,
     plays: 0, flowPlays: 0, xp: 0, stage: 1,
-    forced: bads.length === 2, loadMod, baseMod, dayAdded: S.day
+    forced: false, loadMod: tier.loadMod, baseMod: tier.baseMod, dayAdded: S.day
   };
   S.copmActiveGoals.push(newGoalState);
-  const cardId = `goal_${chosen.id}`;
+  const cardId = `goal_${gDef.id}`;
   if (!S.deck.some(d => d.id === cardId)) {
-    S.deck.push({ uid: `goal_${chosen.id}_${Date.now()}`, id: cardId, adapted: false, goalLoadMod: loadMod, goalBaseMod: baseMod });
+    S.deck.push({ uid: `goal_${gDef.id}_${Date.now()}`, id: cardId, adapted: false, goalLoadMod: tier.loadMod, goalBaseMod: tier.baseMod });
   }
   if (!S.copmPickDaysDone.includes(S.day)) S.copmPickDaysDone.push(S.day);
   syncCopmAvg();
 
+  S.mood = 'interested';
+  const react = (gDef.reactAccept && gDef.reactAccept[tierKey])
+    || `„Já, þetta skref passar vel fyrir mig — förum í þetta saman.“`;
+  const comboTxt = `Stig II: +${tier.comboS2.toFixed(2).replace(/0$/, '').replace('.', ',')}× • Stig III: +${tier.comboS3.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndur (og triggerar COPM-endurmat!)`;
+
   S.copmLastResult = {
-    chosenId: chosen.id, trustDelta, reaction, kind,
-    changeTitle, changeDesc, loadMod, baseMod,
+    chosenId: gDef.id,
+    tierKey,
+    tierName: tier.name,
+    reaction: react,
+    kind: 'pos',
+    changeTitle: `✓ ${tier.name.toUpperCase()} SAMÞYKKT`,
+    changeDesc: `Spilið byrjar á Stig I án aukaflækju og eflist í gegnum spilun: <strong>${comboTxt}</strong>`,
+    loadMod: tier.loadMod,
+    baseMod: tier.baseMod,
     oldBase: s0.base, oldLoad: s0.load,
-    newBase: Math.max(4, s0.base + baseMod),
-    newLoad: s0.load > 0 ? Math.max(2, s0.load + loadMod) : s0.load + loadMod,
+    newBase: Math.max(4, s0.base + tier.baseMod),
+    newLoad: s0.load > 0 ? Math.max(2, s0.load + tier.loadMod) : s0.load + tier.loadMod,
     animPlayed: false
   };
   S.copmStep = 'done';
-  if (kind === 'neg') SFX.crash(); else SFX.win();
+  SFX.win();
   renderCopmScreen();
 }
 
 function cheatPickBestCopm() {
-  const availIds = S.copmPickOrder || [];
-  const goods = availIds.map(id => getGoalDef(id)).filter(g => g && g.fit !== 'bad');
-  S.copmPickSel = goods.slice(0, 2).map(g => g.id);
-  if (S.copmPickSel.length < 2) S.copmPickSel = availIds.slice(0, 2);
-  submitCopmTwoPicks();
+  if (S.trust >= COPM_TIER_META.ambitious.minTrust) pickCopmTier('ambitious');
+  else if (S.trust >= COPM_TIER_META.balanced.minTrust) pickCopmTier('balanced');
+  else pickCopmTier('gentle');
 }
 
 function renderCopmScreen() {
@@ -227,7 +213,7 @@ function renderCopmScreen() {
       const gDef = getGoalDef(gSt.id); if (!gDef) return;
       const evolved = (S.copmJustEvolvedIds || []).includes(gSt.id);
       const stLbl = ['STIG I', 'STIG II', 'STIG III'][Math.max(0, (gSt.stage || 1) - 1)];
-      const need = evoNeededForStage(gSt.stage || 1);
+      const need = evoNeededForStage(gSt.stage || 1, gSt);
       const evoTxt = need > 0 ? ` • Framvinda: ${gSt.xp || 0}/${need}` : ' • ★ FULLÞRÓAÐ';
       const box = document.createElement('div');
       box.className = `copm-goal-card ${evolved ? 'evolved' : ''}`;
@@ -249,10 +235,10 @@ function renderCopmScreen() {
     });
     listEl.appendChild(cardsWrap);
 
-    const canPickMore = (S.copmActiveGoals || []).length < 3 && (S.day === 3 || S.day === 5) && !S.copmPickDaysDone.includes(S.day);
+    const canPickMore = (S.copmActiveGoals || []).length < 3 && !!pickNextPersonalCopmGoal();
     goBtn.classList.remove('hidden');
     goBtn.textContent = canPickMore
-      ? `🎯 BÆTA VIÐ ${(S.copmActiveGoals || []).length + 1}. MARKMIÐSSPILINU ▶`
+      ? `🎯 SETJA NÆSTA MARKMIÐ (${(S.copmActiveGoals || []).length + 1}/3) ▶`
       : `▶ HALDA ÁFRAM Á DAG ${S.day}`;
     return;
   }
@@ -260,23 +246,22 @@ function renderCopmScreen() {
   const goalNum = (S.copmActiveGoals || []).length + (S.copmStep === 'done' ? 0 : 1);
   titleEl.textContent = `🎯 COPM MARKMIÐ ${goalNum}/3 • ${ACTIVE_CLIENT.name.toUpperCase()}`;
 
-  // NIÐURSTAÐA: SKJÓLSTÆÐINGUR VALDI 1 AF 2 -> SPILIÐ POPPAR UPP + FADE-IN BREYTING + TÖLUR BREYTAST!
+  // NIÐURSTAÐA: SKJÓLSTÆÐINGUR SAMÞYKKTI ÞREPIÐ -> SPILIÐ POPPAR UPP!
   if (S.copmStep === 'done' && S.copmLastResult) {
     const res = S.copmLastResult;
     const gDef = getGoalDef(res.chosenId);
-    const gSt = getGoalState(res.chosenId);
     const hasStatChange = (res.loadMod !== 0 || res.baseMod !== 0);
-    const fmtL = (v) => (v > 0 ? `🔥+${v}%` : `❄️${v}%`);
+    const fmtL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
 
-    subEl.innerHTML = `${ACTIVE_CLIENT.name} valdi markmiðsspilið og skráði upphafsstöðuna á <strong>COPM 1–10 kvarða</strong>:`;
+    subEl.innerHTML = `${ACTIVE_CLIENT.name} samþykkti <strong>${res.tierName}</strong> fyrir markmiðið „<em>${gDef.title}</em>“:`;
     listEl.innerHTML = `
       ${balBadge}
-      <div class="dlg-feedback ${res.kind}" style="text-align:left; margin-bottom:10px;">
+      <div class="dlg-feedback pos" style="text-align:left; margin-bottom:10px;">
         <div><strong>${ACTIVE_CLIENT.name}:</strong> ${res.reaction}</div>
-        <div style="font-size:11.5px; opacity:0.9; margin-top:4px;">🤝 Traust: ${S.trust}% • Mikilvægi: <strong>${gSt.importance}/10</strong> • Framkvæmd: <strong>${fmtCopmVal(gSt.p)}/10</strong> • Ánægja: <strong>${fmtCopmVal(gSt.s)}/10</strong></div>
+        <div style="font-size:11px; opacity:0.88; margin-top:4px;">📋 Nákvæmt COPM-upphafsmat (1–10) hefur verið skráð í <strong>Sjúkraskrá</strong>.</div>
       </div>
       <div id="copm-new-card-wrap" style="display:flex; justify-content:center; margin:12px 0 8px;"></div>
-      <div id="copm-change-banner" class="card-change-banner ${res.kind === 'neg' ? 'neg' : 'pos'} ${res.animPlayed ? 'show' : ''}">
+      <div id="copm-change-banner" class="card-change-banner pos ${res.animPlayed ? 'show' : ''}">
         <div class="px" style="font-size:12px; margin-bottom:3px;">${res.changeTitle}</div>
         <div style="font-size:12px; line-height:1.4;">${res.changeDesc}</div>
       </div>
@@ -284,7 +269,6 @@ function renderCopmScreen() {
 
     const cWrap = document.getElementById('copm-new-card-wrap');
     if (cWrap) {
-      // Teikna fyrst upphafstölur ef animation á að keyra, annars lokaútgáfu!
       const showBefore = hasStatChange && !res.animPlayed;
       const cardInst = {
         uid: `new_g_${gDef.id}`, id: `goal_${gDef.id}`, adapted: false,
@@ -299,7 +283,7 @@ function renderCopmScreen() {
         setTimeout(() => {
           const ban = document.getElementById('copm-change-banner');
           if (ban) ban.classList.add('show');
-        }, 420);
+        }, 380);
 
         if (hasStatChange) {
           setTimeout(() => {
@@ -316,51 +300,80 @@ function renderCopmScreen() {
             }
             cardEl.classList.add('card-morph-glow');
             if (typeof FX !== 'undefined') {
-              if (res.kind === 'neg') FX.burstEl(cardEl, '#fb7185', 22, 6.2, false);
-              else FX.burstWithTrails(cardEl.getBoundingClientRect().left + 70, cardEl.getBoundingClientRect().top + 95, '#fde047', '#00f5d4', 28, 9.5);
+              FX.burstWithTrails(cardEl.getBoundingClientRect().left + 70, cardEl.getBoundingClientRect().top + 95, '#fde047', '#00f5d4', 24, 9);
             }
             if (typeof SFX !== 'undefined' && SFX.star) SFX.star(2);
-          }, 860);
+          }, 760);
         }
       }
     }
 
     goBtn.classList.remove('hidden');
-    goBtn.textContent = `▶ HEFJA DAG ${S.day} Á SPILABORÐINU`;
+    goBtn.textContent = S.day > 1 && typeof findMorningEmailForDay === 'function' && findMorningEmailForDay(S.day)
+      ? `▶ OPNA MORGUNPÓST (DAGUR ${S.day})`
+      : `▶ HEFJA DAG ${S.day} Á SPILABORÐINU`;
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
     return;
   }
 
-  // EITT SKREF: VELDU 2 MÖGULEIKA AF 6 -> SKJÓLSTÆÐINGUR VELUR 1 OG SEGIR AF HVERJU!
-  subEl.innerHTML = `Veldu <strong>2 möguleika</strong> til að bjóða ${clientName('dat')} — hann velur sjálfur annan þeirra og útskýrir af hverju.`;
-  const availIds = (S.copmPickOrder && S.copmPickOrder.length) ? S.copmPickOrder : (ACTIVE_CLIENT.copmPool || []).slice(0, 6).map(g => g.id);
-  const headBar = `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-    <span style="font-size:12px; color:var(--muted); font-weight:800;">Valdir möguleikar: <strong style="color:var(--accent);">${S.copmPickSel.length}/2</strong></span>
-    <button onclick="cheatPickBestCopm()" class="dev-quick-btn" title="Prófunartakki: velur 2 bestu iðjurnar">⚡ Rétt svar</button>
-  </div>`;
-  const itemsHtml = availIds.map(id => {
-    const g = getGoalDef(id); if (!g) return '';
-    const picked = S.copmPickSel.includes(id);
-    return `<button onclick="toggleCopmPick('${id}')" class="copm-pick-item ${picked ? 'picked' : ''}">
-      <span>${picked ? '✓ ' : ''}${g.title}</span>
-      <span class="copm-pick-domain">${g.area}</span>
+  // M1: SKJÓLSTÆÐINGUR KYNNIR SITT PERSÓNULEGA MARKMIÐ → ÞÚ VELUR 1 AF 3 ÞREPUM (VARLEGT / PASSLEGT / METNAÐARFULLT)!
+  const gDef = getGoalDef(S.copmPendingGoalId);
+  if (!gDef) { continueToMorningOrTable(); return; }
+
+  subEl.innerHTML = `${ACTIVE_CLIENT.name} segir þér hvað skiptir hann máli — veldu <strong>hversu stórt skref</strong> þið setjið saman (samþykki ræðst af Trausti):`;
+  const declined = S.copmDeclinedTiers || [];
+  const declineHtml = S.copmDeclineMsg
+    ? `<div class="dlg-feedback neg" style="text-align:left; margin-bottom:8px;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.copmDeclineMsg}</div>`
+    : '';
+  const tiers = [COPM_TIER_META.gentle, COPM_TIER_META.balanced, COPM_TIER_META.ambitious];
+  const tierHtml = tiers.map(t => {
+    const isDeclined = declined.includes(t.id);
+    return `<button onclick="pickCopmTier('${t.id}')" class="choice-btn copm-tier-btn ${isDeclined ? 'relapse-opt-rejected' : ''}" ${isDeclined ? 'disabled' : ''}>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <strong>${isDeclined ? '✖ Hafnað: ' : ''}${t.name}</strong>
+        <span class="mono" style="font-size:10px; opacity:0.8;">${t.minTrust > 0 ? `Traust ≥ ${t.minTrust}%` : 'Alltaf samþykkt'}</span>
+      </div>
+      <span class="choice-sub">${t.sub}</span>
     </button>`;
   }).join('');
-  listEl.innerHTML = `${balBadge}${headBar}<div class="copm-pick-list">${itemsHtml}</div>
-    <button onclick="submitCopmTwoPicks()" class="cta-brass" style="padding:11px;" ${S.copmPickSel.length < 2 ? 'disabled' : ''}>
-      ${S.copmPickSel.length === 2 ? `💬 BJÓÐA ${clientName('dat').toUpperCase()} ÞESSA 2 MÖGULEIKA ▶` : `VELDU 2 MÖGULEIKA (${S.copmPickSel.length}/2)`}
-    </button>`;
+
+  listEl.innerHTML = `
+    ${balBadge}
+    <div class="copm-client-goal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px; flex-wrap:wrap;">
+        <span class="px" style="font-size:11px; color:var(--brass-lo);">${gDef.title.toUpperCase()} • ${gDef.area.toUpperCase()}</span>
+        <button onclick="cheatPickBestCopm()" class="dev-quick-btn" title="Prófunartakki: velur hæsta þrep sem hann samþykkir">⚡ Velja þrep</button>
+      </div>
+      <div style="font-size:13px; line-height:1.48; margin-bottom:6px;">${gDef.clientIntro || gDef.impQuote}</div>
+      <div style="font-size:11px; color:var(--paper-muted);">Traust núna: <strong>${S.trust}%</strong> • Nákvæmar COPM-tölur (1–10) eru í <strong>Sjúkraskrá</strong>.</div>
+    </div>
+    ${declineHtml}
+    <div class="copm-tier-stack">${tierHtml}</div>
+  `;
   if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
+}
+
+function continueToMorningOrTable() {
+  if (S.day >= 2 && typeof findMorningEmailForDay === 'function') {
+    const emailTalk = findMorningEmailForDay(S.day);
+    if (emailTalk && typeof startMorningEmail === 'function') {
+      startMorningEmail(emailTalk);
+      return;
+    }
+  }
+  SFX.slam();
+  startTable();
 }
 
 function finishCopmScreen() {
   if (S.copmMode === 'reassess') {
     if (!S.copmReassessDaysDone.includes(S.day)) S.copmReassessDaysDone.push(S.day);
-    const canPickMore = (S.copmActiveGoals || []).length < 3 && (S.day === 3 || S.day === 5) && !S.copmPickDaysDone.includes(S.day);
+    const canPickMore = (S.copmActiveGoals || []).length < 3 && !!pickNextPersonalCopmGoal();
     if (canPickMore) { openCopmScreen('pick'); return; }
-    SFX.slam(); startTable(); return;
+    continueToMorningOrTable();
+    return;
   }
-  SFX.slam(); startTable();
+  continueToMorningOrTable();
 }
 
 function startNextDay() {
@@ -373,25 +386,28 @@ function startNextDay() {
     S.phase = 'end'; S.endResult = 'timeout'; render(); return;
   }
   S.day++;
-  if ((S.day === 3 || S.day === 5) && !S.copmReassessDaysDone.includes(S.day) && (S.copmActiveGoals || []).length > 0) {
-    openCopmScreen('reassess'); return;
+  // Stig III (Max Level) á COPM-markmiðsspili triggerar COPM Endurmat!
+  if (S.pendingCopmReassess && (S.copmActiveGoals || []).length > 0) {
+    openCopmScreen('reassess');
+    return;
   }
-  SFX.slam(); startTable();
+  continueToMorningOrTable();
 }
 
 // ============================================================================
 // 13.6 KJARNAVERKEFNI (HIDDEN CORE PROJECT — ✨ ANDLEG VÍDD Í CMOP-E!)
 // ============================================================================
-function unlockCoreProject(silent = false) {
+function unlockCoreProject(silent = false, reason = 'interview') {
   const cp = ACTIVE_CLIENT.coreProject; if (!cp) return;
   S.coreProjectUnlocked = true;
   if (S.deck.length > 0 && !S.deck.some(d => d.id === cp.cardId)) {
     S.deck.push({ uid: `core_proj_${cp.cardId}`, id: cp.cardId, adapted: false });
   }
-  if (!silent) showCoreProjectModal('unlock');
+  if (typeof syncRevealedTraitsFromDiag === 'function') syncRevealedTraitsFromDiag();
+  if (!silent) showCoreProjectModal('unlock', reason);
 }
 
-function showCoreProjectModal(mode) {
+function showCoreProjectModal(mode, reason = 'interview') {
   const cp = ACTIVE_CLIENT.coreProject; if (!cp) return;
   const tagEl = document.getElementById('core-pop-tag');
   const titleEl = document.getElementById('core-pop-title');
@@ -399,10 +415,16 @@ function showCoreProjectModal(mode) {
   const bodyEl = document.getElementById('core-pop-body');
   const flashEl = document.getElementById('core-flash');
   cardWrap.innerHTML = '';
+  bodyEl.className = 'core-cele-body';
   if (mode === 'complete') {
     tagEl.textContent = '★ BÓNUSSAGA KLÁRUÐ! ★';
     titleEl.textContent = cp.completeTitle;
     bodyEl.innerHTML = cp.completeStory;
+  } else if (reason === 'diag_100') {
+    tagEl.textContent = '✨ FULLUR SKILNINGUR — KJARNAVERKEFNI OPNAÐ! ✨';
+    titleEl.textContent = cp.title;
+    bodyEl.innerHTML = cp.diag100UnlockIntro
+      || `<em>„Mér líður loksins eins og þú skiljir mig í alvörunni og hlustir á hvað skiptir mig máli. Kannski er kominn tími til að við prófum þetta verkefni saman.“</em><br><br>${cp.unlockIntro}`;
   } else {
     tagEl.textContent = '✨ ANDLEG VÍDD / KJARNAVERKEFNI OPNAÐ! ✨';
     titleEl.textContent = cp.title;
@@ -455,14 +477,17 @@ function showGoalEvolutionModal(evo) {
   titleEl.textContent = `${newStage.name.toUpperCase()} (STIG ${stageRoman})`;
 
   const fmtL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
-  const fmtBadgeL = (v) => (v > 0 ? `🔥+${v}%` : `❄️${v}%`);
+  const fmtBadgeL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
+  const tierMeta = (gSt && gSt.tier && COPM_TIER_META[gSt.tier]) || COPM_TIER_META.balanced;
+  const toCombo = (evo.toStage === 3) ? tierMeta.comboS3 : (evo.toStage === 2) ? tierMeta.comboS2 : 0;
   const extras = [];
   if (newStage.draw && !oldStage.draw) extras.push(`+${newStage.draw} spil`);
-  if (newStage.comboBonus && newStage.comboBonus > (oldStage.comboBonus || 0)) extras.push(`+${newStage.comboBonus}× á blöndu`);
+  if (toCombo > 0) extras.push(`+${toCombo.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndu`);
+  const reassessNote = evo.toStage >= 3 ? `<br><br>📋 <strong>Max stig náð!</strong> COPM Endurmat opnast við upphaf næsta dags.` : '';
 
   bodyEl.className = 'core-cele-body evo-fade-block';
   bodyEl.innerHTML = `<strong>Þetta spil þróaðist út af því</strong> að ${ACTIVE_CLIENT.name} byggði upp raunverulega færni og öryggi í verkefninu „<em>${gDef.title}</em>“ í dag (COPM Framkvæmd: <strong>${fmtCopmVal(gSt.p)}/10</strong>).<br><br>
-    <strong>Breyting á spilinu:</strong> Kraftur <strong>★${oldStage.base} → ★${newStage.base}</strong> • Álag <strong>${fmtL(oldStage.load)} → ${fmtL(newStage.load)}</strong>${extras.length ? ` • Nýr bónus: <strong>${extras.join(' &amp; ')}</strong>` : ''}!`;
+    <strong>Breyting á spilinu:</strong> Kraftur <strong>★${oldStage.base} → ★${newStage.base}</strong> • Álag <strong>${fmtL(oldStage.load)} → ${fmtL(newStage.load)}</strong>${extras.length ? ` • Nýr bónus: <strong>${extras.join(' &amp; ')}</strong>` : ''}!${reassessNote}`;
 
   const el = makeCardEl({ uid:`pop_evo_${evo.goalId}`, id:`goal_${evo.goalId}`, adapted:false }, () => {}, 'copm-card-pop');
   el.style.marginLeft = '0';

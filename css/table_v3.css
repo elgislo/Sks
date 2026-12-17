@@ -907,6 +907,12 @@ body.pc-mode .t3-boom {
   justify-content: center;
   gap: 6px;
 }
+.t3-dev-win {
+  flex-shrink: 0;
+  padding: 2px 7px !important;
+  font-size: 9.5px !important;
+  line-height: 1.25;
+}
 .t3-prompt {
   font-size: 11px;
   line-height: 1.25;

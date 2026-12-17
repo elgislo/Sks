@@ -299,7 +299,7 @@ function renderLibrary() {
     addSection(`COPM MARKMIÐSSPIL (CMOP-E) • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Iðja sem lokamarkmið — fyllir sýnilega framvindustiku (Stig I → II → III).', allList.filter(c => c.group === 'copm'));
   }
   if (libTab === 'all' || libTab === 'core') {
-    addSection(`✨ ANDLEG VÍDD / KJARNAVERKEFNI & BJARGRÁÐ • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Gullspjaldið opnast með góðri hlustun; bjargráðaspil opnast við bakslag / Samstarf.', allList.filter(c => c.group === 'core'));
+    addSection(`✨ ANDLEG VÍDD / KJARNAVERKEFNI & BJARGRÁÐ • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Kjarnaverkefnið opnast með góðri hlustun (eða 100% réttu mati); bjargráð opnast í Morgunpósti á dögum 2–7.', allList.filter(c => c.group === 'core'));
   }
   if (libTab === 'all' || libTab === 'curse') {
     addSection('HINDRANIR (CMOP-E RÆTUR)', 'Stífla höndina þar til þær eru endurrammaðar og losaðar með 🧭 Fræðslu & Þjálfun í Eflingartíma.', allList.filter(c => c.group === 'curse'));

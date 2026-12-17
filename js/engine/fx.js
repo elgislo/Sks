@@ -32,6 +32,16 @@
   };
   SFX.tool = () => { tone(620, 0.08, 'triangle', 0.08); tone(920, 0.13, 'sine', 0.07, 0.05); };
   SFX.star = (i = 0) => tone([659, 880, 1175][i % 3], 0.14, 'triangle', 0.08);
+  SFX.slotTick = (pitchStep = 0) => {
+    tone(290 + (pitchStep % 5) * 28, 0.032, 'square', 0.032);
+  };
+  SFX.slotStop = (reelIdx = 0) => {
+    const notes = [440, 587.33, 783.99];
+    const f = notes[reelIdx % notes.length];
+    tone(140, 0.09, 'sawtooth', 0.075);
+    tone(f, 0.14, 'triangle', 0.09, 0.02);
+    tone(f * 1.5, 0.16, 'sine', 0.06, 0.055);
+  };
   SFX.voice = () => {};
 })();
 

@@ -73,22 +73,294 @@ function buildClientNeedChestChoices() {
   };
 }
 
-function findToolUnlockTalkForTomorrow() {
-  if (S.day >= S.maxDays) return null;
+function findMorningEmailForDay(dayNum = S.day) {
+  if (!S || dayNum < 2 || dayNum > S.maxDays) return null;
+  if ((S.morningEmailDoneDays || []).includes(dayNum)) return null;
   const talks = ACTIVE_CLIENT.toolUnlockTalks || [];
   const locked = talks.filter(t => !(S.unlockedTools || []).includes(t.toolId) && (t.steps && t.steps.length > 0));
   if (!locked.length) return null;
-  const nextDay = S.day + 1;
-  const exact = locked.find(t => Array.isArray(t.forDays) && t.forDays.includes(nextDay));
+  const exact = locked.find(t => Array.isArray(t.forDays) && t.forDays.includes(dayNum));
   return exact || locked[0];
 }
 
+function findToolUnlockTalkForTomorrow() {
+  return null; // Bjargráðasamtal fært í Morgunpóst (CRT innhólf á D2–D7)!
+}
+
+let rewSpinAnims = [];
+let rewSpinTimers = [];
+let rewSpinTickInterval = null;
+let rewSpinRaf = null;
+
+function clearRewardReelsTimers() {
+  if (rewSpinRaf) {
+    try { cancelAnimationFrame(rewSpinRaf); } catch (e) {}
+    rewSpinRaf = null;
+  }
+  rewSpinAnims.forEach(a => { try { a.cancel(); } catch (e) {} });
+  rewSpinAnims = [];
+  rewSpinTimers.forEach(t => clearTimeout(t));
+  rewSpinTimers = [];
+  if (rewSpinTickInterval) {
+    clearInterval(rewSpinTickInterval);
+    rewSpinTickInterval = null;
+  }
+}
+
+function buildReelDecoyIds(winId, count) {
+  const pool = Object.values(GENERIC_CARDS)
+    .filter(c => c.group === 'interest' && CARDS[c.id])
+    .map(c => c.id);
+  const fallback = Object.keys(CARDS).filter(id => CARDS[id]?.type !== 'curse');
+  const src = pool.length >= 4 ? pool : fallback;
+  const out = [];
+  let prev = winId;
+  for (let i = 0; i < count; i++) {
+    const cands = src.filter(id => id !== prev);
+    const pick = cands.length ? cands[Math.floor(Math.random() * cands.length)] : src[0];
+    out.push(pick);
+    prev = pick;
+  }
+  return out;
+}
+
+function finishRewardReelsReveal(skipped = false) {
+  clearRewardReelsTimers();
+  if (!S || S.phase !== 'reward' || S.rewMode !== 'chest_open') return;
+  const alreadyDone = !!S.rewSpinDone;
+  S.rewSpinDone = true;
+
+  const wrap = document.getElementById('rew-slot-wrap');
+  const skipHint = document.getElementById('rew-slot-skip');
+  if (skipHint) skipHint.classList.add('hidden');
+  if (wrap) {
+    wrap.style.cursor = 'default';
+    wrap.onclick = null;
+    wrap.querySelectorAll('.slot-reel-window').forEach(w => {
+      w.classList.remove('is-spinning');
+      w.classList.add('is-landed');
+      const st = w.querySelector('.slot-reel-strip');
+      if (st) {
+        st.style.transform = 'translateY(0px)';
+        st.style.filter = '';
+      }
+      const sl = w.querySelector('.slot-speed-lines');
+      if (sl) sl.style.opacity = '0';
+    });
+  }
+
+  const head = document.getElementById('rew-pick-head');
+  const toolsEl = document.getElementById('rew-tools');
+  const descEl = document.getElementById('rew-desc');
+
+  if (head) head.textContent = `🎡 ÖLL 3 SPILIN BÆTTUST Í STOKK ${clientName('gen').toUpperCase()}!`;
+  if (toolsEl) {
+    toolsEl.className = 'relapse-opts';
+    toolsEl.classList.remove('hidden');
+    toolsEl.innerHTML = `
+      <div class="dlg-feedback pos" style="text-align:left; margin:0;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.rewNeedQuote || '„Mér finnst mig vanta þetta mest fyrir næstu daga.“'}</div>
+      <button onclick="proceedAfterChest()" class="cta-brass" style="margin-top:4px;">▶ ÁFRAM Í KVÖLDSAMTAL</button>
+    `;
+  }
+  if (descEl) {
+    descEl.textContent = `✨ Öll 3 spilin fóru beint í stokkinn + Meðbyr (+1 spil á morgun) virkur!`;
+  }
+
+  if (!alreadyDone) {
+    if (typeof SFX !== 'undefined') {
+      if (SFX.levelUp) SFX.levelUp(); else SFX.win();
+    }
+    if (typeof FX !== 'undefined') {
+      const winCards = Array.from(document.querySelectorAll('#rew-fan .slot-win-card'));
+      if (winCards.length && typeof FX.cardFanFireworks === 'function') FX.cardFanFireworks(winCards);
+      else FX.megaFireworks(window.innerWidth * 0.65, window.innerHeight * 0.42);
+    }
+  }
+}
+
+function skipRewardReelsSpin() {
+  if (!S || S.rewSpinDone) return;
+  if (typeof SFX !== 'undefined' && SFX.slotStop) SFX.slotStop(2);
+  finishRewardReelsReveal(true);
+}
+
+function renderRewardReelsInto(fan, descEl, shouldSpin) {
+  clearRewardReelsTimers();
+  fan.innerHTML = '';
+
+  const wrap = document.createElement('div');
+  wrap.id = 'rew-slot-wrap';
+  wrap.className = 'slot-reels-wrap';
+  if (shouldSpin) {
+    wrap.title = 'Smelltu til að sleppa snúningi';
+    wrap.onclick = () => skipRewardReelsSpin();
+  }
+
+  const row = document.createElement('div');
+  row.className = 'slot-reels-row';
+
+  const decoyCounts = [11, 16, 21];
+  const durations = [1080, 1620, 2180];
+  const stripsInfo = [];
+
+  (S.rewChoices || []).forEach((inst, idx) => {
+    const winEl = document.createElement('div');
+    winEl.className = `slot-reel-window ${shouldSpin ? 'is-spinning' : 'is-landed'}`;
+
+    const strip = document.createElement('div');
+    strip.className = 'slot-reel-strip';
+
+    const winItem = document.createElement('div');
+    winItem.className = 'slot-reel-item';
+    const winCard = makeCardEl(inst, () => {}, 'slot-win-card');
+    winCard.onmouseenter = () => {
+      if (S.rewSpinDone && descEl && CARDS[inst.id]) descEl.textContent = CARDS[inst.id].desc;
+    };
+    winItem.appendChild(winCard);
+    strip.appendChild(winItem);
+
+    const decoys = shouldSpin ? buildReelDecoyIds(inst.id, decoyCounts[idx] || 14) : [];
+    decoys.forEach((did, di) => {
+      const item = document.createElement('div');
+      item.className = 'slot-reel-item';
+      item.appendChild(makeCardEl({ uid: `dec_${idx}_${di}`, id: did, adapted: false }, () => {}));
+      strip.appendChild(item);
+    });
+
+    winEl.appendChild(strip);
+    const speedLines = document.createElement('div');
+    speedLines.className = 'slot-speed-lines';
+    speedLines.setAttribute('aria-hidden', 'true');
+    speedLines.innerHTML = `
+      <span class="sl-streak s1"></span>
+      <span class="sl-streak s2"></span>
+      <span class="sl-streak s3"></span>
+      <span class="sl-streak s4"></span>
+    `;
+    winEl.appendChild(speedLines);
+    row.appendChild(winEl);
+    stripsInfo.push({
+      winEl, strip, speedLines, winItem, winCard,
+      decoyCount: decoys.length, duration: durations[idx] || 1500, idx,
+      landed: false, prevY: 0, lastSlotIdx: -1, streakY: 0
+    });
+  });
+
+  wrap.appendChild(row);
+
+  if (shouldSpin) {
+    const hint = document.createElement('div');
+    hint.id = 'rew-slot-skip';
+    hint.className = 'slot-skip-hint mono';
+    hint.textContent = '⏩ Smelltu hvar sem er á hjólin til að sleppa snúningi';
+    wrap.appendChild(hint);
+  }
+
+  fan.appendChild(wrap);
+
+  if (!shouldSpin) return;
+
+  // Samstilltur snúningur, hreyfióskýrleiki, fínar hliðarrákir og tick-hljóð úr sama ferli!
+  rewSpinRaf = requestAnimationFrame(() => {
+    if (!S || S.phase !== 'reward' || S.rewMode !== 'chest_open' || S.rewSpinDone) return;
+    const t0 = performance.now();
+    let lastTickMs = 0;
+    let tickCount = 0;
+
+    stripsInfo.forEach(info => {
+      info.h = info.winItem.getBoundingClientRect().height || 184;
+      info.startY = -(info.decoyCount * info.h);
+      info.prevY = info.startY;
+      info.lastSlotIdx = info.decoyCount;
+      info.strip.style.transform = `translate3d(0, ${info.startY}px, 0)`;
+    });
+
+    // Vélræn hæging með örlitlu yfirskoti (overshoot) í síðustu 8% áður en spilið læsist
+    const evalReelY = (u, startY) => {
+      const overshoot = 11;
+      if (u < 0.91) {
+        const k = u / 0.91;
+        const eased = 1 - Math.pow(1 - k, 3.35);
+        return startY + (overshoot - startY) * eased;
+      }
+      const b = (u - 0.91) / 0.09;
+      const settle = 1 - Math.pow(1 - b, 2);
+      return overshoot * (1 - settle);
+    };
+
+    const step = (now) => {
+      if (!S || S.phase !== 'reward' || S.rewMode !== 'chest_open' || S.rewSpinDone) return;
+      let allDone = true;
+
+      for (const info of stripsInfo) {
+        if (info.landed) continue;
+        const u = Math.min(1, (now - t0) / info.duration);
+        const y = evalReelY(u, info.startY);
+        const dy = Math.abs(y - info.prevY);
+        info.prevY = y;
+
+        // Hraði mældur sem hlutfall af spilahæð (0 = kyrr, 1+ = fullur hraði)
+        const speedNorm = Math.min(1, dy / Math.max(26, info.h * 0.24));
+        const blurPx = speedNorm > 0.12 ? (speedNorm * 2.1).toFixed(2) : '0';
+        const scaleY = (1 + speedNorm * 0.055).toFixed(3);
+        const scaleX = (1 - speedNorm * 0.018).toFixed(3);
+
+        info.strip.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0) scaleY(${scaleY}) scaleX(${scaleX})`;
+        info.strip.style.filter = blurPx !== '0' ? `blur(${blurPx}px) brightness(${(1 + speedNorm * 0.08).toFixed(2)})` : '';
+
+        // Hreyfirákir færast NÁKVÆMLEGA á sama hraða og hjólið og dofna út um leið og hægir á!
+        info.streakY = (info.streakY + dy * 1.1) % info.h;
+        const lineOp = speedNorm > 0.14 ? Math.min(0.82, (speedNorm - 0.14) * 1.15) : 0;
+        info.speedLines.style.opacity = lineOp.toFixed(2);
+        info.speedLines.style.transform = `translate3d(0, ${(info.streakY - info.h * 0.5).toFixed(1)}px, 0)`;
+
+        // Tick-hljóð í takti við spilin sem renna framhjá glugganum!
+        const slotIdx = Math.max(0, Math.floor(Math.abs(y) / info.h));
+        if (slotIdx !== info.lastSlotIdx) {
+          info.lastSlotIdx = slotIdx;
+          if (now - lastTickMs >= 46 && typeof SFX !== 'undefined' && SFX.slotTick) {
+            SFX.slotTick(tickCount++);
+            lastTickMs = now;
+          }
+        }
+
+        if (u >= 1) {
+          info.landed = true;
+          info.winEl.classList.remove('is-spinning');
+          info.winEl.classList.add('is-landed');
+          info.strip.style.transform = 'translate3d(0, 0px, 0)';
+          info.strip.style.filter = '';
+          info.speedLines.style.opacity = '0';
+          if (typeof SFX !== 'undefined' && SFX.slotStop) SFX.slotStop(info.idx);
+          if (typeof FX !== 'undefined' && FX.burstEl) {
+            FX.burstEl(info.winEl, info.idx === 2 ? '#fde047' : '#2dd4bf', 18, 5.5, info.idx === 2);
+          }
+        } else {
+          allDone = false;
+        }
+      }
+
+      if (allDone) {
+        rewSpinRaf = null;
+        const endT = setTimeout(() => finishRewardReelsReveal(false), 180);
+        rewSpinTimers.push(endT);
+      } else {
+        rewSpinRaf = requestAnimationFrame(step);
+      }
+    };
+
+    rewSpinRaf = requestAnimationFrame(step);
+  });
+}
+
 function openReward() {
+  clearRewardReelsTimers();
   S.phase = 'reward';
   S.rewIsCoreUnlock = false;
   S.rewBoxDone = false;
-  S.rewMode = 'chest_closed'; // 'chest_closed' -> 'chest_open' (öll 3 í stokk!) -> 'tool_talk' -> 'done'
+  S.rewMode = 'chest_closed'; // 'chest_closed' -> 'chest_open' (3 hjól snúast → öll 3 í stokk!) -> 'tool_talk' -> 'done'
   S.rewChestClaimed = false;
+  S.rewSpinDone = false;
   S.rewEngagementPicked = false;
   S.rewPickedCardNames = [];
   S.rewToolTalkId = null;
@@ -109,8 +381,9 @@ function openReward() {
 function openRewardChest() {
   if (S.rewMode !== 'chest_closed') return;
   S.rewMode = 'chest_open';
+  S.rewSpinDone = false;
   S.mood = 'interested';
-  // ÖLL 3 spilin úr kistunni fara beint í stokkinn!
+  // ÖLL 3 spilin fara sjálfkrafa í stokkinn!
   if (!S.rewChestClaimed) {
     S.rewChestClaimed = true;
     S.rewPickedCardNames = [];
@@ -120,23 +393,192 @@ function openRewardChest() {
         S.rewPickedCardNames.push(CARDS[inst.id].name);
       }
     });
-    S.rewBoxNote = `🎁 Öll 3 spilin (${S.rewPickedCardNames.join(', ')}) bættust í stokkinn!`;
+    S.rewBoxNote = `🎡 Öll 3 spilin (${S.rewPickedCardNames.join(', ')}) bættust í stokkinn!`;
   }
-  if (typeof SFX !== 'undefined') {
-    if (SFX.levelUp) SFX.levelUp(); else SFX.win();
-  }
+  if (typeof SFX !== 'undefined') SFX.tap();
   renderReward();
   if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
-  if (typeof FX !== 'undefined') {
-    const cards = Array.from(document.querySelectorAll('#rew-fan .vcard'));
-    if (typeof FX.cardFanFireworks === 'function') FX.cardFanFireworks(cards);
-    else FX.megaFireworks(window.innerWidth * 0.65, window.innerHeight * 0.42);
-  }
 }
 
 function proceedAfterChest() {
+  clearRewardReelsTimers();
   SFX.tap();
-  startToolUnlockTalk();
+  goFollowUp();
+}
+
+// ============================================================================
+// MORGUNPÓSTUR Í CRT-INNHÓLFI (OT-TERM 88) — OPNAR BJARGRÁÐ ÁÐUR EN DAGUR HEFST!
+// ============================================================================
+function startMorningEmail(talk) {
+  if (!talk) { startTable(); return; }
+  S.phase = 'email';
+  S.emailTalkId = talk.toolId;
+  S.emailStep = 0;
+  S.emailOptOrder = shuffleReplyOrder(talk.steps[0].opts.length);
+  S.emailThread = [{ who: 'client', text: talk.steps[0].clientLine }];
+  S.emailFb = null;
+  S.emailDone = false;
+  S.emailUnlocked = false;
+  S.mood = talk.steps[0].mood || 'anxious';
+  if (typeof SFX !== 'undefined' && SFX.phone) SFX.phone();
+  else if (typeof SFX !== 'undefined') SFX.tap();
+  render();
+}
+
+function getActiveMorningEmail() {
+  if (!S || !S.emailTalkId) return null;
+  return (ACTIVE_CLIENT.toolUnlockTalks || []).find(t => t.toolId === S.emailTalkId) || null;
+}
+
+function answerMorningEmailStep(origIdx) {
+  const talk = getActiveMorningEmail();
+  if (!talk || S.emailDone) return;
+  const stepObj = talk.steps[S.emailStep];
+  if (!stepObj) return;
+  const opt = stepObj.opts[origIdx];
+  if (!opt) return;
+
+  if (!S.emailThread) S.emailThread = [];
+  S.emailThread.push({ who: 'ot', text: opt.label });
+
+  if (opt.kind === 'wrong') {
+    recordUseOfSelf('wrong');
+    S.trust = Math.max(5, S.trust - 4);
+    S.mood = 'gruff';
+    S.emailDone = true;
+    S.emailUnlocked = false;
+    S.emailThread.push({ who: 'client', text: opt.resp });
+    S.emailFb = {
+      kind: 'neg',
+      note: '⚠️ Rangt svar (−4% Traust) — póstsamskiptunum lauk án nýs bjargráðs í morgun.'
+    };
+    SFX.crash();
+  } else if (opt.kind === 'closed') {
+    recordUseOfSelf('good');
+    S.trust = Math.min(100, S.trust + 2);
+    S.mood = 'thinking';
+    S.emailDone = true;
+    S.emailUnlocked = false;
+    S.emailThread.push({ who: 'client', text: opt.resp });
+    S.emailFb = {
+      kind: 'pos',
+      note: '✓ +2% Traust — Hlýtt svar, en lokað svar endaði póstinn áður en þið funduð bjargráð fyrir daginn.'
+    };
+    SFX.tap();
+  } else {
+    recordUseOfSelf('best');
+    if (S.emailStep < talk.steps.length - 1) {
+      S.trust = Math.min(100, S.trust + 1);
+      S.emailStep++;
+      const nextStep = talk.steps[S.emailStep];
+      S.emailOptOrder = shuffleReplyOrder(nextStep.opts.length);
+      S.mood = nextStep.mood || 'thinking';
+      S.emailThread.push({ who: 'client', text: `${opt.resp} ${nextStep.clientLine}` });
+      S.emailFb = { kind: 'pos', note: '✓ +1% Traust — Góð opin spurning! Nýtt svar barst í innhólfið.' };
+      SFX.trait(S.emailStep);
+    } else {
+      S.trust = Math.min(100, S.trust + 4);
+      S.mood = 'interested';
+      if (!S.unlockedTools) S.unlockedTools = [];
+      if (!S.unlockedTools.includes(talk.toolId)) S.unlockedTools.push(talk.toolId);
+      const toolObj = (ACTIVE_CLIENT.copingTools || []).find(t => t.id === talk.toolId);
+      S.emailDone = true;
+      S.emailUnlocked = true;
+      S.emailThread.push({ who: 'client', text: opt.resp });
+      S.emailFb = {
+        kind: 'pos',
+        note: `🧰 VARANLEGT BJARGRÁÐ OPNAÐ (+4% Traust): <strong>${toolObj ? toolObj.name : talk.toolId}</strong> — ${toolObj ? toolObj.desc : 'Tiltækt 1× á dag á spilaborðinu!'}`
+      };
+      if (typeof SFX !== 'undefined') {
+        if (SFX.levelUp) SFX.levelUp(); else SFX.win();
+      }
+    }
+  }
+  renderMorningEmail();
+}
+
+function cheatPickOpenEmailStep() {
+  const talk = getActiveMorningEmail();
+  if (!talk || S.emailDone) return;
+  const stepObj = talk.steps[S.emailStep];
+  if (!stepObj) return;
+  const idx = stepObj.opts.findIndex(o => o.kind === 'open');
+  if (idx >= 0) answerMorningEmailStep(idx);
+}
+
+function cheatFinishEmailTalk() {
+  const talk = getActiveMorningEmail();
+  if (!talk) return;
+  let guard = 0;
+  while (!S.emailDone && guard < 6) {
+    cheatPickOpenEmailStep();
+    guard++;
+  }
+}
+
+function finishMorningEmail() {
+  if (!S.morningEmailDoneDays) S.morningEmailDoneDays = [];
+  if (!S.morningEmailDoneDays.includes(S.day)) S.morningEmailDoneDays.push(S.day);
+  SFX.slam();
+  startTable();
+}
+
+function renderMorningEmail() {
+  const talk = getActiveMorningEmail();
+  if (!talk) { finishMorningEmail(); return; }
+  const portCv = document.getElementById('email-port');
+  if (typeof drawCrtClientPortrait === 'function') drawCrtClientPortrait(portCv, S.mood || 'anxious', false);
+  else drawClientPortrait(portCv, S.mood || 'anxious', false);
+
+  const osLeft = document.getElementById('email-os-left');
+  if (osLeft) osLeft.textContent = `INNHÓLF • DAGUR ${S.day} · KL. 07:45`;
+  const trEl = document.getElementById('email-trust-pill');
+  if (trEl) trEl.textContent = `TRAUST: ${S.trust}%`;
+
+  const clientSlug = (ACTIVE_CLIENT.id || 'skjolstaedingur').toLowerCase();
+  const fromEl = document.getElementById('email-from');
+  if (fromEl) fromEl.innerHTML = `<strong>FRÁ:</strong> ${ACTIVE_CLIENT.name} &lt;${clientSlug}@heimili.is&gt;`;
+  const subjEl = document.getElementById('email-subj');
+  if (subjEl) subjEl.innerHTML = `<strong>EFNI:</strong> ${talk.topic}`;
+
+  const stepNum = Math.min((S.emailStep || 0) + 1, talk.steps.length);
+  const stepEl = document.getElementById('email-step-lbl');
+  if (stepEl) stepEl.textContent = S.emailDone ? (S.emailUnlocked ? '✓ BJARGRÁÐ OPNAÐ' : 'PÓSTI LOKIÐ') : `SKILABOÐ ${stepNum}/${talk.steps.length}`;
+
+  const devEl = document.getElementById('email-dev-btns');
+  if (devEl) {
+    devEl.innerHTML = !S.emailDone
+      ? `<button onclick="cheatPickOpenEmailStep()" class="dev-quick-btn" title="Prófunartakki: velur opna svarið">⚡ Rétt svar</button><button onclick="cheatFinishEmailTalk()" class="dev-quick-btn" title="Prófunartakki: opnar bjargráðið strax">⚡ Opna bjargráð</button>`
+      : '';
+  }
+
+  const threadEl = document.getElementById('email-thread');
+  if (threadEl) {
+    const msgs = S.emailThread || [];
+    const visible = msgs.slice(-3); // Sýna nýjustu skilaboðin skýrt í CRT-glugganum (virkar frábærlega í síma!)
+    threadEl.innerHTML = visible.map((m, i) => {
+      const isLatest = i === visible.length - 1;
+      const cls = m.who === 'ot' ? 'email-msg ot' : 'email-msg client';
+      const sender = m.who === 'ot' ? `${S.playerName.toUpperCase()} (ÞÚ)` : ACTIVE_CLIENT.name.toUpperCase();
+      return `<div class="${cls} ${isLatest ? 'latest' : ''}">
+        <div class="email-msg-who">&gt; ${sender}:</div>
+        <div class="email-msg-txt">${m.text}${isLatest && !S.emailDone ? '<span class="crt-cursor"></span>' : ''}</div>
+      </div>`;
+    }).join('') + (S.emailFb ? `<div class="email-crt-fb ${S.emailFb.kind}">${S.emailFb.note}</div>` : '');
+    threadEl.scrollTop = threadEl.scrollHeight;
+  }
+
+  const optsEl = document.getElementById('email-opts');
+  if (!optsEl) return;
+  if (S.emailDone) {
+    optsEl.innerHTML = `<button onclick="finishMorningEmail()" class="cta-brass" style="width:100%;">▶ HEFJA DAG ${S.day} Á SPILABORÐINU</button>`;
+    return;
+  }
+
+  const stepObj = talk.steps[Math.min(S.emailStep || 0, talk.steps.length - 1)];
+  const order = (S.emailOptOrder && S.emailOptOrder.length === stepObj.opts.length) ? S.emailOptOrder : stepObj.opts.map((_, i) => i);
+  optsEl.innerHTML = `<div class="email-reply-lbl mono">SVARA PÓSTI ${clientName('gen').toUpperCase()}:</div>` +
+    order.map(origIdx => `<button onclick="answerMorningEmailStep(${origIdx})" class="choice-btn email-reply-btn">${stepObj.opts[origIdx].label}</button>`).join('');
 }
 
 function startToolUnlockTalk() {
@@ -456,7 +898,7 @@ function buildVsBarsHtml(sum, staticMode = false) {
   // Virk Markmiðsspil (sýnileg þróunarstika — án enskuslettna!)
   (S.copmActiveGoals || []).forEach(g => {
     const def = getGoalDef(g.id);
-    const need = evoNeededForStage(g.stage || 1);
+    const need = evoNeededForStage(g.stage || 1, g);
     const didEvo = (sum.evolutions || []).some(e => e.goalId === g.id);
     const pct = need > 0 ? Math.min(100, Math.round(((g.xp || 0) / need) * 100)) : 100;
     bars.push({
@@ -729,22 +1171,26 @@ function renderReward() {
 
   if (S.rewMode === 'chest_open') {
     const hasTalk = !!findToolUnlockTalkForTomorrow();
-    head.textContent = `🎁 ÖLL 3 SPILIN BÆTTUST Í STOKK ${clientName('gen').toUpperCase()}!`;
     head.classList.remove('hidden');
-    toolsEl.className = 'relapse-opts';
-    toolsEl.classList.remove('hidden');
-    toolsEl.innerHTML = `
-      <div class="dlg-feedback pos" style="text-align:left; margin:0;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.rewNeedQuote || '„Mér finnst mig vanta þetta mest fyrir næstu daga.“'}</div>
-      <button onclick="proceedAfterChest()" class="cta-brass" style="margin-top:4px;">${hasTalk ? '💬 ÁFRAM Í SAMTAL UM MORGUNDAGINN ▶' : '▶ ÁFRAM Í KVÖLDSAMTAL'}</button>
-    `;
-    S.rewChoices.forEach((inst, idx) => {
-      const el = makeCardEl(inst, () => {}, 'vs-chest-card');
-      el.style.animationDelay = `${idx * 140}ms`;
-      el.onmouseenter = () => { descEl.textContent = CARDS[inst.id].desc; };
-      fan.appendChild(el);
-    });
-    descEl.textContent = `✨ Öll 3 spilin fóru beint í stokkinn + Meðbyr (+1 spil á morgun) virkur!`;
+    if (S.rewSpinDone) {
+      head.textContent = `🎡 ÖLL 3 SPILIN BÆTTUST Í STOKK ${clientName('gen').toUpperCase()}!`;
+      toolsEl.className = 'relapse-opts';
+      toolsEl.classList.remove('hidden');
+      toolsEl.innerHTML = `
+        <div class="dlg-feedback pos" style="text-align:left; margin:0;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.rewNeedQuote || '„Mér finnst mig vanta þetta mest fyrir næstu daga.“'}</div>
+        <button onclick="proceedAfterChest()" class="cta-brass" style="margin-top:4px;">▶ ÁFRAM Í KVÖLDSAMTAL</button>
+      `;
+      renderRewardReelsInto(fan, descEl, false);
+      descEl.textContent = `✨ Öll 3 spilin fóru beint í stokkinn + Meðbyr (+1 spil á morgun) virkur!`;
+    } else {
+      head.textContent = `🎡 VERÐLAUNAHJÓL SNÚAST — 3 NÝ SPIL Á LEIÐINNI!`;
+      toolsEl.classList.add('hidden');
+      toolsEl.innerHTML = '';
+      renderRewardReelsInto(fan, descEl, true);
+      descEl.textContent = 'Hjólin velja 3 spil sjálfkrafa út frá því sem skjólstæðingnum vantar mest...';
+    }
   } else if (S.rewMode === 'done') {
+    clearRewardReelsTimers();
     head.classList.add('hidden');
     toolsEl.className = 'relapse-opts';
     toolsEl.classList.remove('hidden');
@@ -752,16 +1198,17 @@ function renderReward() {
     skip.classList.remove('hidden');
     descEl.textContent = '';
   } else {
-    // 'chest_closed' — Vampire Survivors fjársjóðskista (gefur ÖLL 3 spilin!)
-    head.textContent = `🎁 VERÐLAUN DAGSINS — KISTA ${clientName('gen').toUpperCase()}:`;
+    // 'chest_closed' — 3 snúningshjól sem gefa ÖLL 3 spilin!
+    clearRewardReelsTimers();
+    head.textContent = `🎡 VERÐLAUN DAGSINS — 3 NÝ SPIL FYRIR ${clientName('acc').toUpperCase()}:`;
     head.classList.remove('hidden');
     toolsEl.className = 'relapse-opts';
     toolsEl.classList.remove('hidden');
     toolsEl.innerHTML = `
       <button onclick="openRewardChest()" class="choice-btn gold vs-chest-btn">
-        <span style="font-size:18px; display:inline-block; margin-right:6px;">🎁</span>
-        <strong>OPNA KISTU — FÁ 3 NÝ SPIL ÚT FRÁ ÞVÍ SEM ${clientName('dat').toUpperCase()} FINNST VANTA!</strong>
-        <span class="choice-sub">Öll 3 spilin fara beint í stokkinn → síðan spjallið þið um morgundaginn til að opna bjargráð!</span>
+        <span style="font-size:18px; display:inline-block; margin-right:6px;">🎡</span>
+        <strong>SNÚA VERÐLAUNAHJÓLUM — FÁ 3 NÝ SPIL ÚT FRÁ ÞVÍ SEM ${clientName('dat').toUpperCase()} FINNST VANTA!</strong>
+        <span class="choice-sub">3 hjól snúast og stoppa á 3 nýjum spilum sem fara beint í stokkinn!</span>
       </button>
     `;
     descEl.textContent = '✨ Meðbyr (+1 auka spil á hendi allan morgundaginn) er sjálfkrafa virkur!';
@@ -779,22 +1226,34 @@ function goFollowUp() {
 }
 
 // ============================================================================
-// 13.4 NÝI EFLINGARTÍMINN (SKJÓLSTÆÐINGSMIÐAÐ CMOP-E VAL — ÞÚ LEGGUR TIL 2, HANN VELUR 1!)
+// 13.4 NÝI EFLINGARTÍMINN (1 SKREF: ÞÚ VELUR 2 LEIÐIR → SKJÓLSTÆÐINGUR VELUR 1
+//      OG POPPAR STRAX UPP HVAÐ BREYTTIST + TEXTA AF HVERJU!)
 // ============================================================================
+let wsEvalBusy = false;
+let wsEvalTimers = [];
+function clearWsEvalTimers() {
+  wsEvalTimers.forEach(t => clearTimeout(t));
+  wsEvalTimers = [];
+  wsEvalBusy = false;
+}
+
 function openWs(mode = 'hub') {
+  clearWsEvalTimers();
   S.phase = 'workshop';
-  S.wsMode = mode; // 'hub' | 'adapt' | 'advocate' | 'coach' | 'collab'
-  S.wsStep = mode === 'hub' ? 'hub' : 'pick';
+  S.wsMode = 'hub';
+  S.wsStep = 'hub';
   S.wsTargetUid = null;
   S.wsProposals = [];
   S.wsHubProposals = [];
   S.wsChoiceReason = '';
   S.wsClientNote = '';
+  S.wsResult = null;
   S.wsDone = false;
   SFX.tap(); render();
 }
 
 function toggleWsHubProposal(pathKey) {
+  if (S.wsDone || wsEvalBusy) return;
   if (!S.wsHubProposals) S.wsHubProposals = [];
   const idx = S.wsHubProposals.indexOf(pathKey);
   if (idx >= 0) S.wsHubProposals.splice(idx, 1);
@@ -803,177 +1262,487 @@ function toggleWsHubProposal(pathKey) {
   SFX.tap(); renderWorkshop();
 }
 
+function pickBestAdaptCardForClient() {
+  const candidates = (S.deck || []).filter(d => CARDS[d.id] && CARDS[d.id].type !== 'curse' && !d.adapted);
+  if (!candidates.length) return null;
+  // Forgangsröð: 1) virkt COPM-markmiðsspil, 2) Kjarnaverkefni, 3) þyngsta Aðalverkið (mesta hjálpin!)
+  const scoreCard = (inst) => {
+    const def = CARDS[inst.id];
+    const st = getCardStats(inst);
+    const role = getCardRole(def, st);
+    let sc = 0;
+    if (def.isCopmGoal) sc += 40;
+    if (ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId) sc += 32;
+    if (role === 'work') sc += 20;
+    if (st.load > 0) sc += st.load;
+    sc += Math.round((st.base || 10) * 0.4);
+    return sc;
+  };
+  return [...candidates].sort((a, b) => scoreCard(b) - scoreCard(a))[0];
+}
+
+function pickBestCurseToRemove() {
+  const curses = (S.deck || []).filter(d => CARDS[d.id]?.type === 'curse');
+  if (!curses.length) return null;
+  const prio = { curse_doubt: 5, curse_efi: 4, curse_pushback: 4, curse_pressure: 3, curse_clutter: 1 };
+  return [...curses].sort((a, b) => (prio[b.id] || 2) - (prio[a.id] || 2))[0];
+}
+
+function pickBestUsableAdvocacy() {
+  const availAdvs = (ACTIVE_CLIENT.advocacyOpts || []).filter(a => a.unlockDay <= S.day && !(S.advocacyDone || []).includes(a.id));
+  if (!availAdvs.length) return { availAdvs, usable: null };
+  const uos = getUseOfSelfSummary();
+  const usableList = availAdvs.filter(a => S.trust >= (uos.bonusTrust ? Math.max(35, a.minTrust - 8) : a.minTrust));
+  const exactTomorrow = usableList.find(a => a.targetDay === S.day + 1);
+  return { availAdvs, usable: exactTomorrow || usableList[0] || null };
+}
+
+function buildIncidentSlipsForToday() {
+  const slips = [];
+  const sum = S.lastDaySummary || {};
+  const peak = sum.peakStrainEvent || null;
+  const curseSeen = sum.curseSeenToday || null;
+
+  // 1. Spil-miði (Aðlaga) — notar raunverulegt spil sem olli mestu álagi í dag (eða lykilspil ef ekkert)
+  const peakInst = peak ? (S.deck || []).find(d => d.uid === peak.uid && !d.adapted && CARDS[d.id]?.type !== 'curse') : null;
+  const adaptInst = peakInst || pickBestAdaptCardForClient();
+  if (adaptInst && CARDS[adaptInst.id]) {
+    const def = CARDS[adaptInst.id];
+    const st = getCardStats(adaptInst);
+    const hasPeak = !!peakInst && peak.strainAfter >= 50;
+    slips.push({
+      key: 'adapt',
+      clock: hasPeak ? `KL. ${peak.clock}` : 'KL. 12:15',
+      tag: hasPeak ? `${peak.strainAfter}% ÁLAG` : 'LYKILVERK',
+      tagCls: (hasPeak && peak.strainAfter >= 80) ? 'hot' : 'amber',
+      art: def.art,
+      title: st.name,
+      line: hasPeak
+        ? `Álagið fór upp í ${peak.strainAfter}% við þetta verkefni í dag.`
+        : 'Þetta verkefni tók mikla orku á vinnuborðinu í dag.',
+      cmopLabel: 'AÐLAGA',
+      stake: 'Lækkar álag / bætir spil varanlega',
+      targetUid: adaptInst.uid
+    });
+  }
+
+  // 2. Hindrunar-miði (Fræða & Þjálfa) — birtist AÐEINS ef hindrun er í stokknum!
+  const seenCurseInst = curseSeen ? (S.deck || []).find(d => d.id === curseSeen.id && CARDS[d.id]?.type === 'curse') : null;
+  const curseInst = seenCurseInst || pickBestCurseToRemove();
+  if (curseInst && CARDS[curseInst.id]) {
+    const cDef = CARDS[curseInst.id];
+    const hitToday = !!seenCurseInst && curseSeen.count > 0;
+    slips.push({
+      key: 'coach',
+      clock: hitToday ? `KL. ${curseSeen.clock}` : 'KL. 16:00',
+      tag: 'HINDRUN',
+      tagCls: 'rose',
+      art: cDef.art || 'curse',
+      title: cDef.name,
+      line: hitToday
+        ? (curseSeen.count >= 2 ? `Stíflaði höndina ${curseSeen.count} sinnum í dag.` : 'Stíflaði höndina í miðri lotu í dag.')
+        : 'Sitja enn eftir í stokknum og trufla taktinn.',
+      cmopLabel: 'FRÆÐA & ÞJÁLFA',
+      stake: 'Eyðir hindrun varanlega úr stokk',
+      targetUid: curseInst.uid
+    });
+  }
+
+  // 3. Málsvörn (ef tiltæk & ókláruð) — annars Samstarf (alltaf 2–3 hreinir miðar, engir óvirkir kassar!)
+  const { availAdvs, usable: usableAdv } = pickBestUsableAdvocacy();
+  if (availAdvs.length > 0) {
+    const adv = usableAdv || availAdvs[0];
+    slips.push({
+      key: 'advocate',
+      clock: 'KL. 19:30',
+      tag: 'PRESSA',
+      tagCls: 'sky',
+      art: null,
+      dossierCode: 'MÁL',
+      title: adv.title,
+      line: usableAdv
+        ? 'Ytri pressa og umhverfið í kring þrengja að — má taka upp með málsvörn.'
+        : 'Ytri pressa liggur í loftinu (krefst meira Trausts áður en hann samþykkir).',
+      cmopLabel: 'MÁLSVÖRN',
+      stake: usableAdv ? 'Dregur úr ytri pressu + Traust' : 'Krefst meira Trausts',
+      advId: adv.id
+    });
+  }
+
+  // 4. Samstarf — alltaf til taks ef færri en 3 miðar (S1: Skýr morgunáætlun í 2 lotur!)
+  if (slips.length < 3) {
+    slips.push({
+      key: 'collab',
+      clock: 'KL. 20:30',
+      tag: 'MORGUNÁÆTLUN',
+      tagCls: 'green',
+      art: null,
+      dossierCode: 'PLAN',
+      title: 'Takturinn & næsta skref',
+      line: (sum.maxLoadToday >= 80)
+        ? 'Dagurinn var þungur — skipuleggjum fyrstu 2 loturnar á morgun saman.'
+        : 'Setjum skýra morgunáætlun saman fyrir fyrstu 2 loturnar á morgun.',
+      cmopLabel: 'SAMSTARF',
+      stake: '+1 spil í 2 lotur + markmiðsspil í 1. hönd'
+    });
+  }
+
+  return slips.slice(0, 3);
+}
+
+function getWsOpeningQuote() {
+  const sum = S.lastDaySummary || {};
+  if (sum.maxLoadToday >= 85) {
+    return `„Úff… dagurinn tók verulega á mig. Hvað af þessu úr deginum eigum við að taka fyrir saman?“`;
+  }
+  if (sum.curseSeenToday && sum.curseSeenToday.count > 0) {
+    return `„Það truflaði mig hvað ${sum.curseSeenToday.name.toLowerCase()} þvældist fyrir í dag. Hvað viltu skoða með mér?“`;
+  }
+  return `„Dagurinn er að baki — hvað af þessu úr deginum í dag eigum við að vinna í saman?“`;
+}
+
 function submitWsHubProposals() {
   const props = S.wsHubProposals || [];
-  if (props.length < 1) return;
+  if (props.length < 1 || S.wsDone || wsEvalBusy) return;
 
-  const curses = S.deck.filter(d => CARDS[d.id]?.type === 'curse');
-  const availAdvs = (ACTIVE_CLIENT.advocacyOpts || []).filter(a => a.unlockDay <= S.day && !(S.advocacyDone || []).includes(a.id));
+  const slips = buildIncidentSlipsForToday();
+  const curses = (S.deck || []).filter(d => CARDS[d.id]?.type === 'curse');
+  const { availAdvs, usable: usableAdv } = pickBestUsableAdvocacy();
+  const adaptSlip = slips.find(s => s.key === 'adapt');
+  const adaptCard = (adaptSlip && (S.deck || []).find(d => d.uid === adaptSlip.targetUid && !d.adapted)) || pickBestAdaptCardForClient();
+  const coachSlip = slips.find(s => s.key === 'coach');
+  const coachCurse = (coachSlip && (S.deck || []).find(d => d.uid === coachSlip.targetUid)) || pickBestCurseToRemove();
   const nextCh = S.day < S.maxDays ? getDailyChallenge(S.day + 1) : null;
-  const uos = getUseOfSelfSummary();
 
-  // Skjólstæðingurinn metur báðar tillögur þínar út frá morgundeginum, hindrunum og Trausti!
+  // Skjólstæðingurinn metur báða atvikamiðana þína út frá deginum, hindrunum og Trausti!
+  const sum = S.lastDaySummary || {};
+  const peak = sum.peakStrainEvent || null;
+  const curseSeen = sum.curseSeenToday || null;
+  const maxLoad = sum.maxLoadToday || 0;
+
   const scorePath = (p) => {
     let sc = 10;
-    if (p === 'coach') {
-      const hasEfiOrPush = curses.some(c => c.id === 'curse_efi' || c.id === 'curse_pushback');
-      sc += curses.length >= 2 ? 14 : curses.length === 1 ? 8 : -99;
-      if (hasEfiOrPush) sc += 6;
-    } else if (p === 'advocate') {
-      const usableAdv = availAdvs.find(a => S.trust >= (uos.bonusTrust ? Math.max(35, a.minTrust - 8) : a.minTrust));
-      if (!availAdvs.length) sc = -99;
-      else if (!usableAdv) sc = -10; // Treystir ekki ennþá fyrir málsvörn!
-      else sc += (nextCh && availAdvs.some(a => a.targetDay === S.day + 1)) ? 18 : 13;
+    if (p === 'advocate') {
+      if (!availAdvs.length) return -99;
+      if (!usableAdv) return -10;
+      sc += 16; // Málsvörn er sérstakt stórmál — fær sterkan forgang þegar traust nægir!
+      if (nextCh && usableAdv.targetDay === S.day + 1) sc += 10; // Pressa strax á morgun!
+      if (S.trust >= usableAdv.minTrust + 12) sc += 5; // Sterkt traust -> tilbúinn að stíga fram
+      if (S.day >= usableAdv.unlockDay + 1) sc += 3; // Búið að liggja í loftinu 1+ dag
+    } else if (p === 'coach') {
+      if (!curses.length) return -99;
+      const hasHeavyCurse = curses.some(c => c.id === 'curse_efi' || c.id === 'curse_pushback' || c.id === 'curse_doubt');
+      if (curseSeen && curseSeen.count >= 2) sc += 16;
+      else if (curseSeen && curseSeen.count === 1) sc += 12;
+      else sc += (curses.length >= 3 ? 13 : 9);
+      if (hasHeavyCurse) sc += 2;
     } else if (p === 'adapt') {
-      sc += (nextCh && nextCh.ruleType !== 'none') ? 13 : 9;
+      if (!adaptCard) return -99;
+      sc += (maxLoad >= 85 ? 16 : maxLoad >= 65 ? 12 : 9);
+      if (peak && peak.strainAfter >= 80) sc += 3;
     } else if (p === 'collab') {
-      sc += S.trust >= 65 ? 11 : 10;
+      sc += 11;
+      if (maxLoad >= 85) sc += 4;
+      if (S.trust < 55) sc += 4;
     }
     return sc;
   };
 
   const sorted = [...props].sort((a, b) => scorePath(b) - scorePath(a));
-  const chosen = sorted[0];
+  let chosen = sorted[0];
   const other = sorted[1];
+  const advTrustTooLow = (other === 'advocate' || chosen === 'advocate') && availAdvs.length > 0 && !usableAdv;
 
-  const pathNames = {
-    adapt: '🛠️ Aðlaga spil',
-    advocate: '📢 Málsvörn',
-    coach: '🧭 Fræða & Þjálfa',
-    collab: '🤝 Samstarf'
+  if (chosen === 'advocate' && !usableAdv) chosen = (other && scorePath(other) > 0) ? other : 'collab';
+  if (chosen === 'coach' && !curses.length) chosen = (other && scorePath(other) > 0) ? other : 'collab';
+  if (chosen === 'adapt' && !adaptCard) chosen = (other && scorePath(other) > 0) ? other : 'collab';
+
+  const chosenSlip = slips.find(s => s.key === chosen) || slips[0] || null;
+  const commitChoice = () => {
+    clearWsEvalTimers();
+    S.mood = 'interested';
+    S.wsMode = chosen;
+    S.wsTargetUid = null;
+
+    if (chosen === 'adapt' && adaptCard) {
+      executeAutoAdapt(adaptCard, nextCh, advTrustTooLow, chosenSlip);
+      return;
+    }
+    if (chosen === 'advocate' && usableAdv) {
+      executeAutoAdvocacy(usableAdv, nextCh, chosenSlip);
+      return;
+    }
+    if (chosen === 'coach' && coachCurse) {
+      executeAutoCoaching(coachCurse, nextCh, advTrustTooLow, chosenSlip);
+      return;
+    }
+    executeAutoCollaborate(nextCh, advTrustTooLow, chosenSlip);
   };
 
-  let reason = '';
-  if (chosen === 'coach') {
-    reason = `„Ég vel frekar <strong>Fræða &amp; Þjálfa</strong> af þessum tveimur — hindranirnar í hausnum og í stokknum þvælast of mikið fyrir mér ef við vinnum þær ekki burt.“`;
-    S.trust = Math.min(100, S.trust + 2);
-  } else if (chosen === 'advocate') {
-    reason = `„Af þessum tveimur skiptir <strong>Málsvörn</strong> mig mestu máli núna — að þú standir með mér gagnvart umhverfinu léttir risastórum steini af mér.“`;
-    S.trust = Math.min(100, S.trust + 2);
-  } else if (chosen === 'adapt') {
-    reason = other === 'advocate' && scorePath('advocate') < 0
-      ? `„Ég er ekki alveg tilbúinn í málsvörn ennþá — en mér líst vel á að <strong>Aðlaga spil</strong> saman fyrir áskorun morgundagsins!“`
-      : `„Mér líst best á að <strong>Aðlaga</strong> eitt af spilunum okkar saman — það undirbýr mig beint fyrir morgundaginn.“`;
-    S.trust = Math.min(100, S.trust + 2);
-  } else {
-    reason = other === 'advocate' && scorePath('advocate') < 0
-      ? `„Ég treysti mér ekki í málsvörn ennþá, svo ég vel <strong>Samstarf</strong> — förum yfir morgundaginn saman í ró.“`
-      : `„Ég vel <strong>Samstarf</strong> af þessum tveimur — mér þykir gott að undirbúa morgundaginn saman á jafningjagrundvelli.“`;
-  }
+  // M1: Stutt, lifandi val-spenna (~0,95 sek) á milli miðanna tveggja ef þeir eru sýnilegir á skjánum!
+  const propsEl = document.getElementById('ws-props');
+  const slipEls = propsEl && typeof propsEl.querySelectorAll === 'function'
+    ? Array.from(propsEl.querySelectorAll('.ws-slip[data-key]'))
+    : [];
 
-  S.mood = 'interested';
-  S.wsChoiceReason = `<strong>${ACTIVE_CLIENT.name} (valdi ${pathNames[chosen]}):</strong> ${reason}`;
-  S.wsMode = chosen;
-  S.wsStep = 'pick';
-  S.wsTargetUid = null;
-  S.wsProposals = [];
-
-  if (chosen === 'collab') {
-    executeCollaborate();
+  if (slipEls.length < 2 || props.length < 2) {
+    commitChoice();
     return;
   }
-  SFX.trait(2);
-  renderWorkshop();
-  if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
+
+  wsEvalBusy = true;
+  const subBtn = document.getElementById('btn-ws-submit');
+  if (subBtn) {
+    subBtn.disabled = true;
+    subBtn.textContent = `⏳ ${ACTIVE_CLIENT.name} metur atvikin...`;
+  }
+
+  const pickedSet = new Set(props);
+  const pickedEls = slipEls.filter(el => pickedSet.has(el.dataset.key));
+  const winEl = pickedEls.find(el => el.dataset.key === chosen) || pickedEls[0];
+  const loseEl = pickedEls.find(el => el !== winEl) || pickedEls[1];
+
+  // 1. Óvalinn miði rennur snyrtilega út af borðinu
+  slipEls.forEach(el => {
+    el.disabled = true;
+    if (!pickedSet.has(el.dataset.key)) el.classList.add('dismissed');
+  });
+
+  // 2. Fókus hoppar stuttlega á milli valinna miða tveggja (smá spenna!)
+  const hops = [
+    { at: 100, el: loseEl },
+    { at: 280, el: winEl },
+    { at: 460, el: loseEl },
+    { at: 650, el: winEl }
+  ];
+  hops.forEach((h, idx) => {
+    wsEvalTimers.push(setTimeout(() => {
+      pickedEls.forEach(e => e.classList.remove('evaluating'));
+      if (h.el) h.el.classList.add('evaluating');
+      if (typeof SFX !== 'undefined' && SFX.slotTick) SFX.slotTick(idx);
+    }, h.at));
+  });
+
+  // 3. Læsa á sigurmiðanum & ýta hinum niður
+  wsEvalTimers.push(setTimeout(() => {
+    pickedEls.forEach(e => e.classList.remove('evaluating'));
+    if (loseEl) loseEl.classList.add('rejected');
+    if (winEl) winEl.classList.add('winner-lock');
+    if (typeof SFX !== 'undefined' && SFX.slotStop) SFX.slotStop(2);
+  }, 790));
+
+  // 4. Framkvæma valið og sýna M2 niðurstöðuna!
+  wsEvalTimers.push(setTimeout(() => {
+    commitChoice();
+  }, 1020));
 }
 
-function toggleWsProposal(val) {
-  const idx = S.wsProposals.indexOf(val);
-  if (idx >= 0) S.wsProposals.splice(idx, 1);
-  else if (S.wsProposals.length < 2) S.wsProposals.push(val);
-  else S.wsProposals.splice(0, 1, val);
-  SFX.tap(); renderWorkshop();
-}
-
-// 1. 🛠️ AÐLAGA (CMOP-E Adapting: Umhverfi / Iðja / Manneskja)
 function submitWsProposals() {
-  if (S.wsMode === 'hub') {
-    submitWsHubProposals();
-    return;
-  }
-  if (S.wsMode === 'adapt') {
-    if (S.wsProposals.length !== 2) return;
-    const inst = S.deck.find(d => d.uid === S.wsTargetUid); if (!inst) return;
-    const def = CARDS[inst.id];
-    const nextCh = getDailyChallenge(Math.min(S.maxDays, S.day + 1));
-    let chosen = S.wsProposals[0];
-    if (nextCh && nextCh.cmopLens && S.wsProposals.includes(nextCh.cmopLens)) {
-      chosen = nextCh.cmopLens;
-    } else if (def.load >= 18 && S.wsProposals.includes('env')) {
-      chosen = 'env';
-    }
-    inst.adapted = true;
-    inst.adaptType = chosen;
-    S.trust = Math.min(100, S.trust + 3);
-    if (chosen === 'env') applyMohostGain('env', 3);
-    else if (chosen === 'occ') applyMohostGain('proc', 3);
-    else applyMohostGain('mot', 3);
-
-    if (def.isCopmGoal) addGoalEvolutionXp(def.goalId, 1);
-    if (!S.adaptLog) S.adaptLog = [];
-    S.adaptLog.push(`${def.name} (${ADAPT_META[chosen].stamp})`);
-    S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> „Góðar tillögur báðar! Ég vel <strong>${ADAPT_META[chosen].name}</strong> — þá hentar þetta mér miklu betur á morgun.“ (+3% Traust)<br><br>✓ Spilið <strong>${def.name}</strong> fékk CMOP-E merkinguna <strong>${ADAPT_META[chosen].stamp}</strong> (${ADAPT_META[chosen].desc})!`;
-    S.wsDone = true; SFX.win(); renderWorkshop();
-    return;
-  }
+  submitWsHubProposals();
 }
 
-// 2. 📢 MÁLSVÖRN (CMOP-E Advocating — Stofnana- & félagslegt umhverfi!)
-function executeAdvocacy(advId) {
-  const adv = (ACTIVE_CLIENT.advocacyOpts || []).find(a => a.id === advId);
-  if (!adv) return;
-  const uos = getUseOfSelfSummary();
-  const effectiveMin = uos.bonusTrust ? Math.max(35, adv.minTrust - 8) : adv.minTrust;
-  if (S.trust < effectiveMin) {
-    S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> ${adv.rejectResp}<br><br><span style="color:#fb7185;">⚠️ Krefst a.m.k. ${effectiveMin}% Trausts (þú ert í ${S.trust}%). Veldu aðra eflingarleið í kvöld!</span>`;
-    S.wsMode = 'hub';
-    S.wsHubProposals = [];
-    SFX.crash(); renderWorkshop();
-    return;
+// 1. AÐLAGA (sjálfvirk framkvæmd + stimpill á atvikamiða + spila-popp!)
+function executeAutoAdapt(inst, nextCh, rejectedAdvForTrust = false, slip = null) {
+  const def = CARDS[inst.id];
+  const beforeSt = getCardStats(inst);
+  const stampKey = (nextCh && nextCh.cmopLens && ADAPT_META[nextCh.cmopLens])
+    ? nextCh.cmopLens
+    : (beforeSt.load >= 18 ? 'env' : 'occ');
+
+  inst.adapted = true;
+  inst.adaptType = stampKey;
+  const afterSt = getCardStats(inst);
+  const meta = ADAPT_META[stampKey];
+
+  S.trust = Math.min(100, S.trust + 3);
+  const mohoDomain = stampKey === 'env' ? 'env' : stampKey === 'occ' ? 'proc' : 'mot';
+  applyMohostGain(mohoDomain, 3);
+
+  let evoNote = '';
+  if (def.isCopmGoal) {
+    const r = addGoalEvolutionXp(def.goalId, 1);
+    evoNote = r.evolved ? ' • Markmiðsspil þróaðist!' : ' • +1 í framvindu markmiðs';
   }
+  if (!S.adaptLog) S.adaptLog = [];
+  S.adaptLog.push(`${afterSt.name} (${meta.stamp})`);
+
+  const trustLead = rejectedAdvForTrust ? 'Ég treysti mér ekki í málsvörn ennþá — en ' : '';
+  const clientQuote = `„${trustLead}þetta atvik með <strong>${afterSt.name}</strong> sat mest í mér í dag. Ef við aðlögum það með <strong>${meta.name}</strong> fer ég mun öruggari af stað næst.“`;
+  const domName = DOM_META[mohoDomain]?.short || '';
+
+  S.wsTargetUid = inst.uid;
+  S.wsResult = {
+    mode: 'adapt',
+    tone: 'teal',
+    stampText: '✓ AÐLAGAÐ',
+    pathLabel: 'Aðlaga',
+    slip: slip || { clock: 'KL. 12:15', tag: 'LYKILVERK', tagCls: 'amber', art: def.art, title: afterSt.name, line: meta.desc, cmopLabel: 'AÐLAGA' },
+    title: `${afterSt.name} (${meta.name})`,
+    changeDesc: `<strong>Hvað breyttist:</strong> ${afterSt.name} fékk aðlögun (${meta.desc}) • +3% Traust • +3 ${domName}${evoNote}.`,
+    clientQuote,
+    cardUid: inst.uid,
+    oldBase: beforeSt.base,
+    oldLoad: beforeSt.load,
+    newBase: afterSt.base,
+    newLoad: afterSt.load,
+    strengthKnown: afterSt.strengthKnown,
+    animPlayed: false
+  };
+  S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> ${clientQuote}`;
+  S.wsDone = true;
+  SFX.win();
+  renderWorkshop();
+}
+
+// 2. MÁLSVÖRN (sjálfvirk framkvæmd + stimpill á atvikamiða!)
+function executeAutoAdvocacy(adv, nextCh, slip = null) {
   if (!S.advocacyDone) S.advocacyDone = [];
   if (!S.advocacyDone.includes(adv.id)) S.advocacyDone.push(adv.id);
-  S.trust = Math.min(100, S.trust + (adv.trustGain || 5));
+  const tGain = adv.trustGain || 5;
+  S.trust = Math.min(100, S.trust + tGain);
+  const boostNotes = [];
   if (adv.mohoBoost) {
-    Object.entries(adv.mohoBoost).forEach(([k, v]) => applyMohostGain(k, v));
+    Object.entries(adv.mohoBoost).forEach(([k, v]) => {
+      applyMohostGain(k, v);
+      if (DOM_META[k]) boostNotes.push(`+${v} ${DOM_META[k].short}`);
+    });
   }
   if (!S.advocacyLog) S.advocacyLog = [];
   S.advocacyLog.push(adv.title);
-  S.wsClientNote = `<strong>${S.playerName}:</strong> ${adv.consentAsk}<br><br><strong>${ACTIVE_CLIENT.name}:</strong> ${adv.acceptResp}`;
-  S.wsDone = true; SFX.win(); renderWorkshop();
+
+  const clientQuote = `${adv.acceptResp}`;
+  S.wsResult = {
+    mode: 'advocate',
+    tone: 'sky',
+    stampText: '✓ MÁLSVÖRN',
+    pathLabel: 'Málsvörn',
+    slip: slip || { clock: 'KL. 19:30', tag: 'PRESSA', tagCls: 'sky', dossierCode: 'MÁL', title: adv.title, line: adv.sub, cmopLabel: 'MÁLSVÖRN' },
+    title: adv.title,
+    advSub: adv.sub,
+    advBoostLine: `+${tGain}% Traust${boostNotes.length ? ` • ${boostNotes.join(' • ')}` : ''}`,
+    changeDesc: `<strong>Hvað breyttist:</strong> ${adv.sub} • +${tGain}% Traust${boostNotes.length ? ` • ${boostNotes.join(', ')}` : ''}.`,
+    clientQuote,
+    animPlayed: false
+  };
+  S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> ${clientQuote}`;
+  S.wsDone = true;
+  SFX.win();
+  renderWorkshop();
 }
 
-// 3. 🧭 FRÆÐA & ÞJÁLFA (CMOP-E Educating / Coaching — losar hindrunarspil með samtali!)
-function executeCoachingReframe(curseUid, style) {
-  const cInst = S.deck.find(d => d.uid === curseUid);
-  if (!cInst) return;
+// 3. FRÆÐA & ÞJÁLFA (losar hindrun + stimpill á atvikamiða!)
+function executeAutoCoaching(cInst, nextCh, rejectedAdvForTrust = false, slip = null) {
   const cDef = CARDS[cInst.id];
-  S.deck = S.deck.filter(d => d.uid !== curseUid);
-  const trustGain = style === 'reframe' ? 4 : 2;
-  S.trust = Math.min(100, S.trust + trustGain);
+  S.deck = S.deck.filter(d => d.uid !== cInst.uid);
+  S.trust = Math.min(100, S.trust + 4);
   applyMohostGain('vol', 3);
   if (!S.coachLog) S.coachLog = [];
-  S.coachLog.push(`${cDef.name} (${style === 'reframe' ? 'Endurrammun' : 'Skref-fyrir-skref'})`);
-  S.wsClientNote = style === 'reframe'
-    ? `<strong>${ACTIVE_CLIENT.name} (Fræðsla &amp; Þjálfun):</strong> „Þegar þú setur þetta svona fram — að pása og mörk séu hluti af faglegu ferli — þá sé ég þetta allt öðrum augum.“ (+${trustGain}% Traust)<br><br>✓ Hindrunin <strong>${cDef.name}</strong> (${cDef.curseRoot || ''}) var unnin burt úr stokknum!`
-    : `<strong>${ACTIVE_CLIENT.name} (Þjálfun):</strong> „Góð hugmynd að brjóta þetta niður í eitt lítið skref — þetta þvælist ekki lengur fyrir mér á morgun.“ (+${trustGain}% Traust)<br><br>✓ Hindrunin <strong>${cDef.name}</strong> var unnin burt úr stokknum!`;
-  S.wsDone = true; SFX.win(); renderWorkshop();
+  S.coachLog.push(cDef.name);
+
+  const trustLead = rejectedAdvForTrust ? 'Ég treysti mér ekki í málsvörn ennþá — en ' : '';
+  const clientQuote = `„${trustLead}það léttir ótrúlega mikið að taka <strong>${cDef.name}</strong> fyrir — þegar við ræðum þetta hreint út stjórnar þetta mér ekki lengur.“`;
+
+  S.wsResult = {
+    mode: 'coach',
+    tone: 'rose',
+    stampText: '✓ UNNIÐ BURT',
+    pathLabel: 'Fræða & Þjálfa',
+    slip: slip || { clock: 'KL. 16:00', tag: 'HINDRUN', tagCls: 'rose', art: cDef.art || 'curse', title: cDef.name, line: 'Fjarlægt úr stokknum.', cmopLabel: 'FRÆÐA & ÞJÁLFA' },
+    title: `Hindrun unnin burt: ${cDef.name}`,
+    changeDesc: `<strong>Hvað breyttist:</strong> Hindrunarspilið <strong>${cDef.name}</strong> var fjarlægt úr stokknum • +4% Traust • +3 Hvatning.`,
+    clientQuote,
+    removedCardId: cInst.id,
+    animPlayed: false
+  };
+  S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> ${clientQuote}`;
+  S.wsDone = true;
+  SFX.win();
+  renderWorkshop();
 }
 
-// 4. 🤝 SAMSTARF (CMOP-E Collaborating — sameiginlegur undirbúningur)
-function executeCollaborate() {
+// 4. SAMSTARF — S1: SKÝR MORGUNÁÆTLUN (2 lotur með +1 auka spili + COPM markmið í 1. hönd!)
+function executeAutoCollaborate(nextCh, rejectedAdvForTrust = false, slip = null) {
   S.trust = Math.min(100, S.trust + 4);
-  if (!S.enablementNextDay) S.enablementNextDay = { loadReduction: 0, firstHandBonus: 0 };
-  S.enablementNextDay.loadReduction = Math.max(S.enablementNextDay.loadReduction || 0, 8);
+  if (!S.enablementNextDay) S.enablementNextDay = { loadReduction: 0, firstHandBonus: 0, bonusHandRounds: 0, guaranteeCopmGoal: false };
+  S.enablementNextDay.bonusHandRounds = Math.max(S.enablementNextDay.bonusHandRounds || 0, 2);
+  S.enablementNextDay.guaranteeCopmGoal = true;
   const g0 = (S.copmActiveGoals || [])[0];
   let evoNote = '';
   if (g0) {
     const r = addGoalEvolutionXp(g0.id, 1);
-    evoNote = r.evolved ? ' • ✨ Markmiðsspil þróaðist!' : ' • +1 í framvindu markmiðs';
+    evoNote = r.evolved ? ' • Markmiðsspil þróaðist!' : ' • +1 í framvindu markmiðs';
   }
-  const lead = S.wsChoiceReason ? `${S.wsChoiceReason}<br><br>` : '';
-  S.wsClientNote = `${lead}<strong>${ACTIVE_CLIENT.name} (Samstarf):</strong> „Gott að fara yfir áætlunina saman í ró — ég mæti miklu rólegri til leiks á morgun.“ (+4% Traust • −8% upphafsálag á morgun${evoNote}!)`;
-  S.wsDone = true; SFX.win(); renderWorkshop();
+  const goalName = (g0 && (CARDS[g0.id]?.name || g0.name)) || 'COPM-markmiðsspilið';
+  const trustLead = rejectedAdvForTrust ? 'Ég treysti mér ekki í málsvörn ennþá, svo ég vel frekar þetta: ' : '';
+  const clientQuote = `„${trustLead}Það róar mig rosalega að setja niður skýra morgunáætlun saman — þá byrja ég næsta dag með yfirsýn og kem <strong>${goalName}</strong> strax í gang.“`;
+
+  S.wsResult = {
+    mode: 'collab',
+    tone: 'green',
+    stampText: '✓ MORGUNÁÆTLUN',
+    pathLabel: 'Samstarf',
+    slip: slip || { key: 'collab', clock: 'KL. 20:30', tag: 'MORGUNÁÆTLUN', tagCls: 'green', dossierCode: 'PLAN', title: 'Takturinn & næsta skref', line: 'Skýr morgunáætlun fyrir fyrstu 2 loturnar.', cmopLabel: 'SAMSTARF', stake: '+1 spil í 2 lotur + markmiðsspil í 1. hönd' },
+    title: 'Skýr morgunáætlun (2 lotur)',
+    goalName,
+    changeDesc: `<strong>Hvað breyttist:</strong> Fyrstu <strong>2 loturnar</strong> á morgun fá <strong>+1 auka spil á hendi</strong> + <strong>${goalName}</strong> kemur örugglega í 1. hönd • +4% Traust${evoNote}.`,
+    clientQuote,
+    animPlayed: false
+  };
+  S.wsClientNote = `<strong>${ACTIVE_CLIENT.name}:</strong> ${clientQuote}`;
+  S.wsDone = true;
+  SFX.win();
+  renderWorkshop();
+}
+
+function buildSlipElement(slip, isPicked, isResult = false, stampText = '', idx = 0) {
+  const btn = document.createElement(isResult ? 'div' : 'button');
+  if (!isResult) btn.type = 'button';
+  const tilts = ['-0.9deg', '0.8deg', '-0.5deg'];
+  btn.dataset.key = slip.key || '';
+  btn.className = `ws-slip tone-${slip.key || 'adapt'} ${isPicked ? 'picked' : ''} ${isResult ? 'is-result' : ''}`;
+  if (!isResult) {
+    if (btn.style && typeof btn.style.setProperty === 'function') {
+      btn.style.setProperty('--slip-tilt', tilts[idx % tilts.length]);
+    }
+    btn.onclick = () => toggleWsHubProposal(slip.key);
+  }
+
+  const thumbHtml = slip.art
+    ? `<div class="ws-slip-thumb"><div class="ws-slip-art"></div></div>`
+    : `<div class="ws-slip-thumb dossier mono">${slip.dossierCode || 'AT'}</div>`;
+
+  btn.innerHTML = `
+    <span class="ws-paperclip" aria-hidden="true"></span>
+    ${!isResult && isPicked ? `<span class="ws-picked-pill mono">✓ VALIÐ</span>` : ''}
+    <div class="ws-slip-top mono">
+      <span class="ws-slip-clock">${slip.clock}</span>
+      <span class="ws-slip-tag ${slip.tagCls || ''}">${slip.tag}</span>
+    </div>
+    <div class="ws-slip-body">
+      ${thumbHtml}
+      <div class="ws-slip-copy">
+        <div class="ws-slip-title">${slip.title}</div>
+        <div class="ws-slip-line">${slip.line}</div>
+      </div>
+    </div>
+    <div class="ws-slip-foot mono">
+      <span class="ws-slip-stake">${slip.stake || ''}</span>
+      <span class="ws-slip-cmop">${slip.cmopLabel}</span>
+    </div>
+    ${isResult && stampText ? `<div class="ws-slip-stamp tone-${slip.key || 'adapt'} px">${stampText}</div>` : ''}
+  `;
+
+  if (slip.art) {
+    const artTarget = btn.querySelector('.ws-slip-art');
+    if (artTarget) {
+      if (typeof renderCardArtInto === 'function') renderCardArtInto(artTarget, slip.art);
+      else if (typeof drawArt === 'function') {
+        artTarget.innerHTML = '<canvas width="24" height="24"></canvas>';
+        drawArt(artTarget.querySelector('canvas'), slip.art);
+      }
+    }
+  }
+  return btn;
 }
 
 function renderWorkshop() {
@@ -985,142 +1754,173 @@ function renderWorkshop() {
   cBox.classList.add('hidden'); nextBtn.classList.add('hidden');
   nextBtn.onclick = afterWorkshopDone;
 
-  const nextCh = S.day < S.maxDays ? getDailyChallenge(S.day + 1) : null;
-  const nextLens = nextCh && nextCh.cmopLens ? CMOP_LENS_META[nextCh.cmopLens] : null;
-  const previewBanner = nextCh
-    ? `<div class="ws-tomorrow-box">
-        <div class="px" style="font-size:10.5px; color:var(--brass-hi); margin-bottom:3px;">📅 VIÐVÖRUN — Á MORGUN (DAGUR ${S.day + 1}) ${nextLens ? `• ${nextLens.icon} ${nextLens.name.toUpperCase()}` : ''}</div>
-        <div style="font-size:12.5px;"><strong>${nextCh.name}:</strong> ${nextCh.previewHint || nextCh.rule}</div>
-      </div>`
-    : '';
+  const nextDayBtnText = S.pendingCopmReassess
+    ? `📋 COPM ENDURMAT (DAGUR ${S.day + 1}) ▶`
+    : `☀️ ÁFRAM Í DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶`;
 
   if (S.wsDone) {
-    sub.innerHTML = `${previewBanner}<strong style="color:#22c55e;">✓ Sameiginleg eflingarákvörðun tekin fyrir morgundaginn!</strong>`;
-    if (S.wsClientNote) { cBox.innerHTML = S.wsClientNote; cBox.classList.remove('hidden'); }
-    if (S.wsMode === 'adapt' && S.wsTargetUid) {
-      const updated = S.deck.find(d => d.uid === S.wsTargetUid);
-      if (updated) g.appendChild(makeCardEl(updated, () => {}));
+    const res = S.wsResult;
+    sub.innerHTML = `
+      <div class="ws-client-header">
+        <div class="ws-mini-port"><canvas id="ws-mini-port-cv" width="64" height="64"></canvas></div>
+        <div class="ws-client-speech">${S.wsClientNote || ''}</div>
+      </div>`;
+    drawClientPortrait(document.getElementById('ws-mini-port-cv'), 'interested', false);
+
+    if (res) {
+      const stage = document.createElement('div');
+      stage.className = `ws-result-stage ${!res.animPlayed ? 'slam-shake' : ''}`;
+
+      if (res.slip) {
+        stage.appendChild(buildSlipElement(res.slip, true, true, res.stampText || '✓ LOKIÐ'));
+      }
+
+      if (res.mode === 'adapt' && res.cardUid) {
+        const updated = S.deck.find(d => d.uid === res.cardUid);
+        if (updated) {
+          const showBefore = !res.animPlayed;
+          const cardEl = makeCardEl(updated, () => {}, `copm-card-pop ${showBefore ? 'ws-card-flip-in' : ''}`);
+          const fmtL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
+          const loadEl = cardEl.querySelector('.vc-load');
+          const statEl = cardEl.querySelector('.vc-stat');
+          if (showBefore) {
+            if (loadEl) {
+              loadEl.textContent = fmtL(res.oldLoad);
+              loadEl.classList.toggle('cool', res.oldLoad <= 0);
+            }
+            if (statEl && res.strengthKnown) {
+              statEl.textContent = statEl.textContent.replace(/★\d+/, `★${res.oldBase}`);
+            }
+          }
+          stage.appendChild(cardEl);
+
+          if (!res.animPlayed) {
+            res.animPlayed = true;
+            setTimeout(() => {
+              if (loadEl) {
+                loadEl.textContent = fmtL(res.newLoad);
+                loadEl.classList.toggle('cool', res.newLoad <= 0);
+                loadEl.classList.add('stat-morph-flash');
+              }
+              if (statEl && res.strengthKnown) {
+                statEl.textContent = statEl.textContent.replace(/★\d+/, `★${res.newBase}`);
+                statEl.classList.add('stat-morph-flash');
+              }
+              cardEl.classList.add('card-morph-glow');
+              if (typeof FX !== 'undefined' && FX.burstEl) FX.burstEl(cardEl, '#2dd4bf', 24, 6.2, true);
+              if (typeof SFX !== 'undefined' && SFX.star) SFX.star(2);
+            }, 460);
+          }
+        }
+      } else if (res.mode === 'coach' && res.removedCardId && CARDS[res.removedCardId]) {
+        const ripWrap = document.createElement('div');
+        ripWrap.className = `ws-curse-rip-stage ${!res.animPlayed ? 'do-rip' : 'ripped'}`;
+        const fakeInst = { uid: 'removed_fx', id: res.removedCardId, adapted: false };
+        const leftHalf = document.createElement('div');
+        leftHalf.className = 'ws-rip-half left';
+        leftHalf.appendChild(makeCardEl(fakeInst, () => {}));
+        const rightHalf = document.createElement('div');
+        rightHalf.className = 'ws-rip-half right';
+        rightHalf.appendChild(makeCardEl(fakeInst, () => {}));
+        const tearFlash = document.createElement('div');
+        tearFlash.className = 'ws-rip-stamp px';
+        tearFlash.textContent = '✖ UNNIÐ BURT';
+        ripWrap.appendChild(leftHalf);
+        ripWrap.appendChild(rightHalf);
+        ripWrap.appendChild(tearFlash);
+        stage.appendChild(ripWrap);
+
+        if (!res.animPlayed) {
+          res.animPlayed = true;
+          setTimeout(() => {
+            if (typeof FX !== 'undefined' && FX.burstEl) FX.burstEl(ripWrap, '#fb7185', 26, 6.4, true);
+            if (typeof SFX !== 'undefined') {
+              if (SFX.shatter) SFX.shatter(); else SFX.win();
+            }
+          }, 340);
+        }
+      } else if (res.mode === 'advocate') {
+        const sealCard = document.createElement('div');
+        sealCard.className = 'ws-adv-seal-card';
+        sealCard.innerHTML = `
+          <div class="ws-wax-seal px">★<br>MÁL</div>
+          <div class="ws-adv-seal-body">
+            <div class="ws-adv-seal-kicker mono">MÁLSVÖRN VIRKJUÐ</div>
+            <div class="ws-adv-seal-title">${res.title}</div>
+            <div class="ws-adv-seal-boost mono">${res.advBoostLine || ''}</div>
+          </div>
+        `;
+        stage.appendChild(sealCard);
+        if (!res.animPlayed) {
+          res.animPlayed = true;
+          setTimeout(() => {
+            if (typeof FX !== 'undefined' && FX.burstEl) FX.burstEl(sealCard, '#38bdf8', 22, 5.8, true);
+          }, 300);
+        }
+      } else if (res.mode === 'collab') {
+        const planCard = document.createElement('div');
+        planCard.className = 'ws-collab-plan-card';
+        planCard.innerHTML = `
+          <div class="ws-collab-badge px">2 LOTUR</div>
+          <div class="ws-collab-copy">
+            <div class="ws-collab-title">Morgunáætlun á morgun</div>
+            <div class="ws-collab-pills mono">
+              <span>+1 SPIL Á HENDI (LOTUR 1–2)</span>
+              <span>★ ${res.goalName || 'COPM-MARKMIÐ'} Í 1. HÖND</span>
+            </div>
+          </div>
+        `;
+        stage.appendChild(planCard);
+        if (!res.animPlayed) {
+          res.animPlayed = true;
+          setTimeout(() => {
+            if (typeof FX !== 'undefined' && FX.burstEl) FX.burstEl(planCard, '#4ade80', 22, 5.6, true);
+          }, 300);
+        }
+      } else if (!res.animPlayed) {
+        res.animPlayed = true;
+        setTimeout(() => {
+          if (typeof FX !== 'undefined' && FX.burstEl) FX.burstEl(stage, '#4ade80', 18, 5.2, false);
+        }, 280);
+      }
+
+      const ban = document.createElement('div');
+      ban.className = 'card-change-banner pos show';
+      ban.innerHTML = `<div style="font-size:12px; line-height:1.42;">${res.changeDesc}</div>`;
+      stage.appendChild(ban);
+      g.appendChild(stage);
     }
+
     nextBtn.classList.remove('hidden');
-    nextBtn.textContent = ((S.day === 2 && !S.copmReassessDaysDone.includes(3)) || (S.day === 4 && !S.copmReassessDaysDone.includes(5)))
-      ? `📋 COPM ENDURMAT & NÝTT MARKMIÐ (DAGUR ${S.day + 1}) ▶`
-      : `☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶`;
+    nextBtn.textContent = nextDayBtnText;
     return;
   }
 
-  // HUB: UPPRUNALEGA FÆRIBANDSLÍNAN + ÞÚ LEGGUR TIL 2 LEIÐIR → SKJÓLSTÆÐINGUR VELUR 1!
-  if (S.wsMode === 'hub') {
-    const curses = S.deck.filter(d => CARDS[d.id]?.type === 'curse');
-    const availAdvs = (ACTIVE_CLIENT.advocacyOpts || []).filter(a => a.unlockDay <= S.day && !(S.advocacyDone || []).includes(a.id));
-    const hasAdaptable = S.deck.some(d => CARDS[d.id]?.type !== 'curse' && !d.adapted);
-    const picked = S.wsHubProposals || [];
-    const availCount = (hasAdaptable ? 1 : 0) + (availAdvs.length ? 1 : 0) + (curses.length ? 1 : 0) + 1;
-    const needCount = Math.min(2, availCount);
+  // X2: 2–3 ÁÞREIFANLEGIR ATVIKAMIÐAR ÚR DEGINUM Í DAG MEÐ BRÉFAKLEMMU (klemma fer af þegar þú velur!)
+  const slips = buildIncidentSlipsForToday();
+  const picked = S.wsHubProposals || [];
+  const needCount = Math.min(2, slips.length);
 
-    sub.innerHTML = `${previewBanner}
-      <div class="ws-faeriband-line"><strong>„Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:“</strong></div>
-      <div style="margin-top:4px;">Stingdu upp á <strong>${needCount} eflingarleiðum</strong> (${picked.length}/${needCount}) og leyfðu <strong>${clientName('dat')} að velja</strong> hvor hentar betur!</div>`;
-    if (S.wsClientNote) { cBox.innerHTML = S.wsClientNote; cBox.classList.remove('hidden'); }
-    propsEl.classList.remove('hidden');
-    propsEl.innerHTML = `
-      <button onclick="toggleWsHubProposal('adapt')" class="ws-prop-card ${picked.includes('adapt') ? 'picked' : ''}" ${hasAdaptable ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:var(--accent); margin-bottom:4px;">${picked.includes('adapt') ? '✓ ' : ''}🛠️ AÐLAGA (Efnislegt umhverfi / Iðja / Færni)</div>
-        <div style="font-size:11.5px; color:var(--muted);">Aðlaga 1 spil með CMOP-E stimpli (🏠 Umhverfi / 🛠️ Iðja / 🧠 Færni) fyrir morgundaginn.</div>
-      </button>
-      <button onclick="toggleWsHubProposal('advocate')" class="ws-prop-card ${picked.includes('advocate') ? 'picked' : ''}" ${availAdvs.length ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:#38bdf8; margin-bottom:4px;">${picked.includes('advocate') ? '✓ ' : ''}📢 MÁLSVÖRN (Félags- &amp; stofnanaumhverfi) ${availAdvs.length ? `(${availAdvs.length})` : ''}</div>
-        <div style="font-size:11.5px; color:var(--muted);">${availAdvs.length ? 'Tala máli skjólstæðings við vinnuveitanda / Færibandið — mýkir erfiða framtíðardaga!' : 'Engin ný málsvörn tiltæk í dag (opnast á D2–D3).'}</div>
-      </button>
-      <button onclick="toggleWsHubProposal('coach')" class="ws-prop-card ${picked.includes('coach') ? 'picked' : ''}" ${curses.length ? '' : 'disabled'}>
-        <div class="px" style="font-size:12px; color:#fb7185; margin-bottom:4px;">${picked.includes('coach') ? '✓ ' : ''}🧭 FRÆÐA &amp; ÞJÁLFA (Menningarlegt umhverfi &amp; Vilji · ${curses.length})</div>
-        <div style="font-size:11.5px; color:var(--muted);">${curses.length ? 'Endurramma og losa 1 hindrunarspil (Óreiða / Efi / Mótþrói / Bakslag) með samtali.' : 'Engar virkar hindranir í stokknum!'}</div>
-      </button>
-      <button onclick="toggleWsHubProposal('collab')" class="ws-prop-card ${picked.includes('collab') ? 'picked' : ''}">
-        <div class="px" style="font-size:12px; color:#4ade80; margin-bottom:4px;">${picked.includes('collab') ? '✓ ' : ''}🤝 SAMSTARF (Vilji &amp; Vanamynstur)</div>
-        <div style="font-size:11.5px; color:var(--muted);">Undirbúa morgundaginn saman í ró (+4% Traust, −8% upphafsálag &amp; framvinda í markmiði).</div>
-      </button>
-    `;
-    subBtn.classList.remove('hidden');
-    subBtn.disabled = picked.length < needCount;
-    subBtn.textContent = picked.length >= needCount
-      ? `💬 Leggja tillögurnar fyrir ${ACTIVE_CLIENT.name} (hann velur 1) ▶`
-      : `Veldu ${needCount} tillögur fyrir ${clientName('acc')} (${picked.length}/${needCount})`;
-    return;
-  }
+  sub.innerHTML = `
+    <div class="ws-client-header">
+      <div class="ws-mini-port"><canvas id="ws-mini-port-cv" width="64" height="64"></canvas></div>
+      <div class="ws-client-speech"><strong>${ACTIVE_CLIENT.name}:</strong> ${getWsOpeningQuote()}</div>
+    </div>
+    <div class="ws-subtle-note">Tíminn á Færibandinu er stuttur — taktu ${needCount} atvik úr bunkanum (${picked.length}/${needCount}).</div>
+  `;
+  drawClientPortrait(document.getElementById('ws-mini-port-cv'), S.mood || 'thinking', false);
 
-  if (S.wsChoiceReason) { cBox.innerHTML = S.wsChoiceReason; cBox.classList.remove('hidden'); }
+  propsEl.className = 'ws-slips-stack';
+  propsEl.classList.remove('hidden');
+  slips.forEach((sl, idx) => {
+    propsEl.appendChild(buildSlipElement(sl, picked.includes(sl.key), false, '', idx));
+  });
 
-  // 1. 🛠️ AÐLAGA
-  if (S.wsMode === 'adapt') {
-    const list = S.deck.filter(d => CARDS[d.id]?.type !== 'curse' && !d.adapted);
-    if (S.wsStep === 'pick') {
-      sub.innerHTML = `${previewBanner}🛠️ <strong>Aðlaga (Skref 1/2):</strong> Veldu eitt spil til að aðlaga með ${clientName('dat')}:`;
-      list.forEach(inst => {
-        g.appendChild(makeCardEl(inst, () => { S.wsTargetUid = inst.uid; S.wsStep = 'pick_proposals'; S.wsProposals = []; SFX.tap(); renderWorkshop(); }));
-      });
-    } else {
-      const target = S.deck.find(d => d.uid === S.wsTargetUid);
-      if (target) g.appendChild(makeCardEl(target, () => { S.wsStep = 'pick'; S.wsProposals = []; SFX.tap(); renderWorkshop(); }));
-      sub.innerHTML = `${previewBanner}🛠️ <strong>Skref 2/2:</strong> Veldu <strong>2 CMOP-E aðlögunartillögur</strong> til að bjóða ${clientName('dat')} (${S.wsProposals.length}/2):`;
-      propsEl.classList.remove('hidden');
-      const opts = [
-        { k:'env', title:'🏠 Umhverfisaðlögun', sub: ADAPT_META.env.desc },
-        { k:'occ', title:'🛠️ Stigbreytt iðja', sub: ADAPT_META.occ.desc },
-        { k:'person', title:'🧠 Færni- & orkuvernd', sub: ADAPT_META.person.desc }
-      ];
-      propsEl.innerHTML = opts.map(o => `
-        <button onclick="toggleWsProposal('${o.k}')" class="ws-prop-card ${S.wsProposals.includes(o.k) ? 'picked' : ''}">
-          <div class="px" style="font-size:12px; color:var(--accent); margin-bottom:4px;">${S.wsProposals.includes(o.k) ? '✓ ' : ''}${o.title}</div>
-          <div style="font-size:11.5px; color:var(--muted);">${o.sub}</div>
-        </button>
-      `).join('');
-      subBtn.classList.remove('hidden');
-      subBtn.disabled = S.wsProposals.length !== 2;
-      subBtn.textContent = S.wsProposals.length === 2 ? `💬 Leggja 2 tillögur fyrir ${ACTIVE_CLIENT.name} ▶` : `Veldu 2 tillögur (${S.wsProposals.length}/2)`;
-    }
-    return;
-  }
-
-  // 2. 📢 MÁLSVÖRN
-  if (S.wsMode === 'advocate') {
-    const availAdvs = (ACTIVE_CLIENT.advocacyOpts || []).filter(a => a.unlockDay <= S.day && !(S.advocacyDone || []).includes(a.id));
-    sub.innerHTML = `${previewBanner}📢 <strong>Málsvörn (CMOP-E Advocating):</strong> Talaðu máli skjólstæðings í félags- og stofnanaumhverfi (með samþykki hans!):`;
-    propsEl.classList.remove('hidden');
-    propsEl.innerHTML = availAdvs.map(a => `
-      <button onclick="executeAdvocacy('${a.id}')" class="ws-prop-card">
-        <div class="px" style="font-size:12px; color:#38bdf8; margin-bottom:4px;">${a.icon} ${a.title}</div>
-        <div style="font-size:11.5px; color:var(--muted);">${a.sub}</div>
-      </button>
-    `).join('');
-    return;
-  }
-
-  // 3. 🧭 FRÆÐA & ÞJÁLFA (ENDURRAMMA & LOSA HINDRUNARSPIL!)
-  if (S.wsMode === 'coach') {
-    const curses = S.deck.filter(d => CARDS[d.id]?.type === 'curse');
-    if (!S.wsTargetUid) {
-      sub.innerHTML = `${previewBanner}🧭 <strong>Fræða &amp; Þjálfa (Skref 1/2):</strong> Veldu 1 hindrunarspil til að vinna með í samtali:`;
-      curses.forEach(inst => {
-        g.appendChild(makeCardEl(inst, () => { S.wsTargetUid = inst.uid; SFX.tap(); renderWorkshop(); }));
-      });
-    } else {
-      const target = S.deck.find(d => d.uid === S.wsTargetUid);
-      if (target) g.appendChild(makeCardEl(target, () => { S.wsTargetUid = null; SFX.tap(); renderWorkshop(); }));
-      const def = target ? CARDS[target.id] : null;
-      sub.innerHTML = `${previewBanner}🧭 <strong>Skref 2/2:</strong> Hvernig vinnurðu með <strong>${def?.name || 'hindrunina'}</strong> (${def?.curseRoot || ''})?`;
-      propsEl.classList.remove('hidden');
-      propsEl.innerHTML = `
-        <button onclick="executeCoachingReframe('${S.wsTargetUid}', 'reframe')" class="ws-prop-card">
-          <div class="px" style="font-size:12px; color:#4ade80; margin-bottom:4px;">💡 Endurramma viðhorfið (Fræðsla)</div>
-          <div style="font-size:11.5px; color:var(--muted);">Sýna að mörk, pásuferli og stuðningur eru styrkur — ekki uppgjöf (+4% Traust &amp; losar hindrun!).</div>
-        </button>
-        <button onclick="executeCoachingReframe('${S.wsTargetUid}', 'step')" class="ws-prop-card">
-          <div class="px" style="font-size:12px; color:#facc15; margin-bottom:4px;">📋 Brjóta niður í lítið skref (Þjálfun)</div>
-          <div style="font-size:11.5px; color:var(--muted);">Gera einfalda 2-skrefa áætlun til að létta byrðinni (+2% Traust &amp; losar hindrun!).</div>
-        </button>
-      `;
-    }
-  }
+  subBtn.classList.remove('hidden');
+  subBtn.disabled = picked.length < needCount;
+  subBtn.textContent = picked.length >= needCount
+    ? `Ræða þessi ${needCount} atvik við ${clientName('acc')} ▶`
+    : `Veldu ${needCount} atvik (${picked.length}/${needCount})`;
 }
 
 function afterWorkshopDone() { startNextDay(); }

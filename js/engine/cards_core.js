@@ -61,11 +61,14 @@ function getCardStats(inst, opts = {}) {
     const gDef = getGoalDef(def.goalId);
     const gSt = getGoalState(def.goalId);
     stage = gSt ? (gSt.stage || 1) : 1;
+    const tierMeta = (gSt && gSt.tier && typeof COPM_TIER_META !== 'undefined' && COPM_TIER_META[gSt.tier]) || (typeof COPM_TIER_META !== 'undefined' ? COPM_TIER_META.balanced : null);
     const sObj = (gDef && gDef.stages[Math.min(stage - 1, gDef.stages.length - 1)]) || null;
     if (sObj) {
       name = sObj.name; load = sObj.load; base = sObj.base;
       shortStat = sObj.shortStat; desc = sObj.desc;
-      draw = sObj.draw || 0; solo = !!sObj.solo; comboBonus = sObj.comboBonus || 0;
+      draw = sObj.draw || 0; solo = !!sObj.solo;
+      // Stig 1 = enginn blöndubónus; Stig 2 & 3 = stærri blöndubónus eftir þrepi!
+      comboBonus = stage === 1 ? 0 : stage === 2 ? (tierMeta ? tierMeta.comboS2 : 0.25) : (tierMeta ? tierMeta.comboS3 : 0.5);
       if (sObj.roleHint) roleHint = sObj.roleHint;
     }
     const mod = inst.goalLoadMod ?? (gSt ? gSt.loadMod : 0) ?? 0;
@@ -134,7 +137,7 @@ function makeCardEl(inst, onClick, extraCls = '', opts = {}) {
     ? def.shortStat
     : (st.adaptType && ADAPT_META[st.adaptType]
       ? `${powTxt} ${ADAPT_META[st.adaptType].stamp}`
-      : `${powTxt}${st.isHabit ? ' · 🔄 VENJA' : st.draw ? ' · +1 spil' : ''}`);
+      : `${powTxt}${st.comboBonus ? ` · +${st.comboBonus.toFixed(2).replace(/0$/, '').replace('.', ',')}×` : st.isHabit ? ' · 🔄 VENJA' : st.draw ? ' · +1 spil' : ''}`);
   const dom = def.domain && DOM_META[def.domain] ? DOM_META[def.domain] : null;
   const domCls = (def.type !== 'curse' && dom) ? dom.cls : '';
   const domRow = (def.type !== 'curse' && dom)
@@ -147,7 +150,7 @@ function makeCardEl(inst, onClick, extraCls = '', opts = {}) {
     : '';
   const isHeroCore = ACTIVE_CLIENT.coreProject && def.id === ACTIVE_CLIENT.coreProject.cardId;
   const gSt = def.isCopmGoal ? getGoalState(def.goalId) : null;
-  const need = gSt ? evoNeededForStage(gSt.stage || 1) : 0;
+  const need = gSt ? evoNeededForStage(gSt.stage || 1, gSt) : 0;
   const goalRibbon = def.isCopmGoal
     ? `<div class="vc-goal-ribbon px">MARKMIÐ ${['I','II','III'][Math.max(0, (st.stage || 1) - 1)]}${need > 0 ? ` • ${gSt?.xp || 0}/${need}` : ' ★'}</div>`
     : isHeroCore
@@ -256,6 +259,9 @@ function buildDaySummary(outcome, stars = 0) {
     mohoGained: { ...tv.mohoGainedToday },
     mohoLevelUps: [...tv.mohoLevelUpsToday],
     evolutions: [...tv.evolutionsToday],
+    maxLoadToday: tv.maxLoadToday || 0,
+    peakStrainEvent: tv.peakStrainEvent || null,
+    curseSeenToday: tv.curseSeenToday || null,
     trustDelta: S.trust - (tv.trustStartToday ?? S.trust),
     expQuote
   };

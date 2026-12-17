@@ -85,9 +85,12 @@ function cheatJumpDay(dayNum) {
 function cheatFinishDay(outcome) {
   ensurePreparedForCheat();
   if (!S.tv2) startTable();
+  S.busy = false;
   S.lastOutcome = outcome;
   if (outcome === 'zone_win') {
     S.tv2.hp = 0; S.tv2.flowPlaysToday = 2; S.tv2.meaningfulPlaysToday = 3;
+    S.tv2.maxLoadToday = Math.max(S.tv2.maxLoadToday || 0, 74);
+    S.momentumNext = true;
     S.copmActiveGoals.forEach(g => {
       g.plays += 2; g.flowPlays += 1;
       const prev = g.stage || 1;

@@ -47,7 +47,7 @@ const GLOSSARY = {
       '<strong>5 skref COPM:</strong> Vandamálagreining → Upphafsmat → Íhlutun → Endurmat → Útreikningur breytinga.',
       '<strong>+2,0 stiga bati</strong> á Framkvæmd og Ánægju telst klínískt marktækur árangur.'
     ],
-    game: '<strong>Í leiknum:</strong> COPM Markmiðsspilin eru með sýnilega <strong>þróunarstiku</strong> sem þróar þau sjálfkrafa (Stig I → II → III) og byggja ⚖️ Iðjujafnvægi þvert á sviðin þrjú!'
+    game: '<strong>Í leiknum:</strong> Skjólstæðingurinn segir þér hvað skiptir hann máli og þú velur stigbreytingu (Varlegt / Passlegt / Metnaðarfullt) sem hann samþykkir ef Traust nægir. Markmiðsspilið þróast á Stig I → II → III (fær stærri blöndubónus á Stig II &amp; III) og kveikir á COPM-endurmati á Stig III!'
   },
   enablement: {
     tag: 'CMOP-E • EFLINGARFÆRNI • BLS. 108',
@@ -59,7 +59,7 @@ const GLOSSARY = {
       '<strong>🧭 Fræða &amp; Þjálfa (Educating / Coaching):</strong> Endurramma hindranir og kenna aðferðir.',
       '<strong>🤝 Samstarf (Collaborating):</strong> Jafningjasamband — ákvarðanir teknar með skjólstæðingi.'
     ],
-    game: '<strong>Í leiknum:</strong> Í Eflingartímanum sérðu viðvörun um morgundaginn, stingur upp á 2 eflingarleiðum og skjólstæðingurinn velur 1!'
+    game: '<strong>Í leiknum:</strong> Í Eflingartímanum velurðu 2 af 2–3 raunverulegum atvikum dagsins og skjólstæðingurinn velur sjálfur 1 þeirra (Aðlaga spil, eyða hindrun, Málsvörn eða Samstarf: +1 spil í fyrstu 2 loturnar á morgun + markmiðsspil í 1. hönd)!'
   },
   interests: {
     tag: 'MOHO MATSTÆKI • BLS. 105 & 131',
@@ -140,7 +140,7 @@ const GLOSSARY = {
       'Hvert bjargráð má nota <strong>einu sinni á dag</strong> á spilaborðinu.',
       'Ef bjargráð passar við <strong>CMOP-E áherslu dagsins</strong> (Manneskja / Umhverfi / Iðja) mildar það eða þaggar hindrun dagsins.'
     ],
-    game: '<strong>Í leiknum:</strong> Þú opnar ný bjargráð í samtölum við skjólstæðinginn í dagslok.'
+    game: '<strong>Í leiknum:</strong> Þú opnar ný bjargráð með opnum svörum í Morgunpóstinum (tölvupósti frá skjólstæðingnum á morgnana, D2–D7).'
   },
   trust: {
     tag: 'CMOP-E • THERAPEUTIC USE OF SELF',

@@ -54,8 +54,8 @@ Spilari fær **4 lotur á dag** og setur **1–3 spil** í raufar (hámark 2 á 
 - **Byrjunarhindranir:** Hjá Jónasi 2× *Óreiðukast* (efnisleg umhverfishindrun).
 
 ### 2. Hvað bætist í stokkinn yfir vikuna?
-- **COPM-markmiðsspil (D1, D3 og D5 — allt að 3):** Þú býður 2 af 6 tillögum og skjólstæðingur velur 1. Báðar góðar → sterkara & léttara spil (`+5%` Traust). Báðar slæmar → þyngra spil (`−8%` Traust) + hindrunin *Mótþrói*.
-- **Verðlaunakista eftir sigurdag (+3 MOHO-iðjuspil):** Öll 3 spilin fara í stokkinn — valin sem raunverulegar iðjur sem passa við félagslegt umhverfi skjólstæðings og hjálpa við veikustu MOHOST-sviðin + áhugamál hans.
+- **COPM-markmiðsspil (1 persónulegt spil í senn — Stig I→II→III):** Skjólstæðingur kynnir hvað skiptir hann máli (1–10 tölur skráðar í Sjúkraskrá); þú velur 1 af 3 þrepum (*Varlegt / Passlegt / Metnaðarfullt* — samþykki byggist á Trausti, annars neitar hann!). Stig I hefur engan sérstakan blöndubónus; Stig II og III gefa stærri blöndubónusa; og **Stig III triggerar COPM Endurmat** (sem opnar næsta markmið).
+- **Verðlaunahjól eftir sigurdag (+3 MOHO-iðjuspil):** 3 snúningshjól snúast og stoppa í röð á 3 raunverulegum iðjum sem fara sjálfkrafa í stokkinn (smellur sleppir snúningi) — valin út frá félagslegu umhverfi skjólstæðings, veikustu MOHOST-sviðum og áhugamálum hans.
 - **Kjarnaverkefni & bjargráðaspil:** *Gamla útvarpið* (ef rétt opið svar í viðtali) og bjargráðaspil úr góðri úrvinnslu bakslags.
 - **Fleiri hindranir (ef illa gengur):** *„Get þetta ekki“* (bakslag), *Efi* (harkalegt viðtalssvar), *Mótþrói* (2 slæm COPM-val), *Ytri pressa* (ákveðið kvöldsamtal).
 
@@ -98,7 +98,7 @@ Sviðin: *Hvatning* (Vilji) • *Iðjumynstur* (Vanamynstur) • *Samskipti, Úr
 
 ### 4) CMOP-E (Áskorun dagsins, Eflingartími, Þátttaka, Iðjujafnvægi & Andleg vídd)
 - **CMOP-E áhersla dagsins (`Manneskja` / `Umhverfi` / `Iðja`):** Passar við aðlöguð spil (`+20%` kraftur) og Bjargráð (þaggar dagsreglu).
-- **Eflingartími (2→1 val):** *🛠️ Aðlaga* (efnislegt umhverfi/iðja/færni), *📢 Málsvörn* (félags- & stofnanaumhverfi), *🧭 Fræða & Þjálfa* (menningarlegt umhverfi & vilji — losar 1 hindrun), *🤝 Samstarf* (vilji & vanamynstur).
+- **Eflingartími (X2 Atvikamiðar dagsins með bréfaklemmu):** Sýnir 2–3 raunveruleg atvik af spilaborðinu í dag (*spil með hæsta álagið*, *hindrun*, *pressa/taktur*); þú festir bréfaklemmu á 2 atvik, skjólstæðingur velur 1 og breytingin stimplast beint á miðann. **Morgunpóstur (D2–D7, CRT-innhólf):** Bjargráð opnast í morgunpósti áður en næsta spilaborð hefst.
 - **Iðjujafnvægi:** `≥ 2` COPM-markmið úr ólíkum flokkum → `−4%` upphafsálag og `+0,5` COPM Ánægja.
 - **Þátttaka (*Engagement*):** Ef dagur klárast án 0 HP og án bakslags með nægu Flæði/Merkingu → Þátttöku-uppgjör í stað stöðnunar.
 - **Andleg vídd / Kjarnaverkefni:** 3 spil í Flæði → trompspil + `+12%` Traust + `+10` Hvatning + `+1,5` COPM Ánægja.

@@ -34,7 +34,8 @@
     if (!tv) return 5;
     const ruleActive = tv.challenge.ruleType === 'smallHand' && !tv.ruleMuted && !tv.ruleMutedAllDay;
     const base = ruleActive ? 4 : 5;
-    return base + (tv.momentumActive ? 1 : 0) + (tv.bonusDrawNext || 0);
+    const collabBonus = (tv.collabHandRoundsLeft || 0) > 0 ? 1 : 0;
+    return base + (tv.momentumActive ? 1 : 0) + (tv.bonusDrawNext || 0) + collabBonus;
   }
 
   function getSelectedUids() {
@@ -62,7 +63,7 @@
   }
 
   function drawHandV3(count) {
-    const maxH = Math.min(6, Math.max(4, count));
+    const maxH = Math.min(7, Math.max(4, count));
     let cursesInHand = S.hand.filter(h => CARDS[h.id]?.type === 'curse').length;
     while (S.hand.length < maxH) {
       if (S.drawPile.length === 0) {
@@ -79,7 +80,17 @@
           card = S.drawPile.splice(nonCurseIdx + 1, 1)[0];
         }
       }
-      if (CARDS[card.id]?.type === 'curse') cursesInHand++;
+      if (CARDS[card.id]?.type === 'curse') {
+        cursesInHand++;
+        if (S && S.tv2) {
+          const clk = (DAY_PARTS_V2[Math.min(S.tv2.playIdx || 0, DAY_PARTS_V2.length - 1)] || DAY_PARTS_V2[0]).clock;
+          if (!S.tv2.curseSeenToday) {
+            S.tv2.curseSeenToday = { id: card.id, uid: card.uid, name: CARDS[card.id].name, art: CARDS[card.id].art, clock: clk, count: 1 };
+          } else {
+            S.tv2.curseSeenToday.count++;
+          }
+        }
+      }
       S.hand.push(card);
     }
   }
@@ -1556,6 +1567,24 @@
     S.score += ev.totalDmg;
     S.load = ev.nextLoad;
     tv.maxLoadToday = Math.max(tv.maxLoadToday, S.load);
+    // Skrá raunverulegt álagsaugnablik dagsins fyrir X2 Atvikamiða í Eflingartíma!
+    {
+      const clk = (DAY_PARTS_V2[Math.min(tv.playIdx || 0, DAY_PARTS_V2.length - 1)] || DAY_PARTS_V2[0]).clock;
+      const cand = ev.perCard
+        .filter(c => c.def && c.def.type !== 'curse' && !c.inst.adapted)
+        .sort((a, b) => (b.load || 0) - (a.load || 0))[0];
+      if (cand && (!tv.peakStrainEvent || S.load >= tv.peakStrainEvent.strainAfter)) {
+        tv.peakStrainEvent = {
+          uid: cand.inst.uid,
+          id: cand.def.id,
+          name: cand.st.name || cand.def.name,
+          art: cand.def.art,
+          cardLoad: cand.load,
+          strainAfter: Math.round(S.load),
+          clock: clk
+        };
+      }
+    }
     let pcPromoNote = '';
     if (ev.inFlow) {
       S.hitZoneCount = (S.hitZoneCount || 0) + 1;
@@ -1785,6 +1814,7 @@
     const turnCool = halfCoolActive ? (tv.challenge.ruleSoftened ? 4 : 0) : 8;
     if (S.load > 0 && turnCool > 0) S.load = Math.max(0, S.load - turnCool);
     drawHandV3(getTargetHandSize());
+    if ((tv.collabHandRoundsLeft || 0) > 0) tv.collabHandRoundsLeft--;
     tv.bonusDrawNext = 0;
     S.busy = false;
     renderTableV3(old);
@@ -1869,10 +1899,12 @@
     S.score = 0;
 
     const bal = getOccupationalBalanceInfo();
-    const en = S.enablementNextDay || { loadReduction: 0, firstHandBonus: 0 };
+    const en = S.enablementNextDay || { loadReduction: 0, firstHandBonus: 0, bonusHandRounds: 0, guaranteeCopmGoal: false };
     S.load = Math.max(0, 18 - (bal.balanced ? 4 : 0) - (en.loadReduction || 0));
     const firstBonusDraw = en.firstHandBonus || 0;
-    S.enablementNextDay = { loadReduction: 0, firstHandBonus: 0 };
+    const collabRounds = en.bonusHandRounds || 0;
+    const guaranteeCopm = !!en.guaranteeCopmGoal;
+    S.enablementNextDay = { loadReduction: 0, firstHandBonus: 0, bonusHandRounds: 0, guaranteeCopmGoal: false };
 
     S.mohostDayStartCode = {};
     const mohoStartSnap = {};
@@ -1908,7 +1940,10 @@
       doubleDmgNext: false,
       momentumActive: !!S.momentumNext,
       bonusDrawNext: firstBonusDraw,
+      collabHandRoundsLeft: collabRounds,
       maxLoadToday: S.load,
+      peakStrainEvent: null,
+      curseSeenToday: null,
       flowPlaysToday: 0,
       meaningfulPlaysToday: 0,
       mismatchCountToday: 0,
@@ -1925,7 +1960,15 @@
     S.drawPile = shuffleArray(S.deck);
     S.discard = [];
     S.hand = [];
+    if (guaranteeCopm) {
+      const gIdx = S.drawPile.findIndex(c => CARDS[c.id]?.isCopmGoal);
+      if (gIdx >= 0) S.hand.push(S.drawPile.splice(gIdx, 1)[0]);
+    }
     drawHandV3(getTargetHandSize());
+    if ((S.tv2.collabHandRoundsLeft || 0) > 0) {
+      S.tv2.collabHandRoundsLeft--;
+      S.tv2.lastComboNote = `🤝 Morgunáætlun virk: +1 auka spil á hendi í fyrstu 2 lotunum${guaranteeCopm ? ' + COPM-markmiðsspil í 1. hönd!' : '!'}`;
+    }
     S.tv2.bonusDrawNext = 0;
 
     document.body.setAttribute('data-time', '0');

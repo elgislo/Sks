@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3.3.3" />
-  <link rel="stylesheet" href="css/table_v3.css?v=3.3.4" />
+  <link rel="stylesheet" href="css/style.css?v=3.5.3" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.3.5" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
@@ -220,6 +220,59 @@
       </section>
 
       <!-- ================================================================ -->
+      <!-- SCREEN 0.8: MORGUNPÓSTUR — CRT INNHÓLF FYRIR BJARGRÁÐ (D2–D7)    -->
+      <!-- ================================================================ -->
+      <section id="scr-email" class="screen ref-screen email-screen hidden">
+        <div class="crt-unit email-crt-unit">
+          <div class="crt-housing">
+            <div class="crt-vents">
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+              <span class="mono crt-model">OT-TERM 88 • INNHÓLF MORGUNPÓSTS</span>
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="crt-bezel">
+              <div class="crt-glass email-crt-glass">
+                <div class="crt-os-bar mono">
+                  <span id="email-os-left">PÓSTFORRIT FÆRIBANDSINS • KL. 07:45</span>
+                  <span id="email-trust-pill">TRAUST: 50%</span>
+                </div>
+
+                <div class="email-head-split">
+                  <div class="crt-portrait-box email-port-box">
+                    <canvas id="email-port" width="64" height="64"></canvas>
+                  </div>
+                  <div class="email-meta-info mono">
+                    <div id="email-from" class="email-meta-line"></div>
+                    <div id="email-subj" class="email-meta-subj"></div>
+                    <div class="email-meta-row">
+                      <span id="email-step-lbl" class="email-step-tag">SKILABOÐ 1/4</span>
+                      <div id="email-dev-btns" class="email-dev-btns"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="email-thread" class="email-thread mono"></div>
+              </div>
+            </div>
+
+            <div class="crt-chin">
+              <span class="crt-brand mono">SPÍTALAKERFI v2.4</span>
+              <div class="crt-controls">
+                <span class="crt-knob"></span>
+                <span class="crt-knob"></span>
+                <span class="crt-pwr-led"></span>
+              </div>
+            </div>
+          </div>
+          <div class="crt-stand-neck"></div>
+          <div class="crt-stand-base"></div>
+        </div>
+
+        <div id="email-opts" class="email-opts-box"></div>
+      </section>
+
+      <!-- ================================================================ -->
       <!-- SCREEN 1 & 4: VIÐTAL (FULL-SCREEN VN) + OCEAN/RIASEC CLIPBOARD   -->
       <!-- ================================================================ -->
       <section id="scr-dlg" class="screen vn-fullscreen hidden">
@@ -390,6 +443,7 @@
               <div class="t3-prompt-box">
                 <div class="t3-prompt-row">
                   <div id="t3-prompt" class="t3-prompt">Veldu 1–3 spil fyrir blöndu</div>
+                  <button type="button" id="t3-dev-win" class="dev-quick-btn t3-dev-win" onclick="cheatFinishDay('zone_win')" title="Prófunartakki: klára daginn strax með sigri">⚡ Klára dag</button>
                   <button type="button" onclick="openHelp('grading')" class="q-help q-mini" title="Um blöndur og stigbreytingu iðju">?</button>
                 </div>
                 <div id="t3-moho-live" class="t3-moho-live"></div>
@@ -481,7 +535,7 @@
         <div class="office-desk-body">
           <div class="paper-card office-paper">
             <div class="mono office-title" style="display:flex; align-items:center; justify-content:center; gap:6px;">
-              <span id="lbl-ws-title">🩺 EFLINGARTÍMI (CMOP-E)</span>
+              <span id="lbl-ws-title">EFLINGARTÍMI • ATVIK DAGSINS</span>
               <button onclick="openHelp('enablement')" class="q-help">?</button>
             </div>
             <div id="ws-sub" class="office-sub"></div>
@@ -602,6 +656,10 @@
       <button id="btn-spot-off" onclick="disableSpotlightTutorial()" class="mini-btn" style="padding:3px 8px; font-size:11px;">✖ Slökkva</button>
     </div>
     <div id="spot-text" style="font-size:13.5px; line-height:1.45;"></div>
+    <div id="spot-ot-box" class="spot-ot-box hidden">
+      <div class="px" style="font-size:10px; color:var(--brass-hi); margin-bottom:2px;">🩺 SAMHENGI Í IÐJUÞJÁLFUN</div>
+      <div id="spot-ot" style="font-size:12px; line-height:1.42; color:#e5dec9;"></div>
+    </div>
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button id="btn-spot-skip" onclick="closeSpotlight()" class="mini-btn" style="padding:7px 12px;">Sleppa</button>
       <button id="spot-next-btn" onclick="nextSpotlightStep()" class="choice-btn gold" style="width:auto; padding:7px 16px; font-size:13px;">Næsta ▶</button>
@@ -772,27 +830,27 @@
   </div>
 
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
-  <script src="js/data/glossary.js?v=3.3.2"></script>
-  <script src="js/data/tutorials.js?v=3.3.2"></script>
+  <script src="js/data/glossary.js?v=3.5.4"></script>
+  <script src="js/data/tutorials.js?v=3.5.4"></script>
   <script src="js/data/generic_cards.js?v=3.3.0"></script>
   <script src="js/art/card_icons.js?v=3.3.4"></script>
   <script src="js/art/scenes.js?v=3.3.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas.js?v=3.3.2"></script>
+  <script src="js/clients/jonas.js?v=3.5.0"></script>
   <script src="js/clients/registry.js?v=3.3.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
   <script src="js/engine/audio_ui.js?v=3.3.0"></script>
-  <script src="js/engine/state.js?v=3.3.2"></script>
-  <script src="js/engine/dev_tools.js?v=3.3.0"></script>
-  <script src="js/engine/dialogue.js?v=3.3.1"></script>
-  <script src="js/engine/fx.js?v=3.3.2"></script>
-  <script src="js/engine/cards_core.js?v=3.3.3"></script>
-  <script src="js/engine/table_v3.js?v=3.3.3"></script>
-  <script src="js/engine/workshop_end.js?v=3.3.2"></script>
-  <script src="js/engine/copm_core.js?v=3.3.0"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.3.0"></script>
+  <script src="js/engine/state.js?v=3.5.0"></script>
+  <script src="js/engine/dev_tools.js?v=3.5.3"></script>
+  <script src="js/engine/dialogue.js?v=3.5.0"></script>
+  <script src="js/engine/fx.js?v=3.4.0"></script>
+  <script src="js/engine/cards_core.js?v=3.5.0"></script>
+  <script src="js/engine/table_v3.js?v=3.5.3"></script>
+  <script src="js/engine/workshop_end.js?v=3.5.3"></script>
+  <script src="js/engine/copm_core.js?v=3.5.0"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.5.4"></script>
 
   <!-- 4. Ræsing -->
   <script src="js/main.js?v=3.3.0"></script>
