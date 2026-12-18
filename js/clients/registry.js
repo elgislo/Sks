@@ -3,7 +3,8 @@
 // ============================================================================
 
 const CLIENTS = [
-  CLIENT_JONAS
+  CLIENT_JONAS,
+  CLIENT_SIGRUN
 ];
 
 let ACTIVE_CLIENT = null;

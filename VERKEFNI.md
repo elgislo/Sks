@@ -134,4 +134,4 @@
 
 ### 🧵 Þráður 5 — Handrit & Nýjar persónur
 - *Áætlaðar skrár:* `js/clients/jonas.js`, `js/clients/<nyr>.js`, `js/clients/registry.js`, `js/engine/dialogue.js`
-- **[Óbyrjað / skráðu uppfærslu hér]**
+- **[2026-12-18 v3.7.1]** Breytt: `js/clients/sigrun.js`, `js/clients/registry.js`, `js/engine/copm_core.js`, `js/engine/dev_tools.js`, `index.html`, `skref_fyrir_skref_stakt.html`, `LEIDBEININGAR_NAESTA_PERSONA.md` • Gert: Smíðaði og tengdi fullbúinn 2. skjólstæðing (Sigrún, 46 ára — þunglyndi, ofhlýðni `overCompliant: true`, Gróa tengdamóðir í `phoneChat`, glæpasagan í skúffunni, 6 samhengisbundin bjargráð & 5 morgunpóstar, 16-bita Canvas-myndir & Svindl-skiptahnappur) auk leiðbeiningarskjals fyrir næstu persónur. • Næst: Spilunarprófun á Sigrúnu & hönnun 3. skjólstæðings (t.d. `group` + `social` / `proc: R`).

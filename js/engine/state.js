@@ -173,6 +173,7 @@ function init() {
     pendingCurses: [],
     testedMismatches: [],
     unlockedTools: (ACTIVE_CLIENT.copingTools || []).filter(t => t.starter).map(t => t.id),
+    toolUnlockedDay: {},
     usedToolsToday: [],
     winStreak: 0, totalStars: 0, momentumNext: false, tv2: null,
     enablementNextDay: { loadReduction: 0, firstHandBonus: 0 },
@@ -192,7 +193,7 @@ function init() {
     copmActiveGoals: [], // [{ id, importance, initP, initS, p, s, prevP, prevS, plays, flowPlays, xp, stage, forced, dayAdded }]
     copmMode: 'pick', copmStep: 'listen', copmPickSel: [], copmPickOrder: [], copmNegoTargetId: null, copmLastResult: null, copmJustEvolvedIds: [],
     copmPickDaysDone: [], copmReassessDaysDone: [], pendingCopmReassess: false, copmDeclinedTiers: [], copmPendingGoalId: null, relapsesAtLastCopm: 0,
-    morningEmailDoneDays: [], emailTalkId: null, emailStep: 0, emailOptOrder: [], emailThread: [], emailFb: null, emailDone: false, emailUnlocked: false,
+    morningEmailDoneDays: [], attemptedMorningEmailIds: [], emailTalkId: null, emailStep: 0, emailOptOrder: [], emailThread: [], emailFb: null, emailDone: false, emailUnlocked: false,
     coreProjectUnlocked: false, coreProjectSteps: 0, coreProjectDone: false, corePlaysCount: 0,
     traits: buildClientTraits(),
     coreUnlocked: false,

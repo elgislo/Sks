@@ -1,5 +1,34 @@
 // 7. CHEAT / DEV JUMP TOOLS (UPPFÆRT FYRIR MOHOST 6 SVIÐ + MOHO ÁHUGALISTA + CMOP-E!)
-function openCheatModal() { document.getElementById('cheat-pop').classList.remove('hidden'); SFX.tap(); }
+function renderCheatClientSwitcher() {
+  const bar = document.getElementById('ch-client-bar');
+  if (!bar || typeof CLIENTS === 'undefined') return;
+  bar.innerHTML = CLIENTS.map(c => {
+    const isAct = ACTIVE_CLIENT && ACTIVE_CLIENT.id === c.id;
+    const cls = isAct ? 'choice-btn gold' : 'choice-btn';
+    const mark = isAct ? '✓ ' : '';
+    return `<button onclick="cheatSwitchClient('${c.id}')" class="${cls}" style="padding:8px; font-size:12px; text-align:center;">${mark}👤 ${c.name} (${c.age})</button>`;
+  }).join('');
+}
+
+function cheatSwitchClient(clientId) {
+  const keepName = (S && S.playerName && S.playerName !== 'Iðjuþjálfi')
+    ? S.playerName
+    : (document.getElementById('ot-name-input')?.value.trim() || 'Iðjuþjálfi');
+  setActiveClient(clientId);
+  init();
+  S.playerName = keepName;
+  S.phase = 'referral';
+  S.refRejected = false;
+  closeCheatModal();
+  SFX.slam();
+  render();
+}
+
+function openCheatModal() {
+  renderCheatClientSwitcher();
+  document.getElementById('cheat-pop').classList.remove('hidden');
+  SFX.tap();
+}
 function closeCheatModal() { document.getElementById('cheat-pop').classList.add('hidden'); SFX.tap(); }
 
 function cheatStartDay1(allCorrect) {
@@ -30,19 +59,20 @@ function cheatStartDay1(allCorrect) {
 }
 
 function ensureCopmGoalForCheat(count = 1) {
-  const pool = (ACTIVE_CLIENT.copmPool || []).filter(g => g.fit === 'great');
-  for (let i = 0; i < Math.min(count, pool.length); i++) {
-    const g = pool[i];
-    if (!S.copmActiveGoals.some(x => x.id === g.id)) {
-      S.copmActiveGoals.push({
-        id: g.id, importance: g.importance || 9,
-        initP: g.initP, initS: g.initS, p: g.initP, s: g.initS, prevP: g.initP, prevS: g.initS,
-        plays: 0, flowPlays: 0, xp: 0, stage: 1, forced: false, loadMod: 0,
-        dayAdded: i === 0 ? 1 : i === 1 ? 3 : 5
-      });
-      const cid = `goal_${g.id}`;
-      if (!S.deck.some(d => d.id === cid)) S.deck.push({ uid: `ch_${cid}`, id: cid, adapted: false });
-    }
+  while ((S.copmActiveGoals || []).length < count) {
+    const g = typeof pickNextPersonalCopmGoal === 'function'
+      ? pickNextPersonalCopmGoal()
+      : (ACTIVE_CLIENT.copmPool || []).find(x => !S.copmActiveGoals.some(a => a.id === x.id));
+    if (!g) break;
+    const idx = S.copmActiveGoals.length;
+    S.copmActiveGoals.push({
+      id: g.id, importance: g.importance || 9,
+      initP: g.initP, initS: g.initS, p: g.initP, s: g.initS, prevP: g.initP, prevS: g.initS,
+      plays: 0, flowPlays: 0, xp: 0, stage: 1, forced: false, loadMod: 0,
+      dayAdded: idx === 0 ? 1 : idx === 1 ? 3 : 5
+    });
+    const cid = `goal_${g.id}`;
+    if (!S.deck.some(d => d.id === cid)) S.deck.push({ uid: `ch_${cid}`, id: cid, adapted: false });
   }
   syncCopmAvg();
 }

@@ -410,16 +410,16 @@ function renderDeductionPanel(isFollowUp = false) {
           { val:'RI', lbl: (rev && trueBand === 'RI') ? `✓ R/I (${tv})` : 'R/I • Hamlar/Hindrar' },
           { val:'AF', lbl: (rev && trueBand === 'AF') ? `✓ A/F (${tv})` : 'A/F • Leyfir/Auðveldar' }
         ];
-        return `<div class="deduce-row">
-          <span class="mono" style="font-weight:700; display:inline-flex; align-items:center; gap:3px; font-size:11.5px; flex-wrap:wrap;">
-            ${dot}${dm.icon} ${dm.short}
-            <span style="font-size:9px; opacity:0.7; font-weight:600;">(${dm.pillar})</span>
-            <button onclick="openHelp('${k}')" class="q-help q-mini" title="${dm.full}">?</button>
+        return `<div class="deduce-row deduce-mohost-row">
+          <span class="mono deduce-lbl">
+            <span class="deduce-name">${dot}${dm.icon} ${dm.short}</span>
+            <span class="deduce-pillar">(${dm.pillar})</span>
+            <button type="button" onclick="openHelp('${k}')" class="q-help q-mini" title="${dm.full}">?</button>
           </span>
           <div class="deduce-btns">${bandOpts.map(o => {
             const isGreen = rev && o.val === trueBand;
             const isSel = !isGreen && gv === o.val;
-            return `<button onclick="setMohostGuess('${k}','${o.val}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(rev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
+            return `<button type="button" onclick="setMohostGuess('${k}','${o.val}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(rev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
           }).join('')}</div>
         </div>`;
       }).join('')}
@@ -427,26 +427,26 @@ function renderDeductionPanel(isFollowUp = false) {
 
     <div class="clip-sec-head mono" style="margin-top:10px;">
       <span>MOHO ÁHUGALISTI (VILJI • ${S.guessInterests.length}/2) → ÁKVEÐUR SPILASTOKK</span>
-      <button onclick="openClipboardHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalistann">?</button>
+      <button type="button" onclick="openClipboardHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalistann">?</button>
     </div>
 
-    <div class="deduce-row" style="border-bottom:none; padding:4px 0 2px;">
-      <div class="deduce-btns" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:5px; width:100%;">
+    <div class="deduce-row deduce-interests-row" style="border-bottom:none; padding:4px 0 2px;">
+      <div class="deduce-btns" style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:5px; width:100%;">
         ${Object.values(INTEREST_META).map(m => {
           const isGreen = S.interestsRev.includes(m.id);
           const isSel = !isGreen && S.guessInterests.includes(m.id);
-          return `<button onclick="toggleInterestGuess('${m.id}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" style="padding:6px 7px; text-align:left; font-size:11px;" ${(isGreen || lockedForDay) ? 'disabled' : ''}>${isGreen || isSel ? '✓ ' : ''}${m.icon} ${m.short}</button>`;
+          return `<button type="button" onclick="toggleInterestGuess('${m.id}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" style="padding:6px 7px; text-align:left; font-size:11px;" ${(isGreen || lockedForDay) ? 'disabled' : ''}>${isGreen || isSel ? '✓ ' : ''}${m.icon} ${m.short}</button>`;
         }).join('')}
       </div>
     </div>
 
     <div class="deduce-row deduce-social-row" style="border-bottom:none; margin-top:4px;">
-      <span class="mono" style="font-weight:700; font-size:11px; display:inline-flex; align-items:center; gap:4px;">Félagslegt umhverfi: <button type="button" onclick="openHelp('env')" class="q-help q-mini" title="Um Umhverfi í MOHO">?</button></span>
+      <span class="mono deduce-lbl" style="font-size:11px;"><span>Félagslegt umhverfi:</span> <button type="button" onclick="openHelp('env')" class="q-help q-mini" title="Um Umhverfi í MOHO">?</button></span>
       <div class="deduce-btns">
         ${[{k:'solo', lbl:'👤 Einvera / rólegt'}, {k:'group', lbl:'👥 Hópur / félagsskapur'}].map(o => {
           const isGreen = S.socialPrefRev && ACTIVE_CLIENT.trueSocialPref === o.k;
           const isSel = !isGreen && S.guessSocialPref === o.k;
-          return `<button onclick="setSocialPrefGuess('${o.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(S.socialPrefRev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
+          return `<button type="button" onclick="setSocialPrefGuess('${o.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(S.socialPrefRev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
         }).join('')}
       </div>
     </div>

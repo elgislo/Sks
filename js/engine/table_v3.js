@@ -794,12 +794,54 @@
   }
 
   // ==========================================================================
-  // RENDER TOOLS (BOTH MODAL & PC/TABLET INLINE)
+  // RENDER TOOLS (SAMHENGISSÍA MEÐ activeDays & HÁMARK 3 Á SPILABORÐI!)
   // ==========================================================================
-  function renderTools(ch) {
-    const owned = (S.unlockedTools || [])
+  function getTableToolsForToday(ch) {
+    const dayNum = S ? S.day : 1;
+    const unlockedIds = (S && S.unlockedTools) || [];
+    const ownedAll = unlockedIds
       .map(id => (ACTIVE_CLIENT.copingTools || []).find(t => t.id === id))
       .filter(Boolean);
+
+    const isUnlockedToday = (t) => {
+      if (!S || !t) return false;
+      if (S.toolUnlockedDay && S.toolUnlockedDay[t.id] === dayNum) return true;
+      if (S.emailUnlocked && S.emailTalkId === t.id && (S.morningEmailDoneDays || []).includes(dayNum)) return true;
+      return false;
+    };
+
+    const contextual = ownedAll.filter(t => {
+      if (isUnlockedToday(t)) return true;
+      if (Array.isArray(t.activeDays) && t.activeDays.length > 0) {
+        return t.activeDays.includes(dayNum);
+      }
+      return true;
+    });
+
+    const lensId = ch && ch.cmopLens;
+    contextual.sort((a, b) => {
+      // 1. Alltaf forgangsraða nýopnuðu bjargráði dagsins
+      const aNew = isUnlockedToday(a) ? 1 : 0;
+      const bNew = isUnlockedToday(b) ? 1 : 0;
+      if (aNew !== bNew) return bNew - aNew;
+
+      // 2. Bjargráð sem passa við CMOP-E linsu dagsins
+      const aMatch = (lensId && a.cmopLens === lensId) ? 1 : 0;
+      const bMatch = (lensId && b.cmopLens === lensId) ? 1 : 0;
+      if (aMatch !== bMatch) return bMatch - aMatch;
+
+      // 3. Nýrri opnuð bjargráð ofar ef fleiri en 3 eiga við sama dag
+      return unlockedIds.indexOf(b.id) - unlockedIds.indexOf(a.id);
+    });
+
+    return {
+      visible: contextual.slice(0, 3),
+      totalOwned: ownedAll.length
+    };
+  }
+
+  function renderTools(ch) {
+    const { visible: owned, totalOwned } = getTableToolsForToday(ch);
     const usedList = S.usedToolsToday || [];
     const avail = owned.filter(t => !usedList.includes(t.id));
     const hasMatch = avail.some(t => t.cmopLens && ch.cmopLens && t.cmopLens === ch.cmopLens);
@@ -812,11 +854,15 @@
     }
 
     const lens = ch.cmopLens && CMOP_LENS_META[ch.cmopLens] ? CMOP_LENS_META[ch.cmopLens] : null;
-    const titleTxt = `BJARGRÁÐ ${clientName('gen').toUpperCase()} (${avail.length} tiltæk)`;
+    const titleTxt = `BJARGRÁÐ ${clientName('gen').toUpperCase()} (${avail.length} tiltæk í dag)`;
     const hintTxt = lens ? `Passar við ${lens.name} = þaggar reglu!` : '';
 
     const pcHead = byId('t3-pc-tools-head');
     if (pcHead) pcHead.innerHTML = `<span>${titleTxt} <button type="button" onclick="openHelp('coping')" class="q-help q-mini" title="Um Bjargráð">?</button></span><span style="color:var(--muted);">${hintTxt}</span>`;
+
+    const emptyMsg = totalOwned > 0
+      ? 'Engin bjargráð eiga við aðstæður dagsins.'
+      : 'Engin bjargráð tiltæk enn.';
 
     const cardsHtml = owned.length
       ? owned.map(t => {
@@ -833,7 +879,7 @@
             <span class="t3-tl-tag px">${used ? '✓ NOTAÐ' : match ? 'PASSAR!' : '1× Á DAG'}</span>
           </button>`;
         }).join('')
-      : `<div style="font-size:11px; color:var(--muted);">Engin bjargráð tiltæk enn.</div>`;
+      : `<div style="font-size:11px; color:var(--muted);">${emptyMsg}</div>`;
 
     const modList = byId('t3-tools-modal-list');
     if (modList) modList.innerHTML = cardsHtml;
@@ -1905,7 +1951,9 @@
     } else if (tool.effect === 'extraPlay') {
       tv.playsLeft++;
       tv.maxPlays++;
-      tv.lastComboNote = `${tool.name}: +1 auka lota í dag!${matchNote}`;
+      if (Array.isArray(tv.partResults)) tv.partResults.push('todo');
+      const ldTxt = tool.loadDelta ? ` & ${tool.loadDelta}% álag` : '';
+      tv.lastComboNote = `${tool.name}: +1 auka lota í dag${ldTxt}!${matchNote}`;
     } else {
       tv.lastComboNote = `${tool.name}: ${tool.loadDelta}% álag!${matchNote}`;
     }
@@ -2025,6 +2073,7 @@
 
   window.playComboV3 = playComboV3;
   window.useToolV3 = useToolV3;
+  window.getTableToolsForToday = getTableToolsForToday;
 
   window.undoSlotsV3 = function undoSlotsV3() {
     if (S.busy || !S.tv2) return;

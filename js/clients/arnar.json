@@ -1,0 +1,203 @@
+{
+  "meta": {
+    "format": "skref-fyrir-skref-client-json",
+    "version": 1,
+    "personaStyle": "hairo-exaggerated-positive-with-collapse",
+    "jsTargetVar": "CLIENT_ARNAR",
+    "canvasRendererNote": "Tímabundin 16-bita fillRect pixel-art teikning (drawArnar, drawBergurThjalfari, drawArnarVn, drawArnarWorkshop) án .png slóða."
+  },
+  "id": "arnar",
+  "name": "Arnar",
+  "inflections": {
+    "nom": "Arnar",
+    "acc": "Arnar",
+    "dat": "Arnari",
+    "gen": "Arnars"
+  },
+  "age": 24,
+  "job": "Fyrrverandi handboltamaður í endurhæfingu",
+  "maxDays": 7,
+  "maxRelapses": 3,
+  "copmInit": 2.5,
+  "visuals": {
+    "vnRoom": "clinic",
+    "copmRoom": "sunset",
+    "officeRoom": "ot_office",
+    "portraitFn": "drawArnar",
+    "secondaryPortraitFn": "drawBergurThjalfari",
+    "vnCharacterFn": "drawArnarVn",
+    "workshopCharFn": "drawArnarWorkshop"
+  },
+  "followUpDayMap": {
+    "1": "day1_pace",
+    "2": "day2_bergur",
+    "3": "day3_logbook",
+    "4": "day4_teammates",
+    "5": "day5_restraint",
+    "6": "day6_prep",
+    "7": "day7_grad"
+  },
+  "phoneDays": [2, 5],
+  "openingGreetingTemplate": "„GLÆSILEGT AÐ SJÁ ÞIG, {{playerName}}! 100% ORKA, HÉÐAN FER ÞETTA EKKERT NEMA UPP! …Okei, kannski smá stífleiki í hné og öxl eftir meiðslin, en við klárum þessa sjö daga eins og ÓLYMPÍUMEISTARAR!“",
+  "crisisSavedLineTemplate": "„…Ókei {{playerName}}, ég set hettupeysuna á aftur. Ég er 100% tilbúinn — nei, fyrirgefðu, ég er bara skíthræddur um að klúðra þessu einu sinni enn. Einn séns í viðbót.“",
+  "dropoutQuoteTemplate": "„Heyrðu {{playerName}}… ég eyðilagði allt. Það var engin „hetjukoma“ í þessu — ég er bara byrði á liðinu og fer heim núna.“",
+  "coreProject": {
+    "cardId": "arnar_teammates",
+    "title": "Liðsfélagar, liðkunarferill & álagsdagbók",
+    "maxSteps": 3,
+    "unlockIntro": "Þú sást í gegnum hetjugrímu Arnars og studdir raunverulega innsýn hans. <strong>Liðsfélagar, liðkunarferill &amp; álagsdagbók</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)!<br><br>Það reynir mikið á í upphafi (<strong>+40% álag!</strong>), en ef þú spilar því <strong>3 sinnum í Flæði (50–99%)</strong> verður það öflugasta trompspil stokksins.",
+    "diag100UnlockIntro": "<em>„FRÁBÆRT! ÞÚ SÁST BEINT Í GEGNUM LEIKHÚSIÐ! Ég veit í raun alveg að álagsdagbókin og róleg liðkun bjarga mér — ég reyni bara stundum að þykjast vera ósigrandi. Nú tökum við skútuna í höfn!“</em><br><br>Þú náðir <strong>100% réttu mati</strong> á MOHOST &amp; Áhugalista.",
+    "steps": [
+      {
+        "name": "★ Liðsferill: Stýrð liðkun",
+        "cost": 2,
+        "base": 26,
+        "load": 40,
+        "roleHint": "work",
+        "shortStat": "★26 • 1/3",
+        "desc": "Skref 1/3: Þungt fyrsta skref (+40% álag!) — stýrð liðkun í Flæði án ofálags.",
+        "bubble": "„ÉG STOPPAÐI Í TÍMA! Það var eins og að halda aftur af eldflaug, en hnéð þakkaði fyrir!“"
+      },
+      {
+        "name": "★ Liðsferill: Álagsdagbók",
+        "cost": 2,
+        "base": 36,
+        "load": 36,
+        "roleHint": "work",
+        "shortStat": "★36 • 2/3",
+        "desc": "Skref 2/3: Skrá álag og svörun dagsins (+36% álag).",
+        "bubble": "„Tölurnar ljúga ekki — dagbókin sýnir nákvæmlega hvenær ég fer í ofmetnað!“"
+      },
+      {
+        "name": "★ Liðsferill: Kaffi með liðinu",
+        "cost": 2,
+        "base": 46,
+        "load": 32,
+        "roleHint": "work",
+        "shortStat": "★46 • 3/3!",
+        "desc": "Skref 3/3: Kaffispjall við liðsfélaga á eigin forsendum.",
+        "bubble": "„VIÐ ERUM EINS og einn óstöðvandi hópur — meira að segja án þess að ég sprengi krossbandið!“"
+      },
+      {
+        "name": "★ Liðsferill (Trompspil!)",
+        "cost": 1,
+        "base": 52,
+        "load": 8,
+        "draw": 1,
+        "comboBonus": 0.3,
+        "roleHint": "work",
+        "shortStat": "★52 • TROMP!",
+        "desc": "Kjarnaverkefni klárað! ★52, +8% álag, +1 spil & +0.3× á blöndu.",
+        "bubble": "„Besta leikplanið er það sem heldur okkur á vellinum alla leiktíðina!“"
+      }
+    ],
+    "completeTitle": "🤾 KJARNAVERKEFNI LOKIÐ: STÝRÐUR FERILL & LIÐSHÖFN!",
+    "completeStory": "Arnar réttir úr sér með glampa í augunum og leggur álagsdagbókina varlega á borðið:<br><br><em>„Ég þarf ekki að vera ósigrandi í hverri sekúndu til að vera sannur liðsfélagi. Að þekkja mörkin og skrá álagið er í alvörunni sterkasta vopnið mitt!“</em>"
+  },
+  "mohostInit": { "vol": 56, "pat": 42, "comm": 62, "proc": 48, "mot": 36, "env": 46 },
+  "trueMohost": { "vol": "A", "pat": "I", "comm": "A", "proc": "A", "mot": "I", "env": "I" },
+  "trueInterests": ["physical", "social"],
+  "trueSocialPref": "group",
+  "mohoProfile": {
+    "initCausation": "steady",
+    "lowCausationQuote": "„ÉG ER EKKI Í VAFA! …Okei, kannski pínulítið þegar hnéð gefur sig einu sinni enn, en ég veit alveg hvað virkar!“",
+    "value": {
+      "code": "GILDI: LIÐSHEILD & DRIFKRAFTUR",
+      "short": "Liðsheild & heilbrigð endurkoma",
+      "full": "Að vera hluti af sterku liði og byggja upp varanlega getu án ofálags.",
+      "rule": "Gildisspil: +5 & +1% Traust",
+      "matchGroups": ["copm", "core"],
+      "matchInterests": ["social"]
+    },
+    "role": {
+      "code": "HLUTVERK: ÍÞRÓTTAMAÐUR & LIÐSFÉLAGI",
+      "short": "Íþróttamaður & liðsfélagi",
+      "full": "Innra hlutverk sem drífandi liðsfélagi sem lærir að stýra álagi af skynsemi.",
+      "rule": "Hlutverksspil: +5",
+      "matchDomains": ["comm", "mot"],
+      "matchInterests": ["physical"]
+    },
+    "envPhysical": "Álag og hreyfiverkur í hné og öxl við óstýrðan hraða eða óskipulagt rými.",
+    "envSocial": "Sækir styrk í félagsskap og samvinnu, en pressan í hópi getur ýtt undir ofkeyrslu."
+  },
+  "starterCurses": ["curse_pressure", "curse_efi"],
+  "copingTools": [
+    { "id": "tool_pace_brake", "icon": "⏱️", "art": "pacing", "name": "Hraðabremsa & álagsmælir", "cmopLens": "occ", "starter": true, "effect": "zeroLoad", "loadDelta": 0, "desc": "🛠️ Iðja • Næsta blanda kostar 0% álag (1× á dag)!" },
+    { "id": "tool_team_focus", "icon": "🤝", "art": "group", "name": "Markviss samvinna & taktur", "cmopLens": "occ", "effect": "doubleDmg", "loadDelta": -8, "desc": "🛠️ Iðja • 1,5× kraftur á næstu blöndu & -8% álag!" },
+    { "id": "tool_clear_zone", "icon": "🏟️", "art": "quiet_corner", "name": "Rólegt endurheimtarrými", "cmopLens": "env", "effect": "muteRule", "loadDelta": -15, "desc": "🏠 Umhverfi • Þaggar reglu dagsins & -15% álag!" },
+    { "id": "tool_fresh_air", "icon": "🚶", "art": "walk", "name": "Róleg útivera & endurræsing", "cmopLens": "person", "effect": "redraw", "loadDelta": -20, "desc": "🧠 Manneskja • Ný spil á hendi OG -20% álag!" },
+    { "id": "tool_joint_cool", "icon": "🧊", "art": "stretch", "name": "Kæling & liðkunarhvíld", "cmopLens": "person", "effect": "cool", "loadDelta": -25, "desc": "🧠 Manneskja • -25% álag (þaggar reglu á 🧠 degi)!" }
+  ],
+  "relapseScenarios": [
+    {
+      "emotionTag": "💥 ALGJÖRT HRUN (ÚR 100% Í NÚLL)",
+      "mood": "anxious",
+      "monologue": "„ÉG KLÚÐRAÐI ÖLLU! Í morgun var ég 100% viss um að ég gæti tekið tvöfalda lotu — ég veit alveg í raun að álagsdagbókin segir mér að stoppa, en um leið og eitt skref klikkar þá hryn ég alveg og finnst ég vera rúst fyrir liðið!“",
+      "options": [
+        { "tier": "worst", "label": "„Bara harka þetta af þér og bæta við fleiri æfingum á morgun til að sýna að þú ræður við þetta.“", "resp": "„Já… ég reyndi það og það endaði í þessu rjúkandi rústum. Hlustaðirðu ekkert?“", "trustDelta": -6 },
+        { "tier": "good", "label": "„Tökum kælingu og stutta liðkunarhvíld um leið og spennan byrjar.“", "resp": "„…Ókei, já, ég veit alveg að kælingin virkar. Tökum hana.“", "trustDelta": 3, "toolId": "tool_joint_cool", "cardId": null },
+        { "tier": "best", "label": "„Við höfum fast „leikhlé kapteinsins“: 5 mínútur í rólegu endurheimtarrými þegar pressan rýkur upp — engin skömm, bara skýr endurstilling.“", "resp": "„…Leikhlé kapteinsins. Já! Það er ekki uppgjöf — það er nákvæmlega það sem ég vissi að ég þurfti!“", "trustDelta": 5, "toolId": "tool_clear_zone", "cardId": "arnar_pace_flow" }
+      ]
+    },
+    {
+      "emotionTag": "😭 SJÁLFSHRUN EFTIR MISTÖK",
+      "mood": "gruff",
+      "monologue": "„Þetta var 100% fullkomið í hálfa mínútu og svo fór eitt handtak úrskeiðis! Ég er svo pirraður út í sjálfan mig — ég veit alveg að róleg útivera og taktur virka, en þegar ég brotna niður sé ég bara mistökin.“",
+      "options": [
+        { "tier": "worst", "label": "„Sleppum allri álagsdagbók og takti — gerðu bara það sem þér dettur í hug.“", "resp": "„Án takts fer ég strax í rúst aftur. Nei takk.“", "trustDelta": -6 },
+        { "tier": "good", "label": "„Stoppum í smá stund og kælum liðina.“", "resp": "„Já… það slær allavega á mesta hitann.“", "trustDelta": 3, "toolId": "tool_joint_cool", "cardId": null },
+        { "tier": "best", "label": "„Setjum 2-skrefa reglu: stutt róleg útivera til að rjúfa hrunið, og svo eitt skýrt skref í álagsdagbókina.“", "resp": "„Útivera og eitt skref — ÉG GET ÞETTA! …Okei, rólegur Arnar, en já, þetta er mjög skynsamlegt.“", "trustDelta": 5, "toolId": "tool_fresh_air", "cardId": "arnar_air_reset" }
+      ]
+    }
+  ],
+  "mismatchComplaints": {
+    "mohostHigh": "„EKKERT MÁL! …Úff, nei, þetta er allt of þungt fyrir liðina núna, ég er að hrynja!“",
+    "social": "„Úff… mér finnst gott að vera með liðinu, ekki lokaður alveg úti í tómi.“",
+    "interest": "„Þetta kveikir lítið hjá mér — ég vil hreyfingu, álagsstýringu eða liðsspjal!“"
+  },
+  "crisisTalk": [
+    {
+      "mood": "gruff",
+      "text": "„Ég er búinn að eyðileggja alla vikuna. Þrisvar sinnum hrundi ég alveg niður. Ég get ekki verið þessi sterki leikmaður lengur — ég fer bara.“",
+      "opts": [
+        { "ok": false, "label": "„Ekki gefast upp Arnar — bara harka þetta af þér á morgun!“" },
+        { "ok": false, "label": "„Hendum allri álagsstýringu út og tökum bara spjall.“" },
+        { "ok": true, "label": "„Þú þarft ekki að vera óbrotsgjarn hetja hérna — álagið var stillt of hátt og það var mitt að laga. Gefðu mér fimm mínútur.“" }
+      ]
+    },
+    {
+      "mood": "anxious",
+      "text": "„Fimm mínútur. En segðu mér hreint út — af hverju ætti ég að mæta þegar ég hryn alltaf um leið og eitthvað klikkar?“",
+      "opts": [
+        { "ok": false, "label": "„Gleymdu íþróttunum og farðu í eitthvað allt annað.“" },
+        { "ok": false, "label": "„Bíðum bara þangað til hnéð er 100% eins og áður.“" },
+        { "ok": true, "label": "„Af því innsýnin þín í álagsdagbókina og liðkunarferilinn er raunveruleg — mistök þýða ekki að þú sért ónýtur, bara að við stillum næsta leikhlé.“" }
+      ]
+    },
+    {
+      "mood": "thinking",
+      "text": "„…Ókei. Segjum að ég mæti á morgun. Hvernig veit ég að ég hryn ekki aftur í fyrsta mistaki?“",
+      "opts": [
+        { "ok": false, "label": "„Engin áskorun verður erfið á morgun.“" },
+        { "ok": false, "label": "„Ég ákveð hvert skref fyrir þig.“" },
+        { "ok": true, "label": "„Við höfum fast „leikhlé“, álagsdagbók og liðsheild — þú heldur stjórninni á taktinum og við mætum mistökum með plani, ekki skömm.“" }
+      ]
+    }
+  ],
+  "referral": {
+    "from": "Dr. Einar P., íþrótta- og bæklunarlæknir (Íþróttamiðstöð / Heilsugæsla)",
+    "icd": "ICD-10: S83.5 / M75.1",
+    "urgency": "Forgangur: Venjulegur (Biðlisti Færibandsins: 14 vikur)",
+    "duration": "Úthlutaður meðferðartími: 7 dagar",
+    "jargon": "24 ára kk., fyrrverandi deildarleikmaður í handbolta, s/p krossbanda- og öxlameiðsli (hæ. hné og öxl) fyrir 6 mán. Endurtekin ofálagsbakslög vegna óstýrðrar álagsaukningar og sveiflna í sjálfsstjórn við mistök."
+  },
+  "memosTemplates": [
+    "🏥 YFIRMAÐUR til {{playerName}}: „Velkomin(n) á Færibandið! 7 dagar með Arnari (útskrift: MOHOST allt í A/F með ≥2 F og COPM +2.0).“",
+    "🏥 YFIRMAÐUR til {{playerName}}: „Haltu taktinum uppi með Arnari!“",
+    "🏥 YFIRMAÐUR til {{playerName}}: „Dagur 3: Vertu viss um að Arnar sé að skila tölum.“",
+    "🏥 YFIRMAÐUR til {{playerName}}: „Miðvikuúttekt! Hálfnaður með vikuna.“",
+    "🏥 YFIRMAÐUR til {{playerName}}: „Bara 3 dagar eftir á Arnari.“",
+    "🏥 YFIRMAÐUR til {{playerName}}: „Dagur 6 af 7!“",
+    "🚨 YFIRMAÐUR til {{playerName}}: „SÍÐASTI DAGUR ARNARS (7/7)!“"
+  ]
+}

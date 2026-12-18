@@ -77,10 +77,23 @@ function findMorningEmailForDay(dayNum = S.day) {
   if (!S || dayNum < 2 || dayNum > S.maxDays) return null;
   if ((S.morningEmailDoneDays || []).includes(dayNum)) return null;
   const talks = ACTIVE_CLIENT.toolUnlockTalks || [];
-  const locked = talks.filter(t => !(S.unlockedTools || []).includes(t.toolId) && (t.steps && t.steps.length > 0));
-  if (!locked.length) return null;
-  const exact = locked.find(t => Array.isArray(t.forDays) && t.forDays.includes(dayNum));
-  return exact || locked[0];
+  const unlocked = S.unlockedTools || [];
+  const attempted = S.attemptedMorningEmailIds || [];
+  const eligible = talks.filter(t =>
+    t && t.toolId
+    && !unlocked.includes(t.toolId)
+    && !attempted.includes(t.toolId)
+    && Array.isArray(t.steps) && t.steps.length > 0
+  );
+  if (!eligible.length) return null;
+  if (typeof getDailyChallenge === 'function') {
+    const ch = getDailyChallenge(dayNum);
+    if (ch && !ch.isRelapseDay && ch.id) {
+      const byChallenge = eligible.find(t => t.forChallengeId === ch.id);
+      if (byChallenge) return byChallenge;
+    }
+  }
+  return eligible.find(t => Array.isArray(t.forDays) && t.forDays.includes(dayNum)) || null;
 }
 
 function findToolUnlockTalkForTomorrow() {
@@ -447,6 +460,8 @@ function answerMorningEmailStep(origIdx) {
     S.mood = 'gruff';
     S.emailDone = true;
     S.emailUnlocked = false;
+    if (!S.attemptedMorningEmailIds) S.attemptedMorningEmailIds = [];
+    if (!S.attemptedMorningEmailIds.includes(talk.toolId)) S.attemptedMorningEmailIds.push(talk.toolId);
     S.emailThread.push({ who: 'client', text: opt.resp });
     S.emailFb = {
       kind: 'neg',
@@ -459,6 +474,8 @@ function answerMorningEmailStep(origIdx) {
     S.mood = 'thinking';
     S.emailDone = true;
     S.emailUnlocked = false;
+    if (!S.attemptedMorningEmailIds) S.attemptedMorningEmailIds = [];
+    if (!S.attemptedMorningEmailIds.includes(talk.toolId)) S.attemptedMorningEmailIds.push(talk.toolId);
     S.emailThread.push({ who: 'client', text: opt.resp });
     S.emailFb = {
       kind: 'pos',
@@ -481,6 +498,10 @@ function answerMorningEmailStep(origIdx) {
       S.mood = 'interested';
       if (!S.unlockedTools) S.unlockedTools = [];
       if (!S.unlockedTools.includes(talk.toolId)) S.unlockedTools.push(talk.toolId);
+      if (!S.toolUnlockedDay) S.toolUnlockedDay = {};
+      S.toolUnlockedDay[talk.toolId] = S.day;
+      if (!S.attemptedMorningEmailIds) S.attemptedMorningEmailIds = [];
+      if (!S.attemptedMorningEmailIds.includes(talk.toolId)) S.attemptedMorningEmailIds.push(talk.toolId);
       const toolObj = (ACTIVE_CLIENT.copingTools || []).find(t => t.id === talk.toolId);
       S.emailDone = true;
       S.emailUnlocked = true;
@@ -519,6 +540,10 @@ function cheatFinishEmailTalk() {
 function finishMorningEmail() {
   if (!S.morningEmailDoneDays) S.morningEmailDoneDays = [];
   if (!S.morningEmailDoneDays.includes(S.day)) S.morningEmailDoneDays.push(S.day);
+  if (S.emailTalkId) {
+    if (!S.attemptedMorningEmailIds) S.attemptedMorningEmailIds = [];
+    if (!S.attemptedMorningEmailIds.includes(S.emailTalkId)) S.attemptedMorningEmailIds.push(S.emailTalkId);
+  }
   SFX.slam();
   startTable();
 }

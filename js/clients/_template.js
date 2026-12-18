@@ -88,7 +88,7 @@ const CLIENT_NAFN = {
   },
   copmPool: [
     {
-      id: 'cg_1', area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
+      id: 'cg_1', firstGoal: true, area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
       title: 'Dæmi um persónulegt COPM markmið',
       clientIntro: '„Hér segir skjólstæðingurinn hvað skiptir mestu máli í daglegu lífi.“',
       tiers: {
@@ -156,13 +156,13 @@ const CLIENT_NAFN = {
   // 4. BJARGRÁÐ (með CMOP-E linsu: 'person' | 'env' | 'occ'), MÁLSVÖRN & BAKSLAG
   // --------------------------------------------------------------------------
   copingTools: [
-    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, desc: '🧠 Manneskja • -22% álag (1× á dag).', quote: '„Þetta hjálpaði strax.“' }
+    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, activeDays: [1, 3, 4, 7], desc: '🧠 Manneskja • -22% álag (1× á dag).', quote: '„Þetta hjálpaði strax.“' }
   ],
-  // 4-skrefa Bjargráða-samtöl eftir nýtt spil í Dagslokum (3 svör í hverju skrefi: wrong / closed / open!)
+  // 4-skrefa Morgunpóstar (D2–D6) — 1 einstakur morgunpóstur á hvern dag (3 svör: wrong / closed / open!)
   toolUnlockTalks: [
     {
       toolId: 'cope_2',
-      forDays: [2, 3],
+      forDays: [2],
       topic: 'Áskorun morgundagsins',
       steps: [
         {

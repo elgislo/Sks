@@ -417,7 +417,7 @@ const CLIENT_JONAS = {
   },
   copmPool: [
     {
-      id: 'cg_repairs', area: 'Framleiðni', art: 'tools', domain: 'proc', tag: '🔧 Viðgerðir', fit: 'great', importance: 9, initP: 3, initS: 2,
+      id: 'cg_repairs', firstGoal: true, area: 'Framleiðni', art: 'tools', domain: 'proc', tag: '🔧 Viðgerðir', fit: 'great', importance: 9, initP: 3, initS: 2,
       title: 'Heimilisviðgerðir',
       clientIntro: '„Það sem situr mest í mér er að geta ekki einu sinni sinnt venjulegum heimilisviðgerðum lengur — skipt um rofa, fest hillu eða lagað hluti sem bila heima. Það skiptir mig öllu að ná tökum á því aftur.“',
       tiers: {
@@ -533,7 +533,7 @@ const CLIENT_JONAS = {
       ]
     },
     {
-      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: '🏃 Útivera', fit: 'ok', importance: 7, initP: 3, initS: 3,
+      id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'vol', tag: '🔥 Útivera', fit: 'ok', importance: 7, initP: 3, initS: 3,
       title: 'Kvöldganga einn í ró',
       clientIntro: '„Mér finnst ég vera orðinn innilokaður heima. Það hreinsar hausinn ótrúlega mikið að komast bara einn út í ferskt loft á kvöldin á mínum eigin hraða.“',
       tiers: {
@@ -560,7 +560,37 @@ const CLIENT_JONAS = {
         { name:'Kvöldganga +', base:20, load:-16, solo:true, draw:1, shortStat:'★20 • -16% & blanda', desc:'COPM-markmið (Stig II): Regluleg kvöldganga — dregur +1 spil og eflir blönduna!', roleHint:'calm' },
         { name:'Ferskur taktur', base:26, load:-22, solo:true, draw:1, shortStat:'★26 • -22% & blanda!', desc:'COPM-markmið (Stig III): Nærandi dagleg útivera með öflugum blöndubónus!', roleHint:'calm' }
       ]
-    }  ],
+    },
+    {
+      id: 'cg_boundaries', area: 'Tómstundir', art: 'coffee', domain: 'comm', tag: '💬 Samskipti', fit: 'ok', importance: 7, initP: 3, initS: 3,
+      title: 'Halda sambandi og setja skýr mörk (1 á 1)',
+      clientIntro: '„Ég vil alls ekki stóra hópa, en eftir slysið hef ég verið að hunsa símtöl og draga mig í skel gagnvart fólkinu mínu og vinnunni. Mig langar að geta átt stutt spjall einn á einn og sagt hreint út hvar mörkin mín liggja.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – stutt skilaboð eða 5 mín. símtal',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – svara símtölum á mínum forsendum',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – kaffibolli 1 á 1 & skýr mörk',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
+      reactAccept: {
+        gentle: '„Stutt skilaboð eða fimm mínútna símtal án pressu — já, ég get alveg byrjað þar.“',
+        balanced: '„Flott — að svara og segja skýrt frá mörkum mínum mun létta ótrúlega á mér.“',
+        ambitious: '„Ég er til — tökum þetta föstum tökum og hittum góðan vin í ró einn á einn!“'
+      },
+      stages: [
+        { name:'Skýr mörk', base:17, load:10, solo:true, shortStat:'★17 • Stig I', desc:'COPM-markmið (Stig I): Fyrstu skrefin í skýrum samskiptum 1 á 1 — fellur mjúklega inn í blöndur.', roleHint:'prep' },
+        { name:'Skýr mörk +', base:23, load:6, solo:true, draw:1, shortStat:'★23 • +1 & blanda', desc:'COPM-markmið (Stig II): Öruggari í samskiptum og mörkum — dregur +1 spil og styrkir blöndu!', roleHint:'prep' },
+        { name:'Beint í mark', base:30, load:2, solo:true, draw:1, shortStat:'★30 • Stór blanda!', desc:'COPM-markmið (Stig III): Fullt öryggi í mörkum & samskiptum — öflugur blöndubónus & lágt álag!', roleHint:'prep' }
+      ]
+    }
+  ],
   // 6 MOHOST svið (FAIR: R < 32, I 32–47, A 48–64, F >= 65) + MOHO Áhugalisti (2 af 5) + MOHO prófíll (4 stoðir)
   mohostInit: { vol: 34, pat: 34, comm: 36, proc: 50, mot: 22, env: 24 },
   trueMohost: { vol: 'I', pat: 'I', comm: 'I', proc: 'A', mot: 'R', env: 'R' },
@@ -588,30 +618,34 @@ const CLIENT_JONAS = {
     envSocial: 'Hleður best í ró og einveru; mikið áreiti í fjölmenni og pressa frá vinnuveitanda.'
   },
   starterCurses: ['curse_clutter', 'curse_clutter'],
-  // Client-specific Coping Tools (Bjargráð) — hvert með CMOP-E linsu ('person' | 'env' | 'occ')!
+  // Client-specific Coping Tools (Bjargráð) — hvert með CMOP-E linsu ('person' | 'env' | 'occ') & activeDays!
   copingTools: [
-    { id:'tool_desk', icon:'🛠️', art:'tidy', name:'Stillanlegt vinnuborð', cmopLens:'env', starter:true, effect:'zeroLoad', loadDelta:0,
+    { id:'tool_desk', icon:'🛠️', art:'tidy', name:'Stillanlegt vinnuborð', cmopLens:'env', starter:true, effect:'zeroLoad', loadDelta:0, activeDays:[1, 3, 4, 7],
       desc:'🏠 Umhverfi • Borðið í axlarhæð: næsta blanda kostar 0% álag (1× á dag)!',
       quote:'„Miklu betra þegar borðið er í réttri hæð — þá þarf ég ekki að toga upp öxlina í þessari lotu.“' },
-    { id:'tool_pacing', icon:'⏱️', art:'pacing', name:'10 mín. verkferlalotur', cmopLens:'occ', effect:'doubleDmg', loadDelta:-8,
+    { id:'tool_pacing', icon:'⏱️', art:'pacing', name:'10 mín. verkferlalotur', cmopLens:'occ', effect:'doubleDmg', loadDelta:-8, activeDays:[3, 4, 6, 7],
       desc:'🛠️ Iðja • Skiptir verki í skýrar 10 mín. lotur: 1,5× kraftur á næstu blöndu & -8% álag!',
       quote:'„Að skipta verkinu niður í 10 mínútna lotur gerir allt viðráðanlegt — ég held fókusnum.“' },
-    { id:'tool_headphones', icon:'🎧', art:'headphones', name:'Hljóðeinangrandi heyrnartól', cmopLens:'env', effect:'muteRule', loadDelta:-15,
+    { id:'tool_headphones', icon:'🎧', art:'headphones', name:'Hljóðeinangrandi heyrnartól', cmopLens:'env', effect:'muteRule', loadDelta:-15, activeDays:[2, 3, 5],
       desc:'🏠 Umhverfi • Loka úti hávaða: þaggar reglu dagsins & -15% álag (allan daginn á 🏠 degi)!',
       quote:'„Ahh… miklu betra. Bara þögn í fimm mínútur og ég næ tökum á mér aftur.“' },
-    { id:'tool_coldair', icon:'🚶', art:'walk', name:'Fara út í kalt loft', cmopLens:'person', effect:'redraw', loadDelta:-20,
-      desc:'🧠 Manneskja • 5 mín. í fersku lofti: ný spil á hendi OG -20% álag (1× á dag)!',
-      quote:'„Þurfti einmitt að labba aðeins út — hausinn hreinsast strax í kuldanum.“' },
-    { id:'tool_icepack', icon:'🧊', art:'stretch', name:'Kælipoki á hægri öxl', cmopLens:'person', effect:'cool', loadDelta:-25,
+    { id:'tool_icepack', icon:'🧊', art:'stretch', name:'Kælipoki á hægri öxl', cmopLens:'person', effect:'cool', loadDelta:-25, activeDays:[4, 5, 7],
       desc:'🧠 Manneskja • Líkamleg losun við borðið: -25% álag (þaggar reglu á 🧠 degi)!',
-      quote:'„Þessi kæling slær strax á stinginn í öxlinni.“' }
+      quote:'„Þessi kæling slær strax á stinginn í öxlinni.“' },
+    { id:'tool_priority', icon:'📋', art:'checklist', name:'Skrifleg forgangsröðun', cmopLens:'occ', effect:'extraPlay', loadDelta:-8, activeDays:[5, 6, 7],
+      desc:'🛠️ Iðja • Skrifar niður 3 forgangsatriði fyrir vaktina: +1 auka lota í dag & -8% álag (þaggar reglu á 🛠️ degi)!',
+      quote:'„Að festa bara þrjú forgangsatriði á blað tekur pressuna af — allt í einu er nógur tími í daginn.“' },
+    { id:'tool_coldair', icon:'🚶', art:'walk', name:'Fara út í kalt loft', cmopLens:'person', effect:'redraw', loadDelta:-20, activeDays:[2, 5, 6, 7],
+      desc:'🧠 Manneskja • 5 mín. í fersku lofti: ný spil á hendi OG -20% álag (1× á dag)!',
+      quote:'„Þurfti einmitt að labba aðeins út — hausinn hreinsast strax í kuldanum.“' }
   ],
-  // 4-skrefa Bjargráða-samtöl eftir nýtt spil í Dagslokum (3 svör í hverju skrefi: wrong / closed / open!)
+  // 4-skrefa Morgunpóstar (D2–D6) — 1 einstakur morgunpóstur á hvern dag (3 svör: wrong / closed / open!)
   // Aðeins 4 'open' svör í röð opna varanlegt 1×-á-dag Bjargráð!
   toolUnlockTalks: [
     {
       toolId: 'tool_headphones',
-      forDays: [2, 5],
+      forDays: [2],
+      forChallengeId: 'j_d2',
       topic: 'Barnaafmælið & hávaðinn í dag',
       steps: [
         {
@@ -654,7 +688,8 @@ const CLIENT_JONAS = {
     },
     {
       toolId: 'tool_pacing',
-      forDays: [3, 7],
+      forDays: [3],
+      forChallengeId: 'j_d3',
       topic: 'Eftirmálar símtals Gylfa & óreiðan í dag',
       steps: [
         {
@@ -698,6 +733,7 @@ const CLIENT_JONAS = {
     {
       toolId: 'tool_icepack',
       forDays: [4],
+      forChallengeId: 'j_d4',
       topic: 'Slæmur verkjadagur í öxlinni í dag',
       steps: [
         {
@@ -739,9 +775,54 @@ const CLIENT_JONAS = {
       ]
     },
     {
+      toolId: 'tool_priority',
+      forDays: [5],
+      forChallengeId: 'j_d5',
+      topic: 'Pressan frá Gylfa & tímaskortur í dag',
+      steps: [
+        {
+          mood: 'anxious',
+          clientLine: '„Góðan daginn… Gylfi sendi mér aftur skilaboð í gærkvöldi og spurði hvenær ég verði tilbúinn í fulla vakt. Nú situr pressan í mér frá morgni og mér finnst dagurinn bara of stuttur fyrir allt sem ég þarf að sanna.“',
+          opts: [
+            { kind:'wrong', label:'„Slökktu bara á símanum í heila viku og láttu Gylfa alveg eiga sig.“', resp:'„Ég get ekki bara horfið frá vinnuveitandanum mínum eins og ábyrgðarlaus krakki. Gleymdu þessu.“' },
+            { kind:'closed', label:'„Ytri pressa er alltaf erfið — reyndu bara að láta þetta ekki slá þig út af laginu í dag.“', resp:'„Já… auðveldara sagt en gert. Ég sé bara til hvernig dagurinn fer.“' },
+            { kind:'open', label:'„Hvað breytist hjá þér við vinnuborðið þegar þessi pressa frá Gylfa situr svona í bakgrunninum?“', resp:'„Ég fer strax að reyna að troða öllu inn í einn dag. Ég hoppa á milli verkefna, missi yfirsýnina og finnst ég alltaf vera að verða of seinn.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Þegar ég hoppa svona á milli þá líður hálfur dagurinn í stressi og samt finnst mér ég ekki hafa náð neinu almennilega í gegn.“',
+          opts: [
+            { kind:'wrong', label:'„Þá ættirðu bara að sleppa öllum krefjandi verkefnum í dag og gera ekkert.“', resp:'„Ef ég geri ekkert í dag líður mér bara eins og Gylfi hafi haft rétt fyrir sér. Nei takk.“' },
+            { kind:'closed', label:'„Já, fjölverkavinna undir streitu tæmir orkuna ótrúlega hratt.“', resp:'„Nákvæmlega. Takk fyrir svarið — ég reyni bara að halda haus í dag.“' },
+            { kind:'open', label:'„Þegar þú lentir í erilsömum dögum og þröngum skilafrestum sem rafvirki — hvað hélt þér best á beinu brautinni án þess að týna tímanum?“', resp:'„Á verkstað skrifaði ég alltaf niður þrjú helstu verkin á pappírssnepil áður en ég opnaði verkfæratöskuna. Þá vissi ég nákvæmlega hvað skipti máli og lét hitt bíða.“' }
+          ]
+        },
+        {
+          mood: 'thinking',
+          clientLine: '„Það er skrítið… í vinnunni notaði ég þessa aðferð á hverjum einasta degi, en hér heima hef ég látið allt fljóta í hausnum á mér í einni klessu.“',
+          opts: [
+            { kind:'wrong', label:'„Búðu til ítarlegt Excel-skjal með tuttugu liðum fyrir hverja klukkustund í dag.“', resp:'„Tuttugu liðir í Excel?! Það myndi bara tvöfalda stressið. Nei takk.“' },
+            { kind:'closed', label:'„Það er frábært að þú eigir þennan styrkleika úr starfinu þínu!“', resp:'„Takk fyrir það. Ég reyni bara að muna eftir þessu einhvern tímann.“' },
+            { kind:'open', label:'„Hvað myndi breytast fyrir þig í dag ef þú færðir þessa sömu reglu inn á borðið áður en pressan tekur yfir?“', resp:'„Ég myndi spara mér allt þetta óþarfa stress og hringsól — það myndi bókstaflega finnast mér eins og ég fengi aukatíma í daginn.“' }
+          ]
+        },
+        {
+          mood: 'interested',
+          clientLine: '„Bara skýr fókus og engin tímasóun í ótta. Hvernig myndum við festa þetta í sessi fyrir vaktina í dag?“',
+          opts: [
+            { kind:'wrong', label:'„Sendu Gylfa bara dagskrána þína á klukkutíma fresti svo hann sjái að þú sért duglegur.“', resp:'„Guð nei — ég ætla ekki að búa mér til enn meira eftirlit!“' },
+            { kind:'closed', label:'„Góð áætlun — gangi þér vel með pressuna í dag.“', resp:'„Takk fyrir spjallið — sjáum hvernig þetta gengur.“' },
+            { kind:'open', label:'„Hefurðu prófað að byrja daginn á skriflegri forgangsröðun með aðeins 3 atriðum á blaði — svo þú nýtir orkuna betur og búir til rými fyrir auka lotu yfir daginn?“', resp:'„Skrifleg forgangsröðun — bara þrjú skýr atriði á blaði! Það slær strax á pressuna frá Gylfa og gefur mér rými fyrir auka lotu í dag. Ég skrifa miðann strax!“' }
+          ]
+        }
+      ]
+    },
+    {
       toolId: 'tool_coldair',
-      forDays: [5, 6],
-      topic: 'Pressa, svefnleysi & hugarþoka í dag',
+      forDays: [6],
+      forChallengeId: 'j_d6',
+      topic: 'Svefnlaus nótt & hugarþoka í dag',
       steps: [
         {
           mood: 'anxious',
@@ -939,7 +1020,7 @@ const CLIENT_JONAS = {
     });
   },
   referral: {
-    from: 'Dr. Sigrún K., bæklunarlæknir (Heilsugæsla höfuðborgarsvæðis)',
+    from: 'Dr. Katrín J., bæklunarlæknir (Heilsugæsla höfuðborgarsvæðis)',
     icd: 'ICD-10: M75.1 / S46.0',
     urgency: 'Forgangur: Venjulegur (Biðlisti Færibandsins: 14 vikur)',
     duration: 'Úthlutaður meðferðartími: 7 dagar',

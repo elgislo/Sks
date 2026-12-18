@@ -91,13 +91,40 @@ function applyCopmReassessmentNumbers() {
 }
 
 function pickNextPersonalCopmGoal() {
-  const activeIds = new Set((S.copmActiveGoals || []).map(g => g.id));
-  const usedAreas = new Set((S.copmActiveGoals || []).map(g => getGoalDef(g.id)?.area).filter(Boolean));
+  const active = S.copmActiveGoals || [];
+  const activeIds = new Set(active.map(g => g.id));
+  const usedAreas = new Set(active.map(g => getGoalDef(g.id)?.area).filter(Boolean));
   const avail = (ACTIVE_CLIENT.copmPool || []).filter(g => !activeIds.has(g.id) && g.fit !== 'bad');
   if (!avail.length) return null;
-  // Forgangsraða ólíku COPM-sviði til að byggja náttúrulega upp Iðjujafnvægi!
-  const diffArea = avail.find(g => !usedAreas.has(g.area));
-  return diffArea || avail[0];
+
+  // Dagur 1 (1. markmið): alltaf sama fasta upphafsmarkmiðið (firstGoal: true eða efst í copmPool)
+  if (active.length === 0) {
+    return avail.find(g => g.firstGoal) || avail[0];
+  }
+
+  // Markmið #2 og #3: velja sjálfkrafa út frá lægsta MOHOST-sviðinu á þessum tímapunkti,
+  // með forgangi á laust markmið í nýju COPM-sviði ef jafnt er!
+  const moho = (S && (S.mohost || S.moho)) || {};
+  const domainScore = (g) => {
+    const val = g.domain !== undefined ? moho[g.domain] : undefined;
+    return typeof val === 'number' ? val : 999;
+  };
+
+  let best = avail[0];
+  let bestScore = domainScore(best);
+  let bestIsNewArea = !usedAreas.has(best.area);
+
+  for (let i = 1; i < avail.length; i++) {
+    const g = avail[i];
+    const sc = domainScore(g);
+    const isNewArea = !usedAreas.has(g.area);
+    if (sc < bestScore || (sc === bestScore && isNewArea && !bestIsNewArea)) {
+      best = g;
+      bestScore = sc;
+      bestIsNewArea = isNewArea;
+    }
+  }
+  return best;
 }
 
 function openCopmScreen(mode = 'pick') {
@@ -127,22 +154,32 @@ function pickCopmTier(tierKey) {
   const tier = getCopmTierInfo(gDef, tierKey);
   if (!tier || !gDef) return;
 
-  // Samþykki byggist á Trausti — ef Traust er of lágt neitar skjólstæðingurinn!
+  // Samþykki byggist á Trausti — ef Traust er of lágt neitar skjólstæðingurinn,
+  // NEMA ef skjólstæðingur er ofhlýðinn (overCompliant: samþykkir samt en fær aukaálag!)
+  let overCompliantHit = false;
+  let extraOverLoad = 0;
   if (S.trust < tier.minTrust) {
-    if (!S.copmDeclinedTiers) S.copmDeclinedTiers = [];
-    if (!S.copmDeclinedTiers.includes(tierKey)) S.copmDeclinedTiers.push(tierKey);
-    S.mood = 'anxious';
-    S.copmDeclineMsg = (gDef.reactDecline && gDef.reactDecline[tierKey])
-      || (ACTIVE_CLIENT && ACTIVE_CLIENT.copmDecline && ACTIVE_CLIENT.copmDecline[tierKey])
-      || (tierKey === 'ambitious'
-        ? `„Þetta er of stórt stökk fyrir mig ennþá — veljum frekar minna skref.“`
-        : `„Mér finnst þetta enn of stórt skref — byrjum varlegar.“`);
-    SFX.crash();
-    renderCopmScreen();
-    return;
+    if (ACTIVE_CLIENT && ACTIVE_CLIENT.overCompliant) {
+      overCompliantHit = true;
+      const ocMap = ACTIVE_CLIENT.overCompliantLoad || { balanced: 8, ambitious: 15 };
+      extraOverLoad = typeof ocMap[tierKey] === 'number' ? ocMap[tierKey] : (tierKey === 'ambitious' ? 15 : 8);
+    } else {
+      if (!S.copmDeclinedTiers) S.copmDeclinedTiers = [];
+      if (!S.copmDeclinedTiers.includes(tierKey)) S.copmDeclinedTiers.push(tierKey);
+      S.mood = 'anxious';
+      S.copmDeclineMsg = (gDef.reactDecline && gDef.reactDecline[tierKey])
+        || (ACTIVE_CLIENT && ACTIVE_CLIENT.copmDecline && ACTIVE_CLIENT.copmDecline[tierKey])
+        || (tierKey === 'ambitious'
+          ? `„Þetta er of stórt stökk fyrir mig ennþá — veljum frekar minna skref.“`
+          : `„Mér finnst þetta enn of stórt skref — byrjum varlegar.“`);
+      SFX.crash();
+      renderCopmScreen();
+      return;
+    }
   }
 
   const s0 = gDef.stages[0];
+  const effectiveLoadMod = (tier.loadMod || 0) + extraOverLoad;
   const newGoalState = {
     id: gDef.id,
     tier: tierKey,
@@ -150,19 +187,23 @@ function pickCopmTier(tierKey) {
     initP: gDef.initP, initS: gDef.initS,
     p: gDef.initP, s: gDef.initS, prevP: gDef.initP, prevS: gDef.initS,
     plays: 0, flowPlays: 0, xp: 0, stage: 1,
-    forced: false, loadMod: tier.loadMod, baseMod: tier.baseMod, dayAdded: S.day
+    forced: overCompliantHit, loadMod: effectiveLoadMod, baseMod: tier.baseMod, dayAdded: S.day
   };
   S.copmActiveGoals.push(newGoalState);
   const cardId = `goal_${gDef.id}`;
   if (!S.deck.some(d => d.id === cardId)) {
-    S.deck.push({ uid: `goal_${gDef.id}_${Date.now()}`, id: cardId, adapted: false, goalLoadMod: tier.loadMod, goalBaseMod: tier.baseMod });
+    S.deck.push({ uid: `goal_${gDef.id}_${Date.now()}`, id: cardId, adapted: false, goalLoadMod: effectiveLoadMod, goalBaseMod: tier.baseMod });
   }
   if (!S.copmPickDaysDone.includes(S.day)) S.copmPickDaysDone.push(S.day);
   syncCopmAvg();
 
-  S.mood = 'interested';
-  const react = (gDef.reactAccept && gDef.reactAccept[tierKey])
-    || `„Já, þetta skref passar vel fyrir mig — förum í þetta saman.“`;
+  S.mood = overCompliantHit ? 'anxious' : 'interested';
+  const react = overCompliantHit
+    ? ((gDef.reactOverCompliant && gDef.reactOverCompliant[tierKey])
+      || (ACTIVE_CLIENT.copmOverCompliant && ACTIVE_CLIENT.copmOverCompliant[tierKey])
+      || `„Ertu viss? …Já, auðvitað, ég skal bara reyna ef þú segir það.“`)
+    : ((gDef.reactAccept && gDef.reactAccept[tierKey])
+      || `„Já, þetta skref passar vel fyrir mig — förum í þetta saman.“`);
   const comboTxt = `Stig II: +${tier.comboS2.toFixed(2).replace(/0$/, '').replace('.', ',')}× • Stig III: +${tier.comboS3.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndur (og triggerar COPM-endurmat!)`;
 
   S.copmLastResult = {
@@ -170,18 +211,22 @@ function pickCopmTier(tierKey) {
     tierKey,
     tierName: tier.name,
     reaction: react,
-    kind: 'pos',
-    changeTitle: `✓ ${tier.name.toUpperCase()} SAMÞYKKT`,
-    changeDesc: `Spilið byrjar á Stig I án aukaflækju og eflist í gegnum spilun: <strong>${comboTxt}</strong>`,
-    loadMod: tier.loadMod,
+    kind: overCompliantHit ? 'neg' : 'pos',
+    changeTitle: overCompliantHit
+      ? `⚠️ ${tier.name.toUpperCase()} SAMÞYKKT AF HLÝÐNI (+${extraOverLoad}% ÁLAG!)`
+      : `✓ ${tier.name.toUpperCase()} SAMÞYKKT`,
+    changeDesc: overCompliantHit
+      ? `Traust var of lágt fyrir þetta þrep, en ${ACTIVE_CLIENT.name} þorði ekki að segja nei við iðjuþjálfann — spilið fær <strong>+${extraOverLoad}% aukaálag</strong>! <strong>${comboTxt}</strong>`
+      : `Spilið byrjar á Stig I án aukaflækju og eflist í gegnum spilun: <strong>${comboTxt}</strong>`,
+    loadMod: effectiveLoadMod,
     baseMod: tier.baseMod,
     oldBase: s0.base, oldLoad: s0.load,
     newBase: Math.max(4, s0.base + tier.baseMod),
-    newLoad: s0.load > 0 ? Math.max(2, s0.load + tier.loadMod) : s0.load + tier.loadMod,
+    newLoad: s0.load > 0 ? Math.max(2, s0.load + effectiveLoadMod) : s0.load + effectiveLoadMod,
     animPlayed: false
   };
   S.copmStep = 'done';
-  SFX.win();
+  if (overCompliantHit) SFX.crash(); else SFX.win();
   renderCopmScreen();
 }
 
