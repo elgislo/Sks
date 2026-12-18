@@ -51,14 +51,10 @@
 }
 .lvl-sunburst {
   position: absolute;
-  width: 155vmax;
-  height: 155vmax;
-  background: repeating-conic-gradient(
-    from 0deg,
-    var(--lvl-col-soft, rgba(253, 224, 71, 0.24)) 0deg 10deg,
-    transparent 10deg 22.5deg
-  );
-  animation: t3SpinSun 10s steps(24) infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 @keyframes t3SpinSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

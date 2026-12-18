@@ -46,6 +46,7 @@ function addGoalEvolutionXp(goalId, xpGain) {
     if (newStage >= 3) {
       S.pendingCopmReassess = true;
     }
+    if (typeof advancePersonalCausation === 'function') advancePersonalCausation(1, false);
     syncCopmAvg();
   }
   return { evolved, newStage, goal: gSt };
@@ -122,8 +123,8 @@ function openCopmScreen(mode = 'pick') {
 
 function pickCopmTier(tierKey) {
   if (S.copmStep !== 'pick') return;
-  const tier = COPM_TIER_META[tierKey];
   const gDef = getGoalDef(S.copmPendingGoalId);
+  const tier = getCopmTierInfo(gDef, tierKey);
   if (!tier || !gDef) return;
 
   // Samþykki byggist á Trausti — ef Traust er of lágt neitar skjólstæðingurinn!
@@ -131,9 +132,11 @@ function pickCopmTier(tierKey) {
     if (!S.copmDeclinedTiers) S.copmDeclinedTiers = [];
     if (!S.copmDeclinedTiers.includes(tierKey)) S.copmDeclinedTiers.push(tierKey);
     S.mood = 'anxious';
-    S.copmDeclineMsg = tierKey === 'ambitious'
-      ? `„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust og öryggi áður en ég fer svona hratt. Veljum frekar minna skref.“`
-      : `„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — eigum við ekki að byrja varlegar?“`;
+    S.copmDeclineMsg = (gDef.reactDecline && gDef.reactDecline[tierKey])
+      || (ACTIVE_CLIENT && ACTIVE_CLIENT.copmDecline && ACTIVE_CLIENT.copmDecline[tierKey])
+      || (tierKey === 'ambitious'
+        ? `„Þetta er of stórt stökk fyrir mig ennþá — veljum frekar minna skref.“`
+        : `„Mér finnst þetta enn of stórt skref — byrjum varlegar.“`);
     SFX.crash();
     renderCopmScreen();
     return;
@@ -183,8 +186,9 @@ function pickCopmTier(tierKey) {
 }
 
 function cheatPickBestCopm() {
-  if (S.trust >= COPM_TIER_META.ambitious.minTrust) pickCopmTier('ambitious');
-  else if (S.trust >= COPM_TIER_META.balanced.minTrust) pickCopmTier('balanced');
+  const gDef = getGoalDef(S.copmPendingGoalId);
+  if (S.trust >= getCopmTierInfo(gDef, 'ambitious').minTrust) pickCopmTier('ambitious');
+  else if (S.trust >= getCopmTierInfo(gDef, 'balanced').minTrust) pickCopmTier('balanced');
   else pickCopmTier('gentle');
 }
 
@@ -320,12 +324,12 @@ function renderCopmScreen() {
   const gDef = getGoalDef(S.copmPendingGoalId);
   if (!gDef) { continueToMorningOrTable(); return; }
 
-  subEl.innerHTML = `${ACTIVE_CLIENT.name} segir þér hvað skiptir hann máli — veldu <strong>hversu stórt skref</strong> þið setjið saman (samþykki ræðst af Trausti):`;
+  subEl.innerHTML = `${ACTIVE_CLIENT.name} segir þér hvað skiptir mestu máli — veldu <strong>hversu stórt skref</strong> þið setjið saman (samþykki ræðst af Trausti):`;
   const declined = S.copmDeclinedTiers || [];
   const declineHtml = S.copmDeclineMsg
     ? `<div class="dlg-feedback neg" style="text-align:left; margin-bottom:8px;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.copmDeclineMsg}</div>`
     : '';
-  const tiers = [COPM_TIER_META.gentle, COPM_TIER_META.balanced, COPM_TIER_META.ambitious];
+  const tiers = ['gentle', 'balanced', 'ambitious'].map(k => getCopmTierInfo(gDef, k));
   const tierHtml = tiers.map(t => {
     const isDeclined = declined.includes(t.id);
     return `<button onclick="pickCopmTier('${t.id}')" class="choice-btn copm-tier-btn ${isDeclined ? 'relapse-opt-rejected' : ''}" ${isDeclined ? 'disabled' : ''}>
@@ -333,7 +337,7 @@ function renderCopmScreen() {
         <strong>${isDeclined ? '✖ Hafnað: ' : ''}${t.name}</strong>
         <span class="mono" style="font-size:10px; opacity:0.8;">${t.minTrust > 0 ? `Traust ≥ ${t.minTrust}%` : 'Alltaf samþykkt'}</span>
       </div>
-      <span class="choice-sub">${t.sub}</span>
+      ${t.sub ? `<span class="choice-sub">${t.sub}</span>` : ''}
     </button>`;
   }).join('');
 
@@ -478,7 +482,7 @@ function showGoalEvolutionModal(evo) {
 
   const fmtL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
   const fmtBadgeL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
-  const tierMeta = (gSt && gSt.tier && COPM_TIER_META[gSt.tier]) || COPM_TIER_META.balanced;
+  const tierMeta = (gSt && gSt.tier) ? getCopmTierInfo(gDef, gSt.tier) : COPM_TIER_META.balanced;
   const toCombo = (evo.toStage === 3) ? tierMeta.comboS3 : (evo.toStage === 2) ? tierMeta.comboS2 : 0;
   const extras = [];
   if (newStage.draw && !oldStage.draw) extras.push(`+${newStage.draw} spil`);

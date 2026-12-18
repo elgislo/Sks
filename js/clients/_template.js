@@ -79,23 +79,45 @@ const CLIENT_NAFN = {
   },
 
   // --------------------------------------------------------------------------
-  // 2. COPM MARKMIÐSSPIL (hluti af CMOP-E: 6–8 iðjur — raunverulegar + gildrur)
-  // fit: 'great' | 'ok' | 'bad' • importance: 1–10 • area: 'Sjálfsumönnun' | 'Framleiðni' | 'Tómstundir'
+  // 2. COPM MARKMIÐSSPIL (hluti af CMOP-E: 5 persónulegar iðjur + 3 þrep á hvert markmið)
+  // fit: 'great' | 'ok' • importance: 7–10 • area: 'Sjálfsumönnun' | 'Framleiðni' | 'Tómstundir'
   // --------------------------------------------------------------------------
+  copmDecline: {
+    balanced: '„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — byrjum varlegar.“',
+    ambitious: '„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust áður en við förum svona hratt.“'
+  },
   copmPool: [
     {
       id: 'cg_1', area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
-      title: 'Dæmi um gott COPM markmið',
-      impQuote: '„9/10 í mikilvægi — þetta skiptir mig raunverulega máli.“',
-      negoPrompt: '„Ég vil helst klára allt strax á morgun!“',
-      reactPick: '„Já! Þetta skiptir mig raunverulega máli.“',
+      title: 'Dæmi um persónulegt COPM markmið',
+      clientIntro: '„Hér segir skjólstæðingurinn hvað skiptir mestu máli í daglegu lífi.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – stutt lýsing á varlegu þrepi',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – stutt lýsing á passlegu þrepi',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – stutt lýsing á metnaðarfullu þrepi',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
+      reactAccept: {
+        gentle: '„Já, gott að byrja smátt — ég treysti mér alveg í þetta.“',
+        balanced: '„Góð áætlun — þetta er á réttum hraða fyrir mig.“',
+        ambitious: '„Ég treysti þér í þetta — látum slag standa!“'
+      },
+      // Valfrjálst per-markmið reactDecline: { balanced: '...', ambitious: '...' } (annars notað copmDecline ofar)
       stages: [
-        { name:'Markmið I',   base:18, load:16, shortStat:'★18', desc:'Stig I.' },
-        { name:'Markmið II',  base:24, load:11, draw:1, shortStat:'★24 • +1 spil', desc:'Stig II.' },
-        { name:'Markmið III', base:31, load:5,  draw:1, comboBonus:0.2, shortStat:'★31 • +1 & +0.2×', desc:'Stig III.' }
+        { name:'Markmið I',   base:18, load:12, shortStat:'★18 • Stig I', desc:'COPM-markmið (Stig I): Fyrstu skrefin.', roleHint:'prep' },
+        { name:'Markmið II',  base:24, load:8,  draw:1, shortStat:'★24 • +1 & blanda', desc:'COPM-markmið (Stig II): Dregur +1 spil og styrkir blöndu!', roleHint:'prep' },
+        { name:'Markmið III', base:32, load:4,  draw:1, shortStat:'★32 • Stór blanda!', desc:'COPM-markmið (Stig III): Öflugur blöndubónus & lágt álag!', roleHint:'prep' }
       ]
     }
-    // Bættu við fleiri tillögum (t.d. 3 'great', 2 'ok', 2–3 'bad' gildrur með reactReject)
+    // Bættu við fleiri persónulegum markmiðum (samtals ~5 sem dekka Sjálfsumönnun, Framleiðni og Tómstundir)
   ],
 
   // --------------------------------------------------------------------------

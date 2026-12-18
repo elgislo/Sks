@@ -2,6 +2,11 @@
 // 9. MASTER RENDER & 10. VIÐTAL + MOHOST SKIMUN & MOHO ÁHUGALISTI
 // ============================================================================
 function render(skipHist = false) {
+  if (typeof clearPhoneAutoTimer === 'function') clearPhoneAutoTimer();
+  if (S && S.phase !== 'end' && typeof stopPixelSunburst === 'function') {
+    stopPixelSunburst(document.getElementById('end-sunburst'));
+  }
+  document.body.classList.remove('in-phone-chat');
   ['scr-title', 'scr-referral', 'scr-email', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ws', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
   document.body.classList.toggle('phase-table', S.phase === 'table');
   if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
@@ -37,7 +42,7 @@ function render(skipHist = false) {
   const dp = document.getElementById('deadline-pill');
   dp.textContent = `${left} D.`; dp.className = `deadline-pill px ${left <= 1 ? 'urgent' : ''}`;
 
-  const memos = ACTIVE_CLIENT.memos(S.playerName);
+  const memos = ACTIVE_CLIENT.memos(S.playerName, S);
   const curMemo = memos[Math.min(S.day - 1, memos.length - 1)];
   document.getElementById('boss-memo').textContent = curMemo;
   const mobMemo = document.getElementById('mob-memo-box');
@@ -92,6 +97,8 @@ function renderDlg(skipHist = false) {
 
   if (S.showGylfi) {
     pRight.classList.remove('hidden'); drawSecondaryPortrait(document.getElementById('dlg-port-right'));
+    const pcHead = document.getElementById('dlg-phone-call-head');
+    if (pcHead) pcHead.textContent = `📞 ${S.phonePeerName || 'GYLFI'}`;
     if (S.dlgSpeakerCls === 'gylfi') { pRight.classList.add('bounce'); pLeft.classList.add('dim'); }
     else { pLeft.classList.add('bounce'); pRight.classList.add('dim'); }
   } else { pRight.classList.add('hidden'); pLeft.classList.add('bounce'); }
@@ -127,6 +134,7 @@ function renderDlg(skipHist = false) {
   const activeQ = getActiveQ();
 
   if (S.phase === 'init_dlg') {
+    if (typeof renderPhoneChatIfActive === 'function') renderPhoneChatIfActive();
     if (S.interviewSub === 'reply_q' && activeQ) {
       const order = (S.activeReplyOrder && S.activeReplyOrder.length === activeQ.replies.length) ? S.activeReplyOrder : activeQ.replies.map((_, i) => i);
       chEl.innerHTML = `<div class="reply-panel">
@@ -170,6 +178,7 @@ function renderDlg(skipHist = false) {
     return;
   }
   renderFollowUpScene(chEl);
+  renderPhoneChatIfActive();
   if (!skipHist) {
     pushHistory();
     if (S.fuSub === 'deduce') maybeShowTutorial('deduce');
@@ -580,10 +589,17 @@ function confirmDiagnosis(isFollowUp) {
 // 11. FOLLOW-UP SCENES + SECOND-ROUND QUESTIONS + LINK TO EFLINGARTÍMI
 // ============================================================================
 function startFollowUpScene() {
+  clearPhoneAutoTimer();
   S.phase = 'fu_dlg'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.fuReactionText = ''; S.fuSub = null; S.dlgFb = null; S.showGylfi = false;
-  const map = ACTIVE_CLIENT.followUpDayMap || {};
+  const map = (typeof ACTIVE_CLIENT.getFollowUpDayMap === 'function')
+    ? ACTIVE_CLIENT.getFollowUpDayMap(S)
+    : (ACTIVE_CLIENT.followUpDayMap || {});
   S.fuScene = map[S.day] || map[7] || `day${S.day}`;
-  if ((ACTIVE_CLIENT.phoneDays || []).includes(S.day)) SFX.phone();
+  const firstLn = getFuScript().lines[0];
+  const pDays = (typeof ACTIVE_CLIENT.getPhoneDays === 'function')
+    ? ACTIVE_CLIENT.getPhoneDays(S)
+    : (ACTIVE_CLIENT.phoneDays || []);
+  if (firstLn && firstLn.phoneChat && pDays.includes(S.day)) SFX.phone();
   applyFollowUpLine(); render();
 }
 
@@ -592,6 +608,155 @@ function getFuScript() { return ACTIVE_CLIENT.getFollowUpScene(S); }
 function applyFollowUpLine() {
   const sc = getFuScript(), ln = sc.lines[Math.min(S.fuLineIdx, sc.lines.length - 1)];
   S.dlgSpeaker = ln.sp; S.dlgSpeakerCls = ln.cls || ''; S.showGylfi = !!ln.gylfi; S.mood = ln.mood || S.mood; S.dlgText = ln.text;
+  S.phonePeerName = ln.phonePeer || S.phonePeerName || '';
+}
+
+// ============================================================================
+// 11B. ALMENNUR SÍMTALS- / SPJALLÞRÁÐUR (virkar fyrir alla skjólstæðinga!)
+//      Merktu línur í getFollowUpScene með:
+//      { phoneChat: true, side: 'other' | 'client', sender: 'NAFN', phonePeer: 'NAFN', ... }
+// ============================================================================
+const PHONE_AUTO_POP_MS = 6000;
+let phoneAutoTimer = null;
+let lastPhoneRenderKey = '';
+let phoneFeedBound = false;
+
+function clearPhoneAutoTimer() {
+  if (phoneAutoTimer) {
+    clearTimeout(phoneAutoTimer);
+    phoneAutoTimer = null;
+  }
+}
+
+function escapePhoneHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function stripOuterQuotes(str) {
+  return String(str || '').trim().replace(/^[„"']+|[“"']+$/g, '').trim();
+}
+
+function getActivePhoneChatBlock() {
+  if (!S || S.phase !== 'fu_dlg' || S.fuChoiceDone || S.fuSub) return null;
+  const sc = getFuScript();
+  if (!sc || !Array.isArray(sc.lines)) return null;
+  const idx = Math.min(S.fuLineIdx || 0, sc.lines.length - 1);
+  const cur = sc.lines[idx];
+  if (!cur || !cur.phoneChat) return null;
+  let startIdx = idx;
+  while (startIdx > 0 && sc.lines[startIdx - 1] && sc.lines[startIdx - 1].phoneChat) startIdx--;
+  let endIdx = idx;
+  while (endIdx < sc.lines.length - 1 && sc.lines[endIdx + 1] && sc.lines[endIdx + 1].phoneChat) endIdx++;
+  const shown = sc.lines.slice(startIdx, idx + 1);
+  const peerLine = sc.lines.slice(startIdx, endIdx + 1).find(l => l.phonePeer || l.side === 'other');
+  const peerName = (cur.phonePeer || (peerLine && (peerLine.phonePeer || peerLine.sender)) || 'SÍMTAL').toUpperCase();
+  return {
+    startIdx,
+    endIdx,
+    idx,
+    shown,
+    total: endIdx - startIdx + 1,
+    shownCount: idx - startIdx + 1,
+    hasMorePhone: idx < endIdx,
+    nextLine: sc.lines[idx + 1] || null,
+    peerName
+  };
+}
+
+function bindPhoneFeedTap() {
+  if (phoneFeedBound) return;
+  const feed = document.getElementById('phone-feed');
+  if (!feed) return;
+  phoneFeedBound = true;
+  let downX = 0, downY = 0;
+  feed.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+  feed.addEventListener('pointerup', e => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 9) return;
+    const block = getActivePhoneChatBlock();
+    if (block && block.hasMorePhone) nextFuLine();
+  });
+}
+
+function renderPhoneChatIfActive() {
+  clearPhoneAutoTimer();
+  const shell = document.getElementById('dlg-phone-chat');
+  if (!shell) return false;
+  const block = getActivePhoneChatBlock();
+  if (!block) {
+    document.body.classList.remove('in-phone-chat');
+    shell.classList.add('hidden');
+    lastPhoneRenderKey = '';
+    return false;
+  }
+
+  document.body.classList.add('in-phone-chat');
+  shell.classList.remove('hidden');
+  bindPhoneFeedTap();
+
+  const headName = document.getElementById('phone-head-name');
+  if (headName) headName.textContent = `📞 ${block.peerName}`;
+  const pcHead = document.getElementById('dlg-phone-call-head');
+  if (pcHead) pcHead.textContent = `📞 ${block.peerName}`;
+  const progEl = document.getElementById('phone-progress-lbl');
+  if (progEl) progEl.textContent = `${block.shownCount}/${block.total}`;
+  const headPort = document.getElementById('phone-head-port');
+  if (headPort && typeof drawSecondaryPortrait === 'function') drawSecondaryPortrait(headPort);
+
+  const renderKey = `${S.day}|${S.fuScene}|${block.idx}`;
+  const isFreshStep = renderKey !== lastPhoneRenderKey;
+  lastPhoneRenderKey = renderKey;
+
+  const feed = document.getElementById('phone-feed');
+  if (feed) {
+    const bubblesHtml = block.shown.map((ln, i) => {
+      const side = ln.side === 'client' ? 'client' : 'other';
+      const sender = (ln.sender || (side === 'client' ? ACTIVE_CLIENT.name : block.peerName)).toUpperCase();
+      const isNew = isFreshStep && i === block.shown.length - 1;
+      return `<div class="pc-msg ${side}${isNew ? ' is-new' : ''}">
+        <span class="pc-sender">📞 ${escapePhoneHtml(sender)}</span>
+        <div class="pc-bubble">${escapePhoneHtml(stripOuterQuotes(ln.text))}</div>
+      </div>`;
+    }).join('');
+
+    const typingHtml = block.hasMorePhone
+      ? `<div class="pc-typing ${block.nextLine && block.nextLine.side === 'client' ? 'client' : 'other'}" title="Smelltu á svæðið til að sjá næstu línu strax">
+          <span class="pc-typing-dots"><span></span><span></span><span></span></span>
+          <span>Smelltu fyrir næstu línu</span>
+        </div>`
+      : '';
+
+    feed.innerHTML = bubblesHtml + typingHtml;
+    if (isFreshStep) {
+      requestAnimationFrame(() => {
+        feed.scrollTop = feed.scrollHeight;
+      });
+    }
+  }
+
+  const footer = document.getElementById('phone-footer');
+  if (footer) {
+    const hintTxt = block.hasMorePhone
+      ? 'Poppar inn sjálfkrafa — smelltu á spjallið fyrir næstu línu'
+      : 'Skrollaðu upp til að rifja upp — smelltu neðan til að ljúka';
+    footer.innerHTML = `
+      <div class="phone-footer-row">
+        <span class="phone-tap-hint">${hintTxt}</span>
+        <button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button>
+      </div>
+      ${block.hasMorePhone ? '' : '<button onclick="nextFuLine()" class="choice-btn gold">LJÚKA SÍMTALI ▶</button>'}
+    `;
+  }
+
+  if (block.hasMorePhone) {
+    phoneAutoTimer = setTimeout(() => {
+      const b = getActivePhoneChatBlock();
+      if (b && b.hasMorePhone) nextFuLine();
+    }, PHONE_AUTO_POP_MS);
+  }
+  return true;
 }
 
 function getMissingDiagTargets() {
@@ -742,8 +907,20 @@ function askFollowUpClueQ(qid) {
   S.activeQId = q.id; S.activeReplyOrder = shuffleReplyOrder(q.replies.length); S.fuSub = 'retry_reply';
   SFX.tap(); renderDlg();
 }
-function nextFuLine() { S.fuLineIdx++; const ln = getFuScript().lines[S.fuLineIdx]; if (ln.cls === 'gylfi') SFX.phone(); else SFX.tap(); applyFollowUpLine(); renderDlg(); }
+function nextFuLine() {
+  clearPhoneAutoTimer();
+  const sc = getFuScript();
+  const prevLn = sc.lines[S.fuLineIdx];
+  S.fuLineIdx = Math.min(sc.lines.length - 1, S.fuLineIdx + 1);
+  const ln = sc.lines[S.fuLineIdx];
+  if (ln && ln.phoneChat && (!prevLn || !prevLn.phoneChat)) SFX.phone();
+  else if (ln && !ln.phoneChat && ln.cls === 'gylfi') SFX.phone();
+  else SFX.tap();
+  applyFollowUpLine();
+  renderDlg();
+}
 function pickFuChoice(idx) {
+  clearPhoneAutoTimer();
   const ch = getFuScript().choices[idx];
   if (ch.finishGrad) { S.phase = 'end'; S.endResult = 'graduated'; SFX.win(); render(); return; }
   const trustDelta = ch.trust || 0;

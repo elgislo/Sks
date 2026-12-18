@@ -597,18 +597,132 @@ function hideClientToast() {
 function replayLastClientThought() {}
 
 // --- VAMPIRE SURVIVORS PIXEL MOHO LEVEL-UP OVERLAY (PROMISE-BASED QUEUE) ---
+// --- 16-BITA PIXEL-ART SUNBURST BAKGRUNNUR (fyrir MOHOST Level-Up & Útskrift — fyllir 100% af öllum skjám!) ---
+const pixelSunburstTimers = new WeakMap();
+
+function parseHexToRgb(hex) {
+  const h = String(hex || '#facc15').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(ch => ch + ch).join('') : h;
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return [250, 204, 21];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function drawPixelSunburstFrame(cv, angle, opts = {}) {
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  const dispW = Math.max(240, rect.width || window.innerWidth);
+  const dispH = Math.max(180, rect.height || window.innerHeight);
+  const pxScale = dispW <= 520 ? 4 : 6;
+  const W = Math.max(80, Math.round(dispW / pxScale));
+  const H = Math.max(60, Math.round(dispH / pxScale));
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const img = c.createImageData(W, H);
+  const data = img.data;
+
+  const rays = opts.rays || 14;
+  const period = (Math.PI * 2) / rays;
+  const [r, g, b] = parseHexToRgb(opts.color || '#ecc26c');
+  const [r2, g2, b2] = parseHexToRgb(opts.color2 || opts.color || '#facc15');
+  const alphaMain = Math.round((opts.alpha ?? 0.34) * 255);
+  const alphaDither = Math.round(alphaMain * 0.48);
+  const cx = W * 0.5;
+  const cy = H * (opts.cyRatio ?? 0.44);
+  const maxDist = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) || 1;
+
+  for (let y = 0; y < H; y++) {
+    const dy = y - cy;
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const dx = x - cx;
+      const dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx) + angle;
+      const norm = (((ang % period) + period) % period) / period;
+      const idx = (row + x) * 4;
+      const checker = ((x + y) & 1) === 0;
+      const dRatio = dist / maxDist;
+
+      // Skörp 16-bita geislaskipting m/ dither-brúnum — engin mýkt!
+      if (norm < 0.44) {
+        const useAlt = norm > 0.14 && norm < 0.30 && dRatio < 0.62;
+        const a = dRatio > 0.82 ? (checker ? alphaDither : 0) : alphaMain;
+        data[idx]     = useAlt ? r2 : r;
+        data[idx + 1] = useAlt ? g2 : g;
+        data[idx + 2] = useAlt ? b2 : b;
+        data[idx + 3] = a;
+      } else if (norm < 0.49 && checker && dRatio < 0.85) {
+        data[idx]     = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = alphaDither;
+      }
+    }
+  }
+  c.putImageData(img, 0, 0);
+
+  // Nokkrar litlar 16-bita kross-stjörnur sem blikka í þrepum
+  const tick = Math.floor(angle * 16);
+  const starCount = opts.stars || 14;
+  c.fillStyle = opts.starColor || '#fef9c3';
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(((i * 73 + 19) % 97) / 97 * (W - 6)) + 3;
+    const sy = Math.floor(((i * 41 + 11) % 89) / 89 * (H - 6)) + 3;
+    const phase = (tick + i * 3) % 8;
+    if (phase === 0 || phase === 1) {
+      c.fillRect(sx, sy, 1, 1);
+      c.fillRect(sx - 1, sy, 1, 1);
+      c.fillRect(sx + 1, sy, 1, 1);
+      c.fillRect(sx, sy - 1, 1, 1);
+      c.fillRect(sx, sy + 1, 1, 1);
+    } else if (phase === 2 || phase === 5) {
+      c.fillRect(sx, sy, 1, 1);
+    }
+  }
+}
+
+function startPixelSunburst(cv, opts = {}) {
+  if (!cv) return;
+  stopPixelSunburst(cv);
+  let angle = 0;
+  const stepRad = opts.stepRad || 0.055;
+  const fpsMs = opts.intervalMs || 125;
+  drawPixelSunburstFrame(cv, angle, opts);
+  const id = setInterval(() => {
+    if (!cv.isConnected || cv.classList.contains('hidden') || (cv.parentElement && cv.parentElement.classList.contains('hidden'))) {
+      stopPixelSunburst(cv);
+      return;
+    }
+    angle = (angle + stepRad) % (Math.PI * 2);
+    drawPixelSunburstFrame(cv, angle, opts);
+  }, fpsMs);
+  pixelSunburstTimers.set(cv, id);
+}
+
+function stopPixelSunburst(cv) {
+  if (!cv) return;
+  const id = pixelSunburstTimers.get(cv);
+  if (id) {
+    clearInterval(id);
+    pixelSunburstTimers.delete(cv);
+  }
+}
+
 function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
   return new Promise(resolve => {
     const ov = document.getElementById('lvl-overlay');
     if (!ov) { resolve(); return; }
     const dm = (typeof DOM_META !== 'undefined' && DOM_META[domainKey]) || { icon: '★', short: domainKey, full: domainKey };
     const colMap = {
-      vol:  { col: '#fbbf24', soft: 'rgba(251,191,36,0.25)',  glow: 'rgba(251,191,36,0.75)' },
-      pat:  { col: '#c084fc', soft: 'rgba(192,132,252,0.25)', glow: 'rgba(192,132,252,0.75)' },
-      comm: { col: '#f472b6', soft: 'rgba(244,114,182,0.25)', glow: 'rgba(244,114,182,0.75)' },
-      proc: { col: '#2dd4bf', soft: 'rgba(45,212,191,0.25)',  glow: 'rgba(45,212,191,0.75)' },
-      mot:  { col: '#34d399', soft: 'rgba(52,211,153,0.25)',  glow: 'rgba(52,211,153,0.75)' },
-      env:  { col: '#38bdf8', soft: 'rgba(56,189,248,0.25)',  glow: 'rgba(56,189,248,0.75)' }
+      vol:  { col: '#f59e0b', hi: '#fde68a', soft: 'rgba(245,158,11,0.25)',  glow: 'rgba(245,158,11,0.75)' },
+      pat:  { col: '#a855f7', hi: '#e9d5ff', soft: 'rgba(168,85,247,0.25)',  glow: 'rgba(168,85,247,0.75)' },
+      comm: { col: '#f472b6', hi: '#fbcfe8', soft: 'rgba(244,114,182,0.25)', glow: 'rgba(244,114,182,0.75)' },
+      proc: { col: '#2dd4bf', hi: '#99f6e4', soft: 'rgba(45,212,191,0.25)',  glow: 'rgba(45,212,191,0.75)' },
+      mot:  { col: '#10b981', hi: '#a7f3d0', soft: 'rgba(16,185,129,0.25)',  glow: 'rgba(16,185,129,0.75)' },
+      env:  { col: '#38bdf8', hi: '#bae6fd', soft: 'rgba(56,189,248,0.25)',  glow: 'rgba(56,189,248,0.75)' }
     };
     const palette = colMap[domainKey] || colMap.vol;
     ov.style.setProperty('--lvl-col', palette.col);
@@ -631,6 +745,8 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
     }
 
     ov.classList.remove('hidden');
+    const lvlSun = document.getElementById('lvl-sunburst');
+    if (lvlSun) startPixelSunburst(lvlSun, { color: palette.col, color2: palette.hi, starColor: palette.hi, rays: 14, alpha: 0.36, cyRatio: 0.5, intervalMs: 110, stepRad: 0.065 });
     if (SFX && SFX.levelUp) SFX.levelUp();
     FX.firework(window.innerWidth * 0.5, window.innerHeight * 0.5, palette.col, 'lvl');
 
@@ -642,6 +758,7 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
       if (e) e.stopPropagation();
       if (!canClose || closed) return;
       closed = true;
+      if (lvlSun) stopPixelSunburst(lvlSun);
       ov.classList.add('hidden');
       ov.onclick = null;
       const btn = document.getElementById('lvl-close-btn');

@@ -142,10 +142,10 @@ function cheatJumpScene(dayNum, outcome) {
     ensureCopmGoalForCheat(3);
     S.copmActiveGoals.forEach(g => { g.p = Math.min(10, g.initP + 4); g.s = Math.min(10, g.initS + 4); g.stage = goalStageFromP(g.p); });
     syncCopmAvg();
-    S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null;
+    S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null; S.endAnimPlayed = false;
     applyFollowUpLine(); SFX.win(); render(); return;
   }
-  if (outcome === 'drop') { S.day = 4; S.relapses = 3; S.trust = 10; S.phase = 'end'; S.endResult = 'dropout'; render(); return; }
+  if (outcome === 'drop') { S.day = 4; S.relapses = 3; S.trust = 10; S.phase = 'end'; S.endResult = 'dropout'; S.endAnimPlayed = false; render(); return; }
   S.day = dayNum; S.lastOutcome = outcome;
   if (outcome === 'relapse') { S.trust = Math.max(20, S.trust - 15); S.traits[0].locked = true; }
   startFollowUpScene();

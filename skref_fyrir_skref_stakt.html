@@ -3715,6 +3715,993 @@ body.mobile-mode #scr-email .email-reply-btn {
 /* Tryggja að Fræðagluggi (#help-pop) birtist alltaf OFAN Á Sjúkraskrá (#ehr-pop) og spilaglugga */
 #help-pop { z-index: 260; }
 
+/* ========================================================================== */
+/* SÍMTAL / SKILABOÐAÞRÁÐUR (ALMENNT FYRIR ALLA SKJÓLSTÆÐINGA — PC & SÍMI)    */
+/* Dökkgrænn Galaxy-S4 pixel-snjallsími m/ silfurbrúnum + bláar/ljósar bólur  */
+/* ========================================================================== */
+
+/* Stærri aukapersóna á PC svo andlitið sjáist skýrt (2× pixlaskali!) */
+body.pc-mode .vn-phone-call {
+  left: 3%;
+  right: auto;
+  top: 52px;
+  width: 142px;
+  padding: 6px;
+  background: #143227;
+  border: 3px solid #cbd5e1;
+  outline: 2px solid var(--ink-black);
+  box-shadow: inset 0 0 0 2px #5f7480, 5px 5px 0 rgba(0, 0, 0, 0.65);
+}
+body.pc-mode .vn-phone-call .vn-phone-head {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #e2eef5;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+body.pc-mode .vn-phone-call canvas {
+  width: 124px;
+  height: 124px;
+  image-rendering: pixelated;
+  background: #0d211a;
+  border: 2px solid var(--ink-black);
+}
+
+/* Þegar símtalsþráður er virkur: fela venjulegt talbox & valhnappa */
+body.in-phone-chat #scr-dlg .vn-speech-box,
+body.in-phone-chat #scr-dlg #dlg-choices {
+  display: none !important;
+}
+
+.phone-chat-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+.phone-chat-shell.hidden {
+  display: none !important;
+}
+
+/* Umgjörð tækisins (100% 16-bita pixel-art: dökkgrænn búkur m/ dither + skörp silfurbrún & þrepahorn!) */
+.phone-device {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background-color: #173a2d;
+  background-image:
+    repeating-conic-gradient(#143327 0% 25%, #194032 0% 50%);
+  background-size: 4px 4px;
+  border: 4px solid #c6d3dc;
+  border-top-color: #eef4f8;
+  border-left-color: #dce6ed;
+  border-right-color: #8b9eab;
+  border-bottom-color: #7c909e;
+  outline: 3px solid #0a120f;
+  border-radius: 0;
+  box-shadow:
+    inset 0 3px 0 #265946,
+    inset 0 -3px 0 #0f271e,
+    inset 3px 0 0 #1f4c3b,
+    inset -3px 0 0 #0f271e,
+    6px 6px 0 rgba(0, 0, 0, 0.65);
+  padding: 6px 7px;
+  overflow: hidden;
+  image-rendering: pixelated;
+}
+
+/* Efri & neðri silfur- og dökkgrænu endarnir (hreint 16-bita pixel-art!) */
+.phone-top-bezel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 5px 8px 7px;
+  flex-shrink: 0;
+  position: relative;
+  border-bottom: 2px solid #0f271e;
+  margin-bottom: 4px;
+}
+.phone-earpiece {
+  width: 56px;
+  height: 6px;
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, #dce5ec 0 4px, #354954 4px 6px);
+  border: 2px solid #0a120f;
+  box-shadow: 0 2px 0 #285c49;
+}
+.phone-sensors {
+  position: absolute;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.phone-sensors i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: #0b1612;
+  border: 2px solid #4d6b5f;
+}
+.phone-sensors i.cam {
+  width: 10px;
+  height: 10px;
+  background: #0d1d2b;
+  border: 2px solid #cbd5e1;
+  box-shadow: inset 2px 2px 0 #60a5fa, 2px 2px 0 #0a120f;
+}
+
+.phone-bot-bezel {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 7px 14px 4px;
+  margin-top: 4px;
+  border-top: 2px solid #265946;
+  flex-shrink: 0;
+}
+.phone-home-btn {
+  width: 52px;
+  height: 16px;
+  border-radius: 0;
+  background: #143327;
+  border: 2px solid #dce5ec;
+  border-right-color: #8b9eab;
+  border-bottom-color: #7c909e;
+  outline: 2px solid #0a120f;
+  box-shadow: inset 2px 2px 0 #265946, inset -2px -2px 0 #0d231b;
+}
+.phone-cap-ico {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  color: #8fb2a5;
+  text-shadow: 1px 1px 0 #0a120f;
+  user-select: none;
+}
+
+/* Símaskjárinn sjálfur (skarpir pixlar, engin mýkt) */
+.phone-screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #0f1f1a;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 4px);
+  border: 3px solid #0a120f;
+  box-shadow: inset 2px 2px 0 #091310, inset -2px -2px 0 #1e3d32;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #16382b;
+  border-bottom: 3px solid #0a120f;
+  box-shadow: inset 0 2px 0 #255845, inset 0 -2px 0 #0e261d;
+  flex-shrink: 0;
+}
+.phone-head-peer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.phone-head-peer canvas {
+  width: 34px;
+  height: 34px;
+  image-rendering: pixelated;
+  background: #0c1a15;
+  border: 2px solid #cbd5e1;
+  outline: 2px solid #0a120f;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+#phone-head-name {
+  font-size: 12.5px;
+  color: #f1f5f9;
+  letter-spacing: 0.05em;
+  text-shadow: 2px 2px 0 #0a120f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phone-head-meta {
+  font-size: 10.5px;
+  color: #cbe0d8;
+  background: #0c1d17;
+  border: 2px solid #5c756c;
+  padding: 2px 6px;
+  border-radius: 0;
+  flex-shrink: 0;
+}
+
+/* Skrollanlegur skilaboðaþráður — kubbaleg pixel-art skrollstika í takt við dökkgræna/silfraða símann! */
+.phone-feed {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #b7c8d3 #0f241d;
+}
+.phone-feed::-webkit-scrollbar {
+  width: 14px;
+}
+.phone-feed::-webkit-scrollbar-track {
+  background-color: #0e221b;
+  background-image: repeating-conic-gradient(#0b1b15 0% 25%, #122b22 0% 50%);
+  background-size: 4px 4px;
+  border-left: 3px solid #0a120f;
+}
+.phone-feed::-webkit-scrollbar-thumb {
+  background: #b7c8d3;
+  border: 2px solid #0a120f;
+  box-shadow: inset 2px 2px 0 #eef4f8, inset -2px -2px 0 #6c8290;
+  border-radius: 0;
+}
+.phone-feed::-webkit-scrollbar-thumb:hover {
+  background: #d3e0e8;
+}
+
+/* 16-bita pixel-art talbólur (vinstri ljósgrár = hinn aðilinn, hægri blár = skjólstæðingur!) */
+.pc-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 84%;
+  position: relative;
+}
+.pc-msg.other {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+.pc-msg.client {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.pc-msg.is-new {
+  animation: phoneBubblePop 0.2s steps(4);
+}
+@keyframes phoneBubblePop {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.pc-sender {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  margin-bottom: -2px;
+  z-index: 2;
+  border-radius: 0;
+  border: 2px solid #0a120f;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+}
+.pc-msg.other .pc-sender {
+  background: #274a66;
+  color: #e6f2fa;
+  margin-left: 6px;
+}
+.pc-msg.client .pc-sender {
+  background: #143f78;
+  color: #dceeff;
+  margin-right: 6px;
+}
+
+.pc-bubble {
+  position: relative;
+  padding: 10px 12px 9px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13.5px;
+  line-height: 1.46;
+  font-weight: 600;
+  border: 3px solid #0a120f;
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.52);
+  word-break: break-word;
+}
+.pc-msg.other .pc-bubble {
+  background: #e2eaf0;
+  color: #10181f;
+  box-shadow: inset 2px 2px 0 #ffffff, inset -2px -2px 0 #b8c7d2, 4px 4px 0 rgba(0, 0, 0, 0.52);
+}
+/* Pixel-þrepaskott neðst til vinstri (2 skörp pixel-þrep!) */
+.pc-msg.other .pc-bubble::before {
+  content: '';
+  position: absolute;
+  left: -9px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  background: #e2eaf0;
+  border-left: 3px solid #0a120f;
+  border-top: 3px solid #0a120f;
+  border-bottom: 3px solid #0a120f;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.pc-msg.other .pc-bubble::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  bottom: 6px;
+  width: 4px;
+  height: 6px;
+  background: #e2eaf0;
+}
+
+.pc-msg.client .pc-bubble {
+  background: #2674d6;
+  color: #f8fbff;
+  border-color: #0b1f3d;
+  box-shadow: inset 2px 2px 0 #5ca4f7, inset -2px -2px 0 #18519c, 4px 4px 0 rgba(0, 0, 0, 0.52);
+}
+/* Pixel-þrepaskott neðst til hægri (2 skörp pixel-þrep!) */
+.pc-msg.client .pc-bubble::before {
+  content: '';
+  position: absolute;
+  right: -9px;
+  bottom: 3px;
+  width: 6px;
+  height: 6px;
+  background: #2674d6;
+  border-right: 3px solid #0b1f3d;
+  border-top: 3px solid #0b1f3d;
+  border-bottom: 3px solid #0b1f3d;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+.pc-msg.client .pc-bubble::after {
+  content: '';
+  position: absolute;
+  right: -3px;
+  bottom: 6px;
+  width: 4px;
+  height: 6px;
+  background: #2674d6;
+}
+
+/* Skrifandi / næsta skilaboð pixel-vísbending (kubbar sem hoppa í steps!) */
+.pc-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 0;
+  border: 2px solid #35584b;
+  background: #122820;
+  color: #b7d2ca;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.4);
+  user-select: none;
+}
+.pc-typing.other { align-self: flex-start; }
+.pc-typing.client { align-self: flex-end; }
+.pc-typing-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.pc-typing-dots span {
+  width: 5px;
+  height: 5px;
+  border-radius: 0;
+  background: #dce5ec;
+  animation: pcDotBounce 0.9s infinite steps(2);
+}
+.pc-typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+.pc-typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes pcDotBounce {
+  0%, 100% { opacity: 0.35; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* Fótur inni í símtalsglugganum */
+.phone-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 7px 9px 8px;
+  background: #142f26;
+  border-top: 3px solid #0a120f;
+  box-shadow: inset 0 2px 0 #214e3d;
+  flex-shrink: 0;
+}
+.phone-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.phone-tap-hint {
+  font-size: 10.5px;
+  color: #b5cfc6;
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+.phone-footer .choice-btn {
+  width: 100%;
+  text-align: center;
+  padding: 9px 12px;
+}
+
+/* PC-hamur: Sami dökkgræni/silfraði 16-bita pixel-snjallsíminn hægra megin við Jónas & stóra Gylfa-rammann! */
+body.pc-mode.in-phone-chat #scr-dlg .vn-bottom-overlay {
+  overflow: hidden;
+  padding-right: 0;
+  align-items: center;
+  justify-content: center;
+}
+body.pc-mode.in-phone-chat #dlg-phone-chat {
+  flex: 1 1 auto;
+  width: min(100%, 430px);
+  height: 100%;
+  max-height: 720px;
+  min-height: 0;
+  margin: auto;
+}
+body.pc-mode.in-phone-chat .phone-device {
+  border-radius: 0;
+  padding: 6px 8px;
+}
+body.pc-mode.in-phone-chat .phone-head-peer canvas {
+  display: none; /* Á PC sést stóra Gylfa-portrettið vinstra megin! */
+}
+body.pc-mode.in-phone-chat .pc-bubble {
+  font-size: clamp(12.5px, 0.96vw, 14.5px);
+  padding: 9px 12px;
+}
+
+/* Spjaldtölvu-hamur: Miðjaður dökkgrænn/silfraður pixel-snjallsími yfir senunni */
+body.tablet-mode.in-phone-chat #scr-dlg .vn-phone-call {
+  display: none !important;
+}
+body.tablet-mode.in-phone-chat #scr-dlg .vn-bottom-overlay {
+  top: 46px;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  max-height: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+body.tablet-mode.in-phone-chat #dlg-phone-chat {
+  width: min(90%, 420px);
+  height: 100%;
+  max-height: 660px;
+}
+
+/* Síma-hamur: Dökkgrænn/silfraður 16-bita pixel-snjallsími poppar upp með þrepahornum! */
+body.mobile-mode.in-phone-chat #scr-dlg .vn-phone-call {
+  display: none !important;
+}
+body.mobile-mode.in-phone-chat #dlg-phone-chat {
+  position: absolute;
+  inset: 42px 8px 8px;
+  z-index: 28;
+  height: auto;
+  animation: phoneSlideUp 0.2s steps(4);
+}
+@keyframes phoneSlideUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+body.mobile-mode.in-phone-chat .phone-device {
+  border-radius: 0;
+  padding: 5px 6px;
+}
+body.mobile-mode.in-phone-chat .phone-feed {
+  padding: 10px 11px 12px;
+  gap: 10px;
+}
+body.mobile-mode.in-phone-chat .pc-msg {
+  max-width: 88%;
+}
+body.mobile-mode.in-phone-chat .pc-bubble {
+  font-size: 12.5px;
+  line-height: 1.42;
+  padding: 8px 10px;
+}
+body.mobile-mode.in-phone-chat .pc-sender {
+  font-size: 9px;
+  padding: 1.5px 6px;
+}
+body.mobile-mode.in-phone-chat .phone-footer {
+  padding: 6px 8px;
+}
+body.mobile-mode.in-phone-chat .phone-footer .choice-btn {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+/* ========================================================================== */
+/* LOKASKJÁR (#scr-end): DRAMATÍSKT BROTTFALL & HÁTÍÐAR-ÚTSKRIFT              */
+/* ========================================================================== */
+.end-screen {
+  position: relative;
+  overflow: hidden;
+}
+.end-screen.is-grad {
+  background: radial-gradient(circle at 50% 18%, #214a37 0%, #13281f 62%, #0c1914 100%);
+}
+.end-screen.is-grad.is-gold {
+  background: radial-gradient(circle at 50% 18%, #4b3814 0%, #232013 58%, #12100b 100%);
+}
+.end-screen.is-dropout {
+  background: radial-gradient(circle at 50% 18%, #2a1419 0%, #151218 60%, #0b0a0e 100%);
+}
+.end-screen.is-timeout {
+  background: radial-gradient(circle at 50% 18%, #352815 0%, #1c1914 60%, #100f0d 100%);
+}
+
+/* 16-bita pixel-art ljósgeislar á útskrift (fyllir 100% af öllum skjám — enginn klipptur kassi!) */
+.end-sunburst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dramatískt brottfalls-tjald (skellur inn STRAX á 0ms — ekkert leiftur af skýrslunni undir!) */
+.end-drop-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 4px),
+    radial-gradient(circle at 50% 42%, #291117 0%, #110b0e 65%, #070507 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: pointer;
+}
+.end-drop-curtain.fading {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.end-drop-curtain.hidden { display: none !important; }
+.end-card.is-hidden-for-curtain {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+.end-drop-curtain-inner {
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  padding: 24px 18px;
+  border: 3px solid #9f1239;
+  outline: 3px solid #090608;
+  background: #140d11;
+  box-shadow: 0 0 0 2px #4c0519, 8px 8px 0 rgba(0, 0, 0, 0.8);
+}
+.end-drop-door {
+  font-size: 38px;
+  margin-bottom: 8px;
+  filter: grayscale(0.45);
+}
+.end-drop-curtain-title {
+  font-size: 20px;
+  color: #fda4af;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 #090608;
+  margin-bottom: 8px;
+}
+.end-drop-curtain-sub {
+  font-size: 13.5px;
+  color: #d6c5c9;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.end-drop-curtain-stamp {
+  display: inline-block;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  color: #fecdd3;
+  background: rgba(159, 18, 57, 0.35);
+  border: 3px solid #f43f5e;
+  padding: 7px 14px;
+  transform: rotate(-5deg);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+  animation: endStampSlam 0.34s 0.35s both cubic-bezier(0.15, 0.9, 0.25, 1.2);
+}
+.end-drop-curtain-hint {
+  margin-top: 16px;
+  font-size: 10.5px;
+  color: #8f7b81;
+}
+
+.end-desk-body {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(6px, 1.2vh, 14px) clamp(8px, 1.5vw, 18px);
+}
+.end-card {
+  position: relative;
+  width: 100%;
+  max-width: 940px;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0 auto;
+  text-align: left;
+  padding: clamp(10px, 1.4vh, 15px) clamp(12px, 1.5vw, 18px);
+  border: 3px solid var(--ink-black);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+.end-screen.is-grad .end-card {
+  border-color: #164e35;
+  box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+.end-screen.is-gold .end-card {
+  border-color: #855a14;
+  box-shadow: inset 0 0 0 3px rgba(236, 194, 108, 0.7), 6px 6px 0 rgba(0, 0, 0, 0.6);
+}
+.end-screen.is-dropout .end-card {
+  background: #e2dce0;
+  border-color: #7f1d1d;
+  box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.3), 6px 6px 0 rgba(0, 0, 0, 0.72);
+}
+.end-screen.is-timeout .end-card {
+  border-color: #854d0e;
+  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Skelli-stimpill efst í hægra horni */
+.end-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border: 3px solid currentColor;
+  transform: rotate(6deg);
+  background: rgba(255, 252, 244, 0.92);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+  animation: endStampSlam 0.36s 0.18s both cubic-bezier(0.15, 0.9, 0.25, 1.2);
+}
+.end-stamp.grad { color: #15803d; background: #ecfdf5; }
+.end-stamp.gold { color: #92400e; background: #fef3c7; border-color: #b45309; }
+.end-stamp.dropout { color: #b91c1c; background: #fff1f2; transform: rotate(-6deg); }
+.end-stamp.timeout { color: #b45309; background: #fffbeb; }
+@keyframes endStampSlam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-14deg); }
+  75% { opacity: 1; transform: scale(0.94) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(6deg); }
+}
+.end-stamp.dropout { animation-name: endStampSlamDrop; }
+@keyframes endStampSlamDrop {
+  0% { opacity: 0; transform: scale(2.2) rotate(12deg); }
+  75% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+
+/* Hetjuhaus */
+.end-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: clamp(6px, 1vh, 10px);
+  margin-bottom: clamp(6px, 1vh, 10px);
+  border-bottom: 2px dashed rgba(30, 22, 20, 0.28);
+  padding-right: 135px;
+}
+.end-hero .end-port-box {
+  position: relative;
+  width: clamp(62px, 8.5vh, 80px);
+  height: clamp(62px, 8.5vh, 80px);
+  margin: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.end-screen.is-grad .end-port-box {
+  border-color: #15803d;
+  box-shadow: 0 0 0 2px #bbf7d0, 4px 4px 0 rgba(0, 0, 0, 0.32);
+}
+.end-screen.is-gold .end-port-box {
+  border-color: #b45309;
+  box-shadow: 0 0 0 3px #fde68a, 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+.end-screen.is-dropout .end-port-box {
+  border-color: #7f1d1d;
+  background: #1c1719;
+}
+.end-screen.is-dropout .end-port-box canvas {
+  filter: grayscale(1) contrast(1.08) brightness(0.75);
+}
+.end-port-tag {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 6px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  background: #9f1239;
+  color: #fff1f2;
+  padding: 2px 0;
+  border-top: 2px solid #090608;
+  border-bottom: 2px solid #090608;
+  transform: rotate(-6deg);
+}
+.end-hero-text { min-width: 0; }
+.end-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--paper-muted);
+  margin-bottom: 3px;
+}
+.end-main-title {
+  text-align: left;
+  font-size: clamp(15px, 1.5vw, 20px);
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.end-sub {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--paper-ink);
+}
+
+/* Meginmál lokaskjás */
+.end-body-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.9vh, 10px);
+}
+
+.end-epilogue-box {
+  background: #fffaf0;
+  border: 2px solid #b45309;
+  border-left: 6px solid #d97706;
+  padding: clamp(6px, 0.9vh, 9px) 11px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.end-epilogue-box.gold {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #b45309;
+}
+.end-epilogue-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #92400e;
+  margin-bottom: 2px;
+}
+.end-epilogue-txt {
+  font-size: clamp(12px, 1.05vw, 13.5px);
+  line-height: 1.4;
+  color: #261c14;
+}
+
+.end-autopsy-box {
+  background: #221015;
+  color: #ffe4e6;
+  border: 2px solid #9f1239;
+  border-left: 6px solid #f43f5e;
+  padding: clamp(6px, 0.9vh, 9px) 11px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.end-autopsy-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fda4af;
+  margin-bottom: 2px;
+}
+.end-autopsy-txt {
+  font-size: clamp(11.5px, 0.98vw, 13px);
+  line-height: 1.38;
+}
+
+.end-quote-torn {
+  background: #f5eff1;
+  color: #2b1d21;
+  border: 2px dashed #881337;
+  padding: clamp(6px, 0.85vh, 9px) 11px;
+  font-style: italic;
+  font-size: clamp(12px, 1vw, 13px);
+  line-height: 1.38;
+}
+
+/* 2-dálka Fyrir -> Eftir spjöld (MOHOST + COPM) og 2-dálka neðri röð (Tímalína + Iðjuþjálfaskjöldur) */
+.end-metrics-row,
+.end-bottom-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8px;
+}
+.end-bottom-row {
+  grid-template-columns: 1fr 1.25fr;
+}
+.end-panel {
+  background: rgba(255, 253, 247, 0.72);
+  border: 2px solid rgba(25, 20, 18, 0.35);
+  padding: clamp(6px, 0.85vh, 9px) 9px;
+}
+.end-panel-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--paper-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+/* 6 MOHOST Fyrir -> Eftir kubbar */
+.end-moho-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.end-moho-cell {
+  background: #fdfaf2;
+  border: 2px solid var(--ink-black);
+  padding: 5px 6px;
+  text-align: center;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.14);
+}
+.end-moho-cell.ok { border-color: #15803d; background: #f0fdf4; }
+.end-moho-cell.great { border-color: #b45309; background: #fffbeb; }
+.end-moho-cell.weak { border-color: #be123c; background: #fff1f2; }
+.end-moho-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--paper-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.end-moho-delta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+/* COPM 1-10 framfarastikur */
+.end-copm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.end-copm-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.end-copm-track {
+  position: relative;
+  height: 12px;
+  background: #e5dfd1;
+  border: 2px solid var(--ink-black);
+  overflow: hidden;
+}
+.end-copm-fill {
+  height: 100%;
+  background: #16a34a;
+}
+.end-copm-fill.sat { background: #d97706; }
+.end-copm-fill.low { background: #e11d48; }
+.end-copm-init-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink-black);
+  opacity: 0.65;
+}
+
+/* 7-daga tímalína */
+.end-timeline {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.end-day-pill {
+  border: 2px solid var(--ink-black);
+  background: #ebe5d8;
+  padding: 5px 3px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.end-day-pill.win { background: #dcfce7; border-color: #15803d; color: #14532d; }
+.end-day-pill.eng { background: #e0f2fe; border-color: #0369a1; color: #0c4a6e; }
+.end-day-pill.rel { background: #ffe4e6; border-color: #be123c; color: #881337; }
+.end-day-pill.flat { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.end-day-pill.todo { opacity: 0.48; border-style: dashed; }
+
+/* Iðjuþjálfaskjöldur & verkfærakubbar */
+.end-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.end-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  background: #f5f0e2;
+  border: 1.5px solid var(--ink-black);
+  color: var(--paper-ink);
+}
+.end-chip.gold { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.end-chip.teal { background: #ccfbf1; border-color: #0f766e; color: #134e4a; }
+
+/* Lokaminnisblað frá yfirmanni Færibandsins */
+.end-boss-memo {
+  background: #1d2621;
+  color: #dce8e0;
+  border: 2px solid var(--ink-black);
+  border-left: 5px solid #94a3b8;
+  padding: clamp(6px, 0.8vh, 8px) 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  line-height: 1.38;
+}
+.end-boss-memo.cold {
+  background: #191318;
+  color: #e4d4d8;
+  border-left-color: #e11d48;
+}
+.end-actions {
+  margin-top: clamp(8px, 1vh, 12px);
+  display: flex;
+  justify-content: center;
+}
+.end-actions .cta-brass {
+  width: 100%;
+  max-width: 320px;
+  padding: clamp(8px, 1vh, 11px) 16px;
+}
+
+body.mobile-mode .end-desk-body { padding: 6px; align-items: stretch; }
+body.mobile-mode .end-card { padding: 10px 9px 12px; }
+body.mobile-mode .end-hero { padding-right: 0; gap: 9px; margin-top: 22px; }
+body.mobile-mode .end-hero .end-port-box { width: 58px; height: 58px; }
+body.mobile-mode .end-stamp { top: 7px; right: 7px; font-size: 9px; padding: 3px 6px; }
+body.mobile-mode .end-metrics-row,
+body.mobile-mode .end-bottom-row { grid-template-columns: 1fr; }
+body.mobile-mode .end-timeline { gap: 3px; }
+body.mobile-mode .end-day-pill { font-size: 9px; padding: 4px 2px; }
+
   </style>
   <style>
 /* ============================================================================
@@ -3770,14 +4757,10 @@ body.mobile-mode #scr-email .email-reply-btn {
 }
 .lvl-sunburst {
   position: absolute;
-  width: 155vmax;
-  height: 155vmax;
-  background: repeating-conic-gradient(
-    from 0deg,
-    var(--lvl-col-soft, rgba(253, 224, 71, 0.24)) 0deg 10deg,
-    transparent 10deg 22.5deg
-  );
-  animation: t3SpinSun 10s steps(24) infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 @keyframes t3SpinSun { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -5897,7 +6880,7 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
     <span class="jt-dismiss px">✖</span>
   </div>
   <div id="lvl-overlay" class="lvl-overlay hidden">
-    <div class="lvl-sunburst"></div>
+    <canvas id="lvl-sunburst" class="lvl-sunburst"></canvas>
     <div id="lvl-flash" class="lvl-flash"></div>
     <div class="lvl-banner">
       <div class="lvl-kicker px">★ MOHOST ÞREPAHÆKKUN! ★</div>
@@ -6170,9 +7153,9 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
           </div>
         </div>
 
-        <!-- Aukapersóna í síma (t.d. Gylfi á Degi 2 & 5) -->
+        <!-- Aukapersóna í síma (t.d. Gylfi) -->
         <div id="dlg-pwrap-right" class="vn-phone-call hidden">
-          <div class="vn-phone-head mono">SÍMTAL</div>
+          <div id="dlg-phone-call-head" class="vn-phone-head mono">📞</div>
           <canvas id="dlg-port-right" width="64" height="64"></canvas>
         </div>
 
@@ -6192,6 +7175,34 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
             </div>
             <div id="dlg-text" class="dlg-speech-text"></div>
             <div id="dlg-fb" class="dlg-feedback hidden"></div>
+          </div>
+
+          <!-- Símtals- / spjallþráður (almennur fyrir alla skjólstæðinga — PC: skrollanlegur gluggi, Sími: dökkgrænn/silfraður pixel-snjallsími!) -->
+          <div id="dlg-phone-chat" class="phone-chat-shell hidden">
+            <div class="phone-device">
+              <div class="phone-top-bezel" aria-hidden="true">
+                <span class="phone-earpiece"></span>
+                <span class="phone-sensors"><i></i><i class="cam"></i></span>
+              </div>
+              <div class="phone-screen">
+                <div class="phone-header">
+                  <div class="phone-head-peer">
+                    <canvas id="phone-head-port" width="64" height="64"></canvas>
+                    <span id="phone-head-name" class="px">📞 GYLFI</span>
+                  </div>
+                  <div class="phone-head-meta mono">
+                    <span id="phone-progress-lbl">1/5</span>
+                  </div>
+                </div>
+                <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
+                <div id="phone-footer" class="phone-footer"></div>
+              </div>
+              <div class="phone-bot-bezel" aria-hidden="true">
+                <span class="phone-cap-ico">≡</span>
+                <span class="phone-home-btn"></span>
+                <span class="phone-cap-ico">↩</span>
+              </div>
+            </div>
           </div>
 
           <!-- Klínískt mat (MOHOST & Áhugalisti) + Minnisblað úr viðtali á skrifborði þegar in-deduce er virkt -->
@@ -6444,15 +7455,38 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
       </section>
 
       <!-- ================================================================ -->
-      <!-- SCREEN 6: END (GEYMT TIL SEINNA — HALDIÐ SNYRTILEGU Á PAPPÍR)    -->
+      <!-- SCREEN 6: LOKASKJÁR — ÚTSKRIFT / BROTTFALL / TÍMI ÚTRUNNINN      -->
       <!-- ================================================================ -->
-      <section id="scr-end" class="screen office-screen hidden">
-        <div class="office-desk-body">
-          <div class="paper-card office-paper" style="text-align:center;">
-            <div id="end-port-wrap" class="end-port-box"><canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas></div>
-            <div id="end-title" class="mono office-title" style="margin-bottom:10px;"></div>
-            <div id="end-body" class="clinical-log"></div>
-            <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+      <section id="scr-end" class="screen office-screen end-screen hidden">
+        <canvas id="end-sunburst" class="end-sunburst hidden" aria-hidden="true"></canvas>
+        <div id="end-drop-curtain" class="end-drop-curtain hidden" onclick="dismissDropoutCurtain()">
+          <div class="end-drop-curtain-inner">
+            <div class="end-drop-door px">🚪</div>
+            <div id="end-drop-curtain-title" class="end-drop-curtain-title px">HURÐIN LOKAST</div>
+            <div id="end-drop-curtain-sub" class="end-drop-curtain-sub"></div>
+            <div class="end-drop-curtain-stamp px">MÁLI LOKAÐ • BROTTFALL</div>
+            <div class="end-drop-curtain-hint mono">Smelltu til að skoða skýrslu</div>
+          </div>
+        </div>
+
+        <div class="office-desk-body end-desk-body">
+          <div id="end-card" class="paper-card office-paper end-card">
+            <div id="end-stamp" class="end-stamp px"></div>
+            <div class="end-hero">
+              <div id="end-port-wrap" class="end-port-box">
+                <canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas>
+                <span id="end-port-tag" class="end-port-tag px hidden"></span>
+              </div>
+              <div class="end-hero-text">
+                <div id="end-kicker" class="end-kicker mono"></div>
+                <div id="end-title" class="mono office-title end-main-title"></div>
+                <div id="end-sub" class="end-sub"></div>
+              </div>
+            </div>
+            <div id="end-body" class="end-body-grid"></div>
+            <div class="end-actions">
+              <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+            </div>
           </div>
         </div>
       </section>
@@ -6704,7 +7738,7 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
 
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
   <script>
-// --- js/data/glossary.js ---
+// --- js\data\glossary.js ---
 // ============================================================================
 // 1. CLEAR, TEXTBOOK-ACCURATE CLINICAL (?) GLOSSARY
 //    Byggt á: Essential Concepts of Occupation for Occupational Therapy
@@ -6960,7 +7994,7 @@ function closeHelp() {
 
 </script>
   <script>
-// --- js/data/tutorials.js ---
+// --- js\data\tutorials.js ---
 // ============================================================================
 // 15. LEIÐSÖGN (CONCISE PAGE-BY-PAGE TUTORIAL MODE — MOHOST + CMOP-E + COPM)
 // ============================================================================
@@ -7172,7 +8206,7 @@ function enableTutorial() {
 
 </script>
   <script>
-// --- js/data/generic_cards.js ---
+// --- js\data\generic_cards.js ---
 // ============================================================================
 // 4. ALMENNUR SPILABANKI (100% MOHO ÁHUGALISTI & IÐJUSPIL — ÓHÁÐUR SKJÓLSTÆÐINGI)
 //    • 5 raunverulegir flokkar MOHO Áhugalista (Modified Interest Checklist):
@@ -7451,7 +8485,7 @@ GENERIC_CARDS.curse_distrust = GENERIC_CARDS.curse_efi;
 
 </script>
   <script>
-// --- js/art/card_icons.js ---
+// --- js\art\card_icons.js ---
 // ============================================================================
 // 3. PIXEL ART SPRITES (24×24 fallback icons + PNG card frames & artwork)
 // ============================================================================
@@ -7601,7 +8635,7 @@ function drawArt(cv, art) {
 
 </script>
   <script>
-// --- js/art/scenes.js ---
+// --- js\art\scenes.js ---
 // ============================================================================
 // PIXEL-ART SENU- OG BAKGRUNNSVÉL (js/art/scenes.js)
 // Endurnýtanlegar pixlasenur fyrir alla skjólstæðinga — ekkert harðkóðað!
@@ -8175,7 +9209,7 @@ function redrawActiveScenes(blink = false) {
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
   <script>
-// --- js/clients/jonas.js ---
+// --- js\clients\jonas.js ---
 // ============================================================================
 // SKJÓLSTÆÐINGUR: JÓNAS (34 ára, rafvirki)
 // Allt einstakt fyrir Jónas á einum stað: pixlamyndir, tilvísun, samtöl,
@@ -8535,10 +9569,42 @@ const CLIENT_JONAS = {
     drawWorkshopChar: drawJonasWorkshop
   },
   followUpDayMap: { 1: 'day1_pride', 2: 'day2_gylfi', 3: 'day3_bench', 4: 'day4_radio', 5: 'day5_call_back', 6: 'day6_prep', 7: 'day7_grad' },
+  getFollowUpDayMap: (S) => (S && S.coreProjectUnlocked)
+    ? { 1: 'day1_pride', 2: 'day2_gylfi', 3: 'day3_bench', 4: 'day4_radio', 5: 'day5_call_back', 6: 'day6_prep', 7: 'day7_grad' }
+    : { 1: 'day1_pride', 2: 'day2_gylfi', 3: 'day3_bench', 4: 'day4_help', 5: 'day5_steady', 6: 'day5_call_back', 7: 'day7_grad' },
   phoneDays: [2, 5],
+  getPhoneDays: (S) => (S && S.coreProjectUnlocked) ? [2, 5] : [2, 6],
+  resolveDailyChallenge: (dayNum, S, list) => {
+    if (!S || S.coreProjectUnlocked) return null;
+    if (dayNum === 5) {
+      const d6 = list.find(c => c.id === 'j_d6' || c.day === 6);
+      return d6 ? { ...d6, day: 5, hp: 490 } : null;
+    }
+    if (dayNum === 6) {
+      const d5 = list.find(c => c.id === 'j_d5' || c.day === 5);
+      return d5 ? { ...d5, day: 6, hp: 540 } : null;
+    }
+    return null;
+  },
   openingGreeting: (playerName) => `„Sæll ${playerName}… Ég hef alltaf verið vanur að vinna á fullu og gera hlutina sjálfur, en eftir fallið úr stiganum er allt einhvern veginn þungt. Yfirmaðurinn þinn sagði að þú hefðir bara sjö daga fyrir mig…“`,
   crisisSavedLine: (playerName) => `„…Allt í lagi ${playerName}. Ég hengi úlpuna upp aftur. Einn séns enn — en ef öxlin springur í fjórða skiptið þá fer ég og kem ekki aftur.“`,
   dropoutQuote: (playerName) => `„Heyrðu ${playerName}… ég held þetta sé bara búið hjá mér. Mér líður eins og ég sé bara byrði og ekkert gangi upp.“`,
+  epilogue: (S) => S.coreProjectDone
+    ? 'Jónas vinnur nú 75% við raflagnateikningar og létta borðvinnu hjá Gylfa — án nokkurs bakslags. Verkfærin hans eru öll í axlarhæð og gamla viðarútvarpið hans afa malar á hillunni í bílskúrnum alla laugardagsmorgna.'
+    : S.coreProjectUnlocked
+    ? 'Jónas er kominn af stað hjá Gylfa í 50% teikningum og borðvinnu, virðir mörk axlarinnar og heldur fastri morgunrútínu. Heima við vinnuborðið er hann langt kominn með að klára gamla útvarpið hans afa.'
+    : 'Jónas er kominn af stað hjá Gylfa í 50% teikningum og borðvinnu, heldur fastri morgunrútínu og kann loksins að stoppa áður en öxlin gefur sig — hann hefur ekki sprungið einu sinni frá útskrift.',
+  endBossMemo: (S, res) => {
+    if (res === 'graduated') {
+      return S.coreProjectDone
+        ? `📩 YFIRMAÐUR: „Tölurnar komu frábærlega út, ${S.playerName}. Ég skil reyndar enn ekki hvað þetta gamla útvarp hafði með endurhæfingu að gera — en næsti skjólstæðingur er þegar mættur á biðstofuna.“`
+        : `📩 YFIRMAÐUR: „Góðar tölur hjá Jónasi, ${S.playerName} — útskrifaður á réttum tíma. Næsta tilvísun er þegar komin í innhólfið þitt.“`;
+    }
+    if (res === 'dropout') {
+      return `📩 YFIRMAÐUR: „Jónas færður af listanum án útskriftar (${S.day}. dagur). Biðlistinn bíður ekki, ${S.playerName} — næsta tilvísun er tilbúin.“`;
+    }
+    return `📩 YFIRMAÐUR: „Sjö dagar eru liðnir hjá Jónasi, ${S.playerName}. Kerfið leyfir ekki framlengingu — mál fært af listanum óútskrifað.“`;
+  },
   // Hidden personal Core Project ("Kjarnaverkefni" — Brian Little, Personal Projects Analysis, bók bls. 39!)
   // Unlocked by choosing the 'best' reply to a key story question (Day 1 or later days!)
   coreProject: {
@@ -8557,11 +9623,29 @@ const CLIENT_JONAS = {
     completeStory: 'Jónas stillir skífuna hægt — fyrst heyrist suð, svo tær tónlist úr gamla hátalaranum. Hann starir á útvarpið í þögn, brosir breitt og lítur upp á þig:<br><br><em>„Afi sagði alltaf að maður þyrfti ekki að vera sterkastur í heimi til að laga hluti — bara þolinmóður. Takk fyrir að leyfa mér að sanna fyrir sjálfum mér að ég get þetta enn.“</em><br><br><strong>🏆 Bónus:</strong> Útvarpið verður <strong>trompspil</strong> (★52, +8% álag, +1 spil &amp; +0.3×) • +12% Traust • +10 Hvatning • +1,5 COPM Ánægja!'
   },
   // Persónubundin COPM-markmið Jónasar (1 spil í senn; Stig 1 enginn blöndubónus → Stig 2/3 stærri bónus → Stig 3 triggerar endurmat!)
+  copmDecline: {
+    balanced: '„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — eigum við ekki að byrja varlegar?“',
+    ambitious: '„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust og öryggi áður en ég fer svona hratt. Veljum frekar minna skref.“'
+  },
   copmPool: [
     {
       id: 'cg_repairs', area: 'Framleiðni', art: 'tools', domain: 'proc', tag: '🔧 Viðgerðir', fit: 'great', importance: 9, initP: 3, initS: 2,
       title: 'Heimilisviðgerðir',
       clientIntro: '„Það sem situr mest í mér er að geta ekki einu sinni sinnt venjulegum heimilisviðgerðum lengur — skipt um rofa, fest hillu eða lagað hluti sem bila heima. Það skiptir mig öllu að ná tökum á því aftur.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – litlar prófanir',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – reglulegar lagfæringar',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – stærri verk og festingar',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
       reactAccept: {
         gentle: '„Já… að byrja á litlum smáviðgerðum án pressu hljómar skynsamlega. Ég treysti mér alveg í það.“',
         balanced: '„Góð áætlun — stuttar og skýrar viðgerðarlotur eru nákvæmlega á þeim hraða sem ég þarf núna.“',
@@ -8577,6 +9661,20 @@ const CLIENT_JONAS = {
       id: 'cg_bench', area: 'Framleiðni', art: 'tidy', domain: 'env', tag: '🔧 Vinnuborð', fit: 'great', importance: 9, initP: 2, initS: 2,
       title: 'Skipuleggja vinnuborðið í axlarhæð',
       clientIntro: '„Ég verð pirraður í hvert skipti sem ég fer inn í skúr og næ ekki í verkfærin án þess að öxlin stingi. Mig langar að koma vinnuborðinu í almennilegt horf svo það vinni með mér.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – eitt horn í einu',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – helstu verkfæri í axlarhæð',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – allt vinnuborðið í gegn',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
       reactAccept: {
         gentle: '„Tökum bara eitt horn á borðinu í einu — það er alveg viðráðanlegt.“',
         balanced: '„Flott — færum helstu verkfærin niður í axlarhæð í skýrum skrefum.“',
@@ -8592,6 +9690,20 @@ const CLIENT_JONAS = {
       id: 'cg_morning', area: 'Sjálfsumönnun', art: 'pacing', domain: 'pat', tag: '🔄 Rútína', fit: 'great', importance: 8, initP: 3, initS: 3,
       title: 'Morgunrútína án verkja',
       clientIntro: '„Ef morgunninn byrjar í rugli og verkjum fer allur dagurinn í vaskinn. Mig langar bara að komast í fasta, rólega morgunrútínu og geta klætt mig og byrjað daginn almennilega.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – eitt lítið morgunskref',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – skýr morguntaktur',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – föst morgunrútína alla vikuna',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
       reactAccept: {
         gentle: '„Gott að byrja smátt — bara eitt lítið atriði í röð á morgnana.“',
         balanced: '„Já, takk — skýr morguntaktur á mínum hraða myndi breyta miklu fyrir allan daginn.“',
@@ -8607,6 +9719,20 @@ const CLIENT_JONAS = {
       id: 'cg_cook', area: 'Sjálfsumönnun', art: 'cook', domain: 'mot', tag: '💪 Eldamennska', fit: 'ok', importance: 7, initP: 3, initS: 3,
       title: 'Elda einfaldan kvöldmat án verkja',
       clientIntro: '„Ég er orðinn þreyttur á tilbúnum mat. Mig langar bara að geta eldað venjulegan, góðan kvöldmat heima án þess að pottarnir rífi í öxlina.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – ofureinfaldir réttir',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – létt eldamennska með pásum',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – reglulegur kvöldmatur heima',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
       reactAccept: {
         gentle: '„Byrjum bara á ofureinföldum réttum án þungra potta — það hljómar vel.“',
         balanced: '„Ókei — einfaldur kvöldmatur með léttum áhöldum og pásum passar mér vel.“',
@@ -8622,6 +9748,20 @@ const CLIENT_JONAS = {
       id: 'cg_walk', area: 'Tómstundir', art: 'walk', domain: 'mot', tag: '🏃 Útivera', fit: 'ok', importance: 7, initP: 3, initS: 3,
       title: 'Kvöldganga einn í ró',
       clientIntro: '„Mér finnst ég vera orðinn innilokaður heima. Það hreinsar hausinn ótrúlega mikið að komast bara einn út í ferskt loft á kvöldin á mínum eigin hraða.“',
+      tiers: {
+        gentle: {
+          name: 'Varlegt skref – stuttur 5 mín. hringur',
+          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+        },
+        balanced: {
+          name: 'Passlegt skref – regluleg kvöldganga í ró',
+          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+        },
+        ambitious: {
+          name: 'Metnaðarfullt stökk – föst dagleg útivera',
+          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+        }
+      },
       reactAccept: {
         gentle: '„Fimm mínútna stuttur hringur einn úti í loftinu — það get ég alveg gert.“',
         balanced: '„Já, regluleg kvöldganga í rólegheitum hljómar akkúrat eins og það sem ég þarf.“',
@@ -8727,11 +9867,11 @@ const CLIENT_JONAS = {
     {
       toolId: 'tool_pacing',
       forDays: [3, 7],
-      topic: 'Óreiðan & þröngur vinnutími í dag',
+      topic: 'Eftirmálar símtals Gylfa & óreiðan í dag',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Góðan daginn — í dag þarf ég að takast á við alla óreiðuna og þröngan tímaramma. Bara að horfa á allt dótið sem bíður mín núna í morgun lætur mig frjósa.“',
+          clientLine: '„Góðan daginn — eftir símtalið frá Gylfa í gærkvöldi líður mér eins og ég verði að sanna mig strax. Bara að horfa á óreiðuna og allt dótið sem bíður mín við borðið í morgun lætur mig frjósa.“',
           opts: [
             { kind:'wrong', label:'„Hentu bara öllu af borðinu í ruslapoka núna strax svo það sé horfið.“', resp:'„Henda verkfærunum mínum?! Nei takk, við ræðum þetta ekki meir.“' },
             { kind:'closed', label:'„Óreiða er alltaf þreytandi — þú mjakar þessu smátt og smátt í dag.“', resp:'„Já, ætli það ekki. Ég sé bara til hvernig gengur í dag.“' },
@@ -8856,13 +9996,13 @@ const CLIENT_JONAS = {
   ],
   // CMOP-E Málsvörn (Advocacy — félagslegt & stofnanaumhverfi, í nýja Eflingartímanum!)
   advocacyOpts: [
-    { id:'adv_gylfi', unlockDay:2, targetDay:5, icon:'📞', title:'Málsvörn við Gylfa (Vinnuveitandi)',
-      sub:'Sendir Gylfa faglega stöðuskýrslu um stigbreytta endurkomu (með samþykki Jónasar) — mýkir Pressudag frá Gylfa (Dagur 5) og hækkar Traust!',
+    { id:'adv_gylfi', unlockDay:2, targetDay:5, targetChallengeId:'j_d5', icon:'📞', title:'Málsvörn við Gylfa (Vinnuveitandi)',
+      sub:'Sendir Gylfa faglega stöðuskýrslu um stigbreytta endurkomu (með samþykki Jónasar) — mýkir Pressudag frá Gylfa og hækkar Traust!',
       consentAsk:'„Jónas, má ég senda Gylfa stutta faglega skýrslu um að þú getir byrjað í léttum teikningum án stigaferða — svo hann slaki á pressunni?“',
-      acceptResp:'„…Já, gerðu það. Það munar miklu að þú standir með mér gagnvart honum.“ (+6% Traust! Pressudagur Dags 5 verður mun léttari!)',
+      acceptResp:'„…Já, gerðu það. Það munar miklu að þú standir með mér gagnvart honum.“ (+6% Traust! Pressudagur frá Gylfa verður mun léttari!)',
       rejectResp:'„Nei takk — ég treysti þér ekki nógu vel ennþá til að hringja í yfirmanninn minn. Við þurfum að tala betur saman fyrst.“ (Krefst hærra Trausts eða betri hlustunar!)',
       minTrust: 48, trustGain: 6, mohoBoost: { comm: 3, env: 3 } },
-    { id:'adv_boss', unlockDay:3, targetDay:7, icon:'🏥', title:'Málsvörn gagnvart Færibandinu (Stofnun)',
+    { id:'adv_boss', unlockDay:3, targetDay:7, targetChallengeId:'j_d7', icon:'🏥', title:'Málsvörn gagnvart Færibandinu (Stofnun)',
       sub:'Verð merkingu endurhæfingarinnar gagnvart yfirmanni Færibandsins — lækkar útskriftarálag og HP á Lokadegi (Dagur 7)!',
       consentAsk:'„Ég ætla að rökstyðja fyrir yfirmanninum af hverju raunveruleg iðjuþjálfun skilar betri langtímaárangri en færibandspressa.“',
       acceptResp:'„Takk fyrir að berjast fyrir því að ég sé meðhöndlaður sem manneskja en ekki númer.“ (+5% Traust! Lokapróf Dags 7 verður sanngjarnara!)',
@@ -8875,30 +10015,30 @@ const CLIENT_JONAS = {
       previewHint:'🛠️ Iðjuáskorun: Fyrsti dagurinn við vinnuborðið (engin mínus-regla).',
       rule:'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
       intro:'„Byrjum rólega við borðið í dag og sjáum hvað öxlin þolir.“' },
-    { id:'j_d2', day:2, name:'Barnaafmælisdagur', art:'event', hp:310, ruleType:'strainUp', strainExtra:14, cmopLens:'env',
-      previewHint:'🏠 Umhverfisáskorun á morgun: Barnaafmæli (hávaði & margmenni = +14% auka álag á leik).',
-      rule:'Hávaði & margmenni: +14% auka álag á hvern leik!',
-      intro:'„Hávaði og margmenni allan daginn… ég finn spennuna strax í öxlinni.“' },
-    { id:'j_d3', day:3, name:'Óreiða & þröngur vinnutími', art:'wood', hp:320, ruleType:'max2', cmopLens:'env',
-      previewHint:'🏠 Umhverfisáskorun á morgun: Óreiða í bílskúrnum (hámark 2 spil í hverri blöndu!).',
-      rule:'Óreiða í rými: hámark 2 spil í hverri blöndu!',
-      intro:'„Allt á hvolfi í bílskúrnum — ég næ ekki að taka nema lítið í einu í dag.“' },
+    { id:'j_d2', day:2, name:'Barnaafmælisdagur', art:'event', hp:310, ruleType:'needCalm', strainExtra:14, cmopLens:'env',
+      previewHint:'🏠 Umhverfisáskorun á morgun: Barnaafmæli (stöðugur kliður = +14% álag á blöndur án Ró-spils 🌿).',
+      rule:'Stöðugur kliður: +14% álag á blöndur sem innihalda ekki Ró-spil (🌿)!',
+      intro:'„Hávaði og margmenni allan daginn… ég þarf að muna að taka mér smá andrými inn á milli.“' },
+    { id:'j_d3', day:3, name:'Eftirmálar símtalsins: Tímapressa & óreiða', art:'wood', hp:330, ruleType:'noRush', strainExtra:18, cmopLens:'env',
+      previewHint:'🏠 Umhverfisáskorun á morgun: Eftir símtal Gylfa (flumbrugangur = 2+ Aðalverk ⚡ saman kosta +18% auka álag!).',
+      rule:'Flumbrugangur eftir símtal Gylfa: 2+ Aðalverk (⚡) í sömu blöndu kosta +18% auka álag!',
+      intro:'„Símtalið frá Gylfa situr í mér og borðið er í óreiðu — ef ég reyni að redda öllu í einu spring ég!“' },
     { id:'j_d4', day:4, name:'Slæmur verkjadagur í öxl', art:'stretch', hp:420, ruleType:'needPrep', cmopLens:'person',
       previewHint:'🧠 Manneskjuáskorun á morgun: Slæmur verkjadagur í öxl (Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings!).',
       rule:'Stíf öxl: Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings (🔧)!',
       intro:'„Öxlin er stíf í morgun — ég þarf að hita upp og skipuleggja áður en ég fer í verkið.“' },
-    { id:'j_d5', day:5, name:'Pressudagur frá Gylfa', art:'blueprint', hp:490, ruleType:'halfCool', cmopLens:'env',
-      previewHint:'🏠 Félags-/Stofnanaumhverfi á morgun: Pressudagur frá Gylfa (Ró-spil kæla um helming & engin kæling milli lota — Málsvörn hjálpar!).',
-      rule:'Ytri pressa: Ró-spil (🌿) kæla um helming & engin kæling milli lota!',
-      intro:'„Gylfi hringdi aftur… hugurinn nær varla að slaka á milli verkefna í dag.“' },
+    { id:'j_d5', day:5, name:'Pressudagur frá Gylfa', art:'blueprint', hp:490, ruleType:'halfCool', startLoadExtra:15, cmopLens:'env',
+      previewHint:'🏠 Félags-/Stofnanaumhverfi á morgun: Pressudagur frá Gylfa (+15% upphafsálag, Ró kælir helming & engin kæling milli lota — Málsvörn hjálpar!).',
+      rule:'Ytri pressa: +15% upphafsálag, Ró (🌿) kælir helming & engin kæling milli lota!',
+      intro:'„Gylfi hringdi aftur… spennan situr í mér frá morgni og hugurinn nær varla að slaka á milli verkefna.“' },
     { id:'j_d6', day:6, name:'Svefnlaus nótt', art:'rest', hp:540, ruleType:'smallHand', strainExtra:8, cmopLens:'person',
       previewHint:'🧠 Manneskjuáskorun á morgun: Svefnlaus nótt & þreyta (bara 4 spil á hendi & +8% auka álag á leik!).',
       rule:'Þreyta: bara 4 spil á hendi (5 með Meðbyr) & +8% auka álag á leik!',
       intro:'„Svaf varla dúr í nótt — ég sé færri leiðir en venjulega í dag.“' },
-    { id:'j_d7', day:7, name:'Lokapróf: Fullur vinnudagur', art:'radio', hp:650, ruleType:'strainUp', strainExtra:16, cmopLens:'occ',
-      previewHint:'🛠️ Iðjuáskorun á morgun: Lokapróf — fullur vinnudagur (+16% auka álag á leik).',
-      rule:'Fullt iðjuálag: +16% auka álag á hvern leik — sýndu allt sem þið byggðuð upp!',
-      intro:'„Síðasti dagurinn á Færibandinu. Nú sýnum við hvað við höfum byggt upp!“' }
+    { id:'j_d7', day:7, name:'Lokapróf: Fullur vinnudagur', art:'radio', hp:650, ruleType:'escalate', escalateSteps:[0, 6, 12, 18], cmopLens:'occ',
+      previewHint:'🛠️ Iðjuáskorun á morgun: Lokapróf — fullur vinnudagur (álag stigmagnast yfir vaktina: +0% → +6% → +12% → +18%).',
+      rule:'Langur vinnudagur: +0% → +6% → +12% → +18% álag yfir vaktina!',
+      intro:'„Síðasti dagurinn á Færibandinu — vaktin þyngist eftir því sem líður á daginn. Nú sýnum við hvað við byggðum upp!“' }
   ],
   // Personality-driven Relapse Breakdown Scenarios (stærsti veikleiki + 3 non-obvious OT options!)
   relapseScenarios: [
@@ -8997,6 +10137,19 @@ const CLIENT_JONAS = {
       ]
     }
   ],
+  getCrisisTalk: (S) => {
+    const hasRadio = !!(S && S.coreProjectUnlocked);
+    return CLIENT_JONAS.crisisTalk.map((st, idx) => {
+      if (idx !== 1 || hasRadio) return st;
+      return {
+        ...st,
+        opts: st.opts.map(o => o.ok
+          ? { ...o, label: '„Af því rafvirki er ekki bara maður sem ber þunga kassa upp stiga — það er maður sem skilur rafrásir, finnur bilanir og lagar þær með hausnum og höndunum. Það er enginn búinn að taka þá þekkingu frá þér.“' }
+          : o
+        )
+      };
+    });
+  },
   referral: {
     from: 'Dr. Sigrún K., bæklunarlæknir (Heilsugæsla höfuðborgarsvæðis)',
     icd: 'ICD-10: M75.1 / S46.0',
@@ -9080,11 +10233,13 @@ const CLIENT_JONAS = {
       { id:'final', icon:'🎓', title:'ÚTSKRIFTARHÖND (DAGUR 7)!', desc:'Síðasta lota Jónasar á Færibandinu — allt undir!', dmgLoad:0 }
     ]
   },
-  memos: (name) => [
+  memos: (name, S) => [
     `🏥 YFIRMAÐUR til ${name}: „Velkomin(n) á Færibandið! Þú færð 7 daga með Jónas (útskrift: MOHOST allt í A/F með ≥2 F og COPM +2.0).“`,
     `🏥 YFIRMAÐUR til ${name}: „Við sinnum álagi á við tíu úrræði — haltu taktinum uppi!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Biðlistinn lengist — vertu viss um að Jónas sé að skila tölum.“`,
-    `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — ertu viss um að þetta útvarpsvesen sé að borga sig?“`,
+    (S && S.coreProjectUnlocked)
+      ? `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — ertu viss um að þetta útvarpsvesen sé að borga sig?“`
+      : `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — vertu viss um að framfarirnar skili sér í tölunum.“`,
     `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Jónasi. Næsti skjólstæðingur er þegar bókaður!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Ef MOHOST nær ekki A/F (≥2 F) og COPM +2,0 á morgun færist hann af listanum óútskrifaður.“`,
     `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR JÓNASAR (7/7)! Í dag ræðst hvort hann útskrifast eða fer heim óbreyttur!“`
@@ -9446,13 +10601,52 @@ const CLIENT_JONAS = {
     }
   ],
   getFollowUpScene: (S) => {
-    const outcomeIntro = S.lastOutcome === 'relapse'
-      ? `„Þú ýttir mér allt of langt í dag, ${S.playerName}! Öxlin logar og ég lá bara uppi í rúmi. Þú ert ekkert skárri en yfirmaðurinn á Færibandinu!“`
-      : S.lastOutcome === 'zone_win'
-      ? `„Vá ${S.playerName}… ég fann alveg fyrir áskoruninni í dag en ég SPRAKK EKKI! Í fyrsta skipti síðan ég datt fannst mér ég vera rafvirki aftur.“`
-      : S.lastOutcome === 'safe_fail'
-      ? `„Þetta var alveg þægilegt í dag, ${S.playerName}… en mér líður samt eins og ekkert hafi gerst. Klukkan hérna á Færibandinu tifar.“`
-      : `„Þetta gekk bara vonum framar í dag, ${S.playerName}! Það munar öllu þegar maður finnur rétta taktinn.“`;
+    const p = S.playerName;
+    const dIdx = Math.max(0, Math.min(5, (S.day || 1) - 1));
+    const introsByOutcome = {
+      relapse: [
+        `„Þú ýttir mér allt of langt í dag, ${p}! Öxlin logar og ég lá bara uppi í rúmi. Þú ert ekkert skárri en yfirmaðurinn á Færibandinu!“`,
+        `„Andskotinn, ${p}… öxlin gaf sig aftur í dag og hausinn er í graut. Við verðum að stilla álagið betur!“`,
+        `„Úff ${p}… þetta fór yfir strikið í dag. Öxlin slær enn og mér líður eins og við séum komin aftur á byrjunarreit.“`,
+        `„Þetta var of mikið í dag, ${p} — ég fann stinginn koma en náði ekki að stöðva mig í tæka tíð.“`,
+        `„Ofálag aftur, ${p}… ég veit alveg að við reyndum okkar besta, en öxlin þoldi þetta bara ekki.“`,
+        `„Ekki svona seint í vikunni, ${p}… öxlin sprakk í dag og ég kvíði hreinlega fyrir lokadeginum á morgun.“`
+      ],
+      zone_win: [
+        `„Vá ${p}… ég fann alveg fyrir áskoruninni í dag en ég SPRAKK EKKI! Í fyrsta skipti síðan ég datt fannst mér ég vera rafvirki aftur.“`,
+        `„Þetta var helvíti gott flæði í dag, ${p} — ég fann áreitið en hélt haus og kláraði verkið!“`,
+        `„Mér líður eins og ég sé loksins farinn að ná tökum á taktinum, ${p} — góð áskorun án þess að öxlin springi.“`,
+        `„Þótt dagurinn hafi reynt vel á þá fann ég alvöru kraft í dag, ${p}. Þetta er greinilega farið að skila sér.“`,
+        `„Við vorum í alvöru gír í dag, ${p}! Ég þori loksins að treysta því að ég ráði við vinnudaginn.“`,
+        `„Einn besti dagur vikunnar, ${p} — gott flæði og öxlin stóðst álagið!“`
+      ],
+      win: [
+        `„Þetta gekk bara vonum framar í dag, ${p}! Það munar öllu þegar maður finnur rétta taktinn.“`,
+        `„Við kláruðum daginn í ró og reglu, ${p} — öxlin þoldi þetta bara vel.“`,
+        `„Stöðugur og góður dagur, ${p}. Ég finn að þetta mjakast allt í rétta átt.“`,
+        `„Góð vakt í dag, ${p} — við héldum okkur innan marka og komumst alla leið.“`,
+        `„Ég er sáttur við daginn, ${p} — ég hélt mínu striki án þess að keyra mig í kaf.“`,
+        `„Fínn og öruggur dagur, ${p} — gott veganesti fyrir lokadaginn á morgun.“`
+      ],
+      engagement: [
+        `„Ég náði ekki að klára allt í dag, ${p} — en ég sprakk ekki og það var samt gefandi að taka þátt.“`,
+        `„Við tæmdum ekki allan listann í dag, ${p}, en ég fann samt raunverulegan tilgang í verkinu.“`,
+        `„Stundum er nóg að mæta, virða mörkin og klára án bakslags — mér líður vel með daginn, ${p}.“`,
+        `„Þetta var erfiður dagur, ${p}, en ég hélt ró minni og lærði mikið af því að stýra hraðanum.“`,
+        `„Þótt dagurinn hafi ekki klárast 100% þá er ég stoltur af því að hafa hlustað á líkamann, ${p}.“`,
+        `„Enginn sigur á blaði í dag, ${p}, en engin sprenging heldur — og ég fann samt gott flæði.“`
+      ],
+      safe_fail: [
+        `„Þetta var alveg þægilegt í dag, ${p}… en mér líður samt eins og ekkert hafi gerst. Klukkan hérna á Færibandinu tifar.“`,
+        `„Við fórum rosalega varlega í dag, ${p} — ég er ekki þreyttur, en mér finnst við ekki hafa færst mikið fram.“`,
+        `„Svolítið flatur dagur, ${p}… við þurfum að þora aðeins meira ef þetta á að skila árangri.“`,
+        `„Öruggur dagur svosem, ${p}, en mig vantaði neistann og alvöru áskorun í dag.“`,
+        `„Við lékum mjög varlega í dag, ${p} — ég veit ekki hvort þetta dugar þegar vikan klárast.“`,
+        `„Þetta var kannski aðeins of létt í dag, ${p} — á morgun þurfum við að setja meiri kraft í þetta.“`
+      ]
+    };
+    const pool = introsByOutcome[S.lastOutcome] || introsByOutcome.win;
+    const outcomeIntro = pool[dIdx] || pool[0];
 
     if (S.fuScene === 'day1_pride') {
       return {
@@ -9477,10 +10671,17 @@ const CLIENT_JONAS = {
       return {
         lines: [
           { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'interested', text: outcomeIntro },
-          { sp:'📞 GYLFI (YFIRMAÐUR Á VERKSTÆÐI)', cls:'gylfi', gylfi:true, mood:'anxious', text: '„Blessaður Jónas! Heyrðu, það er allt á hvolfi hérna á verkstæðinu. Ertu ekki búinn að hvíla þig nóg? Þú verður bara að mæta og vinna þetta af þér!“' },
-          { sp:'JÓNAS (Í SÍMANN)', cls:'', gylfi:true, mood:'anxious', text: '„Uhh… Gylfi, öxlin er enn stíf og iðjuþjálfinn segir að ég megi ekki lyfta þungu strax…“' },
-          { sp:'📞 GYLFI (YFIRMAÐUR)', cls:'gylfi', gylfi:true, mood:'anxious', text: '„Ja, alvöru rafvirkjar láta ekki smá skrámur stoppa sig! Láttu mig vita áður en vikan er úti hvort þú ætlir að vera með okkur eða ekki.“' },
-          { sp:'JÓNAS (LEGGUR Á, STARIR Á ÞIG)', cls:'', gylfi:false, mood:'anxious', text: `„Sástu þetta, ${S.playerName}?! Hann heldur ég sé bara latur. Kannski á ég bara að mæta á morgun og þrauka í gegnum verkina áður en ég missi vinnuna?“` }
+          { sp:'📞 GYLFI', cls:'gylfi', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'other', sender:'GYLFI', mood:'anxious',
+            text: 'Blessaður Jónas! Heyrðu, það er allt á hvolfi hérna á verkstæðinu — tvö stór verkefni og okkur vantar mann á gólfið.' },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'anxious',
+            text: 'Sæll Gylfi… ég er nú bara rétt nýbyrjaður í endurhæfingunni hérna á Færibandinu. Öxlin er enn mjög stíf.' },
+          { sp:'📞 GYLFI', cls:'gylfi', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'other', sender:'GYLFI', mood:'anxious',
+            text: 'Ertu ekki búinn að hvíla þig í fjóra mánuði? Maður getur ekki setið á bekknum endalaust.' },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'anxious',
+            text: 'Iðjuþjálfinn minn segir að ég megi ekki lyfta þungu yfir axlarhæð strax — annars fari allt til baka.' },
+          { sp:'📞 GYLFI', cls:'gylfi', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'other', sender:'GYLFI', mood:'anxious',
+            text: 'Ja, alvöru rafvirkjar láta ekki smá skrámur stoppa sig! Ég þarf samt að vita fyrir vikulok hvort þú ætlir að vera með okkur eða ekki.' },
+          { sp:'JÓNAS (LEGGUR Á)', cls:'', gylfi:false, mood:'anxious', text: `„…Hann heldur að ég sé bara latur, ${p}. Kannski á ég bara að mæta á morgun og þrauka í gegnum verkina áður en ég missi vinnuna?“` }
         ],
         choices: [
           { label: '„Kannski er bara best að þú mætir í einn dag og sýnir viljann, annars verður hann bara erfiðari.“', trust: -10, vol: -4, addPressureCurse: true, mood: 'anxious', resp: '„Já… kannski hef ég ekkert val. Ég kvíði samt svakalega fyrir því.“' },
@@ -9505,6 +10706,36 @@ const CLIENT_JONAS = {
         ]
       };
     }
+    if (S.fuScene === 'day4_help') {
+      return {
+        lines: [
+          { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'thinking', text: outcomeIntro },
+          { sp:'JÓNAS (34)', cls:'', mood:'anxious', text: '„Ég lenti í einu óþægilegu í gærkvöldi — þungur pappakassi stíflaði geymsluna heima og ég gat ekki lyft honum einn án þess að rífa í öxlina. Ég neyddist til að banka hjá nágrannanum og biðja hann um hjálp.“' },
+          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: '„Hann tók því bara vel, en mér fannst samt óþolandi að standa þar og horfa á annan lyfta fyrir mig. Hvernig venst maður því að biðja um aðstoð án þess að líða eins og aumingja?“' }
+        ],
+        choices: [
+          { label: '„Þú hefðir bara átt að láta kassann vera — það er betra að gera ekkert en að biðja aðra.“', trust: -6, mood: 'gruff', resp: '„Já, láta bara draslið hlaðast upp þangað til ég kemst ekki inn í geymslu? Mjög hjálplegt.“' },
+          { label: '„Að biðja um aðstoð við þungu lyftinguna svo þú getir sjálfur sinnt verkinu er snjöll orkuvernd — ekki uppgjöf.“', trust: 9, comm: 3, vol: 2, unlockTraits: true, mood: 'interested', resp: '„Að fá aðstoð við eina þunga skrefið til að geta klárað restina sjálfur… já, þannig séð er ég samt við stjórnvölinn.“' },
+          { label: '„Á vinnustað vinna menn saman í teymi — af hverju ættu aðrar reglur að gilda heima hjá þér?“', trust: 7, comm: 3, unlockTraits: true, mood: 'interested', resp: '„Satt best að segja hef ég aldrei hugsað um þetta þannig. Ég hef oft hjálpað nágrönnum með rafmagnið án þess að hugsa mig tvisvar um.“' },
+          { label: '„Þú ert nú bara of þrjóskur — þú verður að sætta þig við að þú getir ekki allt lengur.“', trust: -10, mood: 'gruff', resp: '„Þrjóskur?! Það er ekki eins og ég hafi beðið um að detta úr þessum stiga.“' }
+        ]
+      };
+    }
+    if (S.fuScene === 'day5_steady') {
+      return {
+        lines: [
+          { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'thinking', text: outcomeIntro },
+          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: `„Bara tveir dagar eftir á Færibandinu, ${S.playerName} — og á morgun þarf ég loksins að takast á við pressuna frá Gylfa fyrir alvöru.“` },
+          { sp:'JÓNAS (34)', cls:'', mood:'anxious', text: '„Ég finn að rútínan og verkfæraborðið eru farin að virka miklu betur heima, en ég er enn smá stressaður fyrir því að svara Gylfa á morgun. Hverju eigum við að halda fast í?“' }
+        ],
+        choices: [
+          { label: '„Höldum fast í mörkin þín og skýra áætlun — þú veist núna nákvæmlega hvað öxlin þolir við borðið.“', trust: 9, comm: 3, pat: 2, unlockTraits: true, mood: 'interested', resp: '„Já — ég er ekki að mæta tómhentur lengur. Ég veit hvað ég get og hvar mörkin liggja.“' },
+          { label: '„Sparaðu orkuna í kvöld og verndaðu svefninn svo þú mætir skýr í slaginn við Gylfa á morgun.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Skynsamlegt. Ég fer snemma að sofa í kvöld og klára þetta skýr í hausnum á morgun.“' },
+          { label: '„Ef þú kvíðir svona mikið skaltu bara fresta því að tala við hann fram yfir helgi.“', trust: -5, mood: 'thinking', resp: '„Að fresta því lengur gerir kvíðann bara verri — ég þarf að klára þetta.“' },
+          { label: '„Ekki hugsa of mikið — mættu bara og lofaðu honum fullri vinnu svo hann slaki á.“', trust: -11, mood: 'gruff', resp: '„Lofa fullri vinnu og sprengja öxlina aftur?! Nei takk!“' }
+        ]
+      };
+    }
     if (S.fuScene === 'day4_radio') {
       return {
         lines: [
@@ -9521,45 +10752,91 @@ const CLIENT_JONAS = {
       };
     }
     if (S.fuScene === 'day5_call_back') {
+      const advDone = (S.advocacyDone || []).includes('adv_gylfi');
+      const gylfiAcceptLine = advDone
+        ? '…Hmm. Ég las reyndar skýrsluna frá iðjuþjálfanum þínum líka — þetta meikar sens. 50% í teikningum og borðvinnu, engir stigar í mánuð? Miklu betra en að missa þig alveg. Sjáumst á mánudaginn, félagi.'
+        : '…Hmm. 50% í teikningum og borðvinnu, engir stigar í mánuð? Heyrðu — það hljómar satt best að segja miklu betur en að missa þig alveg. Sjáumst á mánudaginn, félagi.';
       return {
         lines: [
           { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'interested', text: outcomeIntro },
-          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: '„Heyrðu… ég ákvað að hringja sjálfur í Gylfa áðan áður en hann næði að stressa mig aftur. Má ég segja þér hvað hann sagði?“' },
-          { sp:'📞 GYLFI (Í ENDURLITI)', cls:'gylfi', gylfi:true, mood:'thinking', text: '„Hvað segirðu Jónas — viltu byrja 50% í teikningum og léttri borðvinnu næstu viku, engar stigaferðir í mánuð? Hljómar betur en að missa þig alveg. Sjáumst á mánudaginn, félagi.“' },
-          { sp:'JÓNAS (BROSIR)', cls:'', gylfi:false, mood:'interested', text: `„Ég titraði smá í röddinni, ${S.playerName}, en ég stóð með sjálfum mér! Og hann virti það!“` }
+          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: '„Heyrðu… ég ákvað að hringja sjálfur í Gylfa áðan áður en hann næði að stressa mig aftur. Svona fór símtalið:“' },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'thinking',
+            text: 'Sæll Gylfi. Ég vildi hringja í þig sjálfur áður en vikan klárast svo við séum með allt á hreinu.' },
+          { sp:'📞 GYLFI', cls:'gylfi', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'other', sender:'GYLFI', mood:'thinking',
+            text: 'Jæja — ert þú þá loksins tilbúinn að mæta í fulla vinnu á mánudaginn?' },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'thinking',
+            text: 'Nei, ekki 100% og engar stigaferðir fyrsta mánuðinn. Öxlin þolir það ekki ennþá og ég ætla ekki að sprengja hana aftur.' },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'interested',
+            text: 'En ég get byrjað 50% næstu viku í raflagnateikningum, bilanaleit og léttri borðvinnu í axlarhæð. Ég þekki kerfin okkar betur en flestir.' },
+          { sp:'📞 GYLFI', cls:'gylfi', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'other', sender:'GYLFI', mood:'interested',
+            text: gylfiAcceptLine },
+          { sp:'JÓNAS', cls:'', gylfi:true, phoneChat:true, phonePeer:'GYLFI', side:'client', sender:'JÓNAS', mood:'interested',
+            text: 'Flott. Sjáumst klukkan níu á mánudaginn, Gylfi.' },
+          { sp:'JÓNAS (BROSIR)', cls:'', gylfi:false, mood:'interested', text: `„Ég titraði smá í röddinni, ${p}, en ég stóð með sjálfum mér! Og hann virti það!“` }
         ],
         choices: [
           { label: '„Þú hefðir nú átt að ræða þetta við mig fyrst áður en þú hringdir í hann.“', trust: -7, mood: 'gruff', resp: '„Ég er fullorðinn maður — ég hélt markmiðið væri að ég yrði sjálfstæður?“' },
-          { label: '„Þú tókst stjórnina sjálfur — það er mesti sigurinn í allri endurhæfingunni!“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: '„Nú er bara að klára síðustu tvo dagana af krafti!“' },
+          { label: '„Þú tókst stjórnina sjálfur — það er mesti sigurinn í allri endurhæfingunni!“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: S.day >= 6 ? '„Nú er bara lokadagurinn á morgun — klárum þetta af krafti!“' : '„Nú er bara að klára síðustu tvo dagana af krafti!“' },
           { label: '„Geggjað — nú skulum við líka æfa hvernig þú heldur þessum mörkum þegar þú mætir á verkstæðið.“', trust: 9, pat: 4, unlockTraits: true, mood: 'interested', resp: '„Rétt — ég læt hann ekki plata mig upp í stiga fyrsta daginn!“' },
           { label: '„Fínt, þá ættirðu kannski að geta farið í 100% starf eftir tvær vikur!“', trust: -4, mood: 'anxious', resp: '„Rólegur… byrjum bara á 50% og sjáum hvernig öxlin þolir það.“' }
         ]
       };
     }
     if (S.fuScene === 'day6_prep') {
+      const radioLine = S.coreProjectDone
+        ? '„Útvarpið hans afa spilar loksins aftur heima — ég á varla orð. Ef þú mættir velja eitt atriði til að fínstilla fyrir lokadaginn á morgun — hvað myndirðu leggja til?“'
+        : S.coreProjectUnlocked
+        ? '„Í kvöld ætla ég að vinna áfram í gamla útvarpinu í stuttri lotu. Ef þú mættir velja eitt atriði til að fínstilla fyrir lokadaginn á morgun — hvað myndirðu leggja til?“'
+        : '„Í kvöld ætla ég að ganga frá verkfæraborðinu og fara yfir teikningarnar fyrir mánudaginn. Ef þú mættir velja eitt atriði til að fínstilla fyrir lokadaginn á morgun — hvað myndirðu leggja til?“';
       return {
         lines: [
           { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'interested', text: outcomeIntro },
           { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Á morgun er Dagur 7 — síðasti dagurinn minn hér á Færibandinu, ${S.playerName}. Ég trúi varla hversu langt við erum komin síðan á mánudaginn.“` },
-          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: '„Í kvöld ætla ég að klára síðasta lóðpunktinn á útvarpinu. Ef þú mættir velja eitt atriði til að fínstilla fyrir lokadaginn á morgun — hvað myndirðu leggja til?“' }
+          { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: radioLine }
         ],
         choices: [
           { label: '„Látum þig meta hvað skiptir mestu (OSA) — stillum upp áætlun fyrir lokadaginn á þínum forsendum!“', trust: 10, vol: 4, unlockTraits: true, mood: 'interested', resp: '„Takk fyrir allt þessa viku. Sjáumst á lokadeginum á morgun!“' },
-          { label: '„Verndum bara góðu rútínuna þína í kvöld svo þú mætir úthvíldur á lokadaginn.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Gott ráð — ég lóða stutt og hvíli svo öxlina.“' },
+          { label: '„Verndum bara góðu rútínuna þína í kvöld svo þú mætir úthvíldur á lokadaginn.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: S.coreProjectUnlocked && !S.coreProjectDone ? '„Gott ráð — ég lóða stutt og hvíli svo öxlina.“' : '„Gott ráð — ég tek því rólega í kvöld og hvíli öxlina.“' },
           { label: '„Passaðu bara að ná útskriftarviðmiðunum á morgun svo yfirmaðurinn minn verði sáttur.“', trust: -7, mood: 'gruff', resp: '„Jæja… ég ætla samt fyrst og fremst að gera þetta fyrir sjálfan mig.“' },
           { label: '„Ég skal bara ákveða breytinguna fyrir þig svo þú þurfir ekki að hugsa um það.“', trust: -4, mood: 'thinking', resp: '„Nei, ég vil helst taka þátt í ákvörðuninni — ég þarf jú að lifa með þessu eftir morgundaginn.“' }
+        ]
+      };
+    }
+    if (S.coreProjectDone) {
+      return {
+        isGraduation: true,
+        lines: [
+          { sp:'JÓNAS (34 • MEÐ GAMLA ÚTVARPIÐ)', cls:'', mood:'interested', text: `„Heyrðu ${S.playerName}… ég kom með eitt með mér á skrifstofuna til þín í dag.“` },
+          { sp:'📻 GAMLA ÚTVARPIÐ Á BORÐINU', cls:'', mood:'interested', text: '(Jónas setur gamla viðarútvarpið frá afa sínum á borðið og snýr kopartakkanum. Suðið hverfur og hlý, skýr tónlist fyllir litlu iðjuþjálfastofuna.)' },
+          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Þegar ég labbaði hingað inn á Færibandið fyrir viku hélt ég að lífið mitt sem rafvirki væri búið. Þú sást manneskjuna, ekki bara öxlina. Takk fyrir mig, ${S.playerName}.“` }
+        ],
+        choices: [
+          { label: '🏆 „Til hamingju með gull-útskriftina, Jónas — þú byggðir þetta upp sjálfur!“ ▶', finishGrad: true, gold: true }
+        ]
+      };
+    }
+    if (S.coreProjectUnlocked) {
+      return {
+        isGraduation: true,
+        lines: [
+          { sp:'JÓNAS (34 • ÚTSKRIFTARDAGUR)', cls:'', mood:'interested', text: `„Heyrðu ${S.playerName}… ég náði ekki alveg að klára gamla útvarpið hans afa áður en vikan rann út, en ég er kominn vel af stað heima við vinnuborðið.“` },
+          { sp:'📋 ÁÆTLUN & NÝR NEISTI', cls:'', mood:'interested', text: '(Jónas leggur teiknimöppu fyrir 50% endurkomu hjá Gylfa á borðið og brosir rólega.)' },
+          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Þú hjálpaðir mér að finna aftur ástæðuna til að mæta að borðinu — og að þora að stoppa áður en öxlin springur. Takk fyrir vikuna, ${S.playerName}.“` }
+        ],
+        choices: [
+          { label: '🎓 „Til hamingju með útskriftina, Jónas — þú byggðir þetta upp sjálfur!“ ▶', finishGrad: true, gold: true }
         ]
       };
     }
     return {
       isGraduation: true,
       lines: [
-        { sp:'JÓNAS (34 • MEÐ GAMLA ÚTVARPIÐ)', cls:'', mood:'interested', text: `„Heyrðu ${S.playerName}… ég kom með eitt með mér á skrifstofuna til þín í dag.“` },
-        { sp:'📻 GAMLA ÚTVARPIÐ Á BORÐINU', cls:'', mood:'interested', text: '(Jónas setur gamla viðarútvarpið frá afa sínum á borðið og snýr kopartakkanum. Suðið hverfur og hlý, skýr tónlist fyllir litlu iðjuþjálfastofuna.)' },
-        { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Þegar ég labbaði hingað inn á Færibandið fyrir viku hélt ég að lífið mitt sem rafvirki væri búið. Þú sást manneskjuna, ekki bara öxlina. Takk fyrir mig, ${S.playerName}.“` }
+        { sp:'JÓNAS (34 • ÚTSKRIFTARDAGUR)', cls:'', mood:'interested', text: `„Heyrðu ${S.playerName}… ég vildi bara þakka þér almennilega áður en ég geng út af Færibandinu.“` },
+        { sp:'📋 ENDURKOMUÁÆTLUN Á BORÐINU', cls:'', mood:'interested', text: '(Jónas leggur snyrtilega raflagnateiknimöppu og 50% vinnuáætlun fyrir verkstæðið hjá Gylfa á skrifborðið.)' },
+        { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Öxlin þolir borðvinnuna, ég er með skýrt plan á mánudaginn og ég kann loksins að setja mörk og stoppa áður en ég spring. Takk fyrir faglega aðstoð, ${S.playerName}.“` }
       ],
       choices: [
-        { label: '🎓 „Til hamingju með útskriftina, Jónas — þú byggðir þetta upp sjálfur!“ ▶', finishGrad: true, gold: true }
+        { label: '🎓 „Til hamingju með útskriftina, Jónas — gangi þér vel á mánudaginn!“ ▶', finishGrad: true, gold: true }
       ]
     };
   }
@@ -9567,7 +10844,7 @@ const CLIENT_JONAS = {
 
 </script>
   <script>
-// --- js/clients/registry.js ---
+// --- js\clients\registry.js ---
 // ============================================================================
 // SKJÓLSTÆÐINGASKRÁ (CLIENT REGISTRY — 100% ÓHÁÐ EINSTAKRI PERSÓNU)
 // ============================================================================
@@ -9699,7 +10976,7 @@ setActiveClient(CLIENTS[0]);
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
   <script>
-// --- js/engine/audio_ui.js ---
+// --- js\engine\audio_ui.js ---
 // 2. VIEW MODE (AUTO MOBILE / TABLET 3:4 / PC 16:9), ZERO-SPOILER DRAWER, THEMES, SFX
 let viewMode = 'pc';
 let manualModeOverride = false;
@@ -9912,7 +11189,7 @@ function toggleMute() {
 
 </script>
   <script>
-// --- js/engine/state.js ---
+// --- js\engine\state.js ---
 // ============================================================================
 // 6. GAME STATE, HISTORY ARROWS, MOHOST (6 SVIÐ) & MOHO ÁHUGALISTI DECKBUILDER
 // ============================================================================
@@ -10096,6 +11373,7 @@ function init() {
     dayHistory: [],
 
     relapseScenarioIdx: 0, relapseOptOrder: [0,1,2], relapseRejectedIdxs: [], relapseFb: null, relapseDone: false, relapseRewardCardId: null,
+    firstRelapseChallengeDay: null,
     crisisUsed: false, crisisStep: 0, crisisOptOrder: [0,1,2], crisisSaved: false,
     tblBubble: null,
     lastDeckSwaps: [],
@@ -10383,14 +11661,16 @@ function getPersonalCausationMeta(level) {
   };
 }
 
-function advancePersonalCausation(flowGain = 0, dayWon = false) {
+function advancePersonalCausation(progressGain = 0, dayWon = false) {
   if (!S) return { promoted: false };
   const prev = S.personalCausation || 'low';
-  S.pcFlowProgress = (S.pcFlowProgress || 0) + flowGain;
+  const gain = (progressGain || 0) + (dayWon ? 2 : 0);
+  S.pcFlowProgress = (S.pcFlowProgress || 0) + gain;
   let next = prev;
-  if (prev === 'low' && (S.pcFlowProgress >= 3 || (dayWon && (S.winStreak || 0) >= 2))) {
+  if (next === 'low' && (S.pcFlowProgress >= 3 || (dayWon && (S.winStreak || 0) >= 2))) {
     next = 'steady';
-  } else if (prev === 'steady' && ((S.winStreak || 0) >= 3 || S.pcFlowProgress >= 7)) {
+  }
+  if (next === 'steady' && (S.pcFlowProgress >= 7 || (dayWon && (S.winStreak || 0) >= 3))) {
     next = 'strong';
   }
   S.personalCausation = next;
@@ -10399,8 +11679,13 @@ function advancePersonalCausation(flowGain = 0, dayWon = false) {
 
 function dropPersonalCausationOnRelapse() {
   if (!S) return;
-  S.personalCausation = 'low';
-  S.pcFlowProgress = 0;
+  if (S.personalCausation === 'strong') {
+    S.personalCausation = 'steady';
+    S.pcFlowProgress = 3;
+  } else {
+    S.personalCausation = 'low';
+    S.pcFlowProgress = 0;
+  }
 }
 
 // Hámark 1 MOHOST þrepahækkun á dag á hvert svið (umfram-XP bíður á brúninni!)
@@ -10442,27 +11727,43 @@ function mohostGradCheck() {
   return { ok, rCount, iCount, fCount, letters, label };
 }
 
-// COPM 3-þrepa stigbreyting (Varlegt / Passlegt / Metnaðarfullt) & Card Evolution hjálparföll
+// COPM 3-þrepa stigbreyting (sjálfgefin vélræn gildi — markmiðstextar & svör búa í skjólstæðingaskrám!)
 const COPM_TIER_META = {
   gentle: {
     id: 'gentle', name: 'Varlegt skref', minTrust: 0,
     loadMod: -4, baseMod: 0, needS1: 2, needS2: 3, comboS2: 0.15, comboS3: 0.30,
-    sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+    sub: ''
   },
   balanced: {
     id: 'balanced', name: 'Passlegt skref', minTrust: 50,
     loadMod: 0, baseMod: 2, needS1: 3, needS2: 4, comboS2: 0.25, comboS3: 0.50,
-    sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+    sub: ''
   },
   ambitious: {
     id: 'ambitious', name: 'Metnaðarfullt stökk', minTrust: 65,
     loadMod: 4, baseMod: 5, needS1: 3, needS2: 5, comboS2: 0.35, comboS3: 0.70,
-    sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+    sub: ''
   }
 };
 
+// Sækir þrepagögn úr skjólstæðingaskrá (gDef.tiers[tierKey] → ACTIVE_CLIENT.copmTiers[tierKey] → sjálfgefin vélræn gildi)
+function getCopmTierInfo(gDef, tierKey) {
+  const base = COPM_TIER_META[tierKey] || COPM_TIER_META.balanced;
+  const custom = (gDef && gDef.tiers && gDef.tiers[tierKey])
+    || (typeof ACTIVE_CLIENT !== 'undefined' && ACTIVE_CLIENT && ACTIVE_CLIENT.copmTiers && ACTIVE_CLIENT.copmTiers[tierKey])
+    || null;
+  return {
+    ...base,
+    ...(custom || {}),
+    id: base.id,
+    name: (custom && custom.name) || base.name,
+    sub: (custom && custom.sub !== undefined) ? custom.sub : base.sub
+  };
+}
+
 function evoNeededForStage(stage, goalState = null) {
-  const tier = (goalState && goalState.tier && COPM_TIER_META[goalState.tier]) || COPM_TIER_META.balanced;
+  const gDef = goalState && goalState.id ? getGoalDef(goalState.id) : null;
+  const tier = (goalState && goalState.tier) ? getCopmTierInfo(gDef, goalState.tier) : COPM_TIER_META.balanced;
   return stage === 1 ? tier.needS1 : stage === 2 ? tier.needS2 : 0;
 }
 function goalStageFromP(p) { return p >= 7 ? 3 : p >= 4 ? 2 : 1; }
@@ -10538,7 +11839,7 @@ setInterval(() => {
 
 </script>
   <script>
-// --- js/engine/dev_tools.js ---
+// --- js\engine\dev_tools.js ---
 // 7. CHEAT / DEV JUMP TOOLS (UPPFÆRT FYRIR MOHOST 6 SVIÐ + MOHO ÁHUGALISTA + CMOP-E!)
 function openCheatModal() { document.getElementById('cheat-pop').classList.remove('hidden'); SFX.tap(); }
 function closeCheatModal() { document.getElementById('cheat-pop').classList.add('hidden'); SFX.tap(); }
@@ -10683,10 +11984,10 @@ function cheatJumpScene(dayNum, outcome) {
     ensureCopmGoalForCheat(3);
     S.copmActiveGoals.forEach(g => { g.p = Math.min(10, g.initP + 4); g.s = Math.min(10, g.initS + 4); g.stage = goalStageFromP(g.p); });
     syncCopmAvg();
-    S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null;
+    S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.showGylfi = false; S.dlgFb = null; S.endAnimPlayed = false;
     applyFollowUpLine(); SFX.win(); render(); return;
   }
-  if (outcome === 'drop') { S.day = 4; S.relapses = 3; S.trust = 10; S.phase = 'end'; S.endResult = 'dropout'; render(); return; }
+  if (outcome === 'drop') { S.day = 4; S.relapses = 3; S.trust = 10; S.phase = 'end'; S.endResult = 'dropout'; S.endAnimPlayed = false; render(); return; }
   S.day = dayNum; S.lastOutcome = outcome;
   if (outcome === 'relapse') { S.trust = Math.max(20, S.trust - 15); S.traits[0].locked = true; }
   startFollowUpScene();
@@ -10720,11 +12021,16 @@ function cheatJumpCrisis() {
 
 </script>
   <script>
-// --- js/engine/dialogue.js ---
+// --- js\engine\dialogue.js ---
 // ============================================================================
 // 9. MASTER RENDER & 10. VIÐTAL + MOHOST SKIMUN & MOHO ÁHUGALISTI
 // ============================================================================
 function render(skipHist = false) {
+  if (typeof clearPhoneAutoTimer === 'function') clearPhoneAutoTimer();
+  if (S && S.phase !== 'end' && typeof stopPixelSunburst === 'function') {
+    stopPixelSunburst(document.getElementById('end-sunburst'));
+  }
+  document.body.classList.remove('in-phone-chat');
   ['scr-title', 'scr-referral', 'scr-email', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ws', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
   document.body.classList.toggle('phase-table', S.phase === 'table');
   if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
@@ -10760,7 +12066,7 @@ function render(skipHist = false) {
   const dp = document.getElementById('deadline-pill');
   dp.textContent = `${left} D.`; dp.className = `deadline-pill px ${left <= 1 ? 'urgent' : ''}`;
 
-  const memos = ACTIVE_CLIENT.memos(S.playerName);
+  const memos = ACTIVE_CLIENT.memos(S.playerName, S);
   const curMemo = memos[Math.min(S.day - 1, memos.length - 1)];
   document.getElementById('boss-memo').textContent = curMemo;
   const mobMemo = document.getElementById('mob-memo-box');
@@ -10815,6 +12121,8 @@ function renderDlg(skipHist = false) {
 
   if (S.showGylfi) {
     pRight.classList.remove('hidden'); drawSecondaryPortrait(document.getElementById('dlg-port-right'));
+    const pcHead = document.getElementById('dlg-phone-call-head');
+    if (pcHead) pcHead.textContent = `📞 ${S.phonePeerName || 'GYLFI'}`;
     if (S.dlgSpeakerCls === 'gylfi') { pRight.classList.add('bounce'); pLeft.classList.add('dim'); }
     else { pLeft.classList.add('bounce'); pRight.classList.add('dim'); }
   } else { pRight.classList.add('hidden'); pLeft.classList.add('bounce'); }
@@ -10850,6 +12158,7 @@ function renderDlg(skipHist = false) {
   const activeQ = getActiveQ();
 
   if (S.phase === 'init_dlg') {
+    if (typeof renderPhoneChatIfActive === 'function') renderPhoneChatIfActive();
     if (S.interviewSub === 'reply_q' && activeQ) {
       const order = (S.activeReplyOrder && S.activeReplyOrder.length === activeQ.replies.length) ? S.activeReplyOrder : activeQ.replies.map((_, i) => i);
       chEl.innerHTML = `<div class="reply-panel">
@@ -10893,6 +12202,7 @@ function renderDlg(skipHist = false) {
     return;
   }
   renderFollowUpScene(chEl);
+  renderPhoneChatIfActive();
   if (!skipHist) {
     pushHistory();
     if (S.fuSub === 'deduce') maybeShowTutorial('deduce');
@@ -11303,10 +12613,17 @@ function confirmDiagnosis(isFollowUp) {
 // 11. FOLLOW-UP SCENES + SECOND-ROUND QUESTIONS + LINK TO EFLINGARTÍMI
 // ============================================================================
 function startFollowUpScene() {
+  clearPhoneAutoTimer();
   S.phase = 'fu_dlg'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.fuReactionText = ''; S.fuSub = null; S.dlgFb = null; S.showGylfi = false;
-  const map = ACTIVE_CLIENT.followUpDayMap || {};
+  const map = (typeof ACTIVE_CLIENT.getFollowUpDayMap === 'function')
+    ? ACTIVE_CLIENT.getFollowUpDayMap(S)
+    : (ACTIVE_CLIENT.followUpDayMap || {});
   S.fuScene = map[S.day] || map[7] || `day${S.day}`;
-  if ((ACTIVE_CLIENT.phoneDays || []).includes(S.day)) SFX.phone();
+  const firstLn = getFuScript().lines[0];
+  const pDays = (typeof ACTIVE_CLIENT.getPhoneDays === 'function')
+    ? ACTIVE_CLIENT.getPhoneDays(S)
+    : (ACTIVE_CLIENT.phoneDays || []);
+  if (firstLn && firstLn.phoneChat && pDays.includes(S.day)) SFX.phone();
   applyFollowUpLine(); render();
 }
 
@@ -11315,6 +12632,155 @@ function getFuScript() { return ACTIVE_CLIENT.getFollowUpScene(S); }
 function applyFollowUpLine() {
   const sc = getFuScript(), ln = sc.lines[Math.min(S.fuLineIdx, sc.lines.length - 1)];
   S.dlgSpeaker = ln.sp; S.dlgSpeakerCls = ln.cls || ''; S.showGylfi = !!ln.gylfi; S.mood = ln.mood || S.mood; S.dlgText = ln.text;
+  S.phonePeerName = ln.phonePeer || S.phonePeerName || '';
+}
+
+// ============================================================================
+// 11B. ALMENNUR SÍMTALS- / SPJALLÞRÁÐUR (virkar fyrir alla skjólstæðinga!)
+//      Merktu línur í getFollowUpScene með:
+//      { phoneChat: true, side: 'other' | 'client', sender: 'NAFN', phonePeer: 'NAFN', ... }
+// ============================================================================
+const PHONE_AUTO_POP_MS = 6000;
+let phoneAutoTimer = null;
+let lastPhoneRenderKey = '';
+let phoneFeedBound = false;
+
+function clearPhoneAutoTimer() {
+  if (phoneAutoTimer) {
+    clearTimeout(phoneAutoTimer);
+    phoneAutoTimer = null;
+  }
+}
+
+function escapePhoneHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function stripOuterQuotes(str) {
+  return String(str || '').trim().replace(/^[„"']+|[“"']+$/g, '').trim();
+}
+
+function getActivePhoneChatBlock() {
+  if (!S || S.phase !== 'fu_dlg' || S.fuChoiceDone || S.fuSub) return null;
+  const sc = getFuScript();
+  if (!sc || !Array.isArray(sc.lines)) return null;
+  const idx = Math.min(S.fuLineIdx || 0, sc.lines.length - 1);
+  const cur = sc.lines[idx];
+  if (!cur || !cur.phoneChat) return null;
+  let startIdx = idx;
+  while (startIdx > 0 && sc.lines[startIdx - 1] && sc.lines[startIdx - 1].phoneChat) startIdx--;
+  let endIdx = idx;
+  while (endIdx < sc.lines.length - 1 && sc.lines[endIdx + 1] && sc.lines[endIdx + 1].phoneChat) endIdx++;
+  const shown = sc.lines.slice(startIdx, idx + 1);
+  const peerLine = sc.lines.slice(startIdx, endIdx + 1).find(l => l.phonePeer || l.side === 'other');
+  const peerName = (cur.phonePeer || (peerLine && (peerLine.phonePeer || peerLine.sender)) || 'SÍMTAL').toUpperCase();
+  return {
+    startIdx,
+    endIdx,
+    idx,
+    shown,
+    total: endIdx - startIdx + 1,
+    shownCount: idx - startIdx + 1,
+    hasMorePhone: idx < endIdx,
+    nextLine: sc.lines[idx + 1] || null,
+    peerName
+  };
+}
+
+function bindPhoneFeedTap() {
+  if (phoneFeedBound) return;
+  const feed = document.getElementById('phone-feed');
+  if (!feed) return;
+  phoneFeedBound = true;
+  let downX = 0, downY = 0;
+  feed.addEventListener('pointerdown', e => { downX = e.clientX; downY = e.clientY; });
+  feed.addEventListener('pointerup', e => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 9) return;
+    const block = getActivePhoneChatBlock();
+    if (block && block.hasMorePhone) nextFuLine();
+  });
+}
+
+function renderPhoneChatIfActive() {
+  clearPhoneAutoTimer();
+  const shell = document.getElementById('dlg-phone-chat');
+  if (!shell) return false;
+  const block = getActivePhoneChatBlock();
+  if (!block) {
+    document.body.classList.remove('in-phone-chat');
+    shell.classList.add('hidden');
+    lastPhoneRenderKey = '';
+    return false;
+  }
+
+  document.body.classList.add('in-phone-chat');
+  shell.classList.remove('hidden');
+  bindPhoneFeedTap();
+
+  const headName = document.getElementById('phone-head-name');
+  if (headName) headName.textContent = `📞 ${block.peerName}`;
+  const pcHead = document.getElementById('dlg-phone-call-head');
+  if (pcHead) pcHead.textContent = `📞 ${block.peerName}`;
+  const progEl = document.getElementById('phone-progress-lbl');
+  if (progEl) progEl.textContent = `${block.shownCount}/${block.total}`;
+  const headPort = document.getElementById('phone-head-port');
+  if (headPort && typeof drawSecondaryPortrait === 'function') drawSecondaryPortrait(headPort);
+
+  const renderKey = `${S.day}|${S.fuScene}|${block.idx}`;
+  const isFreshStep = renderKey !== lastPhoneRenderKey;
+  lastPhoneRenderKey = renderKey;
+
+  const feed = document.getElementById('phone-feed');
+  if (feed) {
+    const bubblesHtml = block.shown.map((ln, i) => {
+      const side = ln.side === 'client' ? 'client' : 'other';
+      const sender = (ln.sender || (side === 'client' ? ACTIVE_CLIENT.name : block.peerName)).toUpperCase();
+      const isNew = isFreshStep && i === block.shown.length - 1;
+      return `<div class="pc-msg ${side}${isNew ? ' is-new' : ''}">
+        <span class="pc-sender">📞 ${escapePhoneHtml(sender)}</span>
+        <div class="pc-bubble">${escapePhoneHtml(stripOuterQuotes(ln.text))}</div>
+      </div>`;
+    }).join('');
+
+    const typingHtml = block.hasMorePhone
+      ? `<div class="pc-typing ${block.nextLine && block.nextLine.side === 'client' ? 'client' : 'other'}" title="Smelltu á svæðið til að sjá næstu línu strax">
+          <span class="pc-typing-dots"><span></span><span></span><span></span></span>
+          <span>Smelltu fyrir næstu línu</span>
+        </div>`
+      : '';
+
+    feed.innerHTML = bubblesHtml + typingHtml;
+    if (isFreshStep) {
+      requestAnimationFrame(() => {
+        feed.scrollTop = feed.scrollHeight;
+      });
+    }
+  }
+
+  const footer = document.getElementById('phone-footer');
+  if (footer) {
+    const hintTxt = block.hasMorePhone
+      ? 'Poppar inn sjálfkrafa — smelltu á spjallið fyrir næstu línu'
+      : 'Skrollaðu upp til að rifja upp — smelltu neðan til að ljúka';
+    footer.innerHTML = `
+      <div class="phone-footer-row">
+        <span class="phone-tap-hint">${hintTxt}</span>
+        <button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button>
+      </div>
+      ${block.hasMorePhone ? '' : '<button onclick="nextFuLine()" class="choice-btn gold">LJÚKA SÍMTALI ▶</button>'}
+    `;
+  }
+
+  if (block.hasMorePhone) {
+    phoneAutoTimer = setTimeout(() => {
+      const b = getActivePhoneChatBlock();
+      if (b && b.hasMorePhone) nextFuLine();
+    }, PHONE_AUTO_POP_MS);
+  }
+  return true;
 }
 
 function getMissingDiagTargets() {
@@ -11465,8 +12931,20 @@ function askFollowUpClueQ(qid) {
   S.activeQId = q.id; S.activeReplyOrder = shuffleReplyOrder(q.replies.length); S.fuSub = 'retry_reply';
   SFX.tap(); renderDlg();
 }
-function nextFuLine() { S.fuLineIdx++; const ln = getFuScript().lines[S.fuLineIdx]; if (ln.cls === 'gylfi') SFX.phone(); else SFX.tap(); applyFollowUpLine(); renderDlg(); }
+function nextFuLine() {
+  clearPhoneAutoTimer();
+  const sc = getFuScript();
+  const prevLn = sc.lines[S.fuLineIdx];
+  S.fuLineIdx = Math.min(sc.lines.length - 1, S.fuLineIdx + 1);
+  const ln = sc.lines[S.fuLineIdx];
+  if (ln && ln.phoneChat && (!prevLn || !prevLn.phoneChat)) SFX.phone();
+  else if (ln && !ln.phoneChat && ln.cls === 'gylfi') SFX.phone();
+  else SFX.tap();
+  applyFollowUpLine();
+  renderDlg();
+}
 function pickFuChoice(idx) {
+  clearPhoneAutoTimer();
   const ch = getFuScript().choices[idx];
   if (ch.finishGrad) { S.phase = 'end'; S.endResult = 'graduated'; SFX.win(); render(); return; }
   const trustDelta = ch.trust || 0;
@@ -11499,7 +12977,7 @@ function pickFuChoice(idx) {
 
 </script>
   <script>
-// --- js/engine/fx.js ---
+// --- js\engine\fx.js ---
 // ============================================================================
 // PIXEL-ART FX, AGNIR, AFTERIMAGES, ORB-SLÓÐIR & LEVEL-UP (js/engine/fx.js)
 // Samræmt nýju pixel-áhrifunum úr útlit spil.html!
@@ -12099,18 +13577,132 @@ function hideClientToast() {
 function replayLastClientThought() {}
 
 // --- VAMPIRE SURVIVORS PIXEL MOHO LEVEL-UP OVERLAY (PROMISE-BASED QUEUE) ---
+// --- 16-BITA PIXEL-ART SUNBURST BAKGRUNNUR (fyrir MOHOST Level-Up & Útskrift — fyllir 100% af öllum skjám!) ---
+const pixelSunburstTimers = new WeakMap();
+
+function parseHexToRgb(hex) {
+  const h = String(hex || '#facc15').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(ch => ch + ch).join('') : h;
+  const n = parseInt(full, 16);
+  if (Number.isNaN(n)) return [250, 204, 21];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function drawPixelSunburstFrame(cv, angle, opts = {}) {
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  const dispW = Math.max(240, rect.width || window.innerWidth);
+  const dispH = Math.max(180, rect.height || window.innerHeight);
+  const pxScale = dispW <= 520 ? 4 : 6;
+  const W = Math.max(80, Math.round(dispW / pxScale));
+  const H = Math.max(60, Math.round(dispH / pxScale));
+  if (cv.width !== W) cv.width = W;
+  if (cv.height !== H) cv.height = H;
+
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const img = c.createImageData(W, H);
+  const data = img.data;
+
+  const rays = opts.rays || 14;
+  const period = (Math.PI * 2) / rays;
+  const [r, g, b] = parseHexToRgb(opts.color || '#ecc26c');
+  const [r2, g2, b2] = parseHexToRgb(opts.color2 || opts.color || '#facc15');
+  const alphaMain = Math.round((opts.alpha ?? 0.34) * 255);
+  const alphaDither = Math.round(alphaMain * 0.48);
+  const cx = W * 0.5;
+  const cy = H * (opts.cyRatio ?? 0.44);
+  const maxDist = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) || 1;
+
+  for (let y = 0; y < H; y++) {
+    const dy = y - cy;
+    const row = y * W;
+    for (let x = 0; x < W; x++) {
+      const dx = x - cx;
+      const dist = Math.hypot(dx, dy);
+      const ang = Math.atan2(dy, dx) + angle;
+      const norm = (((ang % period) + period) % period) / period;
+      const idx = (row + x) * 4;
+      const checker = ((x + y) & 1) === 0;
+      const dRatio = dist / maxDist;
+
+      // Skörp 16-bita geislaskipting m/ dither-brúnum — engin mýkt!
+      if (norm < 0.44) {
+        const useAlt = norm > 0.14 && norm < 0.30 && dRatio < 0.62;
+        const a = dRatio > 0.82 ? (checker ? alphaDither : 0) : alphaMain;
+        data[idx]     = useAlt ? r2 : r;
+        data[idx + 1] = useAlt ? g2 : g;
+        data[idx + 2] = useAlt ? b2 : b;
+        data[idx + 3] = a;
+      } else if (norm < 0.49 && checker && dRatio < 0.85) {
+        data[idx]     = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = alphaDither;
+      }
+    }
+  }
+  c.putImageData(img, 0, 0);
+
+  // Nokkrar litlar 16-bita kross-stjörnur sem blikka í þrepum
+  const tick = Math.floor(angle * 16);
+  const starCount = opts.stars || 14;
+  c.fillStyle = opts.starColor || '#fef9c3';
+  for (let i = 0; i < starCount; i++) {
+    const sx = Math.floor(((i * 73 + 19) % 97) / 97 * (W - 6)) + 3;
+    const sy = Math.floor(((i * 41 + 11) % 89) / 89 * (H - 6)) + 3;
+    const phase = (tick + i * 3) % 8;
+    if (phase === 0 || phase === 1) {
+      c.fillRect(sx, sy, 1, 1);
+      c.fillRect(sx - 1, sy, 1, 1);
+      c.fillRect(sx + 1, sy, 1, 1);
+      c.fillRect(sx, sy - 1, 1, 1);
+      c.fillRect(sx, sy + 1, 1, 1);
+    } else if (phase === 2 || phase === 5) {
+      c.fillRect(sx, sy, 1, 1);
+    }
+  }
+}
+
+function startPixelSunburst(cv, opts = {}) {
+  if (!cv) return;
+  stopPixelSunburst(cv);
+  let angle = 0;
+  const stepRad = opts.stepRad || 0.055;
+  const fpsMs = opts.intervalMs || 125;
+  drawPixelSunburstFrame(cv, angle, opts);
+  const id = setInterval(() => {
+    if (!cv.isConnected || cv.classList.contains('hidden') || (cv.parentElement && cv.parentElement.classList.contains('hidden'))) {
+      stopPixelSunburst(cv);
+      return;
+    }
+    angle = (angle + stepRad) % (Math.PI * 2);
+    drawPixelSunburstFrame(cv, angle, opts);
+  }, fpsMs);
+  pixelSunburstTimers.set(cv, id);
+}
+
+function stopPixelSunburst(cv) {
+  if (!cv) return;
+  const id = pixelSunburstTimers.get(cv);
+  if (id) {
+    clearInterval(id);
+    pixelSunburstTimers.delete(cv);
+  }
+}
+
 function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
   return new Promise(resolve => {
     const ov = document.getElementById('lvl-overlay');
     if (!ov) { resolve(); return; }
     const dm = (typeof DOM_META !== 'undefined' && DOM_META[domainKey]) || { icon: '★', short: domainKey, full: domainKey };
     const colMap = {
-      vol:  { col: '#fbbf24', soft: 'rgba(251,191,36,0.25)',  glow: 'rgba(251,191,36,0.75)' },
-      pat:  { col: '#c084fc', soft: 'rgba(192,132,252,0.25)', glow: 'rgba(192,132,252,0.75)' },
-      comm: { col: '#f472b6', soft: 'rgba(244,114,182,0.25)', glow: 'rgba(244,114,182,0.75)' },
-      proc: { col: '#2dd4bf', soft: 'rgba(45,212,191,0.25)',  glow: 'rgba(45,212,191,0.75)' },
-      mot:  { col: '#34d399', soft: 'rgba(52,211,153,0.25)',  glow: 'rgba(52,211,153,0.75)' },
-      env:  { col: '#38bdf8', soft: 'rgba(56,189,248,0.25)',  glow: 'rgba(56,189,248,0.75)' }
+      vol:  { col: '#f59e0b', hi: '#fde68a', soft: 'rgba(245,158,11,0.25)',  glow: 'rgba(245,158,11,0.75)' },
+      pat:  { col: '#a855f7', hi: '#e9d5ff', soft: 'rgba(168,85,247,0.25)',  glow: 'rgba(168,85,247,0.75)' },
+      comm: { col: '#f472b6', hi: '#fbcfe8', soft: 'rgba(244,114,182,0.25)', glow: 'rgba(244,114,182,0.75)' },
+      proc: { col: '#2dd4bf', hi: '#99f6e4', soft: 'rgba(45,212,191,0.25)',  glow: 'rgba(45,212,191,0.75)' },
+      mot:  { col: '#10b981', hi: '#a7f3d0', soft: 'rgba(16,185,129,0.25)',  glow: 'rgba(16,185,129,0.75)' },
+      env:  { col: '#38bdf8', hi: '#bae6fd', soft: 'rgba(56,189,248,0.25)',  glow: 'rgba(56,189,248,0.75)' }
     };
     const palette = colMap[domainKey] || colMap.vol;
     ov.style.setProperty('--lvl-col', palette.col);
@@ -12133,6 +13725,8 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
     }
 
     ov.classList.remove('hidden');
+    const lvlSun = document.getElementById('lvl-sunburst');
+    if (lvlSun) startPixelSunburst(lvlSun, { color: palette.col, color2: palette.hi, starColor: palette.hi, rays: 14, alpha: 0.36, cyRatio: 0.5, intervalMs: 110, stepRad: 0.065 });
     if (SFX && SFX.levelUp) SFX.levelUp();
     FX.firework(window.innerWidth * 0.5, window.innerHeight * 0.5, palette.col, 'lvl');
 
@@ -12144,6 +13738,7 @@ function showMohoLevelUpOverlay(domainKey, oldLv, newLv) {
       if (e) e.stopPropagation();
       if (!canClose || closed) return;
       closed = true;
+      if (lvlSun) stopPixelSunburst(lvlSun);
       ov.classList.add('hidden');
       ov.onclick = null;
       const btn = document.getElementById('lvl-close-btn');
@@ -12355,7 +13950,7 @@ function showRelapseCrashOverlay(opts = {}) {
 
 </script>
   <script>
-// --- js/engine/cards_core.js ---
+// --- js\engine\cards_core.js ---
 // ============================================================================
 // SAMEIGINLEGUR SPILAKJARNI (js/engine/cards_core.js)
 // Notað af Spilaborði v3, Spilasafni, COPM, Dagslokum, Eflingartíma & Svindli
@@ -12380,31 +13975,47 @@ const DEFAULT_DAILY_CHALLENGES = [
     previewHint: 'Iðjuáskorun: Fyrsti dagurinn (engin mínus-regla).',
     rule: 'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
     intro: '„Tökum fyrsta daginn skref fyrir skref og sjáum hvað virkar.“' },
-  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 310, ruleType: 'strainUp', strainExtra: 14, cmopLens: 'env',
-    previewHint: 'Umhverfisáskorun: Mikið áreiti (+14% auka álag á leik).',
-    rule: 'Auka áreiti: +14% auka álag á hvern leik!',
+  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 310, ruleType: 'needCalm', strainExtra: 14, cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Mikið áreiti (+14% álag á blöndur án Ró-spils 🌿).',
+    rule: 'Stöðugt áreiti: +14% álag ef blanda inniheldur ekki Ró-spil (🌿)!',
     intro: '„Það er mikil traffík og hávaði í kringum mig í dag.“' },
-  { id: 'def_d3', day: 3, name: 'Þröngur tímarammi', art: 'checklist', hp: 320, ruleType: 'max2', cmopLens: 'env',
-    previewHint: 'Umhverfisáskorun: Óreiða & þröngur tími (hámark 2 spil í blöndu).',
-    rule: 'Hámark 2 spil í hverri blöndu í dag!',
-    intro: '„Ég næ bara að einbeita mér að litlu í einu í dag.“' },
+  { id: 'def_d3', day: 3, name: 'Tímapressa & óreiða', art: 'checklist', hp: 330, ruleType: 'noRush', strainExtra: 18, cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Tímapressa & óreiða (2+ Aðalverk í sömu lotu kosta +18% auka álag).',
+    rule: 'Flumbrugangur: 2+ Aðalverk (⚡) í sömu blöndu kosta +18% auka álag!',
+    intro: '„Ég má ekki flýta mér of mikið og grípa í allt í einu í dag.“' },
   { id: 'def_d4', day: 4, name: 'Stífur verkjadagur', art: 'stretch', hp: 420, ruleType: 'needPrep', cmopLens: 'person',
     previewHint: 'Manneskjuáskorun: Verkjadagur (Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings).',
     rule: 'Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings!',
     intro: '„Líkaminn er stífur í morgun — undirbúningur skiptir öllu í dag.“' },
-  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 490, ruleType: 'halfCool', cmopLens: 'env',
-    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (Ró-spil kæla um helming & engin kæling milli lota).',
-    rule: 'Ró-spil kæla um helming & engin kæling milli lota!',
+  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 490, ruleType: 'halfCool', startLoadExtra: 15, cmopLens: 'env',
+    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (+15% upphafsálag, Ró-spil kæla helming & engin kæling milli lota).',
+    rule: '+15% upphafsálag, Ró-spil (🌿) kæla helming & engin kæling milli lota!',
     intro: '„Hausinn nær varla að slaka á milli verkefna í dag.“' },
   { id: 'def_d6', day: 6, name: 'Svefnlaus nótt', art: 'rest', hp: 540, ruleType: 'smallHand', strainExtra: 8, cmopLens: 'person',
     previewHint: 'Manneskjuáskorun: Svefnlaus nótt (bara 4 spil á hendi & +8% auka álag á leik).',
     rule: 'Bara 4 spil á hendi í stað 5 & +8% auka álag á leik!',
     intro: '„Þreytan situr í mér eftir slæma nótt.“' },
-  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 650, ruleType: 'strainUp', strainExtra: 16, cmopLens: 'occ',
-    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (+16% auka álag á leik).',
-    rule: 'Fullt útskriftarálag: +16% auka álag á hvern leik!',
+  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 650, ruleType: 'escalate', escalateSteps: [0, 6, 12, 18], cmopLens: 'occ',
+    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (stigmögnun yfir daginn: +0% → +6% → +12% → +18%).',
+    rule: 'Langur dagur (stigmögnun): +0% → +6% → +12% → +18% álag yfir vaktina!',
     intro: '„Síðasti dagurinn — sýnum hvað við höfum byggt upp!“' }
 ];
+
+// Almenn áskorun #12: Kemur ALLTAF daginn eftir 1. bakslag (ýtir venjulegri/söguáskorun til hliðar!)
+const RELAPSE_DAY_CHALLENGE = {
+  id: 'gen_12_old_self',
+  bankNo: 12,
+  name: 'Samanburður við „gamla sjálfið“',
+  art: 'curse',
+  ruleType: 'needCalm',
+  strainExtra: 10,
+  startLoadExtra: 10,
+  cmopLens: 'person',
+  isRelapseDay: true,
+  previewHint: '🧠 Manneskjuáskorun á morgun (eftir bakslag): Samanburður við „gamla sjálfið“ (+10% upphafsálag & +10% álag án Ró-spils 🌿).',
+  rule: 'Eftir bakslag: +10% upphafsálag & +10% álag á blöndur án Ró-spils (🌿)!',
+  intro: '„Eftir gærdaginn get ég ekki hætt að bera mig saman við gamla sjálfið… ég þarf að sýna mér mildi í dag.“'
+};
 
 function getCardStats(inst, opts = {}) {
   const def = CARDS[inst.id];
@@ -12419,7 +14030,9 @@ function getCardStats(inst, opts = {}) {
     const gDef = getGoalDef(def.goalId);
     const gSt = getGoalState(def.goalId);
     stage = gSt ? (gSt.stage || 1) : 1;
-    const tierMeta = (gSt && gSt.tier && typeof COPM_TIER_META !== 'undefined' && COPM_TIER_META[gSt.tier]) || (typeof COPM_TIER_META !== 'undefined' ? COPM_TIER_META.balanced : null);
+    const tierMeta = (gSt && gSt.tier && typeof getCopmTierInfo === 'function')
+      ? getCopmTierInfo(gDef, gSt.tier)
+      : ((gSt && gSt.tier && typeof COPM_TIER_META !== 'undefined' && COPM_TIER_META[gSt.tier]) || (typeof COPM_TIER_META !== 'undefined' ? COPM_TIER_META.balanced : null));
     const sObj = (gDef && gDef.stages[Math.min(stage - 1, gDef.stages.length - 1)]) || null;
     if (sObj) {
       name = sObj.name; load = sObj.load; base = sObj.base;
@@ -12534,16 +14147,31 @@ function getDailyChallenge(dayNum) {
   const list = (ACTIVE_CLIENT && ACTIVE_CLIENT.dailyChallenges && ACTIVE_CLIENT.dailyChallenges.length)
     ? ACTIVE_CLIENT.dailyChallenges
     : DEFAULT_DAILY_CHALLENGES;
-  const base = list.find(c => c.day === dayNum) || list[Math.min(dayNum - 1, list.length - 1)] || DEFAULT_DAILY_CHALLENGES[0];
-  const ch = { ...base };
+  const resolved = (ACTIVE_CLIENT && typeof ACTIVE_CLIENT.resolveDailyChallenge === 'function')
+    ? ACTIVE_CLIENT.resolveDailyChallenge(dayNum, S, list)
+    : null;
+  const base = resolved || list.find(c => c.day === dayNum) || list[Math.min(dayNum - 1, list.length - 1)] || DEFAULT_DAILY_CHALLENGES[0];
+  const isRelapseOverride = !!(S && S.firstRelapseChallengeDay && S.firstRelapseChallengeDay === dayNum);
+  const ch = isRelapseOverride
+    ? { ...RELAPSE_DAY_CHALLENGE, day: dayNum, hp: base.hp }
+    : { ...base, day: dayNum };
   const advs = (ACTIVE_CLIENT && ACTIVE_CLIENT.advocacyOpts) || [];
-  const matchedAdv = advs.find(a => a.targetDay === dayNum && S && (S.advocacyDone || []).includes(a.id));
-  if (matchedAdv) {
+  const matchedAdv = advs.find(a =>
+    (a.targetChallengeId ? a.targetChallengeId === ch.id : a.targetDay === dayNum)
+    && S && (S.advocacyDone || []).includes(a.id)
+  );
+  if (matchedAdv && !isRelapseOverride) {
     ch.hp = Math.max(100, Math.round(ch.hp * 0.85));
     ch.advocacySoftened = matchedAdv.title;
-    if (ch.ruleType === 'halfCool' || ch.ruleType === 'strainUp') {
-      ch.rule = `Málsvörn virk! Álag/pressa mildað í dag (${ch.rule})`;
+    if (ch.ruleType === 'halfCool' || ch.ruleType === 'strainUp' || ch.ruleType === 'escalate' || ch.ruleType === 'needCalm' || ch.ruleType === 'noRush') {
       ch.ruleSoftened = true;
+      if (ch.ruleType === 'halfCool') {
+        ch.rule = 'Málsvörn virk! Ekkert auka upphafsálag, Ró kælir 75% & −4% kæling milli lota.';
+      } else if (ch.ruleType === 'escalate') {
+        ch.rule = 'Málsvörn virk! Léttari stigmögnun yfir vaktina (+0% → +3% → +6% → +9%).';
+      } else {
+        ch.rule = `Málsvörn virk! Álag/pressa mildað í dag (${ch.rule})`;
+      }
     }
   }
   return ch;
@@ -12635,7 +14263,7 @@ function buildDaySummary(outcome, stars = 0) {
 
 </script>
   <script>
-// --- js/engine/table_v3.js ---
+// --- js\engine\table_v3.js ---
 // ============================================================================
 // SPILABORÐIÐ v3 — MOBILE-FIRST VERKSTÆÐI MEÐ MOHOST-SEXHYRNINGI,
 // LÓÐRÉTTUM HITAMÆLI, DRAG-AND-DROP, TAP-TO-FOCUS & FLIP (js/engine/table_v3.js)
@@ -12815,6 +14443,9 @@ function buildDaySummary(outcome, stars = 0) {
     let hasKnownMismatch = false;
     let hasUnknownStrength = false;
     let needPrepPenalty = false;
+    let needCalmPenalty = 0;
+    let noRushPenalty = 0;
+    let escalateExtra = 0;
     let cmopMatchCount = 0;
     let valueTrustGain = 0;
     let pcStrongBonus = false;
@@ -12874,6 +14505,22 @@ function buildDaySummary(outcome, stars = 0) {
       const extra = ch.strainExtra || 14;
       totalStrainDelta += ch.ruleSoftened ? Math.round(extra / 2) : extra;
     }
+    if (ruleOn && ch.ruleType === 'needCalm' && countC === 0) {
+      const extra = ch.strainExtra || 14;
+      needCalmPenalty = ch.ruleSoftened ? Math.round(extra / 2) : extra;
+      totalStrainDelta += needCalmPenalty;
+    }
+    if (ruleOn && ch.ruleType === 'noRush' && countW >= 2) {
+      const extra = ch.strainExtra || 18;
+      noRushPenalty = ch.ruleSoftened ? Math.round(extra / 2) : extra;
+      totalStrainDelta += noRushPenalty;
+    }
+    if (ruleOn && ch.ruleType === 'escalate') {
+      const steps = Array.isArray(ch.escalateSteps) && ch.escalateSteps.length ? ch.escalateSteps : [0, 6, 12, 18];
+      const rawStep = steps[Math.min(tv.playIdx || 0, steps.length - 1)] || 0;
+      escalateExtra = ch.ruleSoftened ? Math.round(rawStep / 2) : rawStep;
+      totalStrainDelta += escalateExtra;
+    }
     if (ruleOn && ch.ruleType === 'smallHand') {
       totalStrainDelta += ch.strainExtra || 8;
     }
@@ -12900,7 +14547,7 @@ function buildDaySummary(outcome, stars = 0) {
       totalDmg: willBust ? 0 : totalDmg,
       totalStrainDelta, nextLoad, willBust, inFlow,
       mohoGains, triggers, hasKnownMismatch, hasUnknownStrength, causationBlocked,
-      valueTrustGain, pcStrongBonus, needPrepPenalty, cmopMatchCount
+      valueTrustGain, pcStrongBonus, needPrepPenalty, needCalmPenalty, noRushPenalty, escalateExtra, cmopMatchCount
     };
   }
 
@@ -13557,11 +15204,18 @@ function buildDaySummary(outcome, stars = 0) {
     if (ruleEl) {
       const muted = tv.ruleMuted || tv.ruleMutedAllDay;
       ruleEl.className = `t3-rule ${muted ? 'muted' : ch.ruleType === 'none' ? 'no-rule' : ''}`;
+      let liveRuleTxt = ch.rule;
+      if (ch.ruleType === 'escalate') {
+        const steps = Array.isArray(ch.escalateSteps) && ch.escalateSteps.length ? ch.escalateSteps : [0, 6, 12, 18];
+        const rawStep = steps[Math.min(tv.playIdx || 0, steps.length - 1)] || 0;
+        const curStep = ch.ruleSoftened ? Math.round(rawStep / 2) : rawStep;
+        liveRuleTxt = `${ch.rule} (Þessi lota: +${curStep}%)`;
+      }
       ruleEl.textContent = tv.ruleMutedAllDay
         ? 'CMOP-E samsvörun: Dagsregla þögguð ALLAN DAGINN!'
         : tv.ruleMuted
-        ? `Dagsregla þögguð í þennan leik! (${ch.rule})`
-        : ch.rule;
+        ? `Dagsregla þögguð í þennan leik! (${liveRuleTxt})`
+        : liveRuleTxt;
     }
 
     const loturEl = byId('t3-lotur');
@@ -13718,13 +15372,16 @@ function buildDaySummary(outcome, stars = 0) {
     const mohoLiveEl = byId('t3-moho-live');
     if (promptEl) {
       if (pv && pv.causationBlocked) {
-        promptEl.innerHTML = `<span class="t3-pc-warn-tag px">🌱 LÁG TRÚ Á ÁHRIFAMÆTTI</span><button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Hvað þýðir Trú á eigin áhrifamátt?">?</button> <span>${ACTIVE_CLIENT.name} treystir sér ekki í þungt Aðalverk eitt og sér — bættu við <strong>Undirbúningi (🔧)</strong> eða <strong>Ró (🌿)</strong>! <span style="opacity:0.85;">(Flæði ${S.pcFlowProgress || 0}/3 til að byggja upp trúna)</span></span>`;
+        promptEl.innerHTML = `<span class="t3-pc-warn-tag px">🌱 LÁG TRÚ Á ÁHRIFAMÆTTI</span><button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Hvað þýðir Trú á eigin áhrifamátt?">?</button> <span>${ACTIVE_CLIENT.name} treystir sér ekki í þungt Aðalverk eitt og sér — bættu við <strong>Undirbúningi (🔧)</strong> eða <strong>Ró (🌿)</strong>! <span style="opacity:0.85;">(Trú ${Math.min(3, S.pcFlowProgress || 0)}/3 — byggist upp með Flæði, sigri eða Þátttöku)</span></span>`;
       } else if (pv) {
         const notes = [];
         if (pv.willBust) notes.push(`<span class="t3-warn">SPRENGIR Í 100%!</span>`);
         if (pv.hasUnknownStrength) notes.push(`<span class="t3-warn">Ómetið MOHOST (?)</span>`);
         if (pv.hasKnownMismatch) notes.push(`<span class="t3-warn">Óhentugt spil</span>`);
         if (pv.needPrepPenalty) notes.push(`<span class="t3-warn">Vantar Undirb. (50% &amp; +10% álag)</span>`);
+        if (pv.needCalmPenalty > 0) notes.push(`<span class="t3-warn">Vantar 🌿 Ró (+${pv.needCalmPenalty}% álag)</span>`);
+        if (pv.noRushPenalty > 0) notes.push(`<span class="t3-warn">Flumbrugangur: 2+ ⚡ (+${pv.noRushPenalty}% álag)</span>`);
+        if (pv.escalateExtra > 0) notes.push(`<span class="t3-warn">Vaktarálag (+${pv.escalateExtra}%)</span>`);
         if (pv.pcStrongBonus) notes.push(`<span class="t3-good">⭐ Sterk trú +15%</span>`);
         if (pv.cmopMatchCount > 0) notes.push(`<span class="t3-good">CMOP-E +20%</span>`);
         if (pv.inFlow && !pv.willBust) notes.push(`<span class="t3-good">Flæði 3× MOHOST!</span>`);
@@ -14115,6 +15772,9 @@ function buildDaySummary(outcome, stars = 0) {
       S.winStreak = 0;
       S.momentumNext = false;
       S.relapses++;
+      if (S.relapses === 1 && !S.firstRelapseChallengeDay && S.day < S.maxDays) {
+        S.firstRelapseChallengeDay = S.day + 1;
+      }
       S.trust = Math.max(0, S.trust - 22);
       S.mood = 'anxious';
       S.lastOutcome = 'relapse';
@@ -14435,6 +16095,7 @@ function buildDaySummary(outcome, stars = 0) {
       const engMet = tv.flowPlaysToday >= 2 || tv.meaningfulPlaysToday >= engNeed;
       S.lastOutcome = engMet ? 'engagement' : 'safe_fail';
       S.mood = engMet ? 'thinking' : 'tired';
+      if (engMet && typeof advancePersonalCausation === 'function') advancePersonalCausation(1, false);
       if (!engMet) S.mohost.vol = Math.max(15, S.mohost.vol - 4);
       buildDaySummary(S.lastOutcome, engMet ? 1 : 0);
       await wait(550);
@@ -14538,7 +16199,8 @@ function buildDaySummary(outcome, stars = 0) {
 
     const bal = getOccupationalBalanceInfo();
     const en = S.enablementNextDay || { loadReduction: 0, firstHandBonus: 0, bonusHandRounds: 0, guaranteeCopmGoal: false };
-    S.load = Math.max(0, 18 - (bal.balanced ? 4 : 0) - (en.loadReduction || 0));
+    const startExtra = (!ch.ruleSoftened && ch.startLoadExtra) ? ch.startLoadExtra : 0;
+    S.load = Math.max(0, Math.min(85, 18 + startExtra - (bal.balanced ? 4 : 0) - (en.loadReduction || 0)));
     const firstBonusDraw = en.firstHandBonus || 0;
     const collabRounds = en.bonusHandRounds || 0;
     const guaranteeCopm = !!en.guaranteeCopmGoal;
@@ -14615,9 +16277,10 @@ function buildDaySummary(outcome, stars = 0) {
 
   window.getTableClientMood = function getTableClientMood() {
     if (!S) return 'tired';
+    const isPainDay = !!(S.tv2 && S.tv2.challenge && S.tv2.challenge.ruleType === 'needPrep');
     if (S.mood === 'gruff' || S.mood === 'angry') return 'gruff';          // 6–8: reiður (óhentugt spil)
-    if (S.load >= 85) return S.day === 4 ? 'pain' : 'anxious';             // 3–5: kvíðinn (12–14: verkjaður á D4)
-    if (S.day === 4 && S.load >= 50) return 'pain';                        // 12–14: verkjaður á verkjadegi
+    if (S.load >= 85) return isPainDay ? 'pain' : 'anxious';               // 3–5: kvíðinn (12–14: verkjaður á verkjadegi)
+    if (isPainDay && S.load >= 50) return 'pain';                          // 12–14: verkjaður á verkjadegi
     if (S.load >= 50) return 'interested';                                 // 9–10: glaður/sáttur (Flæði!)
     return 'tired';                                                        // 1–2: default / leiður / þreyttur
   };
@@ -14694,7 +16357,7 @@ function buildDaySummary(outcome, stars = 0) {
 
 </script>
   <script>
-// --- js/engine/workshop_end.js ---
+// --- js\engine\workshop_end.js ---
 // ============================================================================
 // 13. DAGSLOKA-UPPGJÖR (VAMPIRE SURVIVORS STIKUR + CMOP-E ÞÁTTTAKA VS. FRAMKVÆMD)
 //     & EFLINGARTÍMI (CMOP-E ENABLEMENT — KEMUR Í STAÐ GAMLA VERKSTÆÐISINS!)
@@ -15410,8 +17073,14 @@ function startCrisisTalk() {
   SFX.crash(); render();
 }
 
+function getCrisisSteps() {
+  return (ACTIVE_CLIENT && typeof ACTIVE_CLIENT.getCrisisTalk === 'function')
+    ? (ACTIVE_CLIENT.getCrisisTalk(S) || [])
+    : ((ACTIVE_CLIENT && ACTIVE_CLIENT.crisisTalk) || []);
+}
+
 function renderCrisisScreen() {
-  const steps = ACTIVE_CLIENT.crisisTalk || [];
+  const steps = getCrisisSteps();
   const stepObj = steps[S.crisisStep];
   renderTraits('dlg-traits');
   document.getElementById('dlg-clues').classList.add('hidden');
@@ -15451,14 +17120,14 @@ function renderCrisisScreen() {
 }
 
 function cheatPickCrisisAnswer() {
-  const steps = ACTIVE_CLIENT.crisisTalk || [];
+  const steps = getCrisisSteps();
   const stepObj = steps[S.crisisStep]; if (!stepObj) return;
   const okIdx = stepObj.opts.findIndex(o => o.ok);
   if (okIdx >= 0) answerCrisisStep(okIdx);
 }
 
 function answerCrisisStep(origIdx) {
-  const steps = ACTIVE_CLIENT.crisisTalk || [];
+  const steps = getCrisisSteps();
   const stepObj = steps[S.crisisStep]; if (!stepObj) return;
   const opt = stepObj.opts[origIdx]; if (!opt) return;
   if (!opt.ok) {
@@ -15985,12 +17654,19 @@ function pickBestCurseToRemove() {
   return [...curses].sort((a, b) => (prio[b.id] || 2) - (prio[a.id] || 2))[0];
 }
 
+function isAdvocacyForNextDay(adv, nextCh) {
+  if (!adv) return false;
+  if (adv.targetChallengeId && nextCh) return nextCh.id === adv.targetChallengeId;
+  return adv.targetDay === S.day + 1;
+}
+
 function pickBestUsableAdvocacy() {
   const availAdvs = (ACTIVE_CLIENT.advocacyOpts || []).filter(a => a.unlockDay <= S.day && !(S.advocacyDone || []).includes(a.id));
   if (!availAdvs.length) return { availAdvs, usable: null };
   const uos = getUseOfSelfSummary();
   const usableList = availAdvs.filter(a => S.trust >= (uos.bonusTrust ? Math.max(35, a.minTrust - 8) : a.minTrust));
-  const exactTomorrow = usableList.find(a => a.targetDay === S.day + 1);
+  const nextCh = S.day < S.maxDays ? getDailyChallenge(S.day + 1) : null;
+  const exactTomorrow = usableList.find(a => isAdvocacyForNextDay(a, nextCh));
   return { availAdvs, usable: exactTomorrow || usableList[0] || null };
 }
 
@@ -16123,7 +17799,7 @@ function submitWsHubProposals() {
       if (!availAdvs.length) return -99;
       if (!usableAdv) return -10;
       sc += 16; // Málsvörn er sérstakt stórmál — fær sterkan forgang þegar traust nægir!
-      if (nextCh && usableAdv.targetDay === S.day + 1) sc += 10; // Pressa strax á morgun!
+      if (nextCh && isAdvocacyForNextDay(usableAdv, nextCh)) sc += 10; // Pressa strax á morgun!
       if (S.trust >= usableAdv.minTrust + 12) sc += 5; // Sterkt traust -> tilbúinn að stíga fram
       if (S.day >= usableAdv.unlockDay + 1) sc += 3; // Búið að liggja í loftinu 1+ dag
     } else if (p === 'coach') {
@@ -16622,47 +18298,302 @@ function renderWorkshop() {
 
 function afterWorkshopDone() { startNextDay(); }
 
-function renderEnd() {
-  const t = document.getElementById('end-title'), b = document.getElementById('end-body');
-  drawClientPortrait(document.getElementById('end-port'), S.endResult === 'graduated' ? 'interested' : 'tired', false);
-  const mSum = MOHOST_KEYS.map(k => `${DOM_META[k].icon} ${DOM_META[k].short}: <strong>${mohoLevel(Math.round(S.mohost[k])).short}</strong>`).join(' • ');
-  const adapts = (S.adaptLog && S.adaptLog.length) ? S.adaptLog.join(', ') : 'Engar';
-  const coaches = (S.coachLog && S.coachLog.length) ? S.coachLog.join(', ') : 'Engar';
-  const advs = (S.advocacyLog && S.advocacyLog.length) ? S.advocacyLog.join(', ') : 'Engar';
-  const tools = (S.unlockedTools && S.unlockedTools.length)
-    ? S.unlockedTools.map(id => ACTIVE_CLIENT.copingTools.find(x => x.id === id)?.name).filter(Boolean).join(', ')
-    : 'Engin';
-  const cpTitle = ACTIVE_CLIENT.coreProject ? ACTIVE_CLIENT.coreProject.title : 'Kjarnaverkefni';
-  const cpSum = S.coreProjectDone ? `🏆 Klárað (${cpTitle}!)` : S.coreProjectUnlocked ? `Opnað (${S.coreProjectSteps}/${ACTIVE_CLIENT.coreProject.maxSteps})` : 'Óuppgötvað';
-  const uos = getUseOfSelfSummary();
-  const summaryHtml = `<div style="margin-top:12px; padding-top:10px; border-top:1px dashed var(--border); font-size:13px; text-align:left;">
-    <strong>📊 Samantekt meðferðar (${ACTIVE_CLIENT.name}):</strong><br>
-    • <strong>MOHOST (6 svið):</strong> ${mSum}<br>
-    • <strong>COPM (1–10):</strong> Framkvæmd <strong>${S.copmPerf.toFixed(1)}</strong> (${copmGainPerf() >= 0 ? '+' : ''}${copmGainPerf()}) • Ánægja <strong>${S.copmSat.toFixed(1)}</strong> (${copmGainSat() >= 0 ? '+' : ''}${copmGainSat()}) (Markmið: ≥ +2.0 á báðum)<br>
-    • <strong>Therapeutic Use of Self:</strong> <strong style="color:${uos.col};">${uos.style}</strong> — ${uos.note}<br>
-    • <strong>✨ Andleg vídd / Kjarnaverkefni:</strong> ${cpSum}<br>
-    • <strong>🛠️ Aðlaganir:</strong> ${adapts} • <strong>📢 Málsvörn:</strong> ${advs}<br>
-    • <strong>🧭 Fræðsla/Þjálfun:</strong> ${coaches} • <strong>🧰 Bjargráð:</strong> ${tools}
-  </div>`;
+let endDropCurtainTimer = null;
 
-  if (S.endResult === 'graduated') {
-    SFX.win(); t.textContent = `🎓 ÚTSKRIFT: ${ACTIVE_CLIENT.name.toUpperCase()} NÁÐI MARKMIÐUM!`; t.style.color = '#22c55e';
-    b.innerHTML = `<strong>Vel gert, ${S.playerName}!</strong><br><br>${ACTIVE_CLIENT.name} útskrifaðist á Degi ${S.day}/${S.maxDays} með öll 6 MOHOST-sviðin í <strong>A/F (≥2 F)</strong> og <strong>COPM +${copmGain()}</strong> á 1–10 kvarða!<br><br>🏥 <strong>Uppgjör Færibandsins:</strong> Þú sannaðir að manneskjuleg MOHO + CMOP-E iðjuþjálfun skilar raunverulegum bata!${summaryHtml}`;
-  } else if (S.endResult === 'dropout') {
-    SFX.crash(); t.textContent = `✖ BROTTFALL — ${ACTIVE_CLIENT.name.toUpperCase()} HÆTTI`; t.style.color = '#fb7185';
+function dismissDropoutCurtain() {
+  if (endDropCurtainTimer) { clearTimeout(endDropCurtainTimer); endDropCurtainTimer = null; }
+  const card = document.getElementById('end-card');
+  if (card) card.classList.remove('is-hidden-for-curtain');
+  const stamp = document.getElementById('end-stamp');
+  if (stamp) { stamp.style.animation = 'none'; void stamp.offsetWidth; stamp.style.animation = ''; }
+  const cur = document.getElementById('end-drop-curtain');
+  if (!cur || cur.classList.contains('hidden')) return;
+  cur.classList.add('fading');
+  setTimeout(() => { cur.classList.add('hidden'); cur.classList.remove('fading'); }, 300);
+}
+
+function renderEnd() {
+  const scr = document.getElementById('scr-end');
+  const sun = document.getElementById('end-sunburst');
+  const cur = document.getElementById('end-drop-curtain');
+  const stamp = document.getElementById('end-stamp');
+  const portTag = document.getElementById('end-port-tag');
+  const kicker = document.getElementById('end-kicker');
+  const t = document.getElementById('end-title');
+  const sub = document.getElementById('end-sub');
+  const b = document.getElementById('end-body');
+  const card = document.getElementById('end-card');
+
+  if (endDropCurtainTimer) { clearTimeout(endDropCurtainTimer); endDropCurtainTimer = null; }
+  if (cur) { cur.classList.add('hidden'); cur.classList.remove('fading'); }
+  if (card) card.classList.remove('is-hidden-for-curtain');
+  if (sun && typeof stopPixelSunburst === 'function') stopPixelSunburst(sun);
+
+  const isGrad = S.endResult === 'graduated';
+  const isDrop = S.endResult === 'dropout';
+  const isGold = isGrad && !!S.coreProjectDone;
+
+  // Ef Brottfall í fyrsta skipti: fela skýrsluna OG sýna tjaldið STRAX áður en nokkuð teiknast undir!
+  const firstPlay = !S.endAnimPlayed;
+  if (isDrop && firstPlay) {
+    if (card) card.classList.add('is-hidden-for-curtain');
+    if (cur) {
+      const cSub = document.getElementById('end-drop-curtain-sub');
+      if (cSub) cSub.textContent = `${ACTIVE_CLIENT.name} lokaði hurðinni á eftir sér á Degi ${S.day}. Stóllinn í viðtalsherberginu er tómur.`;
+      cur.classList.remove('hidden', 'fading');
+    }
+  }
+
+  if (scr) {
+    scr.classList.remove('is-grad', 'is-gold', 'is-dropout', 'is-timeout');
+    scr.classList.add(isGrad ? 'is-grad' : isDrop ? 'is-dropout' : 'is-timeout');
+    if (isGold) scr.classList.add('is-gold');
+  }
+  if (sun) sun.classList.toggle('hidden', !isGrad);
+  if (portTag) {
+    portTag.classList.toggle('hidden', !isDrop);
+    if (isDrop) portTag.textContent = 'BROTTFALL';
+  }
+
+  drawClientPortrait(document.getElementById('end-port'), isGrad ? 'interested' : isDrop ? 'anxious' : 'tired', false);
+
+  // 1. MOHOST Fyrir -> Eftir kubbar
+  const initM = (ACTIVE_CLIENT && ACTIVE_CLIENT.mohostInit) || { vol: 34, pat: 34, comm: 36, proc: 50, mot: 22, env: 24 };
+  const mohoCellsHtml = MOHOST_KEYS.map(k => {
+    const startCode = riaf(initM[k] ?? 34);
+    const endVal = Math.round(S.mohost[k] ?? 34);
+    const endLv = mohoLevel(endVal);
+    const cls = endLv.code === 'F' ? 'great' : endLv.code === 'A' ? 'ok' : 'weak';
+    const arrowCol = endLv.code === 'F' ? '#b45309' : endLv.code === 'A' ? '#15803d' : '#be123c';
+    return `<div class="end-moho-cell ${cls}">
+      <div class="end-moho-name">${DOM_META[k].icon} ${DOM_META[k].short}</div>
+      <div class="end-moho-delta" style="color:${arrowCol};">${startCode} → ${endLv.code}</div>
+    </div>`;
+  }).join('');
+
+  // 2. COPM 1-10 framfarastikur
+  const pInit = S.copmInitPerf ?? S.copmInit ?? 2.5;
+  const sInit = S.copmInitSat ?? S.copmInit ?? 2.5;
+  const pNow = S.copmPerf ?? pInit;
+  const sNow = S.copmSat ?? sInit;
+  const pGain = copmGainPerf();
+  const sGain = copmGainSat();
+  const copmGoalsLine = (S.copmActiveGoals || []).length
+    ? `<div class="end-chips" style="margin-top:8px;">${S.copmActiveGoals.map(g => {
+        const gDef = getGoalDef(g.id);
+        const stLbl = ['I', 'II', 'III'][Math.max(0, (g.stage || 1) - 1)];
+        return `<span class="end-chip ${g.stage >= 3 ? 'gold' : 'teal'}">🎯 ${(gDef && gDef.title) || g.id} (Stig ${stLbl})</span>`;
+      }).join('')}</div>`
+    : '';
+
+  const metricsHtml = `
+    <div class="end-metrics-row">
+      <div class="end-panel">
+        <div class="end-panel-title mono">MOHOST (6 svið • Fyrir → Eftir)</div>
+        <div class="end-moho-grid">${mohoCellsHtml}</div>
+      </div>
+      <div class="end-panel">
+        <div class="end-panel-title mono">COPM (1–10 kvarði • Markmið ≥ +2,0)</div>
+        <div class="end-copm-stack">
+          <div>
+            <div class="end-copm-row-head">
+              <span>Framkvæmd</span>
+              <span>${pInit.toFixed(1).replace('.', ',')} → <strong>${pNow.toFixed(1).replace('.', ',')}</strong> (${pGain >= 0 ? '+' : ''}${pGain.toFixed(1).replace('.', ',')})</span>
+            </div>
+            <div class="end-copm-track">
+              <div class="end-copm-fill ${pGain < 2 ? 'low' : ''}" style="width:${Math.min(100, Math.round(pNow * 10))}%;"></div>
+              <div class="end-copm-init-mark" style="left:${Math.min(98, Math.round(pInit * 10))}%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="end-copm-row-head">
+              <span>Ánægja</span>
+              <span>${sInit.toFixed(1).replace('.', ',')} → <strong>${sNow.toFixed(1).replace('.', ',')}</strong> (${sGain >= 0 ? '+' : ''}${sGain.toFixed(1).replace('.', ',')})</span>
+            </div>
+            <div class="end-copm-track">
+              <div class="end-copm-fill sat ${sGain < 2 ? 'low' : ''}" style="width:${Math.min(100, Math.round(sNow * 10))}%;"></div>
+              <div class="end-copm-init-mark" style="left:${Math.min(98, Math.round(sInit * 10))}%;"></div>
+            </div>
+          </div>
+        </div>
+        ${copmGoalsLine}
+      </div>
+    </div>`;
+
+  // 3. 7-daga tímalína
+  const histByDay = {};
+  (S.dayHistory || []).forEach(h => { histByDay[h.day] = h; });
+  const maxD = S.maxDays || 7;
+  const timelineHtml = `
+    <div class="end-panel">
+      <div class="end-panel-title mono">Vikudagbók (${ACTIVE_CLIENT.name} • D1–D${maxD})</div>
+      <div class="end-timeline">
+        ${Array.from({ length: maxD }, (_, i) => {
+          const d = i + 1;
+          const h = histByDay[d];
+          if (!h) return `<div class="end-day-pill todo">D${d}<br>—</div>`;
+          if (h.outcome === 'relapse') return `<div class="end-day-pill rel">D${d}<br>💥 Baksl.</div>`;
+          if (h.outcome === 'zone_win' || h.outcome === 'win') return `<div class="end-day-pill win">D${d}<br>🏆 Sigur</div>`;
+          if (h.outcome === 'engagement') return `<div class="end-day-pill eng">D${d}<br>🌊 Þáttt.</div>`;
+          return `<div class="end-day-pill flat">D${d}<br>⏸ Rólegt</div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  // 4. Iðjuþjálfaskjöldur & verkfærakubbar
+  const uos = getUseOfSelfSummary();
+  const cpTitle = ACTIVE_CLIENT.coreProject ? ACTIVE_CLIENT.coreProject.title : 'Kjarnaverkefni';
+  const cpChip = S.coreProjectDone
+    ? `<span class="end-chip gold">🏆 ${cpTitle} (Lokið 3/3!)</span>`
+    : S.coreProjectUnlocked
+    ? `<span class="end-chip">✨ ${cpTitle} (${S.coreProjectSteps}/${ACTIVE_CLIENT.coreProject.maxSteps})</span>`
+    : `<span class="end-chip">✨ Kjarnaverkefni: Óuppgötvað</span>`;
+  const toolChips = (S.unlockedTools || [])
+    .map(id => (ACTIVE_CLIENT.copingTools || []).find(x => x.id === id))
+    .filter(Boolean)
+    .map(tl => `<span class="end-chip teal">${tl.icon || '🧰'} ${tl.name}</span>`)
+    .join('');
+  const advChips = (S.advocacyLog || []).map(a => `<span class="end-chip gold">📢 ${a}</span>`).join('');
+  const adaptChips = (S.adaptLog || []).slice(0, 4).map(a => `<span class="end-chip">🛠️ ${a}</span>`).join('');
+  const coachChips = (S.coachLog || []).slice(0, 3).map(c => `<span class="end-chip">🧭 ${c}</span>`).join('');
+
+  const otPanelHtml = `
+    <div class="end-panel">
+      <div class="end-panel-title mono">Meðferðarstíll &amp; Lykilverkfæri (CMOP-E)</div>
+      <div style="font-size:12.5px; line-height:1.45;">
+        <strong>Therapeutic Use of Self:</strong> <strong style="color:${uos.col};">${uos.style}</strong> — ${uos.note}
+      </div>
+      <div class="end-chips">${cpChip}${advChips}${toolChips}${adaptChips}${coachChips}</div>
+    </div>`;
+
+  const bossLine = (typeof ACTIVE_CLIENT.endBossMemo === 'function')
+    ? ACTIVE_CLIENT.endBossMemo(S, S.endResult)
+    : (isGrad
+      ? `📩 YFIRMAÐUR: „Tölurnar komu vel út hjá ${clientName('dat')}, ${S.playerName}. Næsti skjólstæðingur er þegar mættur á biðstofuna.“`
+      : isDrop
+      ? `📩 YFIRMAÐUR: „${ACTIVE_CLIENT.name} færður af listanum án útskriftar. Næsta tilvísun bíður þegar í innhólfi þínu.“`
+      : `📩 YFIRMAÐUR: „Sjö dagar eru liðnir, ${S.playerName}. Við höfum ekki svigrúm fyrir framlengingu — mál flutt af listanum.“`);
+
+  S.endAnimPlayed = true;
+
+  const bottomPairHtml = `<div class="end-bottom-row">${timelineHtml}${otPanelHtml}</div>`;
+
+  if (isGrad) {
+    if (sun && typeof startPixelSunburst === 'function') {
+      startPixelSunburst(sun, isGold
+        ? { color: '#eab308', color2: '#fef08a', starColor: '#fef9c3', rays: 16, alpha: 0.34, cyRatio: 0.42, intervalMs: 130, stepRad: 0.045 }
+        : { color: '#34d399', color2: '#ecc26c', starColor: '#ecfdf5', rays: 14, alpha: 0.24, cyRatio: 0.42, intervalMs: 140, stepRad: 0.04 });
+    }
+    if (stamp) {
+      stamp.className = `end-stamp px ${isGold ? 'gold' : 'grad'}`;
+      stamp.textContent = isGold ? '★ GULL-ÚTSKRIFT ★' : '✓ ÚTSKRIFAÐUR';
+    }
+    if (kicker) kicker.textContent = `ÚTSKRIFTARSKÍRTEINI • DAGUR ${S.day}/${S.maxDays} • TRAUST ${S.trust}%`;
+    if (t) {
+      t.textContent = isGold
+        ? `🏆 GULL-ÚTSKRIFT: ${ACTIVE_CLIENT.name.toUpperCase()}!`
+        : `🎓 ÚTSKRIFT: ${ACTIVE_CLIENT.name.toUpperCase()} NÁÐI MARKMIÐUM!`;
+      t.style.color = isGold ? '#92400e' : '#15803d';
+    }
+    if (sub) {
+      sub.innerHTML = `<strong>Vel gert, ${S.playerName}!</strong> Öll 6 MOHOST-sviðin í <strong>A/F (≥2 F)</strong> og <strong>COPM +${copmGain()}</strong> á 1–10 kvarða!`;
+    }
+    const epTxt = (typeof ACTIVE_CLIENT.epilogue === 'function')
+      ? ACTIVE_CLIENT.epilogue(S)
+      : (isGold
+        ? `${ACTIVE_CLIENT.name} hélt áfram á eigin forsendum eftir útskrift — með bæði nýjar venjur og sterka innri merkingu að leiðarljósi.`
+        : `${ACTIVE_CLIENT.name} nýtir bjargráðin og aðlaganirnar í daglegu lífi og heldur góðu jafnvægi án ofálags.`);
+    const epHtml = `
+      <div class="end-epilogue-box ${isGold ? 'gold' : ''}">
+        <div class="end-epilogue-lbl mono">✨ 6 VIKUM SÍÐAR…</div>
+        <div class="end-epilogue-txt">${epTxt}</div>
+      </div>`;
+    b.innerHTML = `${epHtml}${metricsHtml}${bottomPairHtml}<div class="end-boss-memo">${bossLine}</div>`;
+
+    if (firstPlay) {
+      SFX.win();
+      setTimeout(() => { if (SFX.slam) SFX.slam(); }, 220);
+      if (typeof FX !== 'undefined' && typeof FX.burstEl === 'function') {
+        const pw = document.getElementById('end-port-wrap');
+        setTimeout(() => { if (pw) FX.burstEl(pw, isGold ? '#facc15' : '#4ade80', 34, 7.2, true); }, 180);
+        setTimeout(() => { if (stamp) FX.burstEl(stamp, '#ecc26c', 28, 6.5, true); }, 380);
+        if (isGold) {
+          setTimeout(() => { if (card) FX.burstEl(card, '#38bdf8', 32, 6.8, true); }, 650);
+        }
+      }
+    }
+  } else if (isDrop) {
+    if (stamp) {
+      stamp.className = 'end-stamp px dropout';
+      stamp.textContent = 'MÁLI LOKAÐ • BROTTFALL';
+    }
+    if (kicker) kicker.textContent = `BROTTFALLSSKÝRSLA • DAGUR ${S.day}/${S.maxDays} • TRAUST ${S.trust}%`;
+    if (t) {
+      t.textContent = `✖ ${ACTIVE_CLIENT.name.toUpperCase()} HÆTTI Í MEÐFERÐ`;
+      t.style.color = '#9f1239';
+    }
+    const causeReason = S.trust <= 10
+      ? `Traust hrundi niður í <strong>${S.trust}%</strong> — meðferðarsambandið rofnaði áður en við náðum að byggja öryggi.`
+      : S.relapses >= S.maxRelapses
+      ? `<strong>${S.relapses}× ofálag (100%)</strong> á sömu vikunni — mörkin voru ítrekað brotin og trú ${clientName('gen')} á eigin getu gaf sig.`
+      : `Krísusamtalið við útidyrnar tókst ekki — ${ACTIVE_CLIENT.name} upplifði að ekki væri hlustað á þarfir sínar og mörk.`;
+    const clinicalTip = S.trust <= 10
+      ? 'Ábending: Forðastu dómhörð/stjórnsöm viðtalssvör og óhentug spil sem ganga þvert á áhugamál og félagsþörf skjólstæðings.'
+      : 'Ábending: Stöðvaðu í Flæðissvæðinu (50–99%), nýttu Ró-spil (🌿) og Bjargráð til að forðast 100% bakslag, og hlustaðu djúpt í krísusamtalinu.';
+    if (sub) sub.textContent = `${ACTIVE_CLIENT.name} gekk út af Færibandinu áður en vikunni lauk.`;
+
     const dq = typeof ACTIVE_CLIENT.dropoutQuote === 'function'
       ? ACTIVE_CLIENT.dropoutQuote(S.playerName)
       : `„Heyrðu ${S.playerName}… ég held þetta sé bara búið hjá mér.“`;
-    b.innerHTML = `<em>${dq}</em><br><br><strong>Klínísk hugleiðing:</strong> Þegar álag fer ítrekað yfir þolmörk eða traust rofnar brotnar trú skjólstæðings á eigin getu. Virk hlustun, aðlögun og hófleg stigbreyting skipta sköpum.${summaryHtml}`;
+
+    b.innerHTML = `
+      <div class="end-autopsy-box">
+        <div class="end-autopsy-lbl mono">⚠️ KLÍNÍSK KRUFNING — HVAÐ GERÐIST?</div>
+        <div class="end-autopsy-txt">${causeReason}<br><span style="color:#fecdd3; font-size:11.5px; display:inline-block; margin-top:3px;">${clinicalTip}</span></div>
+      </div>
+      <div class="end-quote-torn"><strong>Síðustu orð ${clientName('gen')}:</strong> ${dq}</div>
+      ${metricsHtml}
+      ${bottomPairHtml}
+      <div class="end-boss-memo cold">${bossLine}</div>`;
+
+    if (firstPlay) {
+      SFX.crash();
+      if (FX && FX.haptic) FX.haptic([60, 40, 110]);
+      setTimeout(() => { if (SFX.slam) SFX.slam(); }, 340);
+      endDropCurtainTimer = setTimeout(() => dismissDropoutCurtain(), 2200);
+    }
   } else {
-    SFX.crash(); t.textContent = '⏳ TÍMINN RANN ÚT (FÆRIBANDIÐ)'; t.style.color = '#f59e0b';
-    b.innerHTML = `${S.maxDays} dagar á Færibandinu liðu án þess að bæði <strong>MOHOST (allt A/F, ≥2 F)</strong> og <strong>COPM (+2.0)</strong> næðust.<br><br><strong>Klínísk hugleiðing:</strong> Nýttu 50–99% Flæðissvæðið fyrir 3× MOHOST-bata, CMOP-E eflingu og Þátttöku-verðlaunin á erfiðum dögum!${summaryHtml}`;
+    if (stamp) {
+      stamp.className = 'end-stamp px timeout';
+      stamp.textContent = '⏳ TÍMI ÚTRUNNINN';
+    }
+    if (kicker) kicker.textContent = `LOKASKÝRSLA • DAGUR ${S.maxDays}/${S.maxDays} • TRAUST ${S.trust}%`;
+    if (t) {
+      t.textContent = `⏳ TÍMINN RANN ÚT Á FÆRIBANDINU`;
+      t.style.color = '#b45309';
+    }
+    const mChk = mohostGradCheck();
+    const missingParts = [];
+    if (!mChk.ok) missingParts.push('MOHOST náði ekki öllum 6 sviðum í A/F (≥2 F)');
+    if (!copmGradOk()) missingParts.push('COPM náði ekki +2,0 bætingu á bæði Framkvæmd og Ánægju');
+    if (sub) {
+      sub.innerHTML = `Sjö dagar liðu án útskriftar: <strong>${missingParts.join(' • ') || 'Útskriftarskilyrði ekki uppfyllt'}</strong>.`;
+    }
+    b.innerHTML = `
+      <div class="end-epilogue-box">
+        <div class="end-epilogue-lbl mono">📋 KLÍNÍSK HUGLEIÐING</div>
+        <div class="end-epilogue-txt">Nýttu <strong>50–99% Flæðissvæðið</strong> fyrir 3× MOHOST-bata, þróaðu COPM-markmiðin upp í Stig II–III og nýttu CMOP-E Eflingartímann á hverju kvöldi til að ná útskrift fyrir lok Dags 7!</div>
+      </div>
+      ${metricsHtml}
+      ${bottomPairHtml}
+      <div class="end-boss-memo">${bossLine}</div>`;
+    if (firstPlay) SFX.crash();
   }
 }
 
 </script>
   <script>
-// --- js/engine/copm_core.js ---
+// --- js\engine\copm_core.js ---
 // ============================================================================
 // 13.5 COPM MARKMIÐSSPIL (HLUSTUNARPRÓF → MIKILVÆGI 1–10 → SAMNINGAVIÐRÆÐUR
 //      → FRAMKVÆMD & ÁNÆGJA 1–10 + SÝNILEG EVOLUTION-STIKA + IÐJUJAFNVÆGI)
@@ -16711,6 +18642,7 @@ function addGoalEvolutionXp(goalId, xpGain) {
     if (newStage >= 3) {
       S.pendingCopmReassess = true;
     }
+    if (typeof advancePersonalCausation === 'function') advancePersonalCausation(1, false);
     syncCopmAvg();
   }
   return { evolved, newStage, goal: gSt };
@@ -16787,8 +18719,8 @@ function openCopmScreen(mode = 'pick') {
 
 function pickCopmTier(tierKey) {
   if (S.copmStep !== 'pick') return;
-  const tier = COPM_TIER_META[tierKey];
   const gDef = getGoalDef(S.copmPendingGoalId);
+  const tier = getCopmTierInfo(gDef, tierKey);
   if (!tier || !gDef) return;
 
   // Samþykki byggist á Trausti — ef Traust er of lágt neitar skjólstæðingurinn!
@@ -16796,9 +18728,11 @@ function pickCopmTier(tierKey) {
     if (!S.copmDeclinedTiers) S.copmDeclinedTiers = [];
     if (!S.copmDeclinedTiers.includes(tierKey)) S.copmDeclinedTiers.push(tierKey);
     S.mood = 'anxious';
-    S.copmDeclineMsg = tierKey === 'ambitious'
-      ? `„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust og öryggi áður en ég fer svona hratt. Veljum frekar minna skref.“`
-      : `„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — eigum við ekki að byrja varlegar?“`;
+    S.copmDeclineMsg = (gDef.reactDecline && gDef.reactDecline[tierKey])
+      || (ACTIVE_CLIENT && ACTIVE_CLIENT.copmDecline && ACTIVE_CLIENT.copmDecline[tierKey])
+      || (tierKey === 'ambitious'
+        ? `„Þetta er of stórt stökk fyrir mig ennþá — veljum frekar minna skref.“`
+        : `„Mér finnst þetta enn of stórt skref — byrjum varlegar.“`);
     SFX.crash();
     renderCopmScreen();
     return;
@@ -16848,8 +18782,9 @@ function pickCopmTier(tierKey) {
 }
 
 function cheatPickBestCopm() {
-  if (S.trust >= COPM_TIER_META.ambitious.minTrust) pickCopmTier('ambitious');
-  else if (S.trust >= COPM_TIER_META.balanced.minTrust) pickCopmTier('balanced');
+  const gDef = getGoalDef(S.copmPendingGoalId);
+  if (S.trust >= getCopmTierInfo(gDef, 'ambitious').minTrust) pickCopmTier('ambitious');
+  else if (S.trust >= getCopmTierInfo(gDef, 'balanced').minTrust) pickCopmTier('balanced');
   else pickCopmTier('gentle');
 }
 
@@ -16985,12 +18920,12 @@ function renderCopmScreen() {
   const gDef = getGoalDef(S.copmPendingGoalId);
   if (!gDef) { continueToMorningOrTable(); return; }
 
-  subEl.innerHTML = `${ACTIVE_CLIENT.name} segir þér hvað skiptir hann máli — veldu <strong>hversu stórt skref</strong> þið setjið saman (samþykki ræðst af Trausti):`;
+  subEl.innerHTML = `${ACTIVE_CLIENT.name} segir þér hvað skiptir mestu máli — veldu <strong>hversu stórt skref</strong> þið setjið saman (samþykki ræðst af Trausti):`;
   const declined = S.copmDeclinedTiers || [];
   const declineHtml = S.copmDeclineMsg
     ? `<div class="dlg-feedback neg" style="text-align:left; margin-bottom:8px;"><strong>${ACTIVE_CLIENT.name}:</strong> ${S.copmDeclineMsg}</div>`
     : '';
-  const tiers = [COPM_TIER_META.gentle, COPM_TIER_META.balanced, COPM_TIER_META.ambitious];
+  const tiers = ['gentle', 'balanced', 'ambitious'].map(k => getCopmTierInfo(gDef, k));
   const tierHtml = tiers.map(t => {
     const isDeclined = declined.includes(t.id);
     return `<button onclick="pickCopmTier('${t.id}')" class="choice-btn copm-tier-btn ${isDeclined ? 'relapse-opt-rejected' : ''}" ${isDeclined ? 'disabled' : ''}>
@@ -16998,7 +18933,7 @@ function renderCopmScreen() {
         <strong>${isDeclined ? '✖ Hafnað: ' : ''}${t.name}</strong>
         <span class="mono" style="font-size:10px; opacity:0.8;">${t.minTrust > 0 ? `Traust ≥ ${t.minTrust}%` : 'Alltaf samþykkt'}</span>
       </div>
-      <span class="choice-sub">${t.sub}</span>
+      ${t.sub ? `<span class="choice-sub">${t.sub}</span>` : ''}
     </button>`;
   }).join('');
 
@@ -17143,7 +19078,7 @@ function showGoalEvolutionModal(evo) {
 
   const fmtL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
   const fmtBadgeL = (v) => (v > 0 ? `+${v}%` : `${v}%`);
-  const tierMeta = (gSt && gSt.tier && COPM_TIER_META[gSt.tier]) || COPM_TIER_META.balanced;
+  const tierMeta = (gSt && gSt.tier) ? getCopmTierInfo(gDef, gSt.tier) : COPM_TIER_META.balanced;
   const toCombo = (evo.toStage === 3) ? tierMeta.comboS3 : (evo.toStage === 2) ? tierMeta.comboS2 : 0;
   const extras = [];
   if (newStage.draw && !oldStage.draw) extras.push(`+${newStage.draw} spil`);
@@ -17205,7 +19140,7 @@ function closeCorePop() {
 
 </script>
   <script>
-// --- js/engine/ehr_compendium.js ---
+// --- js\engine\ehr_compendium.js ---
 // ============================================================================
 // 13.7 SJÚKRASKRÁ / CLINICAL CHARACTER SHEET (MOHOST 6 SVIÐ + CMOP-E + COPM)
 // ============================================================================
@@ -17246,7 +19181,7 @@ function renderEhrModal() {
           const dP = +(g.p - g.initP).toFixed(1), dS = +(g.s - g.initS).toFixed(1);
           const colP = dP >= 2 ? '#4ade80' : dP > 0 ? '#facc15' : '#94a3b8';
           const colS = dS >= 2 ? '#4ade80' : dS > 0 ? '#facc15' : '#94a3b8';
-          const need = evoNeededForStage(g.stage || 1);
+          const need = evoNeededForStage(g.stage || 1, g);
           return `<tr>
             <td>${i + 1}. ${def ? def.title : g.id}<br><span style="color:#5eead4; font-size:10.5px;">${def ? def.area : ''} • Mikilvægi ${g.importance || def?.importance || 8}/10 • Stig ${['I','II','III'][Math.max(0, (g.stage || 1) - 1)]}${need > 0 ? ` (Framvinda ${g.xp || 0}/${need})` : ' ★'}</span></td>
             <td>${fmtCopmVal(g.initP)} / ${fmtCopmVal(g.initS)}</td>
@@ -17562,7 +19497,7 @@ function renderLibMeta() {
 
   <!-- 4. Ræsing -->
   <script>
-// --- js/main.js ---
+// --- js\main.js ---
 // ============================================================================
 // RÆSING LEIKSINS (ENTRY POINT)
 // ============================================================================

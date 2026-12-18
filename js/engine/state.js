@@ -181,6 +181,7 @@ function init() {
     dayHistory: [],
 
     relapseScenarioIdx: 0, relapseOptOrder: [0,1,2], relapseRejectedIdxs: [], relapseFb: null, relapseDone: false, relapseRewardCardId: null,
+    firstRelapseChallengeDay: null,
     crisisUsed: false, crisisStep: 0, crisisOptOrder: [0,1,2], crisisSaved: false,
     tblBubble: null,
     lastDeckSwaps: [],
@@ -468,14 +469,16 @@ function getPersonalCausationMeta(level) {
   };
 }
 
-function advancePersonalCausation(flowGain = 0, dayWon = false) {
+function advancePersonalCausation(progressGain = 0, dayWon = false) {
   if (!S) return { promoted: false };
   const prev = S.personalCausation || 'low';
-  S.pcFlowProgress = (S.pcFlowProgress || 0) + flowGain;
+  const gain = (progressGain || 0) + (dayWon ? 2 : 0);
+  S.pcFlowProgress = (S.pcFlowProgress || 0) + gain;
   let next = prev;
-  if (prev === 'low' && (S.pcFlowProgress >= 3 || (dayWon && (S.winStreak || 0) >= 2))) {
+  if (next === 'low' && (S.pcFlowProgress >= 3 || (dayWon && (S.winStreak || 0) >= 2))) {
     next = 'steady';
-  } else if (prev === 'steady' && ((S.winStreak || 0) >= 3 || S.pcFlowProgress >= 7)) {
+  }
+  if (next === 'steady' && (S.pcFlowProgress >= 7 || (dayWon && (S.winStreak || 0) >= 3))) {
     next = 'strong';
   }
   S.personalCausation = next;
@@ -484,8 +487,13 @@ function advancePersonalCausation(flowGain = 0, dayWon = false) {
 
 function dropPersonalCausationOnRelapse() {
   if (!S) return;
-  S.personalCausation = 'low';
-  S.pcFlowProgress = 0;
+  if (S.personalCausation === 'strong') {
+    S.personalCausation = 'steady';
+    S.pcFlowProgress = 3;
+  } else {
+    S.personalCausation = 'low';
+    S.pcFlowProgress = 0;
+  }
 }
 
 // Hámark 1 MOHOST þrepahækkun á dag á hvert svið (umfram-XP bíður á brúninni!)
@@ -527,27 +535,43 @@ function mohostGradCheck() {
   return { ok, rCount, iCount, fCount, letters, label };
 }
 
-// COPM 3-þrepa stigbreyting (Varlegt / Passlegt / Metnaðarfullt) & Card Evolution hjálparföll
+// COPM 3-þrepa stigbreyting (sjálfgefin vélræn gildi — markmiðstextar & svör búa í skjólstæðingaskrám!)
 const COPM_TIER_META = {
   gentle: {
     id: 'gentle', name: 'Varlegt skref', minTrust: 0,
     loadMod: -4, baseMod: 0, needS1: 2, needS2: 3, comboS2: 0.15, comboS3: 0.30,
-    sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+    sub: ''
   },
   balanced: {
     id: 'balanced', name: 'Passlegt skref', minTrust: 50,
     loadMod: 0, baseMod: 2, needS1: 3, needS2: 4, comboS2: 0.25, comboS3: 0.50,
-    sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+    sub: ''
   },
   ambitious: {
     id: 'ambitious', name: 'Metnaðarfullt stökk', minTrust: 65,
     loadMod: 4, baseMod: 5, needS1: 3, needS2: 5, comboS2: 0.35, comboS3: 0.70,
-    sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+    sub: ''
   }
 };
 
+// Sækir þrepagögn úr skjólstæðingaskrá (gDef.tiers[tierKey] → ACTIVE_CLIENT.copmTiers[tierKey] → sjálfgefin vélræn gildi)
+function getCopmTierInfo(gDef, tierKey) {
+  const base = COPM_TIER_META[tierKey] || COPM_TIER_META.balanced;
+  const custom = (gDef && gDef.tiers && gDef.tiers[tierKey])
+    || (typeof ACTIVE_CLIENT !== 'undefined' && ACTIVE_CLIENT && ACTIVE_CLIENT.copmTiers && ACTIVE_CLIENT.copmTiers[tierKey])
+    || null;
+  return {
+    ...base,
+    ...(custom || {}),
+    id: base.id,
+    name: (custom && custom.name) || base.name,
+    sub: (custom && custom.sub !== undefined) ? custom.sub : base.sub
+  };
+}
+
 function evoNeededForStage(stage, goalState = null) {
-  const tier = (goalState && goalState.tier && COPM_TIER_META[goalState.tier]) || COPM_TIER_META.balanced;
+  const gDef = goalState && goalState.id ? getGoalDef(goalState.id) : null;
+  const tier = (goalState && goalState.tier) ? getCopmTierInfo(gDef, goalState.tier) : COPM_TIER_META.balanced;
   return stage === 1 ? tier.needS1 : stage === 2 ? tier.needS2 : 0;
 }
 function goalStageFromP(p) { return p >= 7 ? 3 : p >= 4 ? 2 : 1; }

@@ -1,0 +1,746 @@
+{
+  "id": "sigrun",
+  "name": "Sigrún",
+  "inflections": {
+    "nom": "Sigrún",
+    "acc": "Sigrúnu",
+    "dat": "Sigrúnu",
+    "gen": "Sigrúnar"
+  },
+  "age": 46,
+  "job": "Grunnskólakennari og móðir",
+  "maxDays": 7,
+  "maxRelapses": 3,
+  "copmInit": 2.5,
+  "personalityHook": {
+    "archetype": "Mennsk Mary Poppins — sýnir aldrei veikleika, alltaf með allt fyrir alla aðra í töskunni, snýr samtalinu við og spyr iðjuþjálfann um líðan hans til að forðast að tala um sjálfa sig.",
+    "traits": {
+      "magicBag": "Alltaf með lausnir og hluti fyrir alla aðra (plástra, auka penna, kex, klúta), en ekkert fyrir sjálfa sig. Reiknar aldrei með eigin veikleika og reynir að snúa hjálpinni við.",
+      "reluctantAboutSelf": "Í samtölum beinir hún athyglinni að iðjuþjálfanum og spyr um líðan hans til að forðast að ræða eigin stöðu. Þó lekur alltaf ein sönn vísbending í svarinu.",
+      "askingForHelp": "Sterk í samskiptum (A) en á mjög erfitt með að setja eigin mörk, segja nei eða biðja um aðstoð án samviskubits og ótta við að vera byrði."
+    },
+    "trapRule": "Rangt svar (very_wrong) er þegar iðjuþjálfinn fellur í agnið og fer að tala um sjálfan sig, eigin þreytu eða þiggur umhyggju hennar í stað þess að endurbeina samtalinu hlýlega á Sigrúnu. Þá tapast traust og engin vísbending skilar sér.",
+    "bestReplyRule": "Besta svarið (best) er hlý þökk fyrir umhyggjuna og skýr endurbeining aftur á Sigrúnu."
+  },
+  "mohostInit": {
+    "vol": 42,
+    "pat": 44,
+    "comm": 64,
+    "proc": 58,
+    "mot": 78,
+    "env": 42
+  },
+  "trueMohost": {
+    "vol": "I",
+    "pat": "I",
+    "comm": "A",
+    "proc": "A",
+    "mot": "F",
+    "env": "I"
+  },
+  "trueInterests": [
+    "cultural",
+    "physical"
+  ],
+  "trueSocialPref": "group",
+  "mohoProfile": {
+    "initCausation": "steady",
+    "lowCausationQuote": "„Ég get alveg reddað öllu fyrir alla aðra — en mér finnst ég einhvern veginn þurfa leyfi til að sitja kyrr í tíu mínútur.“",
+    "value": {
+      "code": "GILDI: JAFNVÆGI & UMMÖNNUN",
+      "short": "Heilbrigt jafnvægi & eigin virði",
+      "full": "Að geta sinnt öðrum af hlýju án þess að týna sjálfri sér, hvíldinni og sköpunargleðinni.",
+      "rule": "Gildisspil: +5 & +1% Traust",
+      "matchGroups": [
+        "copm",
+        "core"
+      ],
+      "matchInterests": [
+        "cultural"
+      ]
+    },
+    "role": {
+      "code": "HLUTVERK: KENNARI & MÓÐIR",
+      "short": "Kennari, móðir & bjargvættur",
+      "full": "Innra hlutverk sem hlýr kennari og móðir sem hefur alltaf allt á hreinu fyrir aðra, en er að læra að biðja um aðstoð.",
+      "rule": "Hlutverksspil: +5",
+      "matchDomains": [
+        "comm",
+        "proc"
+      ],
+      "matchInterests": [
+        "physical"
+      ]
+    },
+    "envPhysical": "Heimili þar sem tómstunda- og hvíldarrými víkur fyrir ábyrgð, skólagögnum og daglegu amstri.",
+    "envSocial": "Sterk í samtölum og samvinnu í öruggu rými, en væntingar fjölskyldunnar toga í hana svo eigin hvíld hverfur."
+  },
+  "followUpDayMap": {
+    "1": "day1_guilt",
+    "2": "day2_home_call",
+    "3": "day3_walk",
+    "4": "day4_sketchbook",
+    "5": "day5_boundaries",
+    "6": "day6_prep",
+    "7": "day7_grad"
+  },
+  "phoneDays": [
+    2,
+    5
+  ],
+  "openingGreeting": "„Sæl(l) {{playerName}}… mikið er gott að sjá þig! Ertu nokkuð orðin(n) þreytt(ur) á öllu þessu brjálaða álagi hérna á Færibandinu? Ég er með aukapenna, plástra og piparmyntu í töskunni ef þig vantar. En annars — ég hef bara allt í ljómandi góðu standi, takk.“",
+  "crisisSavedLine": "„…Allt í lagi {{playerName}}. Ég set töskuna niður og læt peysuna á mig aftur. Einn séns enn — og ég skal reyna að segja það upphátt ef ég er að brenna út.“",
+  "dropoutQuote": "„Heyrðu {{playerName}}… þú ert með svo mikla vinnu á þinni könnu. Ég vil bara ekki vera að taka pláss hérna þegar ég á svo erfitt með að biðja um hjálp.“",
+  "coreProject": {
+    "cardId": "sigrun_sketchbook",
+    "title": "Morgunkaffi, göngur & skissubók",
+    "maxSteps": 3,
+    "unlockIntro": "Þú hést þig í gegnum Mary Poppins-brosið hennar Sigrúnar og beindir ljósinu aftur á hana sjálfa. <strong>Morgunkaffi, göngur &amp; skissubók</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)!<br><br>Það reynir mikið á í upphafi (<strong>+40% álag!</strong>), en ef þú spilar því <strong>3 sinnum í Flæði (50–99%)</strong> verður það öflugasta trompspil stokksins.",
+    "diag100UnlockIntro": "<em>„Jæja… ég sé að það þýðir ekkert að spyrja þig bara hvernig þú hafir það! Það er skrítinn léttir að einhver sjái í gegnum ‚ég redda þessu‘-brosið. Kannski dreg ég skissubókina upp úr töskunni.“</em><br><br>Þú náðir <strong>100% réttu mati</strong> á MOHOST &amp; Áhugalista — <strong>Morgunkaffi, göngur &amp; skissubók</strong> bætist í stokkinn sem <strong>gullspjald</strong>!",
+    "steps": [
+      {
+        "name": "★ Eigin stund: Morgunkaffi",
+        "cost": 2,
+        "base": 26,
+        "load": 40,
+        "roleHint": "work",
+        "shortStat": "★26 • 1/3",
+        "desc": "Skref 1/3: Þungt fyrsta skref (+40% álag!) — eiga rólegan morgunbolla án þess að redda einhverju fyrir aðra!",
+        "bubble": "„Ég sat í tíu mínútur með kaffið án þess að laga neitt — það kostaði mig alvöru átak en var undarlega gott!“"
+      },
+      {
+        "name": "★ Eigin stund: Gönguferð",
+        "cost": 2,
+        "base": 36,
+        "load": 36,
+        "roleHint": "work",
+        "shortStat": "★36 • 2/3",
+        "desc": "Skref 2/3: Erindalaus gönguferð fyrir sjálfa sig (+36% álag) — krefst góðs undirbúnings!",
+        "bubble": "„Ég gekk bara til að ganga — enginn snúningur, enginn listi, engin aukaumönnun.“"
+      },
+      {
+        "name": "★ Eigin stund: Skissur & hvíld",
+        "cost": 2,
+        "base": 46,
+        "load": 32,
+        "roleHint": "work",
+        "shortStat": "★46 • 3/3!",
+        "desc": "Skref 3/3: Opna skissubókina í eigin rými án þess að fela hana eins og bannaðan varning!",
+        "bubble": "„Ég teiknaði í rólegheitum og baðst ekki einu sinni afsökunar á því.“"
+      },
+      {
+        "name": "★ Eigin rými (Trompspil!)",
+        "cost": 1,
+        "base": 52,
+        "load": 8,
+        "draw": 1,
+        "comboBonus": 0.3,
+        "roleHint": "work",
+        "shortStat": "★52 • TROMP!",
+        "desc": "Kjarnaverkefni klárað! Öflugasta trompspil stokksins: ★52, aðeins +8% álag, +1 spil & +0.3× á blöndu!",
+        "bubble": "„Nú er skissubókin loksins ofan í töskunni fyrir mig sjálfa — ekki bara plástrar fyrir alla aðra.“"
+      }
+    ],
+    "completeTitle": "🌿 KJARNAVERKEFNI LOKIÐ: EIGIN TÓMSTUNDIR & HVÍLD!",
+    "completeStory": "Sigrún tekur fram skissubókina og kaffibollann án þess að rétta til blýantana á borðinu þínu. Hún brosir ekta, öxlurnar lækka:<br><br><em>„Ég hélt að ef ég gæti ekki smellt fingrum og lagað allt fyrir alla þá væri ég að bregðast. Takk fyrir að leyfa mér ekki að flýja samræðurnar með því að spyrja bara um þig.“</em>"
+  },
+  "interviewQs": [
+    {
+      "id": "q_day",
+      "q": "„Hvernig hefur venjulegur dagur litið út hjá þér heima undanfarið?“",
+      "a": "„Æ, alveg eins og gengur og gerist — en vá, er þetta ekki frekar kalt herbergi? Ertu búin(n) að fá þér hádegismat í dag? Ég er með kex í töskunni. En já, hjá mér byrja ég daginn klukkan hálf sjö á að sjá til þess að allir séu komnir með sitt áður en ég fer í vinnuna, og svo rennur kvöldið í að redda hinu og þessu svo mín eigin hvíld situr bara á hakanum.“",
+      "clue": "🏡 Hún beinir athyglinni að iðjuþjálfanum, en það lekur í gegn að hún hefur ekkert fast mynstur fyrir eigin hvíld (Mynstur) og heimilið tekur allt rýmið (Umhverfi).",
+      "mood": "thinking",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Æ, takk fyrir að spyrja! Satt best að segja svaf ég frekar illa í nótt og náði ekki að borða í morgun…“",
+          "trust": -12,
+          "mood": "interested",
+          "resp": "„Ó nei, elsku vinur! Settu þig bara aftur í stólinn og ég sæki vatnsglas handa þér. Ég skal sjá til þess að þú hafir það gott hérna.“",
+          "fb": "⚠️ -12% Traust — Þú féllst í Mary Poppins-gildruna og fórst að tala um sjálfan þig! Sigrún tók aftur yfir þjónustuhlutverkið og engin vísbending skilaði sér."
+        },
+        {
+          "tier": "good",
+          "label": "„Takk fyrir hugulsemina, en ég er í fínu lagi. Það heyrist samt að eigin hvíldarstundir týnist í daglegri rútínu hjá þér.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Já, já — ég kann svo sem vel að skipuleggja aðra, það er bara þetta með mína eigin rútínu sem fer alltaf í biðröð.“",
+          "fb": "✓ +2% Traust — Góð endurbeining á Iðjumynstrið, en fór ekki dýpra í umhverfið heima.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "pat"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Ég spjara mig vel, takk! Það hljómar hins vegar eins og umhverfið heima gefi þér ekkert pláss til að hvílast.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Heimilið er fullt af góðu fólki, en það er satt að sófinn er yfirleitt undirlagður af töskum og skóladóti.“",
+          "fb": "✓ +2% Traust — Góð endurbeining á Umhverfið, en vantaði að kafa í hvíldarrútínuna.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "env"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Það er mjög hlýtt af þér að spyrja — en þessi stund hér er fyrir þig, ekki mig. Segðu mér hvar dagurinn hjá *Sigrúnu* á að fá pláss og hvað í umhverfinu heima ýtir því helst út?“",
+          "trust": 4,
+          "mood": "interested",
+          "resp": "„…Já, ókei, ég gerði þetta aftur, er það ekki? Satt best að segja er engin föst rútína fyrir mína hvíld lengur, og heima er alltaf einhver krafa eða óreiða í rýminu sem kallar á mig.“",
+          "fb": "✓ +4% Traust — Frábær, hlý endurbeining! Þú lést ekki teyma þig í að tala um sjálfan þig og dýpkaðir skilning á bæði Mynstri og Umhverfi.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "pat"
+            },
+            {
+              "type": "mohost",
+              "key": "env"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q_goodday",
+      "unlocksCoreProject": true,
+      "q": "„Hvað gefur þér sjálfri mesta gleði í frítíma — ef enginn þyrfti á þér að halda í eina klukkustund?“",
+      "a": "„Oh, þú ert nú alltaf með svo skemmtilegar spurningar! Hvað gerir *þú* sjálf(ur) til að slaka á eftir vinnu? En ég sjálf… æ, ég hef alveg næga orku líkamlega og kann að skipuleggja allt, en ég get ekki setið kyrr með kaffi, bók eða skissubók án þess að finnast ég vera að svíkjast um.“",
+      "clue": "🎨 Hún reynir að færa spurninguna á þig, en gefur upp að hreyfi- og úrvinnslugeta eru sterkar — á meðan hún fær samviskubit í skapandi tómstundum.",
+      "mood": "interested",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Ég horfi bara á þætti og stundum fer ég út að hlaupa þegar ég næ því. Stundum er svo mikið að gera hérna að ég nenni engu.“",
+          "trust": -12,
+          "mood": "happy",
+          "resp": "„Já, þú átt svo innilega skilið að hvíla þig betur! Ég ætti kannski að senda þér góða te-blöndu og hlaupaáætlun?“",
+          "fb": "⚠️ -12% Traust — Þú fórst að tala um þínar eigin tómstundir! Sigrún slapp alveg við að tala um sjálfa sig."
+        },
+        {
+          "tier": "good",
+          "label": "„Takk fyrir áhugann, en ég held mig við mitt — þú virðist hins vegar hafa frábæra yfirsýn og skipulagsgetu þegar þú ákveður eitthvað.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Já, skipulagið er nú engin vandamál — ég get skipulagt heila skólaferð með lokuð augun.“",
+          "fb": "✓ +2% Traust — Góð endurbeining á Úrvinnslufærni, en kafaði ekki í hreyfifærnina.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "proc"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Það snýst um þig núna — líkamlega og í hreyfingu virðistu alveg klára allt sem þú tekur þér fyrir hendur.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Líkamlega er ég í fínu formi og nýt þess að ganga hratt úti ef ég bara leyfi mér það.“",
+          "fb": "✓ +2% Traust — Staðfesti sterka Hreyfifærni.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "mot"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Ég geymi mín áhugamál fyrir kaffistofuna! Núna er það Sigrún — segðu mér frá skissubókinni og göngunum: hvað gerir líkamlega og í huganum að verkum að það kveikir gleði en samt samviskubit?“",
+          "trust": 4,
+          "mood": "interested",
+          "resp": "„Þú ert nú ákveðin(n)… en ég kann að meta það. Líkamlega elska ég göngurnar og hugurinn róast við teikningu, en ég er svo vön að vera kennarinn og bjargvætturinn að það er skrítin tilfinning að vera bara ég.“",
+          "fb": "✓ +4% Traust — Hæfileg blanda af hlýju og festu! Opnaði á Úrvinnslu, Hreyfifærni og hlutverk hennar.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "proc"
+            },
+            {
+              "type": "mohost",
+              "key": "mot"
+            },
+            {
+              "type": "role"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q_people",
+      "q": "„Hvernig er að biðja fólk í kringum þig um aðstoð þessa dagana?“",
+      "a": "„Biðja um aðstoð? Nei, elskan, ég á bara miklu betra með að hlusta á aðra! Sýndu mér bara skýrsluna þína ef þig vantar hjálp við að raða henni. Ég tala auðveldlega við alla og elska gott félagsskap í réttu rými — en að segja ‚ég þarf hvíld‘ við fjölskylduna mína… úff, ég finn strax kökk í hálsinum.“",
+      "clue": "💬 Sterk í samskiptum (A) en notar umhyggju fyrir iðjuþjálfanum sem skjöld; hvatning til að biðja um hjálp og verja eigin tíma er erfiðust (I).",
+      "mood": "anxious",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Satt best að segja er ég alveg drukknandi í pappírsvinnu hérna á Færibandinu — þetta kerfi er algjört rugl.“",
+          "trust": -12,
+          "mood": "happy",
+          "resp": "„Æ, aumingja þú! Komdu með möppurnar og ég skal flokka þær eftir litum á meðan við spjöllum.“",
+          "fb": "⚠️ -12% Traust — Þú fórst að kvarta undan eigin vinnuálagi! Sigrún féll beint aftur í bjargvættarhlutverkið."
+        },
+        {
+          "tier": "good",
+          "label": "„Ég ræð alveg við skýrslurnar mínar! Þú ert greinilega mjög örugg í samskiptum þegar þú færð að styðja aðra.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Já, ég á auðvelt með að tala við fólk og halda góðri stemningu — en ég þori ekki að biðja um neitt sjálf.“",
+          "fb": "✓ +2% Traust — Staðfesti styrkleika í Samskiptafærni.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "comm"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Takk fyrir boðið, en ég sé um pappírana. Segðu mér betur frá þessum kekki í hálsinum þegar þú hugsar um að biðja um hvíld.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Það er bara þessi tilfinning að ég sé að bregðast og missa gildi mitt ef ég er ekki alltaf sterkasta stoðin.“",
+          "fb": "✓ +2% Traust — Skýrði hvatninguna og sjálfstrúna.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "vol"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Mínar skýrslur eru mitt verk — en nú ætlum við að æfa það erfiðasta: hvernig væri að nota samskiptastyrkinn þinn til að biðja um hjálp og standa með eigin gildum?“",
+          "trust": 4,
+          "mood": "interested",
+          "resp": "„…Þú hleypir mér bara ekkert út úr þessu, er það? En þú hefur rétt fyrir þér. Ég met hlýju og jafnvægi mikils — kannski þarf ég bara að læra að beina hlýjunni líka að mér sjálfri.“",
+          "fb": "✓ +4% Traust — Frábær endurbeining! Staðfesti Samskipti, Hvatningu og kjarnagildið hennar.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "comm"
+            },
+            {
+              "type": "mohost",
+              "key": "vol"
+            },
+            {
+              "type": "value"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "extraClueQs": [
+    {
+      "id": "ex_ref_pat_env",
+      "targets": [
+        "pat",
+        "env"
+      ],
+      "q": "„Ef við lítum á daginn í gær — hvar fór hvíldin þín út af borðinu og hvað í umhverfinu kallaði strax á þig?“",
+      "a": "„Æ, ég vildi ekki vera að tefja þig með þessu — áttu nóg af kaffi á stofunni? En heima var bara allt á hvolfi eftir unglingana og ég gat ekki sest niður fyrr en allt var frágengið, svo kvöldvenjan mín fór alveg út um þúfur.“",
+      "clue": "📐 Eftirfylgni: Óreiða/væntingar heima (Umhverfi) ýta hvíldarrútínunni út (Mynstur).",
+      "mood": "thinking",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Já, kaffivélin hérna er hrikaleg og ég er alveg að drepast úr þreytu…“",
+          "trust": -11,
+          "mood": "interested",
+          "resp": "„Oh, ég vissi það! Á morgun kem ég með hitabrúsa af alvöru kaffi handa þér.“",
+          "fb": "⚠️ -11% Traust — Þú fórst að tala um kaffið þitt í stað þess að halda fókus á Sigrúnu."
+        },
+        {
+          "tier": "good",
+          "label": "„Ég á alveg nóg kaffi! Það heyrist að óreiðan heima komi í veg fyrir að þú getir slakað á.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Já, heimilisumhverfið hvílir óþarflega mikið á mér.“",
+          "fb": "✓ +2% Traust — Staðfesti hindrun í Umhverfi.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "env"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Takk, ég sé um kaffið. En það er greinilegt að kvöldvenjan þín dettur strax út þegar mikið er að gera.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Rétt — hvíldin er alltaf það fyrsta sem ég fórna.“",
+          "fb": "✓ +2% Traust — Staðfesti hindrun í Mynstri.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "pat"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Kaffið er í mínum höndum! En fyrir þig — hvað þarf að breytast í rýminu heima og kvöldrútínunni svo þú megir setjast niður áður en allt er frágengið?“",
+          "trust": 5,
+          "mood": "interested",
+          "resp": "„Skýrari mörk í heimilishaldinu og föst hvíldarstund áður en ég fæ samviskubit — það myndi breyta öllu.“",
+          "fb": "✓ +5% Traust — Skýrði bæði Mynstur og Umhverfi með hlýrri endurbeiningu.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "pat"
+            },
+            {
+              "type": "mohost",
+              "key": "env"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_ref_mot_proc",
+      "targets": [
+        "mot",
+        "proc"
+      ],
+      "q": "„Hvernig reyndist orkan í líkamanum og yfirsýnin í verkefnum dagsins?“",
+      "a": "„Ég get alveg gengið og skipulagt í hringi — en segðu mér, situr þú ekki of lengi við þessa tölvu á daginn? Bakið á þér á eftir að stífna ef þú teygir ekki!“",
+      "clue": "🎨 Eftirfylgni: Hreyfifærni (F) og Úrvinnslufærni (A) eru skýrir styrkleikar, en hún felur eigið álag á bak við áhyggjur af baki iðjuþjálfans.",
+      "mood": "interested",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Jú, satt að segja er ég með svo slæman verk í mjóbakinu eftir alla þessa tölvuvinnu…“",
+          "trust": -11,
+          "mood": "interested",
+          "resp": "„Settu nú púða bak við bakið og ég skal kenna þér þrjár frábærar teygjur strax!“",
+          "fb": "⚠️ -11% Traust — Þú fórst að ræða bakið á þér í stað þess að meta Sigrúnu."
+        },
+        {
+          "tier": "good",
+          "label": "„Bakið mitt er í lagi, takk! Það er gott að sjá að hreyfigetan þín er alveg sterk.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Já, líkaminn þolir alveg vel — ég bara nota hann of sjaldan fyrir mig sjálfa.“",
+          "fb": "✓ +2% Traust — Staðfesti Hreyfifærni.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "mot"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Ég teygi á eftir! En ég sé að skipulagsgetan þín er mjög skýr.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Takk — skipulagið klikkar sjaldan hjá mér.“",
+          "fb": "✓ +2% Traust — Staðfesti Úrvinnslufærni.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "proc"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Ég passa bakið sjálf(ur)! Hvernig nýtum við þína sterku hreyfi- og skipulagsgetu til að byggja upp iðju bara fyrir Sigrúnu?“",
+          "trust": 5,
+          "mood": "interested",
+          "resp": "„Með því að setja mig sjálfa inn í skipulagið — gönguferðir og sköpun á föstum tímum.“",
+          "fb": "✓ +5% Traust — Staðfesti Hreyfifærni, Úrvinnslu og hlutverk hennar.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "mot"
+            },
+            {
+              "type": "mohost",
+              "key": "proc"
+            },
+            {
+              "type": "role"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_ref_comm_vol",
+      "targets": [
+        "comm",
+        "vol"
+      ],
+      "q": "„Hvernig leið þér þegar þú reyndir að setja mörk í samskiptum í dag?“",
+      "a": "„Ég brosti bara og sagði já… svo ég færi ekki að valda neinum óþægindum. Vona að ég sé ekki að trufla þig mikið með þessu öllu?“",
+      "clue": "💬 Eftirfylgni: Hún á auðvelt með að tala (A), en hvatningin til að setja mörk og biðja um aðstoð (I) rekst á ótta við að vera til byrði.",
+      "mood": "anxious",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Já, þetta getur alveg verið svolítið lýjandi fyrir mig þegar margir koma á dag…“",
+          "trust": -12,
+          "mood": "anxious",
+          "resp": "„Ég vissi það! Ég skal bara stytta tímann okkar svo þú fáir að hvíla þig.“",
+          "fb": "⚠️ -12% Traust — Þú gafst í skyn að hún væri byrði og fórst að tala um eigið álag."
+        },
+        {
+          "tier": "good",
+          "label": "„Þú ert alls ekki að trufla mig. Þú átt auðvelt með að vera hlý og skýr í samskiptum.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Takk — en það reynir á að beina þeirri skýrleika að eigin þörfum.“",
+          "fb": "✓ +2% Traust — Staðfesti Samskiptafærni.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "comm"
+            }
+          ]
+        },
+        {
+          "tier": "good",
+          "label": "„Það er eðlilegt að vilja ekki valda óþægindum, en það dregur úr hvatningunni þegar þú segir alltaf já.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Já, ég tæmi mig alveg þegar ég segi aldrei nei.“",
+          "fb": "✓ +2% Traust — Staðfesti áskorun í Hvatningu.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "vol"
+            }
+          ]
+        },
+        {
+          "tier": "best",
+          "label": "„Þú ert ekki að trufla mig — þetta er mitt starf. Hvaða litla setning gætirðu æft svo þú biðjir um hjálp og virðir eigin gildi?“",
+          "trust": 5,
+          "mood": "interested",
+          "resp": "„Kannski bara: ‚Ég þarf stutta stund fyrir mig núna og getum skoðað þetta á eftir‘.“",
+          "fb": "✓ +5% Traust — Frábær endurbeining á Samskipti, Hvatningu og gildi.",
+          "reveals": [
+            {
+              "type": "mohost",
+              "key": "comm"
+            },
+            {
+              "type": "mohost",
+              "key": "vol"
+            },
+            {
+              "type": "value"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ex_ref_int_soc",
+      "targets": [
+        "interests",
+        "social"
+      ],
+      "q": "„Ef þú mættir velja án þess að hugsa um neinn annan — hvaða iðja nærir þig helst og hvernig hentar félagsskapur þér?“",
+      "a": "„Ég elska bækur, skissur og göngur — og mér finnst gott að vera með fólki ef ég fæ að vera jafningi en ekki hjúkrunarfræðingurinn. En hvað finnst *þér* skemmtilegast að gera?“",
+      "clue": "⭐ Eftirfylgni: List/menning og Hreyfing; öruggur félagsskapur sem jafningi (group).",
+      "mood": "interested",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Ég er sjálf(ur) mjög hrifin(n) af því að fara á tónleika og stundum í bíó…“",
+          "trust": -11,
+          "mood": "happy",
+          "resp": "„Oh, hvaða tónleika fórstu á síðast?! Segðu mér allt!“",
+          "fb": "⚠️ -11% Traust — Þú fórst að tala um þín eigin áhugamál."
+        },
+        {
+          "tier": "good",
+          "label": "„Höldum okkur við þig — list/menning og hreyfing virðast eiga mjög vel við þig.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Já, alveg klárlega.“",
+          "fb": "✓ +2% Traust — Staðfesti áhugamál."
+        },
+        {
+          "tier": "good",
+          "label": "„Mín mál skipta ekki máli hér — það er gott að þú njótir þess að vera með fólki á jafningjagrundvelli.“",
+          "trust": 2,
+          "mood": "interested",
+          "resp": "„Já, þar sem ég þarf ekki að bjarga neinum.“",
+          "fb": "✓ +2% Traust — Staðfesti félagslega stillingu."
+        },
+        {
+          "tier": "best",
+          "label": "„Ég spila ekki á þetta spil! Fyrir þig: list/menning, hreyfing og öruggur hópur sem jafningi — hljómar það rétt?“",
+          "trust": 5,
+          "mood": "interested",
+          "resp": "„Já! Það er einmitt sú samsetning sem mig langar í.“",
+          "fb": "✓ +5% Traust — Staðfesti bæði áhugamál og félagslega stillingu."
+        }
+      ]
+    },
+    {
+      "id": "ex_core_d1",
+      "unlockDay": 1,
+      "isCoreUnlockQ": true,
+      "unlocksCoreProject": true,
+      "q": "„Er eitthvað eitt lítið verkefni ofan í töskunni þinni sem er *eingöngu* fyrir Sigrúnu?“",
+      "a": "„…Nei, bara plástrar, auka pennar og kex ef þig vantar. Ja… nema kannski gamla skissubókin mín sem ég faldi neðst undir möppunni. Það er bara kjánalegt að draga hana fram hér.“",
+      "clue": "🌿 Kjarnaverkefni: Skissubókin neðst í töskunni — tákn um að hún megi eiga eigin tómstundir.",
+      "mood": "thinking",
+      "replies": [
+        {
+          "tier": "very_wrong",
+          "label": "„Ooh, ert þú með kex? Ég er alveg svöng/svangur eftir morguninn!“",
+          "trust": -12,
+          "mood": "happy",
+          "resp": "„Fáðu þér bara! Ég skal geyma skissubókina neðst í töskunni.“",
+          "fb": "⚠️ -12% Traust — Þú tókst kexið og misstir af stærsta augnablikinu!"
+        },
+        {
+          "tier": "good",
+          "label": "„Það er alls ekki kjánalegt að eiga skissubók í töskunni.“",
+          "trust": 2,
+          "mood": "thinking",
+          "resp": "„Takk — ég geymi hana samt líklega til betri tíma.“",
+          "fb": "✓ +2% Traust — Hlýtt, en opnaði ekki verkefnið."
+        },
+        {
+          "tier": "wrong",
+          "label": "„Kannski er best að bíða með skissubókina þar til þú ert búin að koma öllu heima í lag.“",
+          "trust": -4,
+          "mood": "gruff",
+          "resp": "„Já, einmitt það sem ég hélt.“",
+          "fb": "⚠️ -4% Traust — Ýtti eigin tómstundum enn lengra út."
+        },
+        {
+          "tier": "best",
+          "label": "„Takk fyrir kex-boðið en ég læt skissubókina hafa forgang núna! Tökum morgunkaffi, göngur og skissubókina upp úr töskunni og inn í vikuna?“",
+          "trust": 6,
+          "mood": "interested",
+          "resp": "„…Allt í lagi þá. Það er eiginlega smá léttir að fá að taka hana fram án þess að fela hana.“",
+          "fb": "✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!",
+          "reveals": [
+            {
+              "type": "role"
+            },
+            {
+              "type": "value"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "relapseScenarios": [
+    {
+      "emotionTag": "😣 SPRUNGIN GRÍMA & SAMVISKUBIT",
+      "mood": "anxious",
+      "monologue": "„Ég… ég reyni að brosa en mér líður eins og töfrarnir mínir hafi bilað í dag. Ég get ekki lengur smellt fingrum og lagað allt fyrir alla — og ég kann bara ekki að biðja um hjálp! Ertu nokkuð orðin(n) þreytt(ur) á mér?“",
+      "options": [
+        {
+          "tier": "worst",
+          "label": "„Satt best að segja er ég alveg orðin(n) lúin(n) eftir allan þennan dag — en þú þarft bara að halda áfram að brosa í gegnum þetta.“",
+          "resp": "„Oh… fyrirgefðu. Ég vissi að ég væri byrði. Ég skal bara þegja og reyna að redda mér sjálf.“",
+          "trustDelta": -8
+        },
+        {
+          "tier": "good",
+          "label": "„Þú ert alls ekki að þreyta mig. Tökum bara stutt andartak án samviskubits til að róa hugann.“",
+          "resp": "„Takk… ég reyni að anda aðeins áður en ég fer aftur að laga hlutina.“",
+          "trustDelta": 3,
+          "toolId": "tool_guilt_release",
+          "cardId": null
+        },
+        {
+          "tier": "best",
+          "label": "„Ég er hér fyrir þig, ekki öfugt — og ‚töfrarnir‘ þínir biluðu ekki, þú ert bara mennsk. Setjum skýr mörk og tökum áreitishlé saman.“",
+          "resp": "„…Bara mennsk. Það hljómar einhvern veginn bæði skelfilega og ótrúlega gott. Ég skal reyna að þiggja þetta.“",
+          "trustDelta": 6,
+          "toolId": "tool_boundary_space",
+          "cardId": "sigrun_boundary_calm"
+        }
+      ]
+    }
+  ],
+  "crisisTalk": [
+    {
+      "mood": "gruff",
+      "text": "„Þetta er búið. Þrisvar sinnum í þessari viku hef ég reynt að segja ‚ekkert mál, ég redda þessu‘ og samt hrunið. Ég er bara að taka dýrmætan tíma frá þér sem átt miklu meira en nóg að gera.“",
+      "opts": [
+        {
+          "ok": false,
+          "label": "„Satt að segja er alveg brjálað að gera hjá mér, en ef þú bítur á jaxlinn á morgun þá náum við þessu.“"
+        },
+        {
+          "ok": false,
+          "label": "„Komdu bara á morgun og hjálpaðu mér að halda stemningunni góðri á stofunni — þá líður þér betur.“"
+        },
+        {
+          "ok": true,
+          "label": "„Stopp aðeins, Sigrún — ekki hugsa um minn tíma núna. Ég stillti álaginu of hátt og það var mitt verk. Gefðu mér fimm mínútur þar sem þú þarft ekki að redda neinum.“"
+        }
+      ]
+    },
+    {
+      "mood": "anxious",
+      "text": "(Sigrún stendur kyrr við dyrnar með töskuna kreppta að sér.) „Fimm mínútur… en hvernig á ég að biðja um hjálp þegar ég hef aldrei kunnað það?“",
+      "opts": [
+        {
+          "ok": false,
+          "label": "„Við getum bara talað um það hvernig *mér* líður þegar ég þarf að biðja um hjálp, svo þú sjáir að það er auðvelt.“"
+        },
+        {
+          "ok": false,
+          "label": "„Þú þarft bara að hætta að vera góð við aðra og láta þá finna fyrir því.“"
+        },
+        {
+          "ok": true,
+          "label": "„Þú byrjar ekki á stórum kröfum — þú byrjar bara á því að taka töskuna af öxlunum í dag, láta einhvern annan bera sitt og vernda eina stund fyrir skissubókina.“"
+        }
+      ]
+    },
+    {
+      "mood": "thinking",
+      "text": "(Sigrún brosir feimnislega og lætur töskuna síga.) „…Ókei. Ég mæti á morgun. En lofaðu mér að stoppa mig ef ég fer aftur að spyrja bara hvernig þú hafir það.“",
+      "opts": [
+        {
+          "ok": false,
+          "label": "„Engar áhyggjur, ég svara þér bara vel ef þú spyrð!“"
+        },
+        {
+          "ok": false,
+          "label": "„Ég ákveð hvert skref fyrir þig á morgun svo þú þurfir ekkert að segja.“"
+        },
+        {
+          "ok": true,
+          "label": "„Ég lofa. Um leið og þú reynir að taka plássið af sjálfri þér þá bendi ég þér hlýlega aftur í stólinn þinn.“"
+        }
+      ]
+    }
+  ],
+  "storyArc": {
+    "note": "7 daga söguþráður á Færibandinu (kjarnaiðja verður útfærð sér í öðru spjalli með réttu samhengi).",
+    "openingAndInterview": "Mætir brosandi með töskuna fulla af lausnum fyrir aðra og reynir að beina samtalinu að iðjuþjálfanum í stað þess að ræða eigin stöðu.",
+    "homePressureDays2And5": "Símtöl og væntingar að heiman toga hana aftur í bjargvættarhlutverkið og spila á samviskubitið.",
+    "midWeekDays3And4": "Fyrstu tilraunir til að setja mörk og verja rými — fyrst óþægilegar og litaðar af samviskubiti og leyfisbeiðnum gagnvart sjálfri sér.",
+    "relapseAndCrisis": "Þegar álagið fer yfir strikið klikkar „töfragríman“; hún skammast sín fyrir að geta ekki haldið uppi framkomunni og á erfitt með að biðja um hjálp án þess að biðjast afsökunar á tilveru sinni.",
+    "finaleDays6And7": "Vendipunkturinn snýst um hvort hún lærir að biðja um aðstoð og standa á jafningjagrundvelli, eða hvort hún heldur áfram að fórna sér til að þóknast kerfinu og umhverfinu."
+  }
+}

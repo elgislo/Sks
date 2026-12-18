@@ -38,7 +38,7 @@ function renderEhrModal() {
           const dP = +(g.p - g.initP).toFixed(1), dS = +(g.s - g.initS).toFixed(1);
           const colP = dP >= 2 ? '#4ade80' : dP > 0 ? '#facc15' : '#94a3b8';
           const colS = dS >= 2 ? '#4ade80' : dS > 0 ? '#facc15' : '#94a3b8';
-          const need = evoNeededForStage(g.stage || 1);
+          const need = evoNeededForStage(g.stage || 1, g);
           return `<tr>
             <td>${i + 1}. ${def ? def.title : g.id}<br><span style="color:#5eead4; font-size:10.5px;">${def ? def.area : ''} • Mikilvægi ${g.importance || def?.importance || 8}/10 • Stig ${['I','II','III'][Math.max(0, (g.stage || 1) - 1)]}${need > 0 ? ` (Framvinda ${g.xp || 0}/${need})` : ' ★'}</span></td>
             <td>${fmtCopmVal(g.initP)} / ${fmtCopmVal(g.initS)}</td>

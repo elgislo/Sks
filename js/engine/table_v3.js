@@ -177,6 +177,9 @@
     let hasKnownMismatch = false;
     let hasUnknownStrength = false;
     let needPrepPenalty = false;
+    let needCalmPenalty = 0;
+    let noRushPenalty = 0;
+    let escalateExtra = 0;
     let cmopMatchCount = 0;
     let valueTrustGain = 0;
     let pcStrongBonus = false;
@@ -236,6 +239,22 @@
       const extra = ch.strainExtra || 14;
       totalStrainDelta += ch.ruleSoftened ? Math.round(extra / 2) : extra;
     }
+    if (ruleOn && ch.ruleType === 'needCalm' && countC === 0) {
+      const extra = ch.strainExtra || 14;
+      needCalmPenalty = ch.ruleSoftened ? Math.round(extra / 2) : extra;
+      totalStrainDelta += needCalmPenalty;
+    }
+    if (ruleOn && ch.ruleType === 'noRush' && countW >= 2) {
+      const extra = ch.strainExtra || 18;
+      noRushPenalty = ch.ruleSoftened ? Math.round(extra / 2) : extra;
+      totalStrainDelta += noRushPenalty;
+    }
+    if (ruleOn && ch.ruleType === 'escalate') {
+      const steps = Array.isArray(ch.escalateSteps) && ch.escalateSteps.length ? ch.escalateSteps : [0, 6, 12, 18];
+      const rawStep = steps[Math.min(tv.playIdx || 0, steps.length - 1)] || 0;
+      escalateExtra = ch.ruleSoftened ? Math.round(rawStep / 2) : rawStep;
+      totalStrainDelta += escalateExtra;
+    }
     if (ruleOn && ch.ruleType === 'smallHand') {
       totalStrainDelta += ch.strainExtra || 8;
     }
@@ -262,7 +281,7 @@
       totalDmg: willBust ? 0 : totalDmg,
       totalStrainDelta, nextLoad, willBust, inFlow,
       mohoGains, triggers, hasKnownMismatch, hasUnknownStrength, causationBlocked,
-      valueTrustGain, pcStrongBonus, needPrepPenalty, cmopMatchCount
+      valueTrustGain, pcStrongBonus, needPrepPenalty, needCalmPenalty, noRushPenalty, escalateExtra, cmopMatchCount
     };
   }
 
@@ -919,11 +938,18 @@
     if (ruleEl) {
       const muted = tv.ruleMuted || tv.ruleMutedAllDay;
       ruleEl.className = `t3-rule ${muted ? 'muted' : ch.ruleType === 'none' ? 'no-rule' : ''}`;
+      let liveRuleTxt = ch.rule;
+      if (ch.ruleType === 'escalate') {
+        const steps = Array.isArray(ch.escalateSteps) && ch.escalateSteps.length ? ch.escalateSteps : [0, 6, 12, 18];
+        const rawStep = steps[Math.min(tv.playIdx || 0, steps.length - 1)] || 0;
+        const curStep = ch.ruleSoftened ? Math.round(rawStep / 2) : rawStep;
+        liveRuleTxt = `${ch.rule} (Þessi lota: +${curStep}%)`;
+      }
       ruleEl.textContent = tv.ruleMutedAllDay
         ? 'CMOP-E samsvörun: Dagsregla þögguð ALLAN DAGINN!'
         : tv.ruleMuted
-        ? `Dagsregla þögguð í þennan leik! (${ch.rule})`
-        : ch.rule;
+        ? `Dagsregla þögguð í þennan leik! (${liveRuleTxt})`
+        : liveRuleTxt;
     }
 
     const loturEl = byId('t3-lotur');
@@ -1080,13 +1106,16 @@
     const mohoLiveEl = byId('t3-moho-live');
     if (promptEl) {
       if (pv && pv.causationBlocked) {
-        promptEl.innerHTML = `<span class="t3-pc-warn-tag px">🌱 LÁG TRÚ Á ÁHRIFAMÆTTI</span><button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Hvað þýðir Trú á eigin áhrifamátt?">?</button> <span>${ACTIVE_CLIENT.name} treystir sér ekki í þungt Aðalverk eitt og sér — bættu við <strong>Undirbúningi (🔧)</strong> eða <strong>Ró (🌿)</strong>! <span style="opacity:0.85;">(Flæði ${S.pcFlowProgress || 0}/3 til að byggja upp trúna)</span></span>`;
+        promptEl.innerHTML = `<span class="t3-pc-warn-tag px">🌱 LÁG TRÚ Á ÁHRIFAMÆTTI</span><button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Hvað þýðir Trú á eigin áhrifamátt?">?</button> <span>${ACTIVE_CLIENT.name} treystir sér ekki í þungt Aðalverk eitt og sér — bættu við <strong>Undirbúningi (🔧)</strong> eða <strong>Ró (🌿)</strong>! <span style="opacity:0.85;">(Trú ${Math.min(3, S.pcFlowProgress || 0)}/3 — byggist upp með Flæði, sigri eða Þátttöku)</span></span>`;
       } else if (pv) {
         const notes = [];
         if (pv.willBust) notes.push(`<span class="t3-warn">SPRENGIR Í 100%!</span>`);
         if (pv.hasUnknownStrength) notes.push(`<span class="t3-warn">Ómetið MOHOST (?)</span>`);
         if (pv.hasKnownMismatch) notes.push(`<span class="t3-warn">Óhentugt spil</span>`);
         if (pv.needPrepPenalty) notes.push(`<span class="t3-warn">Vantar Undirb. (50% &amp; +10% álag)</span>`);
+        if (pv.needCalmPenalty > 0) notes.push(`<span class="t3-warn">Vantar 🌿 Ró (+${pv.needCalmPenalty}% álag)</span>`);
+        if (pv.noRushPenalty > 0) notes.push(`<span class="t3-warn">Flumbrugangur: 2+ ⚡ (+${pv.noRushPenalty}% álag)</span>`);
+        if (pv.escalateExtra > 0) notes.push(`<span class="t3-warn">Vaktarálag (+${pv.escalateExtra}%)</span>`);
         if (pv.pcStrongBonus) notes.push(`<span class="t3-good">⭐ Sterk trú +15%</span>`);
         if (pv.cmopMatchCount > 0) notes.push(`<span class="t3-good">CMOP-E +20%</span>`);
         if (pv.inFlow && !pv.willBust) notes.push(`<span class="t3-good">Flæði 3× MOHOST!</span>`);
@@ -1477,6 +1506,9 @@
       S.winStreak = 0;
       S.momentumNext = false;
       S.relapses++;
+      if (S.relapses === 1 && !S.firstRelapseChallengeDay && S.day < S.maxDays) {
+        S.firstRelapseChallengeDay = S.day + 1;
+      }
       S.trust = Math.max(0, S.trust - 22);
       S.mood = 'anxious';
       S.lastOutcome = 'relapse';
@@ -1797,6 +1829,7 @@
       const engMet = tv.flowPlaysToday >= 2 || tv.meaningfulPlaysToday >= engNeed;
       S.lastOutcome = engMet ? 'engagement' : 'safe_fail';
       S.mood = engMet ? 'thinking' : 'tired';
+      if (engMet && typeof advancePersonalCausation === 'function') advancePersonalCausation(1, false);
       if (!engMet) S.mohost.vol = Math.max(15, S.mohost.vol - 4);
       buildDaySummary(S.lastOutcome, engMet ? 1 : 0);
       await wait(550);
@@ -1900,7 +1933,8 @@
 
     const bal = getOccupationalBalanceInfo();
     const en = S.enablementNextDay || { loadReduction: 0, firstHandBonus: 0, bonusHandRounds: 0, guaranteeCopmGoal: false };
-    S.load = Math.max(0, 18 - (bal.balanced ? 4 : 0) - (en.loadReduction || 0));
+    const startExtra = (!ch.ruleSoftened && ch.startLoadExtra) ? ch.startLoadExtra : 0;
+    S.load = Math.max(0, Math.min(85, 18 + startExtra - (bal.balanced ? 4 : 0) - (en.loadReduction || 0)));
     const firstBonusDraw = en.firstHandBonus || 0;
     const collabRounds = en.bonusHandRounds || 0;
     const guaranteeCopm = !!en.guaranteeCopmGoal;
@@ -1977,9 +2011,10 @@
 
   window.getTableClientMood = function getTableClientMood() {
     if (!S) return 'tired';
+    const isPainDay = !!(S.tv2 && S.tv2.challenge && S.tv2.challenge.ruleType === 'needPrep');
     if (S.mood === 'gruff' || S.mood === 'angry') return 'gruff';          // 6–8: reiður (óhentugt spil)
-    if (S.load >= 85) return S.day === 4 ? 'pain' : 'anxious';             // 3–5: kvíðinn (12–14: verkjaður á D4)
-    if (S.day === 4 && S.load >= 50) return 'pain';                        // 12–14: verkjaður á verkjadegi
+    if (S.load >= 85) return isPainDay ? 'pain' : 'anxious';               // 3–5: kvíðinn (12–14: verkjaður á verkjadegi)
+    if (isPainDay && S.load >= 50) return 'pain';                          // 12–14: verkjaður á verkjadegi
     if (S.load >= 50) return 'interested';                                 // 9–10: glaður/sáttur (Flæði!)
     return 'tired';                                                        // 1–2: default / leiður / þreyttur
   };

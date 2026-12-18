@@ -1,4 +1,4 @@
-# Kerfisyfirlit: Spilakerfi, MOHO / MOHOST, CMOP-E & COPM (*Skref fyrir skref*, v3.3.0)
+# Kerfisyfirlit: Spilakerfi, MOHO / MOHOST, CMOP-E & COPM (*Skref fyrir skref*, v3.6.2)
 
 > **Tilgangur skjalsins:** Skýrt yfirlit á mannamáli yfir hvernig fræðilíkönin og spilakerfið tengjast í virka leiknum (`skref_fyrir_skref/index.html`).
 
@@ -21,7 +21,7 @@ Hvert spil hefur:
 - **Hlutverk í blöndu:** 🔧 **Undirbúningur**, ⚡ **Aðalverk**, 🌿 **Ró**, eða ✖ **Hindrun** (má ekki setja í rauf).
 
 ### Blöndur (*Combos*) á spilaborðinu
-Spilari fær **4 lotur á dag** og setur **1–3 spil** í raufar (hámark 2 á D3):
+Spilari fær **4 lotur á dag** og setur **1–3 spil** í raufar:
 
 | Samsetning | Heiti | Margfaldari | Blöndu-álag |
 | :--- | :--- | :---: | :---: |
@@ -39,7 +39,7 @@ Spilari fær **4 lotur á dag** og setur **1–3 spil** í raufar (hámark 2 á 
 - **`0–49%` (Rólegt):** Öruggt, hægari bati (`+1` MOHOST, `+1` COPM-framvinda).
 - **`50–84%` (Flæði):** **`3×` MOHOST-bati (`+3`)**, **`+2` COPM-framvinda**, færir **Kjarnaverkefnið** áfram, telur í **CMOP-E Þátttöku**, og byggir upp **Trú á eigin áhrifamátt**.
 - **`85–99%` (Hætta):** Enn í Flæði (`3×` MOHOST), en hætta á 100% bakslagi.
-- **`100%+` (Bakslag):** Lotan stöðvast strax → `−22%` Traust, **Trú á eigin áhrifamætti fellur í Lága**, hindrunin *„Get þetta ekki“* fer í stokkinn, 1 MOHO-kort læsist, og bakslagssamtal (eða Krísusamtal við 3. bakslag).
+- **`100%+` (Bakslag):** Lotan stöðvast strax → `−22%` Traust, **Trú á eigin áhrifamætti lækkar um þrep** (`Sterk → Stöðug`, `Stöðug → Lág`), hindrunin *„Get þetta ekki“* fer í stokkinn, 1 MOHO-kort læsist, bakslagssamtal (eða Krísusamtal við 3. bakslag) — og á **1. bakslagi** bókast **#12 (*Samanburður við „gamla sjálfið“*)** sjálfkrafa á morgundaginn!
 - **Kæling milli lota:** `−8%` í lok hverrar venjulegrar lotu (`0%` á D5 Pressudegi nema mildað/þaggað).
 
 ---
@@ -71,10 +71,10 @@ Spilari fær **4 lotur á dag** og setur **1–3 spil** í raufar (hámark 2 á 
 - **Vilji (*Volition*):**
   - *Áhugamál:* Ákvarða spilastokkinn + **`ÁHUGI`** MOHO-kortið (`+6` kraftur á staðfest áhugaspil).
   - *Gildi:* **`GILDI`** MOHO-kortið (opnast í viðtali → `+5` kraftur & `+1%` Traust á tengd spil).
-  - *Trú á eigin áhrifamátt (Personal Causation):* Sýnilegt stöðumerki á spilaborðinu:
-    - **🌱 Lág trú** (í byrjun / eftir bakslag): Þung Aðalverk má ekki spila ein og sér — verður að para við Undirbúning (`🔧`) eða Ró (`🌿`).
-    - **💪 Stöðug trú** (eftir 3 lotur í Flæði eða 2 sigra í röð): Öll spil og blöndur opin.
-    - **⭐ Sterk trú** (eftir 7 lotur í Flæði eða 3 sigra í röð): `+15%` aukakraftur á öll Aðalverk!
+  - *Trú á eigin áhrifamátt (Personal Causation):* Sýnilegt stöðumerki á spilaborðinu (`+1` Flæðilota, `+2` 0 HP sigur, `+1` CMOP-E Þátttaka, `+1` COPM-þróun):
+    - **🌱 Lág trú** (í byrjun / eftir bakslag úr Stöðugri): Þung Aðalverk má ekki spila ein og sér — verður að para við Undirbúning (`🔧`) eða Ró (`🌿`).
+    - **💪 Stöðug trú** (við `3` framvinduskref eða 2 sigra í röð): Öll spil og blöndur opin.
+    - **⭐ Sterk trú** (við `7` framvinduskref eða 3 sigra í röð): `+15%` aukakraftur á öll Aðalverk! (Fellur í `Stöðuga` við bakslag.)
 - **Vanamynstur (*Habituation*):**
   - *Hlutverk:* **`HLUTVERK`** MOHO-kortið (opnast í viðtali → `+5` kraftur á tengd spil).
   - *Venjur:* Þegar sama iðjuspilið er spilað **3 sinnum** fær það **`🔄 VENJA`** merki og kostar **`−5%` minna álag** (`−3%` meiri kæling á Ró-spilum).
@@ -106,17 +106,17 @@ Sviðin: *Hvatning* (Vilji) • *Iðjumynstur* (Vanamynstur) • *Samskipti, Úr
 
 ---
 
-## 5. Lykiltölur fyrir Balance-vinnu (v3.3.0)
+## 5. Lykiltölur fyrir Balance-vinnu (v3.6.2)
 
 | Kerfi | Núverandi tölur | Hvar á að stilla |
 | :--- | :--- | :--- |
-| **Lífsorka dags (HP)** | D1 `240` • D2 `310` • D3 `320` • D4 `420` • D5 `490` • D6 `540` • D7 `650` (−15% með Málsvörn) | `js/clients/jonas.js` (`dailyChallenges`) & `js/engine/cards_core.js` |
+| **Lífsorka dags (HP)** | D1 `240` • D2 `310` • D3 `330` • D4 `420` • D5 `490` • D6 `540` • D7 `650` (−15% með Málsvörn) | `js/clients/jonas.js` (`dailyChallenges`) & `js/engine/cards_core.js` |
 | **Stokkur & hönd** | Byrjun: **10 spil** (6 MOHO-áhugaspil + 2 grunnspil + 2 hindranir) • +1 COPM á D1/D3/D5 • +3 kistuspil á sigurdegi • Hönd: **5 spil** (4–6) | `js/engine/state.js` (`syncDeckFromDiagnosis`), `js/engine/workshop_end.js` (`buildClientNeedChestChoices`), `js/engine/table_v3.js` (`getTargetHandSize`) |
 | **MOHOST styrkskölun** | `R` (<32): `×0.70` • `I` (32–47): `×0.85` • `A` (48–64): `×1.00` • `F` (≥65): `×1.25` | `js/engine/state.js` (`mohoLevel`), `js/engine/cards_core.js` (`getCardStats`) |
 | **MOHOST bati & þak** | `+1` (<50%) / `+3` (50–99% Flæði) • Sigur dags: `+2` á veikasta sviðið • **Hámark 1 FAIR-þrep á dag** | `js/engine/table_v3.js` (`evaluateSelection`, `playComboV3`), `js/engine/state.js` (`getDailyMohostCap`) |
 | **MOHO-kort (Áhugi / Gildi / Hlutverk)** | Áhugi: `+6` • Gildi: `+5` & `+1%` Traust • Hlutverk: `+5` | `js/engine/table_v3.js` (`evaluateSelection`), `js/clients/jonas.js` (`mohoProfile`) |
 | **Venjur (`🔄`)** | Myndast eftir **3 spilanir** á sama spili → **`−5%` álag** (`−3%` betri kæling á Ró-spilum) | `js/engine/state.js` (`HABIT_THRESHOLD`), `js/engine/cards_core.js` (`getCardStats`) |
-| **Trú á eigin áhrifamætti** | `Lág` (byrjun / eftir bakslag): blokkar stakt Aðalverk (`load ≥ 14`) án Undirb./Ró • `Stöðug` (3 Flæði-lotur / 2 sigrar í röð) • `Sterk` (7 Flæði / 3 sigrar í röð): **`+15%` kraftur á Aðalverk** | `js/engine/state.js` (`advancePersonalCausation`), `js/engine/table_v3.js` (`evaluateSelection`) |
+| **Trú á eigin áhrifamætti** | `Lág` (byrjun / eftir bakslag úr Stöðugri): blokkar stakt Aðalverk (`load ≥ 14`) án Undirb./Ró • **Framvinda (`pcFlowProgress`):** `+1` Flæðilota, `+2` 0 HP sigur, `+1` CMOP-E Þátttaka, `+1` COPM-þróun • `Stöðug` (`3` stig / 2 sigrar í röð) • `Sterk` (`7` stig / 3 sigrar í röð): **`+15%` kraftur á Aðalverk** (fellur aðeins í `Stöðug` við bakslag) | `js/engine/state.js` (`advancePersonalCausation`), `js/engine/table_v3.js` (`evaluateSelection`) |
 | **Áhuga- & félags-mismatch** | `×0.45` kraftur, `+12%` álag, `−5%` Traust, `−2` Hvatning (spil úr kistu valda ekki áhuga-mismatch) | `js/clients/registry.js` (`getMismatchReason`), `js/engine/table_v3.js` |
 | **Álag & kæling** | Upphaf `18%` • Kæling milli lota `−8%` • Flæði `50–99%` • Bakslag `100%+` (`−22%` Traust, `curse_doubt`, Lág trú, 1 MOHO-kort læsist) | `js/engine/table_v3.js` (`startTable`, `playComboV3`) |
 | **Nýliði vs. Iðjuþjálfi** | Nýliði fyllir sjálfkrafa inn **6 MOHOST-sviðin** við góð svör; spilari velur alltaf sjálfur **2 áhugamál + félagslegt umhverfi** | `js/engine/dialogue.js` (`applyNoviceReveals`) |

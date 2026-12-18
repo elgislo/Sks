@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3.5.3" />
-  <link rel="stylesheet" href="css/table_v3.css?v=3.3.5" />
+  <link rel="stylesheet" href="css/style.css?v=3.6.1" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.6.1" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, RPG DIALOGUE TOAST & MOHO LEVEL-UP -->
@@ -24,7 +24,7 @@
     <span class="jt-dismiss px">✖</span>
   </div>
   <div id="lvl-overlay" class="lvl-overlay hidden">
-    <div class="lvl-sunburst"></div>
+    <canvas id="lvl-sunburst" class="lvl-sunburst"></canvas>
     <div id="lvl-flash" class="lvl-flash"></div>
     <div class="lvl-banner">
       <div class="lvl-kicker px">★ MOHOST ÞREPAHÆKKUN! ★</div>
@@ -297,9 +297,9 @@
           </div>
         </div>
 
-        <!-- Aukapersóna í síma (t.d. Gylfi á Degi 2 & 5) -->
+        <!-- Aukapersóna í síma (t.d. Gylfi) -->
         <div id="dlg-pwrap-right" class="vn-phone-call hidden">
-          <div class="vn-phone-head mono">SÍMTAL</div>
+          <div id="dlg-phone-call-head" class="vn-phone-head mono">📞</div>
           <canvas id="dlg-port-right" width="64" height="64"></canvas>
         </div>
 
@@ -319,6 +319,34 @@
             </div>
             <div id="dlg-text" class="dlg-speech-text"></div>
             <div id="dlg-fb" class="dlg-feedback hidden"></div>
+          </div>
+
+          <!-- Símtals- / spjallþráður (almennur fyrir alla skjólstæðinga — PC: skrollanlegur gluggi, Sími: dökkgrænn/silfraður pixel-snjallsími!) -->
+          <div id="dlg-phone-chat" class="phone-chat-shell hidden">
+            <div class="phone-device">
+              <div class="phone-top-bezel" aria-hidden="true">
+                <span class="phone-earpiece"></span>
+                <span class="phone-sensors"><i></i><i class="cam"></i></span>
+              </div>
+              <div class="phone-screen">
+                <div class="phone-header">
+                  <div class="phone-head-peer">
+                    <canvas id="phone-head-port" width="64" height="64"></canvas>
+                    <span id="phone-head-name" class="px">📞 GYLFI</span>
+                  </div>
+                  <div class="phone-head-meta mono">
+                    <span id="phone-progress-lbl">1/5</span>
+                  </div>
+                </div>
+                <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
+                <div id="phone-footer" class="phone-footer"></div>
+              </div>
+              <div class="phone-bot-bezel" aria-hidden="true">
+                <span class="phone-cap-ico">≡</span>
+                <span class="phone-home-btn"></span>
+                <span class="phone-cap-ico">↩</span>
+              </div>
+            </div>
           </div>
 
           <!-- Klínískt mat (MOHOST & Áhugalisti) + Minnisblað úr viðtali á skrifborði þegar in-deduce er virkt -->
@@ -571,15 +599,38 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SCREEN 6: END (GEYMT TIL SEINNA — HALDIÐ SNYRTILEGU Á PAPPÍR)    -->
+      <!-- SCREEN 6: LOKASKJÁR — ÚTSKRIFT / BROTTFALL / TÍMI ÚTRUNNINN      -->
       <!-- ================================================================ -->
-      <section id="scr-end" class="screen office-screen hidden">
-        <div class="office-desk-body">
-          <div class="paper-card office-paper" style="text-align:center;">
-            <div id="end-port-wrap" class="end-port-box"><canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas></div>
-            <div id="end-title" class="mono office-title" style="margin-bottom:10px;"></div>
-            <div id="end-body" class="clinical-log"></div>
-            <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+      <section id="scr-end" class="screen office-screen end-screen hidden">
+        <canvas id="end-sunburst" class="end-sunburst hidden" aria-hidden="true"></canvas>
+        <div id="end-drop-curtain" class="end-drop-curtain hidden" onclick="dismissDropoutCurtain()">
+          <div class="end-drop-curtain-inner">
+            <div class="end-drop-door px">🚪</div>
+            <div id="end-drop-curtain-title" class="end-drop-curtain-title px">HURÐIN LOKAST</div>
+            <div id="end-drop-curtain-sub" class="end-drop-curtain-sub"></div>
+            <div class="end-drop-curtain-stamp px">MÁLI LOKAÐ • BROTTFALL</div>
+            <div class="end-drop-curtain-hint mono">Smelltu til að skoða skýrslu</div>
+          </div>
+        </div>
+
+        <div class="office-desk-body end-desk-body">
+          <div id="end-card" class="paper-card office-paper end-card">
+            <div id="end-stamp" class="end-stamp px"></div>
+            <div class="end-hero">
+              <div id="end-port-wrap" class="end-port-box">
+                <canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas>
+                <span id="end-port-tag" class="end-port-tag px hidden"></span>
+              </div>
+              <div class="end-hero-text">
+                <div id="end-kicker" class="end-kicker mono"></div>
+                <div id="end-title" class="mono office-title end-main-title"></div>
+                <div id="end-sub" class="end-sub"></div>
+              </div>
+            </div>
+            <div id="end-body" class="end-body-grid"></div>
+            <div class="end-actions">
+              <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+            </div>
           </div>
         </div>
       </section>
@@ -837,20 +888,20 @@
   <script src="js/art/scenes.js?v=3.3.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas.js?v=3.5.0"></script>
+  <script src="js/clients/jonas.js?v=3.6.0"></script>
   <script src="js/clients/registry.js?v=3.3.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
   <script src="js/engine/audio_ui.js?v=3.3.0"></script>
-  <script src="js/engine/state.js?v=3.5.0"></script>
-  <script src="js/engine/dev_tools.js?v=3.5.3"></script>
-  <script src="js/engine/dialogue.js?v=3.5.0"></script>
-  <script src="js/engine/fx.js?v=3.4.0"></script>
-  <script src="js/engine/cards_core.js?v=3.5.0"></script>
-  <script src="js/engine/table_v3.js?v=3.5.3"></script>
-  <script src="js/engine/workshop_end.js?v=3.5.3"></script>
-  <script src="js/engine/copm_core.js?v=3.5.0"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.5.4"></script>
+  <script src="js/engine/state.js?v=3.5.7"></script>
+  <script src="js/engine/dev_tools.js?v=3.6.0"></script>
+  <script src="js/engine/dialogue.js?v=3.6.1"></script>
+  <script src="js/engine/fx.js?v=3.6.2"></script>
+  <script src="js/engine/cards_core.js?v=3.5.7"></script>
+  <script src="js/engine/table_v3.js?v=3.5.7"></script>
+  <script src="js/engine/workshop_end.js?v=3.6.1"></script>
+  <script src="js/engine/copm_core.js?v=3.5.7"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.5.5"></script>
 
   <!-- 4. Ræsing -->
   <script src="js/main.js?v=3.3.0"></script>

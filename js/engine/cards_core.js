@@ -22,31 +22,47 @@ const DEFAULT_DAILY_CHALLENGES = [
     previewHint: 'Iðjuáskorun: Fyrsti dagurinn (engin mínus-regla).',
     rule: 'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
     intro: '„Tökum fyrsta daginn skref fyrir skref og sjáum hvað virkar.“' },
-  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 310, ruleType: 'strainUp', strainExtra: 14, cmopLens: 'env',
-    previewHint: 'Umhverfisáskorun: Mikið áreiti (+14% auka álag á leik).',
-    rule: 'Auka áreiti: +14% auka álag á hvern leik!',
+  { id: 'def_d2', day: 2, name: 'Erilsamur dagur', art: 'event', hp: 310, ruleType: 'needCalm', strainExtra: 14, cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Mikið áreiti (+14% álag á blöndur án Ró-spils 🌿).',
+    rule: 'Stöðugt áreiti: +14% álag ef blanda inniheldur ekki Ró-spil (🌿)!',
     intro: '„Það er mikil traffík og hávaði í kringum mig í dag.“' },
-  { id: 'def_d3', day: 3, name: 'Þröngur tímarammi', art: 'checklist', hp: 320, ruleType: 'max2', cmopLens: 'env',
-    previewHint: 'Umhverfisáskorun: Óreiða & þröngur tími (hámark 2 spil í blöndu).',
-    rule: 'Hámark 2 spil í hverri blöndu í dag!',
-    intro: '„Ég næ bara að einbeita mér að litlu í einu í dag.“' },
+  { id: 'def_d3', day: 3, name: 'Tímapressa & óreiða', art: 'checklist', hp: 330, ruleType: 'noRush', strainExtra: 18, cmopLens: 'env',
+    previewHint: 'Umhverfisáskorun: Tímapressa & óreiða (2+ Aðalverk í sömu lotu kosta +18% auka álag).',
+    rule: 'Flumbrugangur: 2+ Aðalverk (⚡) í sömu blöndu kosta +18% auka álag!',
+    intro: '„Ég má ekki flýta mér of mikið og grípa í allt í einu í dag.“' },
   { id: 'def_d4', day: 4, name: 'Stífur verkjadagur', art: 'stretch', hp: 420, ruleType: 'needPrep', cmopLens: 'person',
     previewHint: 'Manneskjuáskorun: Verkjadagur (Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings).',
     rule: 'Aðalverk gera 50% minni kraft & +10% álag án Undirbúnings!',
     intro: '„Líkaminn er stífur í morgun — undirbúningur skiptir öllu í dag.“' },
-  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 490, ruleType: 'halfCool', cmopLens: 'env',
-    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (Ró-spil kæla um helming & engin kæling milli lota).',
-    rule: 'Ró-spil kæla um helming & engin kæling milli lota!',
+  { id: 'def_d5', day: 5, name: 'Ytri pressa', art: 'blueprint', hp: 490, ruleType: 'halfCool', startLoadExtra: 15, cmopLens: 'env',
+    previewHint: 'Stofnana-/Félagsumhverfi: Ytri pressa (+15% upphafsálag, Ró-spil kæla helming & engin kæling milli lota).',
+    rule: '+15% upphafsálag, Ró-spil (🌿) kæla helming & engin kæling milli lota!',
     intro: '„Hausinn nær varla að slaka á milli verkefna í dag.“' },
   { id: 'def_d6', day: 6, name: 'Svefnlaus nótt', art: 'rest', hp: 540, ruleType: 'smallHand', strainExtra: 8, cmopLens: 'person',
     previewHint: 'Manneskjuáskorun: Svefnlaus nótt (bara 4 spil á hendi & +8% auka álag á leik).',
     rule: 'Bara 4 spil á hendi í stað 5 & +8% auka álag á leik!',
     intro: '„Þreytan situr í mér eftir slæma nótt.“' },
-  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 650, ruleType: 'strainUp', strainExtra: 16, cmopLens: 'occ',
-    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (+16% auka álag á leik).',
-    rule: 'Fullt útskriftarálag: +16% auka álag á hvern leik!',
+  { id: 'def_d7', day: 7, name: 'Lokadagur vikunnar', art: 'radio', hp: 650, ruleType: 'escalate', escalateSteps: [0, 6, 12, 18], cmopLens: 'occ',
+    previewHint: 'Iðjuáskorun: Lokadagur vikunnar (stigmögnun yfir daginn: +0% → +6% → +12% → +18%).',
+    rule: 'Langur dagur (stigmögnun): +0% → +6% → +12% → +18% álag yfir vaktina!',
     intro: '„Síðasti dagurinn — sýnum hvað við höfum byggt upp!“' }
 ];
+
+// Almenn áskorun #12: Kemur ALLTAF daginn eftir 1. bakslag (ýtir venjulegri/söguáskorun til hliðar!)
+const RELAPSE_DAY_CHALLENGE = {
+  id: 'gen_12_old_self',
+  bankNo: 12,
+  name: 'Samanburður við „gamla sjálfið“',
+  art: 'curse',
+  ruleType: 'needCalm',
+  strainExtra: 10,
+  startLoadExtra: 10,
+  cmopLens: 'person',
+  isRelapseDay: true,
+  previewHint: '🧠 Manneskjuáskorun á morgun (eftir bakslag): Samanburður við „gamla sjálfið“ (+10% upphafsálag & +10% álag án Ró-spils 🌿).',
+  rule: 'Eftir bakslag: +10% upphafsálag & +10% álag á blöndur án Ró-spils (🌿)!',
+  intro: '„Eftir gærdaginn get ég ekki hætt að bera mig saman við gamla sjálfið… ég þarf að sýna mér mildi í dag.“'
+};
 
 function getCardStats(inst, opts = {}) {
   const def = CARDS[inst.id];
@@ -61,7 +77,9 @@ function getCardStats(inst, opts = {}) {
     const gDef = getGoalDef(def.goalId);
     const gSt = getGoalState(def.goalId);
     stage = gSt ? (gSt.stage || 1) : 1;
-    const tierMeta = (gSt && gSt.tier && typeof COPM_TIER_META !== 'undefined' && COPM_TIER_META[gSt.tier]) || (typeof COPM_TIER_META !== 'undefined' ? COPM_TIER_META.balanced : null);
+    const tierMeta = (gSt && gSt.tier && typeof getCopmTierInfo === 'function')
+      ? getCopmTierInfo(gDef, gSt.tier)
+      : ((gSt && gSt.tier && typeof COPM_TIER_META !== 'undefined' && COPM_TIER_META[gSt.tier]) || (typeof COPM_TIER_META !== 'undefined' ? COPM_TIER_META.balanced : null));
     const sObj = (gDef && gDef.stages[Math.min(stage - 1, gDef.stages.length - 1)]) || null;
     if (sObj) {
       name = sObj.name; load = sObj.load; base = sObj.base;
@@ -176,16 +194,31 @@ function getDailyChallenge(dayNum) {
   const list = (ACTIVE_CLIENT && ACTIVE_CLIENT.dailyChallenges && ACTIVE_CLIENT.dailyChallenges.length)
     ? ACTIVE_CLIENT.dailyChallenges
     : DEFAULT_DAILY_CHALLENGES;
-  const base = list.find(c => c.day === dayNum) || list[Math.min(dayNum - 1, list.length - 1)] || DEFAULT_DAILY_CHALLENGES[0];
-  const ch = { ...base };
+  const resolved = (ACTIVE_CLIENT && typeof ACTIVE_CLIENT.resolveDailyChallenge === 'function')
+    ? ACTIVE_CLIENT.resolveDailyChallenge(dayNum, S, list)
+    : null;
+  const base = resolved || list.find(c => c.day === dayNum) || list[Math.min(dayNum - 1, list.length - 1)] || DEFAULT_DAILY_CHALLENGES[0];
+  const isRelapseOverride = !!(S && S.firstRelapseChallengeDay && S.firstRelapseChallengeDay === dayNum);
+  const ch = isRelapseOverride
+    ? { ...RELAPSE_DAY_CHALLENGE, day: dayNum, hp: base.hp }
+    : { ...base, day: dayNum };
   const advs = (ACTIVE_CLIENT && ACTIVE_CLIENT.advocacyOpts) || [];
-  const matchedAdv = advs.find(a => a.targetDay === dayNum && S && (S.advocacyDone || []).includes(a.id));
-  if (matchedAdv) {
+  const matchedAdv = advs.find(a =>
+    (a.targetChallengeId ? a.targetChallengeId === ch.id : a.targetDay === dayNum)
+    && S && (S.advocacyDone || []).includes(a.id)
+  );
+  if (matchedAdv && !isRelapseOverride) {
     ch.hp = Math.max(100, Math.round(ch.hp * 0.85));
     ch.advocacySoftened = matchedAdv.title;
-    if (ch.ruleType === 'halfCool' || ch.ruleType === 'strainUp') {
-      ch.rule = `Málsvörn virk! Álag/pressa mildað í dag (${ch.rule})`;
+    if (ch.ruleType === 'halfCool' || ch.ruleType === 'strainUp' || ch.ruleType === 'escalate' || ch.ruleType === 'needCalm' || ch.ruleType === 'noRush') {
       ch.ruleSoftened = true;
+      if (ch.ruleType === 'halfCool') {
+        ch.rule = 'Málsvörn virk! Ekkert auka upphafsálag, Ró kælir 75% & −4% kæling milli lota.';
+      } else if (ch.ruleType === 'escalate') {
+        ch.rule = 'Málsvörn virk! Léttari stigmögnun yfir vaktina (+0% → +3% → +6% → +9%).';
+      } else {
+        ch.rule = `Málsvörn virk! Álag/pressa mildað í dag (${ch.rule})`;
+      }
     }
   }
   return ch;

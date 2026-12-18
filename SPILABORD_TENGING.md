@@ -1,10 +1,10 @@
 # Spilaborðið v3 — Fullt kerfisyfirlit & Samþætting (`SPILABORD_TENGING.md`)
 
-> **✅ STAÐA (v3.3.0 — UPPFÆRT):** Spilaborð v3 ([js/engine/cards_core.js](js/engine/cards_core.js) + [js/engine/table_v3.js](js/engine/table_v3.js) + [css/table_v3.css](css/table_v3.css)) er nú tengt við nýja **MOHO / MOHOST v3.3.0 kerfið** (MOHOST styrkskölun + `★?`, MOHO-kort *Áhugi/Gildi/Hlutverk*, `🔄 Venjur` og *Trú á eigin áhrifamætti*). Sjá einnig [KERFISYFIRLIT_SPIL_OG_MOHO.md](KERFISYFIRLIT_SPIL_OG_MOHO.md) fyrir hreint balance-yfirlit.
+> **✅ STAÐA (v3.6.2 — UPPFÆRT):** Spilaborð v3 ([js/engine/cards_core.js](js/engine/cards_core.js) + [js/engine/table_v3.js](js/engine/table_v3.js) + [css/table_v3.css](css/table_v3.css)) er tengt við **MOHO / MOHOST + CMOP-E v3.6.2** (MOHOST styrkskölun + `★?`, MOHO-kort *Áhugi/Gildi/Hlutverk*, `🔄 Venjur`, uppfærð *Trú á eigin áhrifamætti*, nýjar dagsreglur `needCalm`/`noRush`/`escalate` + #12 bakslagsdagur og 16-bita pixel-art MOHOST Level-Up sunburst). Sjá einnig [KERFISYFIRLIT_SPIL_OG_MOHO.md](KERFISYFIRLIT_SPIL_OG_MOHO.md) fyrir hreint balance-yfirlit.
 
 ---
 
-## 1. Hvernig spilaborðið virkar í raun (Allar reglur & mekaník í v3.3.0)
+## 1. Hvernig spilaborðið virkar í raun (Allar reglur & mekaník í v3.6.2)
 
 ### 1.1 Upphaf dags (`startTable()`)
 Þegar spilari fer af COPM/Eflingartíma inn á spilaborðið keyrir `startTable()`:
@@ -40,7 +40,7 @@ Hvert spil á hendi hefur:
   - `🌿 calm` (Ró): `roleHint === 'calm'` eða `load < 0`
   - `🚫 junk` (Hindrun): `type === 'curse'` — **má EKKI spila / setja í rauf!**
 
-**Blöndureglur (1–3 spil í einni lotu; hámark 2 ef `max2` regla er virk á D3):**
+**Blöndureglur (1–3 spil í einni lotu — engin `max2` regla lengur, alltaf fullt 3-spila flæði!):**
 
 | Samsetning í raufum | Heiti blöndu | Margfaldari | Blöndu-álag |
 | :--- | :--- | :---: | :---: |
@@ -54,38 +54,41 @@ Hvert spil á hendi hefur:
 | Stakt spil | Stakt spil | ×1.0 | 0% |
 
 **Aukabónusar & refsingar ofan á hvert spil:**
-- **COPM Stig III / Kjarnatromp (`st.comboBonus`):** Bætir `+0.2×` til `+0.3×` beint við margfaldarann.
-- **Bjargráðið `doubleDmg` (10 mín. lotur):** Tvöfaldar margfaldarann (`×2.0`).
+- **COPM Stig II–III / Kjarnatromp (`st.comboBonus`):** Bætir við margfaldarann (t.d. `+0,25×`–`+0,7×` á COPM Stig II–III eftir þrepi, `+0,3×` á loknu Kjarnaverkefni).
+- **Bjargráðið `doubleDmg` (10 mín. lotur):** Margfaldar kraft næstu blöndu um **`1,5×`**.
 - **Staðfest MOHO-kort (`S.traits`, ó-læst):**
   - **Áhugi** (`interests`): **`+6`** á spil úr sönnum áhugaflokki skjólstæðings.
   - **Gildi** (`value`): **`+5`** & **`+1%` Traust** á spil sem tengjast gildi skjólstæðings (`mohoProfile.value`).
   - **Hlutverk** (`role`): **`+5`** á spil sem tengjast hlutverki skjólstæðings (`mohoProfile.role`).
 - **MOHO Trú á eigin áhrifamætti (`S.personalCausation`):**
-  - `low` (byrjun / eftir bakslag): Þung Aðalverk (`role === 'work' && load >= 14`) eða 2 Aðalverk saman eru læst nema pöruð við Undirbúning (`🔧`) eða Ró (`🌿`).
-  - `steady` (2 Flæði-lotur eða sigraður dagur): Öll spil og blöndur opin.
-  - `strong` (5 Flæði-lotur eða 2 sigrar í röð): **`+15%`** aukakraftur á öll Aðalverk!
+  - **Framvinda (`S.pcFlowProgress`):** `+1` á Flæðilotu, `+2` fyrir 0 HP sigur, `+1` fyrir CMOP-E Þátttöku-dag, `+1` fyrir COPM-þróun.
+  - `low` (byrjun / eftir bakslag úr `steady`): Þung Aðalverk (`role === 'work' && load >= 14`) eða 2 Aðalverk saman eru læst nema pöruð við Undirbúning (`🔧`) eða Ró (`🌿`).
+  - `steady` (`3` framvinduskref eða 2 sigrar í röð): Öll spil og blöndur opin.
+  - `strong` (`7` framvinduskref eða 3 sigrar í röð): **`+15%`** aukakraftur á öll Aðalverk! (Fellur niður í `steady` við bakslag, ekki `low`.)
 - **CMOP-E aðlögunar-samsvörun:** **`+20%`** kraftur ef `st.adaptType` passar við `ch.cmopLens` dagsins!
 - **Mismatch (`isCardMismatch(def, inst)`):** Ef áhugaspil úr byrjunarstokk passar ekki við `trueInterests` (spil úr kistu `fromChest: true` sleppa) eða rangt félagslegt umhverfi (`group` vs. `solo`): **`×0.45` kraftur**, **`+12%` álag**, **`−5%` Traust**, **`−2` Hvatning** (merkist með `!` eftir 1. prófun).
 - **Reglur dagsáskorunar (`ch.ruleType`, nema þaggað með Bjargráði):**
-  - `strainUp` (D2, D7): `+8%` auka álag á hverja lotu (`+4%` ef mildað með Málsvörn).
-  - `max2` (D3): **Hámark 2 spil í blöndu** (3. raufin læst!).
-  - `needPrep` (D4): `⚡ Aðalverk` gera **50% minni kraft** ef ekkert `🔧 Undirb.` er í blöndunni.
-  - `halfCool` (D5): `🌿 Ró`-spil kæla aðeins um **helming** (`75%` ef mildað með Málsvörn).
-  - `smallHand` (D6): **4 spil á hendi** í stað 5.
+  - `needCalm` (D2 Barnaafmæli, #12 Gamla sjálfið): **`+14%`** (`+10%` á #12) auka álag ef blanda inniheldur **ekki** `🌿 Ró`.
+  - `noRush` (D3 Eftirmálar símtals Gylfa): **2+ `⚡ Aðalverk`** í sömu blöndu kosta **`+18%`** auka álag (3-spila Dagskeðja sleppur!).
+  - `needPrep` (D4 Slæmur verkjadagur): `⚡ Aðalverk` gera **50% minni kraft & `+10%` álag** ef ekkert `🔧 Undirb.` er í blöndunni.
+  - `halfCool` (D5/D6 Pressudagur frá Gylfa): `startLoadExtra: +15%` upphafsálag, `🌿 Ró`-spil kæla um **helming** & engin kæling milli lota (`75%` / `−4%` & ekkert auka upphafsálag ef mildað með Málsvörn!).
+  - `smallHand` (D6/D5 Svefnlaus nótt): **4 spil á hendi** (5 með Meðbyr) & `+8%` auka álag á leik.
+  - `escalate` (D7 Lokapróf): Stigmögnun yfir vaktina **`+0% → +6% → +12% → +18%`** (helmingast í `+0/+3/+6/+9%` ef mildað með Málsvörn!).
+  - **#12 (*Samanburður við „gamla sjálfið“*):** `RELAPSE_DAY_CHALLENGE` kemur **ALLTAF daginn eftir 1. bakslag** (`+10%` upphafsálag & `needCalm +10%`).
 
 ---
 
 ### 1.3 Álagsmælirinn (Just-Right Challenge / Flow) — MIKILVÆG MÖRK!
-- **`0–49%` (Rólegt):** Öruggt, en hægari bati (`+3` MOHOST á spilað svið, `+1` þróun á COPM-markmiðsspil, Kjarnaverkefni færist **ekki** áfram).
-- **`50–84%` (🔥 Just-Right Flæði):** **`2×` MOHOST-bati** (`+6` + sigurröðbónus `0..2`), **`+2` þróun** á COPM-markmiðsspil, færir **Kjarnaverkefnið áfram (+1 skref)**, telur inn í *CMOP-E Þátttöku* (`flowPlaysToday++`)!
-- **`85–99%` (⚠️ Hættusvæði — enn í Flæði!):** Sama **`2×` MOHOST** og Flæði, en rauður jaðar / hristingur varar við að næsta plús-spil geti sprengt í 100%!
-- **`100%+` (💥 BAKSLAG!):** Lotan stöðvast strax! **`S.relapses++`**, **`−22%` Traust**, **Trú á eigin áhrifamætti fellur í `low`**, hindrunin **`curse_doubt` („Get þetta ekki“)** fer í stokkinn, 1 MOHO-kort læsist, `showRelapseCrashOverlay()` keyrir → `handleRelapseTransition()`.
-- **Kæling milli lota:** Í lok hverrar venjulegrar lotu lækkar álag sjálfkrafa um **`−8%`**.
+- **`0–49%` (Rólegt):** Öruggt, en hægari bati (`+1` MOHOST á spilað svið, `+1` þróun á COPM-markmiðsspil, Kjarnaverkefni færist **ekki** áfram).
+- **`50–84%` (🔥 Just-Right Flæði):** **`3×` MOHOST-bati** (`+3` á spilað svið), **`+2` þróun** á COPM-markmiðsspil, færir **Kjarnaverkefnið áfram (+1 skref)**, byggir **Trú á eigin áhrifamætti (`+1`)**, og telur inn í *CMOP-E Þátttöku* (`flowPlaysToday++`)!
+- **`85–99%` (⚠️ Hættusvæði — enn í Flæði!):** Sama **`3×` MOHOST** og Flæði, en rauður jaðar / hristingur varar við að næsta plús-spil geti sprengt í 100%!
+- **`100%+` (💥 BAKSLAG!):** Lotan stöðvast strax! **`S.relapses++`** (á 1. bakslagi bókar leikurinn **#12 *Gamla sjálfið*** á morgundaginn!), **`−22%` Traust**, **Trú á eigin áhrifamætti fellur um eitt þrep** (`strong → steady`, `steady → low`), hindrunin **`curse_doubt` („Get þetta ekki“)** fer í stokkinn, 1 MOHO-kort læsist, `showRelapseCrashOverlay()` keyrir → `handleRelapseTransition()`.
+- **Kæling milli lota:** Í lok hverrar venjulegrar lotu lækkar álag sjálfkrafa um **`−8%`** (`0%` á `halfCool`-degi nema mildað/þaggað).
 
 ---
 
 ### 1.4 Bjargráð (Coping Tools — 1× á dag)
-Skjólstæðingur byrjar með 1 bjargráð (`starter: true`) og getur opnað fleiri í 4-skrefa samtali í Dagslokum (eða bakslags-samtali).
+Skjólstæðingur byrjar með 1 bjargráð (`starter: true`) og getur opnað fleiri í 4-skrefa **Morgunpósti (CRT-innhólf á D2–D7)** eða bakslags-samtali.
 - Hvert bjargráð í `S.unlockedTools` má nota **1× á dag** (`S.usedToolsToday`). Notkun bætir líka `+1` í `meaningfulPlaysToday` (CMOP-E Þátttaka).
 - **CMOP-E linsu-samsvörun (`t.cmopLens === ch.cmopLens`):**
   - Glóir gullið (`✨ PASSAR!`) á borðinu!
