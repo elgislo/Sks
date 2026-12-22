@@ -1,0 +1,189 @@
+/* ================================================================== */
+/* TALBLÖÐRUR: samtal á #scr-dlg þegar TALBLODRUR (js/engine/          */
+/* talblodrur.js) er virkt. Rammarnir og stélin eru teiknuð í JS úr     */
+/* pixlakortum og koma hingað sem --tal-krem og --tal-bla.              */
+/* Hleðst á eftir layout_modes.css og phone_chat.css.                   */
+/* ================================================================== */
+#tal-lag { display: none; }
+#scr-dlg.tal-on #tal-lag {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  font-family: var(--tal-letur), 'JetBrains Mono', monospace;
+  font-size: var(--tal-staerd);
+  line-height: 1;
+  font-weight: 400;
+  font-variant-ligatures: none;
+}
+/* Gamli staflinn er falinn en hnapparnir í honum eru áfram uppspretta svaranna */
+#scr-dlg.tal-on .vn-bottom-overlay { display: none !important; }
+
+/* Sími og tafla: senan fyllir allan skjáinn og blöðrurnar liggja ofan á */
+body.mobile-mode:not(.in-deduce) #scr-dlg.vn-fullscreen.tal-on { display: block; background: #6b4628; }
+body:not(.in-deduce) #scr-dlg.vn-fullscreen.tal-on .vn-bg-canvas {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: auto;
+  width: 100%;
+  height: var(--tal-h, 100%);
+  min-height: 0;
+  border: 0;
+}
+body.mobile-mode:not(.in-deduce) #scr-dlg.vn-fullscreen.tal-on .hud-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+}
+
+.tal-bladra, .tal-svor {
+  position: absolute;
+  border: calc(5px * var(--tal-u)) solid transparent;
+  filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.4));
+}
+.tal-bladra {
+  z-index: 3;
+  border-image: var(--tal-krem) var(--tal-sneid) fill / calc(5px * var(--tal-u)) / 0 stretch;
+  color: #2d181b;
+  cursor: pointer;
+}
+.tal-bladra p { margin: 0; white-space: pre-line; text-wrap: pretty; }
+.tal-osed { visibility: hidden; }
+.tal-stel { position: absolute; display: block; pointer-events: none; }
+
+/* Sviðslýsing („Jónas nemur staðar …“): dökkt box án stéls, því enginn er að tala */
+.tal-bladra.tal-lysing { border-image: none; background: var(--ink-black); outline: 3px solid #7d7462; outline-offset: -3px; color: #d9d0ba; }
+.tal-lysing .tal-stel { visibility: hidden; }
+.tal-lysing .tal-afram { background: #d9d0ba; }
+
+/* ▼ þegar meira er eftir. Smellflöturinn er blaðran öll. */
+.tal-afram {
+  position: absolute;
+  right: 0;
+  bottom: calc(-2px * var(--tal-u));
+  width: 21px;
+  height: 12px;
+  padding: 0;
+  border: 0;
+  background: #683d30;
+  cursor: pointer;
+  clip-path: polygon(0 0, 100% 0, 100% 25%, 85.7% 25%, 85.7% 50%, 71.4% 50%, 71.4% 75%, 57.1% 75%, 57.1% 100%, 42.8% 100%, 42.8% 75%, 28.5% 75%, 28.5% 50%, 14.2% 50%, 14.2% 25%, 0 25%);
+  animation: talHopp 0.8s steps(2) infinite;
+}
+.tal-afram[hidden] { display: none; }
+.tal-afram:focus-visible { background: #c99438; }
+@keyframes talHopp { 50% { transform: translateY(3px); } }
+
+.tal-svor {
+  z-index: 4;
+  border-image: var(--tal-bla) var(--tal-sneid) fill / calc(5px * var(--tal-u)) / 0 stretch;
+  color: #1d3049;
+}
+.tal-svor.bida { visibility: hidden; }
+.tal-svor-inni { margin: calc(-3px * var(--tal-u)); }
+.tal-svor button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 10px 7px 30px;
+  text-align: left;
+  font: inherit;
+  line-height: 1.08;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-top: 3px solid #9ec4e0;
+  cursor: pointer;
+}
+.tal-svor button:first-child { border-top: 0; }
+.tal-svor button::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  margin-top: -8px;
+  width: 8px;
+  height: 16px;
+  background: #9ec4e0;
+  clip-path: polygon(0 0, 25% 0, 25% 12.5%, 50% 12.5%, 50% 25%, 75% 25%, 75% 37.5%, 100% 37.5%, 100% 62.5%, 75% 62.5%, 75% 75%, 50% 75%, 50% 87.5%, 25% 87.5%, 25% 100%, 0 100%);
+}
+.tal-svor button:focus-visible { background: #3c597a; color: #ffffff; outline: none; }
+.tal-svor button:focus-visible::before { background: #ecc26c; }
+@media (hover: hover) {
+  .tal-svor button:hover:not(:disabled) { background: #3c597a; color: #ffffff; }
+  .tal-svor button:hover:not(:disabled)::before { background: #ecc26c; }
+}
+.tal-svor button:active:not(:disabled) { background: #3c597a; color: #ffffff; }
+.tal-svor button:disabled { color: #58738f; cursor: default; }
+/* Fyrirsögn yfir valkostunum og undirtexti hnappa (kvöldsamtöl) */
+.tal-haus { margin: 0; padding: 7px 10px 8px; line-height: 1.02; color: #3c597a; border-bottom: 3px solid #9ec4e0; }
+.tal-svor .tal-haus + button { border-top: 0; }
+.tal-undir { display: block; margin-top: 3px; color: #3c597a; }
+body.pc-mode .tal-undir, body.pc-mode .tal-haus { font-size: 0.82em; }
+.tal-gull .tal-undir { color: #5a3a12; }
+.tal-svor button:focus-visible .tal-undir, .tal-svor button:active:not(:disabled) .tal-undir { color: inherit; }
+@media (hover: hover) { .tal-svor button:hover:not(:disabled) .tal-undir { color: inherit; } }
+/* Áfram-hnappur (t.d. „Skrá MOHOST & Áhugalista“) */
+.tal-svor button.tal-gull { background: #ecc26c; color: #2d181b; border-top-color: #3c597a; }
+.tal-svor button.tal-gull::before { background: #7a5416; }
+body:not(.pc-mode) .tal-svor button { padding: 5px 6px 5px 24px; line-height: 1; }
+body:not(.pc-mode) .tal-svor button::before { left: 7px; }
+
+.tal-endurgjof {
+  position: absolute;
+  z-index: 3;
+  padding: 5px 9px;
+  background: var(--ink-black);
+  color: #bfe8c8;
+  border: 3px solid var(--stamp-green-hi);
+  line-height: 1.05;
+}
+body.pc-mode .tal-endurgjof { font-size: 0.85em; }
+.tal-endurgjof.neg { color: #ffd0d0; border-color: var(--stamp-red-hi); }
+
+/* Krísusamtal: þrír reitir, einn fyrir hvert svar. Birtist með svörunum. */
+.tal-svor.bida ~ .tal-teljari { visibility: hidden; }
+.tal-teljari { display: flex; align-items: center; gap: 6px; color: #ffd0d0; border-color: var(--stamp-red-hi); }
+.tal-teljari i { width: 14px; height: 14px; background: #3a2626; }
+.tal-teljari i.buid { background: var(--stamp-green-hi); }
+.tal-teljari i.nuna { background: var(--brass-hi); }
+.tal-teljari span { margin-left: 4px; }
+
+/* Leiðbeiningar efst (fyrir ofan skjólstæðinginn); smellur lokar */
+.tal-leid {
+  position: absolute;
+  z-index: 5;
+  top: 48px;
+  padding: 6px 32px 6px 10px;
+  text-align: left;
+  font: inherit;
+  line-height: 1.05;
+  color: #f8f3e4;
+  background: var(--ink-black);
+  border: 3px solid var(--brass);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+body.pc-mode .tal-leid { font-size: 0.85em; }
+.tal-leid.neg { background: #4a1218; border-color: var(--stamp-red-hi); }
+.tal-leid.pos { background: #14301d; border-color: var(--stamp-green-hi); }
+.tal-leid.neg:hover, .tal-leid.neg:focus-visible { background: #66202a; }
+.tal-leid.pos:hover, .tal-leid.pos:focus-visible { background: #1d4429; }
+.tal-leid::after {                 /* pixel-kross */
+  content: '';
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  background: var(--brass-hi);
+  clip-path: polygon(0 0, 28% 0, 50% 28%, 72% 0, 100% 0, 100% 28%, 72% 50%, 100% 72%, 100% 100%, 72% 100%, 50% 72%, 28% 100%, 0 100%, 0 72%, 28% 50%, 0 28%);
+}
+.tal-leid:hover, .tal-leid:focus-visible { border-color: var(--brass-hi); background: #2b2520; outline: none; }
+
+/* Prófunartakkar (svindl) neðst til vinstri, undir svörunum */
+.tal-dev { position: absolute; z-index: 4; left: 10px; bottom: 2px; padding: 1px 7px; line-height: 14px; }
+.tal-hljodlaust { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .tal-afram { animation: none; } }

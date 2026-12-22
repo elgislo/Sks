@@ -46,6 +46,7 @@ const CLIENT_NAFN = {
     copmRoom: 'sunset',                 // Herbergi í COPM endurmati
     officeRoom: 'ot_office',            // Bakgrunnur í skrifstofu iðjuþjálfans
     drawVnCharacter: null,              // (ctx, W, H, mood, viewMode, blink) => { ... }
+    tal: null,                          // Talblöðrur í viðtali: { hvirfill, munnur, haka, kinn, bord } (sjá talblodrur.js). null = gamla útlitið
     drawWorkshopChar: null              // (ctx, W, H, benchY, mood, viewMode, blink) => { ... }
   },
 

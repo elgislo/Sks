@@ -76,26 +76,31 @@ function efmvAdv() { const s = efmvS(); return s ? (ACTIVE_CLIENT.advocacyOpts |
 function efmvVars() { const d = efmvData(); return { vid: d.vid || d.hinn || '', VID: String(d.vid || d.hinn || '').toLocaleUpperCase('is') }; }
 
 // ---------------------------------------------------------------------------
-// Rúmfræði símans (pixlar senunnar). PC: síminn stendur vinstra megin við skjólstæðinginn;
-// sími: fyrir miðju, neðan við höfuðið. Skjárinn (DOM) liggur ofan á.
+// Rúmfræði símans (pixlar senunnar). Hann er alltaf í laginu eins og sími (EF_MV_HLUTFALL),
+// aldrei klemmdur í kassa. PC: stendur vinstra megin við skjólstæðinginn; sími: fyrir miðju og má
+// skyggja á skjólstæðinginn (nafnið er þá í talblöðrunni). Skjárinn (DOM) liggur ofan á.
 // ---------------------------------------------------------------------------
+const EF_MV_HLUTFALL = 1.85;     // hæð / breidd
 function efmvGeo() {
   const g = efs.g, P = efs.P;
   const yb = Math.round(g.yn - (g.phone ? 5 : 4));
   // nærbrún borðsins þar sem síminn stendur: hann má ekki standa út fyrir hana
   const half = Math.floor(g.HW / efsProj(0, Math.max(0, efsUnproj(g.cx, yb).v)).Z) - 6;
-  const pw = Math.max(80, Math.min(Math.floor((g.phone ? Math.min(efs.W * P - 28, 340) : (P >= 3 ? 345 : 300)) / P), 2 * half));
-  const topLim = g.phone ? Math.round(g.figBase - 48) : 6;   // sími: höfuðið og munnurinn sjást
-  const ph = Math.max(80, Math.min(yb - topLim, Math.round((g.phone ? 340 : (P >= 3 ? 420 : 330)) / P)));
+  const litill = efs.H * P < 420;                            // lítill sími: talblaðran er líka minni
+  const topLim = !g.phone ? 6 : litill ? 26 : 37;            // sími: rétt neðan við talblöðruna
+  const ph = Math.max(80, Math.min(yb - topLim, Math.round(600 / P)));
+  // á allra minnstu skjám er hann aðeins breiðari svo textinn rúmist
+  const pw = 2 * Math.floor(Math.min(2 * half, Math.max(ph / EF_MV_HLUTFALL, Math.min(ph / 1.5, 186 / P))) / 2);
   // PC: vinstra megin við skjólstæðinginn, en alltaf á borðinu (má skyggja á öxlina)
-  const cx = g.phone ? Math.round(g.cx) : Math.max(Math.round(g.cx - half + pw / 2), Math.round(g.cx - 72 - pw / 2));
-  const x0 = cx - Math.floor(pw / 2), y0 = yb - ph;
-  const sx = x0 + 4, sy = y0 + 9, sw = pw - 8, sh = ph - 9 - 7;
-  return { x0, y0, pw, ph, yb, cx, sx, sy, sw, sh, bar: 8 };
+  const cx = g.phone ? Math.round(g.cx) : Math.max(Math.round(g.cx - half + pw / 2), Math.round(g.cx - 60 - pw / 2));
+  const x0 = cx - pw / 2, y0 = yb - ph;
+  const sx = x0 + 5, sy = y0 + 10, sw = pw - 10, sh = ph - 10 - 13;
+  return { x0, y0, pw, ph, yb, cx, sx, sy, sw, sh, bar: 10 };
 }
 
 // ---------------------------------------------------------------------------
-// Teikning símans á strigann (kallað úr efsDraw)
+// Teikning símans á strigann (kallað úr efsDraw). Sami dökkgræni sími með silfurbrún og í
+// símtölunum á kvöldin (.phone-device í phone_chat.css).
 // ---------------------------------------------------------------------------
 function efmvDraw(ctx) {
   const s = efmvS();
@@ -110,27 +115,38 @@ function efmvDraw(ctx) {
   p(stx, G.yb - 4, stw, 6, EFS_WOOD[3]);
   p(stx, G.yb - 4, stw, 1, EFS_WOOD[6]);
   p(stx, G.yb + 1, stw, 1, EFS_WOOD[1]);
-  // skelin (rúnnuð horn: hornpixlum sleppt)
-  p(x0 + 1, y0, pw - 2, ph, EFS_INK); p(x0, y0 + 1, pw, ph - 2, EFS_INK);
-  p(x0 + 2, y0 + 1, pw - 4, ph - 2, '#2a2830'); p(x0 + 1, y0 + 2, pw - 2, ph - 4, '#2a2830');
-  p(x0 + 2, y0 + 1, pw - 4, 1, '#4a4752'); p(x0 + 1, y0 + 2, 1, ph - 4, '#3a3740');
-  p(x0 + pw - 2, y0 + 2, 1, ph - 4, '#1c1b21');
-  p(G.cx - 7, y0 + 4, 14, 2, '#0a0a0c');                       // hátalari
-  p(G.cx + 10, y0 + 4, 2, 2, '#0a0a0c');                       // myndavél
-  p(sx - 1, sy - 1, sw + 2, sh + 2, '#08090c');
-  p(sx, sy, sw, sh, '#0b0f14');                                // skjárinn
-  p(G.cx - 10, y0 + ph - 5, 20, 2, '#4a4752');                 // heimastika
+  // skelin: blek, silfurbrún og dökkgrænn búkur með köflóttri áferð (hornpixlum sleppt)
+  const svart = '#0a120f';
+  p(x0 + 1, y0, pw - 2, ph, svart); p(x0, y0 + 1, pw, ph - 2, svart);
+  p(x0 + 2, y0 + 1, pw - 4, ph - 2, '#c6d3dc'); p(x0 + 1, y0 + 2, pw - 2, ph - 4, '#c6d3dc');
+  p(x0 + 2, y0 + 1, pw - 4, 1, '#eef4f8');
+  p(x0 + pw - 3, y0 + 2, 2, ph - 4, '#8b9eab'); p(x0 + 2, y0 + ph - 3, pw - 4, 2, '#7c909e');
+  p(x0 + 3, y0 + 3, pw - 6, ph - 6, '#143327');
+  ctx.fillStyle = '#1c4636';
+  for (let y = y0 + 3; y < y0 + ph - 3; y++) for (let x = x0 + 3 + (y & 1); x < x0 + pw - 3; x += 2) ctx.fillRect(x, y, 1, 1);
+  p(x0 + 3, y0 + 3, pw - 6, 1, '#265946');
+  p(G.cx - 11, y0 + 5, 22, 3, svart);                          // hátalari
+  for (let x = G.cx - 10; x < G.cx + 10; x += 2) p(x, y0 + 6, 1, 1, '#dce5ec');
+  p(x0 + pw - 10, y0 + 5, 4, 3, '#cbd5e1'); p(x0 + pw - 9, y0 + 6, 2, 1, '#60a5fa');   // myndavél
+  p(sx - 1, sy - 1, sw + 2, sh + 2, svart);
+  p(sx, sy, sw, sh, '#0f1f1a');                                // skjárinn
+  p(sx, sy, sw, 9, '#16382b'); p(sx, sy + 9, sw, 1, svart);
+  const hy = y0 + ph - 10;                                     // takkarnir neðst: valmynd, heim, til baka
+  p(G.cx - 11, hy, 22, 6, svart); p(G.cx - 10, hy + 1, 20, 4, '#dce5ec'); p(G.cx - 9, hy + 2, 18, 2, '#143327');
+  const hx = Math.round(pw * 0.3);
+  [0, 2, 4].forEach(d => p(G.cx - hx - 2, hy + d + 1, 5, 1, '#8fb2a5'));
+  p(G.cx + hx - 2, hy + 2, 5, 1, '#8fb2a5'); p(G.cx + hx - 1, hy + 1, 1, 3, '#8fb2a5'); p(G.cx + hx + 2, hy + 3, 1, 2, '#8fb2a5'); p(G.cx + hx, hy + 5, 3, 1, '#8fb2a5');
   // Stöðustika: klukka, viðmælandinn og batteríið (tímamælirinn)
-  const ink = '#cfc3a7';
+  const ink = '#e2eef5';
   if (s.mode !== 'tomur') {
     efsText(ctx, '19:30', sx + 3, sy + 2, ink, 1, 'left');
-    efsText(ctx, efStrip(efmvData().hinn || ''), G.cx, sy + 2, '#8a8478', 1, 'center', sw - 58);
+    efsText(ctx, efStrip(efmvData().hinn || ''), G.cx, sy + 2, '#a9c9bd', 1, 'center', sw - 58);
   }
   const f = Math.max(0, s.bat / EF_MV_BATTERI);
   const col = f > 0.5 ? '#4fb06d' : f > 0.25 ? '#ecc26c' : '#e05252';
   const show = !(f <= 0.25 && f > 0 && Math.floor(performance.now() / 250) % 2);
   const bx = sx + sw - 17, by = sy + 2;
-  p(bx, by, 13, 5, ink); p(bx + 1, by + 1, 11, 3, '#0b0f14'); p(bx + 13, by + 1, 1, 3, ink);
+  p(bx, by, 13, 5, ink); p(bx + 1, by + 1, 11, 3, '#0f1f1a'); p(bx + 13, by + 1, 1, 3, ink);
   if (show && f > 0) p(bx + 1, by + 1, Math.max(1, Math.ceil(11 * f)), 3, col);
   efmvPlace(G);
 }
@@ -416,6 +432,7 @@ function efmvResult(lvl) {
 // ---------------------------------------------------------------------------
 EF_LEIKIR.advocate = {
   bubbleTop: true,      // talblaðran fer efst í síma (síminn stendur fyrir framan hann)
+  nafnIBlodru: true,    // sími: síminn skyggir á skjólstæðinginn, svo nafnið er í blöðrunni í stað stélsins
   cup: false,           // glasið (Traust) víkur: síminn stendur þar
 
   titill() {
@@ -477,10 +494,11 @@ EF_LEIKIR.advocate = {
     if (id.startsWith('laga:')) efmvConfirm(+id.slice(5));
   },
 
-  // ÞÚ: talblaða iðjuþjálfans, á þinni hlið borðsins (undir senunni)
+  // ÞÚ: talblaða iðjuþjálfans, yfir hnapparöðinni. Hverfur þegar „Halda áfram“ birtist (þá er
+  // nýja svarið komið á skjá símans).
   note() {
     const s = efmvS();
-    if (!s || s.mode !== 'segja' || !s.say) return null;
+    if (!s || s.mode !== 'segja' || !s.say || s.say.jo) return null;
     const m = efmvMsgs()[s.say.i] || {};
     return { kicker: efmvUi().thu, text: m.betra || '', cls: 'thu' };
   },

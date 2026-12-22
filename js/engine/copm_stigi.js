@@ -153,7 +153,8 @@ function utlit(nytt) {
   bg = [teiknaBg(false), teiknaBg(true)];
   const b = $('bubble');
   if (simi) { b.style.cssText = `left:${76 * P}px; right:10px; top:${26 * P}px;`; }
-  else { b.style.cssText = `left:${16 * P}px; top:${22 * P}px; width:${Math.max(210, (x0 - 34) * P)}px;`; }
+  else { b.style.cssText = `left:${16 * P}px; ${P === 3 ? `bottom:${Math.round(h - (base - 113) * P + 12)}px` : `top:${22 * P}px`}; width:${Math.max(210, (x0 - 34) * P)}px; --tail-x:${Math.round((x0 * .5 - 16) * P - 25)}px;`; }
+  b.classList.toggle('nidur', !simi);                        // PC: skjólstæðingurinn er undir blöðrunni
   if (G) setjaPed(G.ped.i || 0);
 }
 const kx = i => L.x0 + i * L.cw + L.cw / 2;
@@ -541,7 +542,7 @@ const ryk = (x, y, n = 5, c = '#c9b48c') => { for (let i = 0; i < n; i++) agnir.
 const gos = (x, y, n = 40) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 40 + Math.random() * 90; agnir.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, l: .7 + Math.random() * .6, s: 2, c: ['#ecc26c', '#fff2a8', '#48b8b0', '#e05252'][i & 3] }); } };
 const ord = (t, x, y, c = '#fff6d8') => agnir.push({ t, x: Math.max(30, Math.min(L.W - 30, x)), y, vx: 0, vy: -16, g: 0, l: 1, s: 0, c });
 
-function segja(t) { const b = $('bubble'); b.textContent = t; b.classList.remove('hidden', 'bump'); void b.offsetWidth; b.classList.add('bump'); }
+function segja(t) { const b = $('bubble'); b.textContent = TALBLODRUR.an(t); b.classList.remove('hidden', 'bump'); void b.offsetWidth; b.classList.add('bump'); }
 function hint(t) { $('hint').textContent = t; $('hint').classList.toggle('hidden', !t); }
 function hnappar(l) { const b = $('btns'); b.innerHTML = ''; l.forEach(([t, f, id, cl]) => { const e = document.createElement('button'); e.textContent = t; if (id) e.id = 'stg-' + id; if (cl) e.className = cl; e.onclick = f; b.appendChild(e); }); }
 function setjaPed(i) { G.ped.i = i; G.ped.x = kx(i); G.ped.y = ky(G.h[i] ?? G.F.init); }

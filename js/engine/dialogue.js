@@ -3,6 +3,7 @@
 // ============================================================================
 function render(skipHist = false) {
   if (typeof clearPhoneAutoTimer === 'function') clearPhoneAutoTimer();
+  if (S.phase !== 'init_dlg' && S.phase !== 'fu_dlg' && S.phase !== 'crisis') TALBLODRUR.stoppa();
   if (S && S.phase !== 'end' && typeof stopPixelSunburst === 'function') {
     stopPixelSunburst(document.getElementById('end-sunburst'));
   }
@@ -158,7 +159,7 @@ function renderDlg(skipHist = false) {
       const askedCount = S.askedIds.length;
       const unaskedCount = INTERVIEW_QS.filter(q => !S.askedIds.includes(q.id)).length;
       let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-        <span style="font-size:12.5px; color:var(--muted);">Aðal-matsviðtal: spurðu spurninga til að meta <strong>MOHOST</strong>, <strong>Áhugamál</strong> og <strong>COPM</strong>:</span>
+        <span class="dlg-leid" style="font-size:12.5px; color:var(--muted);"><strong>Aðal-matsviðtal.</strong> Það sem þú lærir hér mun hjálpa þér að greina og meta þarfirnar ${efFornofn().hans}.</span>
         ${unaskedCount > 0 ? `<button onclick="cheatFinishInitInterview()" class="dev-quick-btn" title="Prófunartakki: svarar öllum spurningum rétt og fer á matsblaðið">⚡ Svara öllu rétt</button>` : ''}
       </div>`;
       html += INTERVIEW_QS.map(q => {
@@ -173,6 +174,7 @@ function renderDlg(skipHist = false) {
       }
       chEl.innerHTML = html;
     }
+    TALBLODRUR.render(skipHist);
     if (!skipHist) {
       pushHistory();
       if (S.interviewSub === 'deduce') maybeShowTutorial('deduce');
@@ -182,6 +184,7 @@ function renderDlg(skipHist = false) {
   }
   renderFollowUpScene(chEl);
   renderPhoneChatIfActive();
+  TALBLODRUR.render(skipHist);
   if (!skipHist) {
     pushHistory();
     if (S.fuSub === 'deduce') maybeShowTutorial('deduce');
@@ -864,7 +867,7 @@ function renderFollowUpScene(chEl) {
       return;
     }
     if (S.fuSub === 'retry_list') {
-      let html = `<div style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og uppfærðu svo MOHOST &amp; Áhugamat:</div>`;
+      let html = `<div class="dlg-haus" style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og uppfærðu svo MOHOST &amp; Áhugamat:</div>`;
       html += availQs.slice(0, 3).map(q => `<button onclick="askFollowUpClueQ('${q.id}')" class="choice-btn">💬 ${q.q}</button>`).join('');
       if (canRediagnose) {
         html += `<button onclick="S.fuSub='deduce'; S.dlgFb=null; renderDlg();" class="choice-btn teal">📋 Uppfæra MOHOST &amp; Áhugalista ▶</button>`;
@@ -881,11 +884,11 @@ function renderFollowUpScene(chEl) {
     const canInterview = !allDiagConfirmed() && (availQs.length > 0 || canRediagnose);
     const nextCh = typeof getDailyChallenge === 'function' ? getDailyChallenge(Math.min(S.maxDays, S.day + 1)) : null;
     const previewLine = (nextCh && S.day < S.maxDays)
-      ? `<div class="dlg-feedback pos" style="text-align:left; margin-bottom:6px;">📅 <strong>Viðvörun fyrir Dag ${S.day + 1}:</strong> ${nextCh.previewHint || nextCh.name}</div>`
+      ? `<div class="dlg-feedback pos dlg-leid" style="text-align:left; margin-bottom:6px;">📅 <strong>Viðvörun fyrir Dag ${S.day + 1}:</strong> ${nextCh.previewHint || nextCh.name}</div>`
       : '';
 
     if (isRelapse) {
-      let html = `${previewLine}<div class="int-section-head" style="color:#fb7185;">⚠️ Vegna bakslags í dag er Eflingartími takmarkaður — hlustaðu og endurskoðaðu MOHOST/Áhugamat fyrir morgundaginn:</div>`;
+      let html = `${previewLine}<div class="int-section-head dlg-haus" style="color:#fb7185;">⚠️ Vegna bakslags í dag er Eflingartími takmarkaður — hlustaðu og endurskoðaðu MOHOST/Áhugamat fyrir morgundaginn:</div>`;
       if (canInterview) {
         html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Okei… ef þú ætlar í alvörunni að hlusta núna, hvað viltu vita?“'; renderDlg();" class="choice-btn teal">
           💬 Kafa dýpra í samtal &amp; uppfæra MOHOST mat ▶
@@ -897,7 +900,7 @@ function renderFollowUpScene(chEl) {
       return;
     }
 
-    let html = `${previewLine}<div class="int-section-head">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:</div>`;
+    let html = `${previewLine}<div class="int-section-head dlg-haus">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:</div>`;
     if (canInterview) {
       html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Hvað viltu ræða nánar við mig í dag? Ég er alveg til í að svara.“'; renderDlg();" class="choice-btn teal">
         💬 Kafa dýpra í samtal &amp; uppfæra MOHOST/Áhugamat ▶
@@ -911,7 +914,7 @@ function renderFollowUpScene(chEl) {
     chEl.innerHTML = html;
     return;
   }
-  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button><button onclick="nextFuLine()" class="choice-btn gold">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
+  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button><button onclick="nextFuLine()" class="choice-btn gold dlg-afram">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
   else chEl.innerHTML = (sc.choices.length > 1 ? `<button onclick="cheatPickBestFu()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>` : '') +
     sc.choices.map((ch, idx) => `<button onclick="pickFuChoice(${idx})" class="choice-btn ${ch.gold ? 'gold' : ''}">${ch.label}</button>`).join('');
 }

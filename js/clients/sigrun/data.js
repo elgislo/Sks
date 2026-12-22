@@ -31,6 +31,7 @@ const CLIENT_SIGRUN = {
     copmRoom: 'sunset',
     officeRoom: 'ot_office',
     drawVnCharacter: drawSigrunVn,
+    tal: { hvirfill: 14, munnur: 104, haka: 122, kinn: 156, bord: 184, midja: 108, pcX: 26, pcY: -6 },   // talblöðrur, sjá js/engine/talblodrur.js
     drawWorkshopChar: drawSigrunWorkshop
   },
 

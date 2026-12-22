@@ -39,7 +39,7 @@ function renderCrisisScreen() {
   sp.className = 'speaker-pill px peer';
 
   const fbEl = document.getElementById('dlg-fb');
-  fbEl.textContent = '⚠️ 3. BAKSLAG — SÍÐASTA TÆKIFÆRI! Engar vísbendingar. Þú verður að sýna að þú þekkir skjólstæðinginn raunverulega.';
+  fbEl.textContent = `⚠️ 3. BAKSLAG — SÍÐASTA TÆKIFÆRI! Sýndu að þú þekkir skjólstæðinginn. Eitt rangt svar og ${ACTIVE_CLIENT.name} fer.`;
   fbEl.className = 'dlg-feedback neg';
 
   const chEl = document.getElementById('dlg-choices');
@@ -52,6 +52,7 @@ function renderCrisisScreen() {
     fbEl.textContent = `✓ ÞÚ SANNFÆRÐIR ${clientName('acc').toUpperCase()}! Eitt allra síðasta tækifæri veitt (næsta bakslag = brottfall).`;
     fbEl.className = 'dlg-feedback pos';
     chEl.innerHTML = `<button onclick="goFollowUp()" class="choice-btn gold px">▶ HALDA ÁFRAM Í KVÖLDSAMTAL</button>`;
+    TALBLODRUR.render();
     return;
   }
 
@@ -62,6 +63,7 @@ function renderCrisisScreen() {
   const order = (S.crisisOptOrder && S.crisisOptOrder.length === stepObj.opts.length) ? S.crisisOptOrder : [0,1,2];
   chEl.innerHTML = `<button onclick="cheatPickCrisisAnswer()" class="dev-quick-btn" title="Prófunartakki: velur rétta svarið">⚡ Rétt svar</button>` +
     order.map(origIdx => `<button onclick="answerCrisisStep(${origIdx})" class="choice-btn">💬 ${stepObj.opts[origIdx].label}</button>`).join('');
+  TALBLODRUR.render();
 }
 
 function cheatPickCrisisAnswer() {

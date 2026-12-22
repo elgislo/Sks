@@ -2076,33 +2076,46 @@ body.pc-mode .t3-pc-tools .t3-tool-card {
 
 /* Lág trú á eigin áhrifamætti — 4 sjónrænar & textalegar leiðbeiningar á borðinu */
 .t3-scene-cv-wrap { position: relative; }
+/* Sama pixel-blaðra og í samtölunum (--bl-* koma úr talblodrur.js). Stendur vinstra
+   megin við andlitið; .midl og .smatt minnka letrið þegar textinn kemst ekki fyrir. */
 .t3-pc-bubble {
   position: absolute;
-  left: 6px;
-  top: 6px;
-  max-width: 62%;
-  background: var(--paper-hi, #f6eedc);
-  color: var(--paper-ink, #1e1610);
-  border: 2px solid var(--ink-black, #141210);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.55);
-  padding: 5px 8px;
-  font-size: 11px;
-  line-height: 1.3;
-  font-weight: 700;
+  isolation: isolate;
+  box-sizing: border-box;
+  left: 4px;
+  right: 104px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0 auto auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: 330px;
+  padding: 11px 15px 12px;
+  color: #2d181b;
+  font: 400 22px/1 'Jersey 15', 'JetBrains Mono', monospace;
   z-index: 12;
   pointer-events: none;
   animation: t3PcPop 0.18s ease-out;
 }
+.t3-pc-bubble.midl { font: 400 20px/0.95 'Jersey 20', 'JetBrains Mono', monospace; }
+.t3-pc-bubble.smatt { padding: 9px 13px 10px; font: 400 16px/0.95 'Jersey 15', 'JetBrains Mono', monospace; }
 .t3-pc-bubble::after {
   content: '';
   position: absolute;
-  right: -7px;
-  bottom: 8px;
-  width: 0;
-  height: 0;
-  border-top: 5px solid transparent;
-  border-bottom: 5px solid transparent;
-  border-left: 7px solid var(--ink-black, #141210);
+  inset: 0;
+  z-index: -1;
+  border: 15px solid transparent;
+  border-image: var(--bl-krem) 15 fill / 15px / 0 stretch;
+}
+.t3-pc-bubble::before {
+  content: '';
+  position: absolute;
+  right: -15px;
+  bottom: 12px;
+  width: 24px;
+  height: 30px;
+  background: var(--bl-stel-v) no-repeat;
+  transform: scaleX(-1);
 }
 @keyframes t3PcPop {
   from { opacity: 0; transform: translateY(4px) scale(0.95); }

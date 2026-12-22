@@ -1099,8 +1099,9 @@
       if (needSupport) {
         const quote = (ACTIVE_CLIENT.mohoProfile && ACTIVE_CLIENT.mohoProfile.lowCausationQuote)
           || '„Ég treysti mér ekki beint í þetta einn og sér — getum við byrjað með smá undirbúningi eða ró fyrst?“';
-        pcBubble.textContent = quote;
+        pcBubble.textContent = TALBLODRUR.an(quote);
         pcBubble.classList.remove('hidden');
+        fitPcBubble(pcBubble);
       } else {
         pcBubble.classList.add('hidden');
       }
@@ -1334,6 +1335,21 @@
   // ==========================================================================
   // INTERACTIONS: TAP, FOCUS, SLOT, DRAG-AND-DROP, UNDO
   // ==========================================================================
+  // Velur stærsta letrið sem kemst fyrir í senunni. Letrið hleðst fyrst þegar það sést,
+  // svo mælt er aftur þegar það er komið.
+  function fitPcBubble(b) {
+    const plass = b.parentElement.clientHeight - 4;
+    b.classList.remove('midl', 'smatt');
+    for (const k of ['midl', 'smatt']) {
+      if (b.offsetHeight <= plass) break;
+      b.classList.remove('midl');
+      b.classList.add(k);
+    }
+    if (document.fonts && document.fonts.status === 'loading') {
+      document.fonts.ready.then(() => { if (b.offsetHeight) fitPcBubble(b); });
+    }
+  }
+
   function nopeCard(uid) {
     const el = cardEls.get(uid);
     if (!el) return;

@@ -284,7 +284,7 @@ function efRefreshUi() {
   ef.cards = efStageCards();
   root.dataset.stage = ef.stage;
   const bubble = document.getElementById('ef-bubble');
-  if (bubble) bubble.textContent = ef.say || '';
+  if (bubble) bubble.textContent = TALBLODRUR.an(ef.say);
   if (typeof efsPlaceBubble === 'function') efsPlaceBubble();
   efRenderBar();
   efRenderHint();
@@ -359,7 +359,7 @@ function efRenderNote() {
 }
 
 function efBtn(a) {
-  const b = efEl('button', 'ef-btn' + (a.main ? ' main' : '') + (a.cls ? ' ' + a.cls : ''));
+  const b = efEl('button', 'ef-btn' + (a.main ? ' main' : '') + (a.cls ? ' ' + a.cls : '') + (/„/.test(a.label) ? ' tal' : ''));   // tal: iðjuþjálfinn segir þetta upphátt
   b.type = 'button';
   b.dataset.efact = a.id;
   b.disabled = !!a.off;

@@ -6,7 +6,7 @@
   <title>Skref fyrir skref – Endurhæfingarúrræðið Færibandið</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Jersey+15&family=Jersey+20&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css?v=3.9.0" />
   <link rel="stylesheet" href="css/intro.css?v=3.9.0" />
   <link rel="stylesheet" href="css/dialogue.css?v=3.9.0" />
@@ -16,9 +16,10 @@
   <link rel="stylesheet" href="css/email.css?v=3.9.0" />
   <link rel="stylesheet" href="css/phone_chat.css?v=3.9.0" />
   <link rel="stylesheet" href="css/end_screen.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/table_v3.css?v=3.9.5" />
-  <link rel="stylesheet" href="css/enablement.css?v=3.13.0" />
-  <link rel="stylesheet" href="css/copm_stigi.css?v=3.14.14" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.9.6" />
+  <link rel="stylesheet" href="css/enablement.css?v=3.22.0" />
+  <link rel="stylesheet" href="css/copm_stigi.css?v=3.21.0" />
+  <link rel="stylesheet" href="css/talblodrur.css?v=3.20.0" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, MOHO LEVEL-UP -->
@@ -362,6 +363,8 @@
 
           <div id="dlg-choices" class="vn-choices btn-stack"></div>
         </div>
+        <!-- Talblöðrur (js/engine/talblodrur.js): koma í stað staflans hér að ofan þegar þær eru virkar -->
+        <div id="tal-lag"></div>
       </section>
 
       <!-- ================================================================ -->
@@ -920,48 +923,49 @@
   <script src="js/data/glossary.js?v=3.14.0"></script>
   <script src="js/data/tutorials.js?v=3.14.0"></script>
   <script src="js/data/generic_cards.js?v=3.9.6"></script>
-  <script src="js/data/enablement_text.js?v=3.13.1"></script>
+  <script src="js/data/enablement_text.js?v=3.23.0"></script>
   <script src="js/art/card_icons.js?v=3.9.0"></script>
-  <script src="js/art/scenes.js?v=3.9.7"></script>
+  <script src="js/art/scenes.js?v=3.20.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas/art.js?v=3.14.3"></script>
-  <script src="js/clients/jonas/data.js?v=3.14.4"></script>
+  <script src="js/clients/jonas/art.js?v=3.15.0"></script>
+  <script src="js/clients/jonas/data.js?v=3.16.0"></script>
   <script src="js/clients/jonas/enablement.js?v=3.13.6"></script>
   <script src="js/clients/sigrun/art.js?v=3.9.0"></script>
-  <script src="js/clients/sigrun/data.js?v=3.14.0"></script>
+  <script src="js/clients/sigrun/data.js?v=3.16.0"></script>
   <script src="js/clients/sigrun/enablement.js?v=3.13.7"></script>
   <script src="js/clients/arnar/art.js?v=3.9.0"></script>
-  <script src="js/clients/arnar/data.js?v=3.14.0"></script>
-  <script src="js/clients/arnar/enablement.js?v=3.13.2"></script>
+  <script src="js/clients/arnar/data.js?v=3.16.0"></script>
+  <script src="js/clients/arnar/enablement.js?v=3.23.0"></script>
   <script src="js/clients/registry.js?v=3.9.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
   <script src="js/engine/audio_ui.js?v=3.9.0"></script>
   <script src="js/engine/state.js?v=3.14.1"></script>
   <script src="js/engine/dev_tools.js?v=3.13.0"></script>
-  <script src="js/engine/dialogue.js?v=3.14.0"></script>
+  <script src="js/engine/talblodrur.js?v=3.21.0"></script>
+  <script src="js/engine/dialogue.js?v=3.19.0"></script>
   <script src="js/engine/fx.js?v=3.9.0"></script>
   <script src="js/engine/cards_core.js?v=3.9.6"></script>
-  <script src="js/engine/table_v3.js?v=3.14.5"></script>
+  <script src="js/engine/table_v3.js?v=3.14.6"></script>
   <script src="js/engine/reward_chest.js?v=3.9.0"></script>
   <script src="js/engine/morning_email.js?v=3.9.0"></script>
   <script src="js/engine/tool_talk.js?v=3.9.0"></script>
-  <script src="js/engine/crisis.js?v=3.9.0"></script>
+  <script src="js/engine/crisis.js?v=3.20.0"></script>
   <script src="js/engine/reward_screen.js?v=3.12.0"></script>
   <script src="js/engine/workshop.js?v=3.9.7"></script>
   <script src="js/engine/anim.js?v=3.9.2"></script>
-  <script src="js/engine/enablement_scene.js?v=3.12.0"></script>
-  <script src="js/engine/enablement.js?v=3.13.1"></script>
+  <script src="js/engine/enablement_scene.js?v=3.22.0"></script>
+  <script src="js/engine/enablement.js?v=3.21.0"></script>
   <script src="js/engine/enablement_games.js?v=3.9.5"></script>
   <script src="js/engine/enablement_hindrun.js?v=3.9.6"></script>
   <script src="js/engine/enablement_malsvorn.js?v=3.9.7"></script>
   <script src="js/engine/enablement_adlaga.js?v=3.10.1"></script>
-  <script src="js/engine/enablement_hugsanir.js?v=3.11.0"></script>
+  <script src="js/engine/enablement_hugsanir.js?v=3.21.0"></script>
   <script src="js/engine/enablement_vogin.js?v=3.12.1"></script>
-  <script src="js/engine/enablement_simi.js?v=3.13.0"></script>
+  <script src="js/engine/enablement_simi.js?v=3.22.0"></script>
   <script src="js/engine/end_screen.js?v=3.9.0"></script>
-  <script src="js/engine/copm_stigi.js?v=3.14.14"></script>
+  <script src="js/engine/copm_stigi.js?v=3.21.0"></script>
   <script src="js/engine/copm_core.js?v=3.14.0"></script>
   <script src="js/engine/ehr_compendium.js?v=3.9.6"></script>
 

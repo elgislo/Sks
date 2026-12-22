@@ -145,7 +145,9 @@ function drawJonasVn(c, W, H, mood = 'tired', vm = 'mobile', blink = false, vnOp
       // Sími / spjaldtölva: nákvæm 1:1 stærð (128×128 á 2× striga = 2× hreinir pixlar!)
       const sz = 128;
       const dx = Math.round((W - sz) * 0.5);
-      const dy = vnOpts && vnOpts.overlayMode
+      const dy = vnOpts && vnOpts.hofudY != null
+        ? vnOpts.hofudY
+        : vnOpts && vnOpts.overlayMode
         ? Math.max(4, Math.round(H * 0.37) - sz)
         : Math.max(-8, H - sz);
       drawJonasSheet(c, mood, blink, dx, dy, sz, sz, false);

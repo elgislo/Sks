@@ -145,21 +145,21 @@ const EF_TEXT = {
 
   // Aðlaga: almennar leiðir ef skrefið hefur ekki sínar eigin (undirskref[…].leidir)
   adlagaLeidir: {
-    env: { n: '[VANTAR TEXTA] Breyta aðstæðunum', d: '[VANTAR TEXTA] Laga aðstöðuna og áhöldin svo skrefið reyni minna á.' },
-    occ: { n: '[VANTAR TEXTA] Skipta skrefinu upp', d: '[VANTAR TEXTA] Brjóta skrefið í minni hluta með hléum á milli.' },
-    person: { n: '[VANTAR TEXTA] Kenna aðferð', d: '[VANTAR TEXTA] Kenna líkamsbeitingu og að hvíla sig áður en þreytan kemur.' }
+    env: { n: 'Breyta umhverfinu', d: 'Laga staðinn og áhöldin svo skrefið verði léttara.' },
+    occ: { n: 'Skipta verkinu upp', d: 'Minni bútar með pásum á milli.' },
+    person: { n: 'Kenna aðferð', d: 'Æfa góða líkamsbeitingu og að stoppa áður en þreytan kemur.' }
   },
 
   // Aðlaga: varatexti skjólstæðingsins. {skref} = heiti skrefs.
   adlaga: {
-    byrja: '[VANTAR TEXTA] „Jæja. Hvar viltu byrja?“',
-    verst: '[VANTAR TEXTA] „…{skref}. Það var verst.“',
-    svarSart: '[VANTAR TEXTA] „Já… þarna tók það á.“',
-    svarIlagi: '[VANTAR TEXTA] „Nei, þetta var allt í lagi.“',
+    byrja: '„Þetta gekk ekki alveg í dag. Hvar byrjum við?“',
+    verst: '„…{skref}. Það var verst.“',
+    svarSart: '„Já… þarna fann ég fyrir því.“',
+    svarIlagi: '„Nei, þetta gekk bara vel.“',
     lok: {
-      1: '[VANTAR TEXTA] „Ókei. Við prófum það.“',
-      2: '[VANTAR TEXTA] „Þetta hjálpar eitthvað. Ég sé til á morgun.“',
-      3: '[VANTAR TEXTA] „Af hverju datt mér þetta ekki í hug sjálfum?“'
+      1: '„Ókei. Prófum það og sjáum til.“',
+      2: '„Já, þetta gæti hjálpað.“',
+      3: '„Auðvitað! Af hverju datt mér þetta ekki í hug?“'
     }
   },
 
@@ -515,8 +515,8 @@ const EF_TEXT = {
 
   // Varatexti skjólstæðingsins (ef persónan hefur ekki sinn eigin)
   upphitun: {
-    opnun: '[VANTAR TEXTA] „Dagurinn er búinn. Hvað eigum við að skoða saman?“',
-    valid: '[VANTAR TEXTA] „Allt í lagi. Tökum það fyrir.“',
+    opnun: '„Jæja, þá er þessi dagur búinn. Hvað tökum við fyrir?“',
+    valid: '„Allt í lagi. Skoðum það.“',
     spyrja: {
       adapt: '[VANTAR TEXTA] „Já… þetta verkefni tók á.“',
       coach: '[VANTAR TEXTA] „Þetta þvældist fyrir mér í allan dag.“',
@@ -552,80 +552,80 @@ const EF_TEXT = {
   undirskref: {
     work: [
       {
-        texti: '[VANTAR TEXTA] Koma sér af stað',
+        texti: 'Koma sér af stað',
         linsa: 'person',
-        svarSart: '[VANTAR TEXTA] „Að koma mér af stað. Ég fór of geyst og kunni ekki að fara rólega af stað.“',
-        merki: '[VANTAR TEXTA] Mjúk byrjun'
+        svarSart: '„Að koma mér af stað. Ég fór allt of geyst. Ég kann ekki að byrja rólega.“',
+        merki: 'Róleg byrjun'
       },
       {
-        texti: '[VANTAR TEXTA] Vinnuaðstaðan',
+        texti: 'Vinnuaðstaðan',
         linsa: 'env',
-        svarSart: '[VANTAR TEXTA] „Aðstaðan. Ég þurfti að beygja mig og teygja allan tímann.“',
-        merki: '[VANTAR TEXTA] Betri vinnuaðstaða'
+        svarSart: '„Aðstaðan. Ég var alltaf að beygja mig og teygja.“',
+        merki: 'Betri vinnuaðstaða'
       },
       {
-        texti: '[VANTAR TEXTA] Sjálft verkið',
+        texti: 'Sjálft verkið',
         linsa: 'occ',
-        svarSart: '[VANTAR TEXTA] „Verkið sjálft. Það var of stórt í einu lagi.“',
-        merki: '[VANTAR TEXTA] Verkinu skipt í hluta'
+        svarSart: '„Verkið sjálft. Þetta var bara of mikið í einu.“',
+        merki: 'Verkinu skipt upp'
       },
       {
-        texti: '[VANTAR TEXTA] Halda út til enda',
+        texti: 'Halda út til enda',
         linsa: 'person',
-        svarSart: '[VANTAR TEXTA] „Að halda út. Ég tók engin hlé og keyrði mig út.“',
-        merki: '[VANTAR TEXTA] Hlé á miðri leið'
+        svarSart: '„Að halda út. Ég finn aldrei hvenær ég á að stoppa.“',
+        merki: 'Pása í tæka tíð'
       }
     ],
     prep: [
       {
-        texti: '[VANTAR TEXTA] Finna til það sem þarf',
+        texti: 'Finna til það sem þarf',
         linsa: 'env',
-        svarSart: '[VANTAR TEXTA] „Að finna allt til. Dótið var út um allt og ég þurfti að leita.“',
-        merki: '[VANTAR TEXTA] Allt á einum stað'
+        svarSart: '„Að finna dótið. Það var út um allt og ég var alltaf að leita.“',
+        merki: 'Allt á einum stað'
       },
       {
-        texti: '[VANTAR TEXTA] Raða í rétta röð',
+        texti: 'Raða í rétta röð',
         linsa: 'occ',
-        svarSart: '[VANTAR TEXTA] „Röðin. Það voru of mörg atriði í einu og allt fór í graut.“',
-        merki: '[VANTAR TEXTA] Skrifaður gátlisti'
+        svarSart: '„Röðin. Þetta var of margt í einu og allt fór í graut.“',
+        merki: 'Eitt í einu'
       },
       {
-        texti: '[VANTAR TEXTA] Muna öll skrefin',
+        texti: 'Muna öll skrefin',
         linsa: 'person',
-        svarSart: '[VANTAR TEXTA] „Að muna allt. Ég hafði enga aðferð til að halda utan um það.“',
-        merki: '[VANTAR TEXTA] Minnismiði'
+        svarSart: '„Að muna þetta allt. Ég kann enga leið til að halda utan um það.“',
+        merki: 'Minnismiði'
       },
       {
-        texti: '[VANTAR TEXTA] Byrja á réttum tíma',
+        texti: 'Byrja á réttum tíma',
         linsa: 'occ',
-        svarSart: '[VANTAR TEXTA] „Tíminn. Verkið var ekki sett á neinn ákveðinn tíma.“',
-        merki: '[VANTAR TEXTA] Fastur upphafstími'
+        svarSart: '„Tíminn. Verkið átti sér engan fastan tíma, svo það dróst bara.“',
+        merki: 'Fastur tími'
       }
     ],
     calm: [
       {
-        texti: '[VANTAR TEXTA] Gefa sér leyfi',
+        texti: 'Leyfa sér að hvílast',
         linsa: 'person',
-        svarSart: '[VANTAR TEXTA] „Að leyfa mér að hvíla mig. Ég kann það bara ekki.“',
-        merki: '[VANTAR TEXTA] Leyfi til að hvíla sig'
+        svarSart: '„Að leyfa mér að hvílast. Ég kann það bara ekki.“',
+        merki: 'Leyfi til að hvílast'
       },
       {
-        texti: '[VANTAR TEXTA] Finna rólegan stað',
+        texti: 'Finna rólegan stað',
         linsa: 'env',
-        svarSart: '[VANTAR TEXTA] „Staðurinn. Það var hvergi friður fyrir hávaða.“',
-        merki: '[VANTAR TEXTA] Fastur rólegur staður'
+        svarSart: '„Staðurinn. Það var hvergi friður.“',
+        merki: 'Fastur rólegur staður'
       },
       {
-        texti: '[VANTAR TEXTA] Stoppa í miðju verki',
+        texti: 'Stoppa í miðju verki',
         linsa: 'occ',
-        svarSart: '[VANTAR TEXTA] „Að stoppa. Verkið hafði enga eðlilega pásu.“',
-        merki: '[VANTAR TEXTA] Hlé sett inn í verkið'
+        svarSart: '„Að stoppa. Það var engin pása í verkinu, það hélt bara áfram.“',
+        merki: 'Pása inni í verkinu'
       },
       {
-        texti: '[VANTAR TEXTA] Snúa aftur til verka',
+        texti: 'Byrja aftur eftir hlé',
         linsa: 'occ',
-        svarSart: '[VANTAR TEXTA] „Að byrja aftur. Það var ekkert skýrt næsta skref eftir hléð.“',
-        merki: '[VANTAR TEXTA] Skýr endurkoma'
+        svarSart: '„Að byrja aftur. Verkið var ekki í neinum skrefum, svo ég vissi ekki hvað kæmi næst.“',
+        merki: 'Skýrt næsta skref'
       }
     ]
   },

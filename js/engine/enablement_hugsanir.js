@@ -90,7 +90,8 @@ function efhuSay(text, mood) {
   S.ef.say = text || '';
   if (mood) S.ef.mood = mood;
   const b = document.getElementById('ef-bubble');
-  if (b) b.textContent = S.ef.say;
+  if (b) b.textContent = TALBLODRUR.an(S.ef.say);
+  efsPlaceBubble();
   efs.dirty = true;
 }
 

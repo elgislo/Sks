@@ -49,29 +49,29 @@ CLIENT_ARNAR.enablement = {
   undirskref: {
     arnar_ballet: [
       {
-        texti: '[VANTAR TEXTA] Mæta í salinn',
-        svar: '[VANTAR TEXTA] „Að mæta í salinn. Það var staðurinn sjálfur, hver gæti séð mig þar.“',
+        texti: 'Mæta í salinn',
+        svar: '„Að mæta í salinn! Gluggar út um allt og hver sem er gat séð mig. Ég FRAUS, sko!“',
         linsa: 'env',
         sart: true,
-        merki: '[VANTAR TEXTA] Merki: mæta í salinn'
+        merki: 'Tími þegar salurinn er rólegur'
       },
       {
-        texti: '[VANTAR TEXTA] Standa við stöngina',
-        svar: '[VANTAR TEXTA] „Það gekk alveg.“',
+        texti: 'Standa við stöngina',
+        svar: '„Stöngin? Ekkert mál! Ég hélt í hana eins og bikarinn!“',
         linsa: 'person',
-        merki: '[VANTAR TEXTA] Merki: standa við stöngina'
+        merki: 'Góður stuðningur'
       },
       {
-        texti: '[VANTAR TEXTA] Halda takti',
-        svar: '[VANTAR TEXTA] „Takturinn var fínn.“',
+        texti: 'Halda takti',
+        svar: '„TAKTURINN VAR GEGGJAÐUR! Einn, tveir, þrír… og ég fór ekki einu sinni of hratt!“',
         linsa: 'occ',
-        merki: '[VANTAR TEXTA] Merki: halda takti'
+        merki: 'Hægari taktur'
       },
       {
-        texti: '[VANTAR TEXTA] Mjúk lending',
-        svar: '[VANTAR TEXTA] „Lendingin var allt í lagi.“',
+        texti: 'Mjúk lending',
+        svar: '„Lendingin var mjúk eins og smjör! Hnéð sagði ekki orð.“',
         linsa: 'occ',
-        merki: '[VANTAR TEXTA] Merki: mjúk lending'
+        merki: 'Mjúkar lendingar'
       }
     ]
   },
@@ -81,27 +81,27 @@ CLIENT_ARNAR.enablement = {
   hugsanir: {
     _almennt: {
       tegundir: [
-        { takn: 'verkur', nafn: 'VERKUR', stadreynd: '[VANTAR TEXTA] Hnéð er að gróa. Eymsli eru hluti af því.',
-          hugsanir: ['[VANTAR TEXTA] „Hnéð fer aftur.“', '[VANTAR TEXTA] „Eitt rangt skref og allt er búið.“'] },
-        { takn: 'folk', nafn: 'ÁLIT', stadreynd: '[VANTAR TEXTA] Það sem liðið hugsar breytir ekki því sem þú getur.',
-          hugsanir: ['[VANTAR TEXTA] „Strákarnir hlæja að mér.“', '[VANTAR TEXTA] „Allir halda að ég sé búinn.“'] },
-        { takn: 'tilgangur', nafn: 'TILGANGUR', stadreynd: '[VANTAR TEXTA] Nýtt markmið er ekki ósigur.',
-          hugsanir: ['[VANTAR TEXTA] „Til hvers ef ég spila aldrei aftur?“', '[VANTAR TEXTA] „Þetta er bara tímasóun.“'] }
+        { takn: 'verkur', nafn: 'VERKUR', stadreynd: 'Eymsli þýða ekki alltaf að eitthvað sé að rifna.',
+          hugsanir: ['„Hvað ef hnéð gefur sig aftur?“', '„Eitt rangt skref og allt er búið.“'] },
+        { takn: 'folk', nafn: 'ÁLIT', stadreynd: 'Álit annarra ræður ekki hvað þú getur.',
+          hugsanir: ['„Strákarnir hlæja að mér.“', '„Allir halda að ég sé búinn.“'] },
+        { takn: 'tilgangur', nafn: 'TILGANGUR', stadreynd: 'Hægari leið er líka leið áfram.',
+          hugsanir: ['„Til hvers ef ég spila aldrei aftur?“', '„Þetta er bara tímasóun.“'] }
       ],
       kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND',
-        hugsun: '[VANTAR TEXTA] „Ef ég er ekki handboltamaður, hver er ég þá?“',
-        stadreynd: '[VANTAR TEXTA] Íþróttamaðurinn í þér hverfur ekki þó að greinin breytist.' },
-      byrja: '[VANTAR TEXTA] „Hausinn á mér hættir aldrei.“',
-      nadi: '[VANTAR TEXTA] „…Já. Kannski.“',
-      kjarniNadi: '[VANTAR TEXTA] „…Ég er ekki neitt án boltans.“',
-      kjarniStodvud: '[VANTAR TEXTA] „…Ég er enn íþróttamaður. Bara öðruvísi.“',
-      stodvud: ['[VANTAR TEXTA] „Ókei. Það er satt.“', '[VANTAR TEXTA] „Hmm. Já.“'],
-      ekki: '[VANTAR TEXTA] „Ha? Það var ekki það.“',
-      anda: '[VANTAR TEXTA] „…Inn. Og út.“',
+        hugsun: '„Ef ég er ekki handboltamaður, hver er ég þá?“',
+        stadreynd: 'Þú ert meira en ein íþrótt.' },
+      byrja: '„Ég er að reyna að slaka á! EN HAUSINN Á MÉR ER Í FRAMLENGINGU!“',
+      nadi: '„…Æ. Þessi sat.“',
+      kjarniNadi: '„…Án boltans er ég bara… ekkert.“',
+      kjarniStodvud: '„…Ég er enn Arnar. Líka utan vallar.“',
+      stodvud: ['„Ókei… það er reyndar rétt.“', '„Já! VEL VARIÐ!“'],
+      ekki: '„Ha? Nei, það var ekki það sem ég var að hugsa!“',
+      anda: '„…Inn. Og út. …Má ég fara hraðar? Nei. Ókei.“',
       lok: {
-        1: '[VANTAR TEXTA] „Eitthvað af þessu er farið.“',
-        2: '[VANTAR TEXTA] „Það stærsta er farið. Það munar um það.“',
-        3: '[VANTAR TEXTA] „Ég get tekið eitt skref í einu.“'
+        1: '„Eitthvað af þessu er farið. En það er enn hávaði þarna inni.“',
+        2: '„Púff. Þetta var ERFITT! En það versta er farið.“',
+        3: '„Heyrirðu þetta? Þögn. Í HAUSNUM Á MÉR!“'
       }
     }
   },
@@ -115,29 +115,29 @@ CLIENT_ARNAR.enablement = {
   // Tölurnar: með ♥-verkinu ganga aðeins um 3 af 10 samsetningum upp (sjá tölurnar hjá Jónasi).
   // Bráðabirgða: stuttur texti kóðaspjallsins (sömu tölur og hjá Jónasi). Textaspjallið skrifar.
   vogin: {
-    skylda: { texti: '[VANTAR TEXTA] Æfingar hjá sjúkraþjálfara', alag: 3, ahugi: 0 },
+    skylda: { texti: 'Æfingar fyrir hnéð', alag: 3, ahugi: 0 },
     verk: [
-      { id: 'ballett', texti: '[VANTAR TEXTA] Ballettími', hjarta: true, alag: 5, ahugi: 4,
-        segir: '[VANTAR TEXTA] „Já! Loksins eitthvað sem ég hlakka til.“',
-        tekid: '[VANTAR TEXTA] „Ha? Á ballettinn að fara út?“' },
-      { id: 'leikur', texti: '[VANTAR TEXTA] Horfa á handboltaleik', alag: 1, ahugi: 3,
-        segir: '[VANTAR TEXTA] „Gaman að sjá strákana.“' },
-      { id: 'raekt', texti: '[VANTAR TEXTA] Lyftingar í ræktinni', alag: 3, ahugi: 2,
-        segir: '[VANTAR TEXTA] „Ég get tekið vel á því.“' },
-      { id: 'elda', texti: '[VANTAR TEXTA] Elda kvöldmat', alag: 2, ahugi: 1,
-        segir: '[VANTAR TEXTA] „Ókei, eitthvað fljótlegt.“' },
-      { id: 'ganga', texti: '[VANTAR TEXTA] Róleg ganga', alag: 1, ahugi: 2,
-        segir: '[VANTAR TEXTA] „Róleg… ókei.“' },
-      { id: 'hvild', texti: '[VANTAR TEXTA] Hvíld eftir hádegi', alag: -2, ahugi: 0,
-        segir: '[VANTAR TEXTA] „Hvíld? Ég er ekki þreyttur.“' }
+      { id: 'ballett', texti: 'Ballettími', hjarta: true, alag: 5, ahugi: 4,
+        segir: '„JÁ!! Loksins eitthvað sem ég hlakka til!“',
+        tekid: '„Ha? Á BALLETTINN að fara á bekkinn?!“' },
+      { id: 'leikur', texti: 'Horfa á handboltaleik', alag: 1, ahugi: 3,
+        segir: '„Ég lofa að sitja kyrr! …Ég lofa að reyna.“' },
+      { id: 'raekt', texti: 'Lyftingar í ræktinni', alag: 3, ahugi: 2,
+        segir: '„Bara efri hlutinn! Hnéð fær að horfa á.“' },
+      { id: 'elda', texti: 'Elda kvöldmat', alag: 2, ahugi: 1,
+        segir: '„Pasta. ALVÖRU KEPPNISMATUR!“' },
+      { id: 'ganga', texti: 'Róleg ganga', alag: 1, ahugi: 2,
+        segir: '„Róleg. Ganga. Ókei… ég get það.“' },
+      { id: 'hvild', texti: 'Hvíld eftir hádegi', alag: -2, ahugi: 0,
+        segir: '„Hvíld?! …Ókei. Leikhlé.“' }
     ],
-    byrja: '[VANTAR TEXTA] „Ég vil gera fullt á morgun.“',
-    tekid: '[VANTAR TEXTA] „Ókei, sleppum því.“',
+    byrja: '„Á morgun ætla ég að gera ALLT! Er það ekki planið?“',
+    tekid: '„Ókei, út af með það!“',
     lok: {
-      3: '[VANTAR TEXTA] „Þetta er dagur sem ég ræð við. Og hlakka til.“',
-      thungt: '[VANTAR TEXTA] „Ég keyri bara í gegnum það.“',
-      lett: '[VANTAR TEXTA] „Þetta er alltof rólegt.“',
-      hjarta: '[VANTAR TEXTA] „Allt í lagi. En ballettinn bíður.“'
+      3: '„Hvorki á milljón né í sófanum. Þetta er gírinn sem mig vantaði!“',
+      thungt: '„EKKERT MÁL! Ég keyri þetta bara í gegn! …Er það ekki?“',
+      lett: '„Er þetta allt? Ég verð búinn með þetta fyrir hádegi!“',
+      hjarta: '„Ókei. En ballettinn situr þá á bekknum…“'
     }
   },
 

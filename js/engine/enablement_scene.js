@@ -232,8 +232,9 @@ function efsBuildBg() {
 // ---------------------------------------------------------------------------
 // Borðið (plankar sem stefna að hvarfpunkti, ljóspollur, dithering)
 // ---------------------------------------------------------------------------
-function efsBuildTable() {
-  const { W, H, g } = efs;
+// Skilar nýjum striga. Talblöðrusamtölin (drawVnBord í scenes.js) nota sama borð.
+// g: { phone, cx, yh, yn, yf, Zf, HW, F, front } — sjá efsLayout().
+function efsTeiknaBord(W, H, g) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const x2 = c.getContext('2d');
   const img = x2.createImageData(W, H), d = img.data;
@@ -274,7 +275,7 @@ function efsBuildTable() {
     }
   }
   x2.putImageData(img, 0, 0);
-  efs.tbl = c;
+  return c;
 }
 
 // ---------------------------------------------------------------------------
@@ -647,7 +648,7 @@ function efsDraw() {
   if (!efs.g || !S || !S.ef) return;
   const { ctx, W, H } = efs;
   if (!efs.bg) efsBuildBg();
-  if (!efs.tbl) efsBuildTable();
+  if (!efs.tbl) efs.tbl = efsTeiknaBord(efs.W, efs.H, efs.g);
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
   ctx.drawImage(efs.bg, 0, 0);
@@ -741,20 +742,22 @@ function efsPlaceBubble() {
   // Samstarfi): blaðran efst í síma og fjær höfðinu á PC
   const lk = S.ef && S.ef.stage === 'game' && typeof efLeikur === 'function' ? efLeikur() : null;
   const top = !!(lk && lk.bubbleTop);
-  b.classList.toggle('tail-down', g.phone);
-  if (g.phone && top) {
-    b.style.left = '8px'; b.style.right = '8px';
-    b.style.bottom = ''; b.style.top = '6px';
-    b.style.setProperty('--tail-x', Math.max(14, Math.round(offX + g.cx * P - 8 - 12)) + 'px');   // stélið á höfuðið
-    return;
-  }
-  b.style.removeProperty('--tail-x');
-  if (g.phone) {
-    // Í síma: fyrir ofan höfuðið, stélið niður að andlitinu
-    b.style.left = Math.round(offX + (g.cx - 6) * P) + 'px';
-    b.style.right = '8px';
-    b.style.top = ''; b.style.bottom = Math.round(wrap.height - (offY + (g.figBase - 122) * P)) + 'px';
+  b.classList.remove('smatt', 'nafn');
+  const ofan = g.phone || wrap.width < 900;           // of mjótt til að hafa blöðruna við hliðina á höfðinu
+  b.classList.toggle('tail-down', ofan);
+  if (ofan) {
+    // Sími og tafla: yfir alla breiddina (mest 560 px) fyrir ofan höfuðið, stélið niður að hvirflinum (eins og í viðtalinu)
+    const EFS_STEL = 15, hvirfill = offY + (g.figBase - 113) * P;
+    const v = Math.max(8, Math.round((wrap.width - 560) / 2));
+    b.style.left = b.style.right = v + 'px'; b.style.bottom = '';
+    if (g.phone && lk && lk.nafnIBlodru) { b.classList.add('nafn'); b.dataset.nafn = ACTIVE_CLIENT.name + ': '; }
+    // Ekki pláss ofan við höfuðið (lítill sími) eða skýið (Fræða & þjálfa): minni blaðra án stéls svo andlitið sjáist
+    const mork = hvirfill + 12 - (S.ef && S.ef.stage === 'game' && S.ef.path === 'coach' ? 30 * P / 2 : 0);
+    if (b.classList.contains('nafn') ? efs.H * P < 420 : 4 + b.offsetHeight + EFS_STEL > mork) b.classList.add('smatt');
+    b.style.top = (top || b.classList.contains('smatt') ? 4 : Math.round(hvirfill - EFS_STEL - b.offsetHeight + 6)) + 'px';
+    b.style.setProperty('--tail-x', Math.max(14, Math.round(offX + g.cx * P - v - 25)) + 'px');   // oddurinn á miðju höfðinu
   } else {
+    b.style.removeProperty('--tail-x');
     b.style.right = ''; b.style.bottom = '';
     b.style.left = Math.round(offX + (g.cx + (top ? 84 : 42)) * P) + 'px';
     b.style.top = Math.round(mouthY - 26) + 'px';

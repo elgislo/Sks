@@ -312,10 +312,14 @@ function drawVnScene(cv, opts = {}) {
   }
   const W = opts.width || (hasRect ? Math.max(140, Math.round(rect.width / pxScale)) : (pc ? 480 : (tab ? 300 : 190)));
   const H = opts.height || (hasRect ? Math.max(96, Math.round(rect.height / pxScale)) : (pc ? 290 : (tab ? 400 : 170)));
-  if (cv.width !== W) cv.width = W;
-  if (cv.height !== H) cv.height = H;
+  // opts.figura (talblöðrur í síma): persóna sem er teiknuð í kóða fær hálfa pixlastærð. Striginn er
+  // þá í fullri upplausn og herbergið teiknað með 2× kvarða, svo allir pixlar haldist hreinir.
+  const fin = opts.figura ? pxScale : 1;
+  if (cv.width !== W * fin) cv.width = W * fin;
+  if (cv.height !== H * fin) cv.height = H * fin;
 
   const c = cv.getContext('2d');
+  c.setTransform(fin, 0, 0, fin, 0, 0);
   c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, W, H);
 
@@ -328,12 +332,35 @@ function drawVnScene(cv, opts = {}) {
 
   if (opts.hideClient) return;
 
-  const vnOpts = { overlayMode: cv.id === 'vn-copm-canvas' || !!opts.overlayMode };
-  if (typeof vis.drawVnCharacter === 'function') {
+  const vnOpts = { overlayMode: cv.id === 'vn-copm-canvas' || !!opts.overlayMode, hofudY: opts.hofudY };
+  if (opts.figura && typeof vis.drawVnCharacter === 'function') {
+    c.setTransform(1, 0, 0, 1, Math.round(W * fin / 2) - opts.figura.midja, opts.figura.y);
+    vis.drawVnCharacter(c, 216, H * fin, mood, 'mobile', blink, vnOpts);
+    c.setTransform(fin, 0, 0, fin, 0, 0);
+  } else if (typeof vis.drawVnCharacter === 'function') {
     vis.drawVnCharacter(c, W, H, mood, vm, blink, vnOpts);
   } else {
     drawGenericVnFallback(c, W, H, mood, vm, blink);
   }
+  if (opts.bordY != null) drawVnBord(c, W, H, opts.bordY);
+  if (opts.bordSkuggi) {             // krísusamtal: dimmara borð í takt við ganginn
+    c.fillStyle = 'rgba(30, 8, 20, 0.32)'; c.fillRect(0, opts.bordY, W, H);
+  }
+}
+
+// Viðarborð fyrir framan skjólstæðinginn (talblöðrur í síma): svörin liggja ofan á því.
+// Sama borð og í eflingartímanum (efsTeiknaBord). Það er dýrt að teikna og senan er teiknuð
+// aftur í hverju blikki, svo síðasta borðið er geymt.
+let vnBord = { lykill: '', strigi: null };
+function drawVnBord(c, W, H, y) {
+  const lykill = W + 'x' + H + ':' + y;
+  if (vnBord.lykill !== lykill) {
+    const front = 8, yn = H - front;
+    const hf = Math.round(Math.min(W * 0.42, 112)), HW = W * 0.8, Zf = HW / hf;   // hálf breidd fjær- og nærbrúnar
+    const F = (yn - y) / (1 - 1 / Zf);
+    vnBord = { lykill, strigi: efsTeiknaBord(W, H, { phone: true, cx: W / 2, yh: yn - F, yn, yf: y, Zf, HW, F, front }) };
+  }
+  c.drawImage(vnBord.strigi, 0, 0);
 }
 
 // Skrifstofuborðs-banner fyrir Umbun og Íhlutun (OSA) — 1:1 ferningapixlar!
@@ -498,13 +525,15 @@ function redrawActiveScenes(blink = false) {
     drawVnScene(document.getElementById('vn-dlg-canvas'), {
       room: isGrad ? (vis.copmRoom || 'sunset') : (vis.vnRoom || 'clinic'),
       mood: S.mood,
-      blink
+      blink,
+      ...(typeof TALBLODRUR !== 'undefined' ? TALBLODRUR.senuOpts() : {})
     });
   } else if (S.phase === 'crisis') {
     drawVnScene(document.getElementById('vn-dlg-canvas'), {
       room: 'doorway',
-      mood: S.crisisSaved ? 'thinking' : 'anxious',
-      blink
+      mood: S.crisisSaved ? 'thinking' : ((getCrisisSteps()[S.crisisStep] || {}).mood || 'anxious'),
+      blink,
+      ...(typeof TALBLODRUR !== 'undefined' ? TALBLODRUR.senuOpts() : {})
     });
   } else if (S.phase === 'table') {
     const tv = S.tv2;

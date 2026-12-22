@@ -24,6 +24,7 @@ const CLIENT_JONAS = {
     copmRoom: 'sunset',
     officeRoom: 'ot_office',
     drawVnCharacter: drawJonasVn,
+    tal: { hvirfill: 15, munnur: 64, haka: 72, kinn: 90, bord: 104 },   // talblöðrur, sjá js/engine/talblodrur.js
     drawWorkshopChar: drawJonasWorkshop
   },
   followUpDayMap: { 1: 'day1_pride', 2: 'day2_gylfi', 3: 'day3_bench', 4: 'day4_radio', 5: 'day5_call_back', 6: 'day6_prep', 7: 'day7_grad' },
