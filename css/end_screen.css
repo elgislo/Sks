@@ -1,0 +1,469 @@
+/* ========================================================================== */
+/* LOKASKJÁR (#scr-end): DRAMATÍSKT BROTTFALL & HÁTÍÐAR-ÚTSKRIFT              */
+/* ========================================================================== */
+.end-screen {
+  position: relative;
+  overflow: hidden;
+}
+.end-screen.is-grad {
+  background: radial-gradient(circle at 50% 18%, #214a37 0%, #13281f 62%, #0c1914 100%);
+}
+.end-screen.is-grad.is-gold {
+  background: radial-gradient(circle at 50% 18%, #4b3814 0%, #232013 58%, #12100b 100%);
+}
+.end-screen.is-dropout {
+  background: radial-gradient(circle at 50% 18%, #2a1419 0%, #151218 60%, #0b0a0e 100%);
+}
+.end-screen.is-timeout {
+  background: radial-gradient(circle at 50% 18%, #352815 0%, #1c1914 60%, #100f0d 100%);
+}
+
+/* 16-bita pixel-art ljósgeislar á útskrift (fyllir 100% af öllum skjám — enginn klipptur kassi!) */
+.end-sunburst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Dramatískt brottfalls-tjald (skellur inn STRAX á 0ms — ekkert leiftur af skýrslunni undir!) */
+.end-drop-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0 2px, transparent 2px 4px),
+    radial-gradient(circle at 50% 42%, #291117 0%, #110b0e 65%, #070507 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  cursor: pointer;
+}
+.end-drop-curtain.fading {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.end-drop-curtain.hidden { display: none !important; }
+.end-card.is-hidden-for-curtain {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+.end-drop-curtain-inner {
+  text-align: center;
+  max-width: 440px;
+  width: 100%;
+  padding: 24px 18px;
+  border: 3px solid #9f1239;
+  outline: 3px solid #090608;
+  background: #140d11;
+  box-shadow: 0 0 0 2px #4c0519, 8px 8px 0 rgba(0, 0, 0, 0.8);
+}
+.end-drop-door {
+  font-size: 38px;
+  margin-bottom: 8px;
+  filter: grayscale(0.45);
+}
+.end-drop-curtain-title {
+  font-size: 20px;
+  color: #fda4af;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 #090608;
+  margin-bottom: 8px;
+}
+.end-drop-curtain-sub {
+  font-size: 13.5px;
+  color: #d6c5c9;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+.end-drop-curtain-stamp {
+  display: inline-block;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  color: #fecdd3;
+  background: rgba(159, 18, 57, 0.35);
+  border: 3px solid #f43f5e;
+  padding: 7px 14px;
+  transform: rotate(-5deg);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+  animation: endStampSlam 0.34s 0.35s both cubic-bezier(0.15, 0.9, 0.25, 1.2);
+}
+.end-drop-curtain-hint {
+  margin-top: 16px;
+  font-size: 10.5px;
+  color: #8f7b81;
+}
+
+.end-desk-body {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+  flex: 1 1 auto;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(6px, 1.2vh, 14px) clamp(8px, 1.5vw, 18px);
+}
+.end-card {
+  position: relative;
+  width: 100%;
+  max-width: 940px;
+  max-height: 100%;
+  overflow-y: auto;
+  margin: 0 auto;
+  text-align: left;
+  padding: clamp(10px, 1.4vh, 15px) clamp(12px, 1.5vw, 18px);
+  border: 3px solid var(--ink-black);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+.end-screen.is-grad .end-card {
+  border-color: #164e35;
+  box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+.end-screen.is-gold .end-card {
+  border-color: #855a14;
+  box-shadow: inset 0 0 0 3px rgba(236, 194, 108, 0.7), 6px 6px 0 rgba(0, 0, 0, 0.6);
+}
+.end-screen.is-dropout .end-card {
+  background: #e2dce0;
+  border-color: #7f1d1d;
+  box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.3), 6px 6px 0 rgba(0, 0, 0, 0.72);
+}
+.end-screen.is-timeout .end-card {
+  border-color: #854d0e;
+  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Skelli-stimpill efst í hægra horni */
+.end-stamp {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border: 3px solid currentColor;
+  transform: rotate(6deg);
+  background: rgba(255, 252, 244, 0.92);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+  animation: endStampSlam 0.36s 0.18s both cubic-bezier(0.15, 0.9, 0.25, 1.2);
+}
+.end-stamp.grad { color: #15803d; background: #ecfdf5; }
+.end-stamp.gold { color: #92400e; background: #fef3c7; border-color: #b45309; }
+.end-stamp.dropout { color: #b91c1c; background: #fff1f2; transform: rotate(-6deg); }
+.end-stamp.timeout { color: #b45309; background: #fffbeb; }
+@keyframes endStampSlam {
+  0% { opacity: 0; transform: scale(2.1) rotate(-14deg); }
+  75% { opacity: 1; transform: scale(0.94) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(6deg); }
+}
+.end-stamp.dropout { animation-name: endStampSlamDrop; }
+@keyframes endStampSlamDrop {
+  0% { opacity: 0; transform: scale(2.2) rotate(12deg); }
+  75% { opacity: 1; transform: scale(0.94) rotate(-8deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+}
+
+/* Hetjuhaus */
+.end-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: clamp(6px, 1vh, 10px);
+  margin-bottom: clamp(6px, 1vh, 10px);
+  border-bottom: 2px dashed rgba(30, 22, 20, 0.28);
+  padding-right: 135px;
+}
+.end-hero .end-port-box {
+  position: relative;
+  width: clamp(62px, 8.5vh, 80px);
+  height: clamp(62px, 8.5vh, 80px);
+  margin: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+.end-screen.is-grad .end-port-box {
+  border-color: #15803d;
+  box-shadow: 0 0 0 2px #bbf7d0, 4px 4px 0 rgba(0, 0, 0, 0.32);
+}
+.end-screen.is-gold .end-port-box {
+  border-color: #b45309;
+  box-shadow: 0 0 0 3px #fde68a, 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+.end-screen.is-dropout .end-port-box {
+  border-color: #7f1d1d;
+  background: #1c1719;
+}
+.end-screen.is-dropout .end-port-box canvas {
+  filter: grayscale(1) contrast(1.08) brightness(0.75);
+}
+.end-port-tag {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 6px;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  background: #9f1239;
+  color: #fff1f2;
+  padding: 2px 0;
+  border-top: 2px solid #090608;
+  border-bottom: 2px solid #090608;
+  transform: rotate(-6deg);
+}
+.end-hero-text { min-width: 0; }
+.end-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--paper-muted);
+  margin-bottom: 3px;
+}
+.end-main-title {
+  text-align: left;
+  font-size: clamp(15px, 1.5vw, 20px);
+  line-height: 1.25;
+  margin-bottom: 4px;
+}
+.end-sub {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--paper-ink);
+}
+
+/* Meginmál lokaskjás */
+.end-body-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 0.9vh, 10px);
+}
+
+.end-epilogue-box {
+  background: #fffaf0;
+  border: 2px solid #b45309;
+  border-left: 6px solid #d97706;
+  padding: clamp(6px, 0.9vh, 9px) 11px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.16);
+}
+.end-epilogue-box.gold {
+  background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+  border-color: #b45309;
+}
+.end-epilogue-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #92400e;
+  margin-bottom: 2px;
+}
+.end-epilogue-txt {
+  font-size: clamp(12px, 1.05vw, 13.5px);
+  line-height: 1.4;
+  color: #261c14;
+}
+
+.end-autopsy-box {
+  background: #221015;
+  color: #ffe4e6;
+  border: 2px solid #9f1239;
+  border-left: 6px solid #f43f5e;
+  padding: clamp(6px, 0.9vh, 9px) 11px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+.end-autopsy-lbl {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fda4af;
+  margin-bottom: 2px;
+}
+.end-autopsy-txt {
+  font-size: clamp(11.5px, 0.98vw, 13px);
+  line-height: 1.38;
+}
+
+.end-quote-torn {
+  background: #f5eff1;
+  color: #2b1d21;
+  border: 2px dashed #881337;
+  padding: clamp(6px, 0.85vh, 9px) 11px;
+  font-style: italic;
+  font-size: clamp(12px, 1vw, 13px);
+  line-height: 1.38;
+}
+
+/* 2-dálka Fyrir -> Eftir spjöld (MOHOST + COPM) og 2-dálka neðri röð (Tímalína + Iðjuþjálfaskjöldur) */
+.end-metrics-row,
+.end-bottom-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 8px;
+}
+.end-bottom-row {
+  grid-template-columns: 1fr 1.25fr;
+}
+.end-panel {
+  background: rgba(255, 253, 247, 0.72);
+  border: 2px solid rgba(25, 20, 18, 0.35);
+  padding: clamp(6px, 0.85vh, 9px) 9px;
+}
+.end-panel-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--paper-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+
+/* 6 MOHOST Fyrir -> Eftir kubbar */
+.end-moho-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.end-moho-cell {
+  background: #fdfaf2;
+  border: 2px solid var(--ink-black);
+  padding: 5px 6px;
+  text-align: center;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.14);
+}
+.end-moho-cell.ok { border-color: #15803d; background: #f0fdf4; }
+.end-moho-cell.great { border-color: #b45309; background: #fffbeb; }
+.end-moho-cell.weak { border-color: #be123c; background: #fff1f2; }
+.end-moho-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--paper-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.end-moho-delta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+/* COPM 1-10 framfarastikur */
+.end-copm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.end-copm-row-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.end-copm-track {
+  position: relative;
+  height: 12px;
+  background: #e5dfd1;
+  border: 2px solid var(--ink-black);
+  overflow: hidden;
+}
+.end-copm-fill {
+  height: 100%;
+  background: #16a34a;
+}
+.end-copm-fill.sat { background: #d97706; }
+.end-copm-fill.low { background: #e11d48; }
+.end-copm-init-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink-black);
+  opacity: 0.65;
+}
+
+/* 7-daga tímalína */
+.end-timeline {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.end-day-pill {
+  border: 2px solid var(--ink-black);
+  background: #ebe5d8;
+  padding: 5px 3px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.end-day-pill.win { background: #dcfce7; border-color: #15803d; color: #14532d; }
+.end-day-pill.eng { background: #e0f2fe; border-color: #0369a1; color: #0c4a6e; }
+.end-day-pill.rel { background: #ffe4e6; border-color: #be123c; color: #881337; }
+.end-day-pill.flat { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.end-day-pill.todo { opacity: 0.48; border-style: dashed; }
+
+/* Iðjuþjálfaskjöldur & verkfærakubbar */
+.end-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.end-chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  background: #f5f0e2;
+  border: 1.5px solid var(--ink-black);
+  color: var(--paper-ink);
+}
+.end-chip.gold { background: #fef3c7; border-color: #b45309; color: #78350f; }
+.end-chip.teal { background: #ccfbf1; border-color: #0f766e; color: #134e4a; }
+
+/* Lokaminnisblað frá yfirmanni Færibandsins */
+.end-boss-memo {
+  background: #1d2621;
+  color: #dce8e0;
+  border: 2px solid var(--ink-black);
+  border-left: 5px solid #94a3b8;
+  padding: clamp(6px, 0.8vh, 8px) 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  line-height: 1.38;
+}
+.end-boss-memo.cold {
+  background: #191318;
+  color: #e4d4d8;
+  border-left-color: #e11d48;
+}
+.end-actions {
+  margin-top: clamp(8px, 1vh, 12px);
+  display: flex;
+  justify-content: center;
+}
+.end-actions .cta-brass {
+  width: 100%;
+  max-width: 320px;
+  padding: clamp(8px, 1vh, 11px) 16px;
+}
+
+body.mobile-mode .end-desk-body { padding: 6px; align-items: stretch; }
+body.mobile-mode .end-card { padding: 10px 9px 12px; }
+body.mobile-mode .end-hero { padding-right: 0; gap: 9px; margin-top: 22px; }
+body.mobile-mode .end-hero .end-port-box { width: 58px; height: 58px; }
+body.mobile-mode .end-stamp { top: 7px; right: 7px; font-size: 9px; padding: 3px 6px; }
+body.mobile-mode .end-metrics-row,
+body.mobile-mode .end-bottom-row { grid-template-columns: 1fr; }
+body.mobile-mode .end-timeline { gap: 3px; }
+body.mobile-mode .end-day-pill { font-size: 9px; padding: 4px 2px; }

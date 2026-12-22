@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Skref fyrir skref – Endurhæfingarúrræðið Færibandið</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/intro.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/dialogue.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/office_popups.css?v=3.9.7" />
+  <link rel="stylesheet" href="css/layout_modes.css?v=3.9.7" />
+  <link rel="stylesheet" href="css/dayend.css?v=3.9.7" />
+  <link rel="stylesheet" href="css/email.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/phone_chat.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/end_screen.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/table_v3.css?v=3.9.5" />
+  <link rel="stylesheet" href="css/enablement.css?v=3.13.0" />
+  <link rel="stylesheet" href="css/copm_stigi.css?v=3.14.14" />
+</head>
+<body data-theme="emerald">
+  <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, MOHO LEVEL-UP -->
+  <canvas id="fx-cv"></canvas>
+  <div id="danger-vignette"></div>
+  <div id="tv2-combo-banner" class="combo-slam hidden"></div>
+  <div id="lvl-overlay" class="lvl-overlay hidden">
+    <canvas id="lvl-sunburst" class="lvl-sunburst"></canvas>
+    <div id="lvl-flash" class="lvl-flash"></div>
+    <div class="lvl-banner">
+      <div class="lvl-kicker px">★ MOHOST ÞREPAHÆKKUN! ★</div>
+      <div id="lvl-domain" class="lvl-domain px">HVATNING</div>
+      <div class="lvl-letters px">
+        <span id="lvl-old" class="lvl-old">I • Hindrar</span>
+        <span class="lvl-arrow">▶</span>
+        <span id="lvl-new">A • Leyfir</span>
+      </div>
+      <div id="lvl-sub" class="lvl-sub">Nýtt þrep opnað!</div>
+      <button id="lvl-close-btn" class="cta-brass" style="margin-top:8px;">▶ HALDA ÁFRAM</button>
+    </div>
+  </div>
+  <div id="relapse-overlay" class="rel-overlay hidden">
+    <canvas id="rel-bg-cv" class="rel-bg-cv"></canvas>
+    <div class="rel-vignette"></div>
+    <div id="rel-flash" class="rel-flash"></div>
+    <div id="rel-banner" class="rel-banner" onclick="event.stopPropagation()">
+      <div class="rel-hazard"></div>
+      <div class="rel-kicker px">⚠ 100% OFÁLAG — BAKSLAG ⚠</div>
+      <div id="rel-title" class="rel-title px">OF MIKIÐ ÁLAG!</div>
+      <div id="rel-sub" class="rel-sub"></div>
+      <div id="rel-effects" class="rel-effects mono"></div>
+      <button id="rel-close-btn" class="cta-crimson">▶ RÆÐA VIÐ SKJÓLSTÆÐING</button>
+      <div class="rel-hazard"></div>
+    </div>
+  </div>
+  <div id="tv2-win-pop" class="pop-backdrop hidden">
+    <div class="pop-card pixel-pop" style="max-width:460px; text-align:center;">
+      <div class="pop-tag px" style="border-color:var(--brass-lo); color:var(--brass-lo); background:rgba(201,148,56,0.16);">DAGUR SIGRAÐUR</div>
+      <h3 id="tv2-win-title" class="px" style="margin:0 0 6px; font-size:17px;"></h3>
+      <div id="tv2-win-sub" style="font-size:12.5px; color:var(--paper-muted); margin-bottom:6px;"></div>
+      <div id="tv2-win-stars" class="star-row"></div>
+      <div id="tv2-win-log" class="clinical-log" style="text-align:left; border-left-color:var(--brass);"></div>
+      <button onclick="finishTableVictory()" class="cta-brass" style="margin-top:6px;">▶ ÁFRAM Í UMBUN &amp; VIÐTAL</button>
+    </div>
+  </div>
+
+  <div class="stage">
+    <!-- TOP BAR (16-BITA SKRIFBORÐSSTIKA MEÐ ÖLLUM YFIRFERÐARTÖKKUM) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-dot px">IÞ</span>
+        <span id="phase-lbl" class="px topbar-phase">FÆRIBANDIÐ</span>
+        <button id="btn-hist-back" onclick="navHistory(-1)" class="mini-btn nav-hist-btn mob-hide" title="Til baka á fyrri síðu (yfirferð)" disabled>◀</button>
+        <button id="btn-hist-fwd" onclick="navHistory(1)" class="mini-btn nav-hist-btn mob-hide" title="Áfram þangað sem þú varst (yfirferð)" disabled>▶</button>
+      </div>
+      <div class="topbar-right">
+        <span id="deadline-pill" class="deadline-pill px hidden">7 D.</span>
+        <button onclick="openDifficultyModal(false)" id="btn-diff-top" class="mini-btn btn-diff-accent mob-hide hidden" title="Skipta um erfiðleikastig (Nýliði / Iðjuþjálfi)">🌱 NÝLIÐI</button>
+        <button onclick="openEhrModal()" id="btn-ehr-top" class="mini-btn btn-ehr-accent mob-hide hidden" title="Opna sjúkraskrá skjólstæðings (COPM 1–10 tafla, MOHO, prófíll & tilvísun)">SJÚKRASKRÁ</button>
+        <button onclick="openGlossaryMenu()" id="btn-theory-top" class="mini-btn mob-hide btn-theory-accent" title="Opna fræðahorn iðjuþjálfunar (MOHO, MOHOST, CMOP-E, COPM, Áhugalisti o.fl.)">FRÆÐI</button>
+        <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spil í MOHOST, MOHO Áhugalista, COPM-markmiðum og Kjarnaverkefni">SPILASAFN</button>
+        <button onclick="openTutorialForCurrentPage()" id="btn-tut-top" class="mini-btn btn-gold-accent" title="Opna stutta leiðsögn fyrir þessa síðu">LEIÐSÖGN</button>
+        <button onclick="openCheatModal()" class="mini-btn cheat-btn mob-hide" title="Prófunar- og svindlvalmynd">SVINDL</button>
+        <button onclick="toggleMobileMode()" id="btn-viewmode" class="mini-btn mode-toggle mob-hide" title="Skipta milli Síma, Töflu og PC">PC ▸</button>
+        <button onclick="toggleMute()" id="btn-mute" class="mini-btn mob-hide" title="Hljóð">🔊</button>
+        <button onclick="restart()" class="mini-btn mob-hide" title="Byrja upp á nýtt">↺</button>
+        <button onclick="toggleMobMenu()" id="btn-mob-menu" class="mini-btn mob-only" title="Valmynd">☰</button>
+      </div>
+      <div id="mob-menu" class="mob-menu hidden">
+        <div class="px" style="font-size:11px; color:var(--brass-hi);">VALMYND</div>
+        <div id="mob-memo-box" class="mob-memo-box hidden"></div>
+        <div class="mob-menu-row">
+          <button onclick="navHistory(-1); closeMobMenu();" class="mini-btn" style="justify-content:center;">◀ Til baka</button>
+          <button onclick="navHistory(1); closeMobMenu();" class="mini-btn" style="justify-content:center;">Áfram ▶</button>
+        </div>
+        <div class="mob-menu-row">
+          <button onclick="openEhrModal(); closeMobMenu();" class="mini-btn btn-ehr-accent" style="justify-content:center;">SJÚKRASKRÁ</button>
+          <button onclick="openLibrary(); closeMobMenu();" class="mini-btn btn-teal-accent" style="justify-content:center;">SPILASAFN</button>
+        </div>
+        <div class="mob-menu-row">
+          <button onclick="openGlossaryMenu(); closeMobMenu();" class="mini-btn btn-theory-accent" style="justify-content:center;">FRÆÐI</button>
+          <button id="btn-diff-mob" onclick="openDifficultyModal(false); closeMobMenu();" class="mini-btn btn-diff-accent" style="justify-content:center;">🌱 NÝLIÐI</button>
+        </div>
+        <div class="mob-menu-row">
+          <button onclick="openCheatModal(); closeMobMenu();" class="mini-btn cheat-btn" style="justify-content:center;">SVINDL</button>
+          <button id="btn-viewmode-mob" onclick="toggleMobileMode()" class="mini-btn mode-toggle" style="justify-content:center;">SÍMI ▸</button>
+        </div>
+        <div class="mob-menu-row">
+          <button onclick="toggleMute(); closeMobMenu();" class="mini-btn" style="justify-content:center;">HLJÓÐ</button>
+          <button onclick="restart(); closeMobMenu();" class="mini-btn" style="justify-content:center;">NÝR LEIKUR</button>
+        </div>
+      </div>
+      <!-- Geymdur þemavalmyndargluggi (fyrir seinna) -->
+      <div id="theme-menu" class="theme-menu hidden">
+        <div class="px" style="font-size:11px; color:var(--brass-hi); margin-bottom:4px;">🎨 VELDU LITÞEMA</div>
+        <button onclick="setTheme('emerald')" data-t="emerald" class="theme-opt active"><span class="swatch" style="background:#1e5441;"></span>Grænt spilaborð</button>
+        <button onclick="setTheme('wood')" data-t="wood" class="theme-opt"><span class="swatch" style="background:#5c3b27;"></span>Hlý stofa (Viður)</button>
+        <button onclick="setTheme('midnight')" data-t="midnight" class="theme-opt"><span class="swatch" style="background:#1e335e;"></span>Næturblátt</button>
+        <button onclick="setTheme('velvet')" data-t="velvet" class="theme-opt"><span class="swatch" style="background:#5c2244;"></span>Vínrautt flauel</button>
+        <button onclick="setTheme('paper')" data-t="paper" class="theme-opt"><span class="swatch" style="background:#e3d9c6;"></span>Ljóst pappírsþema</button>
+      </div>
+    </header>
+
+    <div id="boss-memo" class="boss-memo hidden"></div>
+
+    <!-- AÐALRAMMI LEIKSINS (MOBILE 430px / TABLET 3:4 / PC 16:9 — slakar á sér í #scr-tbl) -->
+    <div id="game-frame" class="game-frame">
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 0: FORSÍÐA — INNGANGURINN AÐ FÆRIBANDINU + RÁÐNINGARBRÉF  -->
+      <!-- ================================================================ -->
+      <section id="scr-title" class="screen">
+        <div class="title-viewport">
+          <canvas id="title-canvas" width="215" height="130"></canvas>
+          <div class="hud-top mono">
+            <span class="plaque">FÆRIBANDIÐ • VAKT 1</span>
+            <span class="plaque trust">7 DAGAR / SKJÓLST.</span>
+          </div>
+        </div>
+
+        <div class="title-desk">
+          <div class="paper-card">
+            <div class="paper-stamp mono">RÁÐNINGARBRÉF • FJÁRSVELT DEILD</div>
+            <div class="mono title-logo">SKREF FYRIR SKREF</div>
+            <div class="title-sub-text">
+              <strong>Velkomin(n) til starfa sem nýr iðjuþjálfi!</strong><br>
+              Þú ert að hefja störf hjá <strong>Endurhæfingarúrræðinu Færibandinu</strong> — fjársveltu úrræði sem sinnir biðlistum á við <strong>tíu deildir</strong>. Stjórnin telur bara dagana, en ef þú hlustar ekki á manneskjuna á bak við tölurnar, brotnar hún.
+            </div>
+            <label for="ot-name-input" class="mono title-field-lbl">NAFN IÐJUÞJÁLFA (ÞITT NAFN):</label>
+            <input id="ot-name-input" class="desk-input" type="text" maxlength="22" placeholder="Sláðu inn nafnið þitt..." />
+            <div onclick="toggleTutorialSetting()" class="tut-toggle-row" title="Kveikja eða slökkva á stuttri leiðsögn á hverri síðu">
+              <div>
+                <div style="font-weight:800; font-size:12px;">🧭 Leiðsögn (mælt með fyrir nýja spilara)</div>
+                <div style="font-size:10.5px; color:var(--paper-muted); line-height:1.3;">Stutt útskýring á hverri síðu um hvað þú gerir og tengingu við iðjuþjálfun.</div>
+              </div>
+              <span id="title-tut-pill" class="tut-pill on px">KVEIKT</span>
+            </div>
+            <button onclick="beginCareer()" class="cta-brass">▶ STIMPLA SIG INN Á VAKT</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 0.5: TILVÍSUN — STÓR PIXEL-ART CRT TÖLVUSKJÁR (OT-TERM 88)-->
+      <!-- ================================================================ -->
+      <section id="scr-referral" class="screen ref-screen hidden">
+        <div class="crt-unit">
+          <div class="crt-housing">
+            <div class="crt-vents">
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+              <span id="ref-mon-title" class="mono crt-model">OT-TERM 88 • INNHÓLF TILVÍSANA</span>
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="crt-bezel">
+              <div class="crt-glass">
+                <div id="ref-stamp" class="stamped-mark mono">SAMÞYKKT</div>
+
+                <div class="crt-os-bar mono">
+                  <span>HEILBRIGÐISKERFI FÆRIBANDSINS</span>
+                  <span id="ref-shift-tag">VAKT 1/1</span>
+                </div>
+
+                <div class="crt-top-split">
+                  <div class="crt-portrait-box">
+                    <canvas id="ref-port" width="64" height="64"></canvas>
+                  </div>
+                  <div class="crt-top-info">
+                    <div class="crt-patient-head">
+                      <div id="ref-name-tag" class="mono crt-pat-name"></div>
+                      <div id="ref-job-tag" class="crt-pat-job"></div>
+                    </div>
+                    <div id="ref-meta" class="crt-meta-grid mono"></div>
+                  </div>
+                </div>
+
+                <div id="ref-jargon-lbl" class="mono crt-jargon-lbl">KLÍNÍSK TILVÍSUN (LÆKNABRÉF):</div>
+                <div class="crt-letter mono"><span id="ref-jargon"></span><span class="crt-cursor"></span></div>
+
+                <div id="ref-reject-msg" class="ref-reject-msg hidden"></div>
+              </div>
+            </div>
+
+            <div class="crt-chin">
+              <span class="crt-brand mono">SPÍTALAKERFI v2.4</span>
+              <div class="crt-controls">
+                <span class="crt-knob"></span>
+                <span class="crt-knob"></span>
+                <span class="crt-pwr-led"></span>
+              </div>
+            </div>
+          </div>
+          <div class="crt-stand-neck"></div>
+          <div class="crt-stand-base"></div>
+        </div>
+
+        <div class="stamp-bar">
+          <button id="btn-ref-acc" onclick="acceptReferral()" class="stamp-block ok">✓ SAMÞYKKJA TILVÍSUN</button>
+          <button id="btn-ref-rej" onclick="rejectReferral()" class="stamp-block no">✖ HAFNA TILVÍSUN</button>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 0.8: MORGUNPÓSTUR — CRT INNHÓLF FYRIR BJARGRÁÐ (D2–D7)    -->
+      <!-- ================================================================ -->
+      <section id="scr-email" class="screen ref-screen email-screen hidden">
+        <div class="crt-unit email-crt-unit">
+          <div class="crt-housing">
+            <div class="crt-vents">
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+              <span class="mono crt-model">OT-TERM 88 • INNHÓLF MORGUNPÓSTS</span>
+              <div class="vent-slots"><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="crt-bezel">
+              <div class="crt-glass email-crt-glass">
+                <div class="crt-os-bar mono">
+                  <span id="email-os-left">PÓSTFORRIT FÆRIBANDSINS • KL. 07:45</span>
+                  <span id="email-trust-pill">TRAUST: 50%</span>
+                </div>
+
+                <div class="email-head-split">
+                  <div class="crt-portrait-box email-port-box">
+                    <canvas id="email-port" width="64" height="64"></canvas>
+                  </div>
+                  <div class="email-meta-info mono">
+                    <div id="email-from" class="email-meta-line"></div>
+                    <div id="email-subj" class="email-meta-subj"></div>
+                    <div class="email-meta-row">
+                      <span id="email-step-lbl" class="email-step-tag">SKILABOÐ 1/4</span>
+                      <div id="email-dev-btns" class="email-dev-btns"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="email-thread" class="email-thread mono"></div>
+              </div>
+            </div>
+
+            <div class="crt-chin">
+              <span class="crt-brand mono">SPÍTALAKERFI v2.4</span>
+              <div class="crt-controls">
+                <span class="crt-knob"></span>
+                <span class="crt-knob"></span>
+                <span class="crt-pwr-led"></span>
+              </div>
+            </div>
+          </div>
+          <div class="crt-stand-neck"></div>
+          <div class="crt-stand-base"></div>
+        </div>
+
+        <div id="email-opts" class="email-opts-box"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 1 & 4: VIÐTAL (FULL-SCREEN VN) + OCEAN/RIASEC CLIPBOARD   -->
+      <!-- ================================================================ -->
+      <section id="scr-dlg" class="screen vn-fullscreen hidden">
+        <!-- Stór bakgrunnur + skjólstæðingur frá mjöðm og upp -->
+        <canvas id="vn-dlg-canvas" class="vn-bg-canvas" width="215" height="360"></canvas>
+        <!-- Ósýnilegur 64x64 varavasi ef kerfi teiknar í dlg-port-left -->
+        <div id="dlg-pwrap-left" class="hidden"><canvas id="dlg-port-left" width="64" height="64"></canvas></div>
+
+        <!-- Efsta HUD röð ofan á herberginu -->
+        <div class="hud-top mono">
+          <div class="hud-top-grp">
+            <span id="dlg-client-age-pc" class="plaque">SKJÓLSTÆÐINGUR</span>
+            <span id="dlg-client-age-mob" class="hidden"></span>
+          </div>
+          <div class="hud-top-grp">
+            <span class="plaque trust">
+              <span id="dlg-trust">Traust: 50%</span>
+              <span id="dlg-trust-mob" class="hidden"></span>
+              <button onclick="openHelp('trust')" class="q-help q-mini">?</button>
+            </span>
+            <button id="btn-mob-clues" onclick="openEhrModal()" class="folder-btn" title="Opna sjúkraskrá (MOHO, COPM, staðfest einkenni & athugasemdir)">SJÚKRASKRÁ</button>
+          </div>
+        </div>
+
+        <!-- Aukapersóna í síma (t.d. yfirmaður eða maki) -->
+        <div id="dlg-pwrap-right" class="vn-phone-call hidden">
+          <div id="dlg-phone-call-head" class="vn-phone-head mono">📞</div>
+          <canvas id="dlg-port-right" width="64" height="64"></canvas>
+        </div>
+
+        <!-- Ósýnileg DOM-gögn fyrir backwards compatibility (birtast snyrtilega í MAPPA skúffu í stað þess að hylja skjólstæðing!) -->
+        <div class="hidden">
+          <span id="lbl-dlg-traits">EINKENNISKORT</span>
+          <div id="dlg-traits"></div>
+          <div id="dlg-ocean5"></div>
+          <div id="dlg-clues"></div>
+        </div>
+
+        <!-- Hægri hlið (PC) / Neðri hluti (Sími & Tafla): Talbox, fræðitakkar, svör & Clipboard -->
+        <div class="vn-bottom-overlay">
+          <div class="vn-speech-box">
+            <div class="vn-speech-head mono">
+              <span id="dlg-speaker" class="speaker-pill px">SKJÓLSTÆÐINGUR</span>
+            </div>
+            <div id="dlg-text" class="dlg-speech-text"></div>
+            <div id="dlg-fb" class="dlg-feedback hidden"></div>
+          </div>
+
+          <!-- Símtals- / spjallþráður (almennur fyrir alla skjólstæðinga — PC: skrollanlegur gluggi, Sími: dökkgrænn/silfraður pixel-snjallsími!) -->
+          <div id="dlg-phone-chat" class="phone-chat-shell hidden">
+            <div class="phone-device">
+              <div class="phone-top-bezel" aria-hidden="true">
+                <span class="phone-earpiece"></span>
+                <span class="phone-sensors"><i></i><i class="cam"></i></span>
+              </div>
+              <div class="phone-screen">
+                <div class="phone-header">
+                  <div class="phone-head-peer">
+                    <canvas id="phone-head-port" width="64" height="64"></canvas>
+                    <span id="phone-head-name" class="px">📞 SÍMTAL</span>
+                  </div>
+                  <div class="phone-head-meta mono">
+                    <span id="phone-progress-lbl">1/5</span>
+                  </div>
+                </div>
+                <div id="phone-feed" class="phone-feed" role="log" aria-live="polite"></div>
+                <div id="phone-footer" class="phone-footer"></div>
+              </div>
+              <div class="phone-bot-bezel" aria-hidden="true">
+                <span class="phone-cap-ico">≡</span>
+                <span class="phone-home-btn"></span>
+                <span class="phone-cap-ico">↩</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Klínískt mat (MOHOST & Áhugalisti) + Minnisblað úr viðtali á skrifborði þegar in-deduce er virkt -->
+          <div id="dlg-deduce-shell" class="clipboard-wrap">
+            <div id="deduce-notes-sheet" class="deduce-notes-sheet"></div>
+            <div class="px-clipboard">
+              <div class="px-clip-metal"></div>
+              <div id="dlg-deduce" class="px-clip-paper deduce-box hidden"></div>
+            </div>
+          </div>
+
+          <div id="dlg-choices" class="vn-choices btn-stack"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 2: SPILABORÐ v3 — MOBILE-FIRST 16-BITA PIXEL VERKSTÆÐI   -->
+      <!-- ================================================================ -->
+      <section id="scr-tbl" class="screen t3-root hidden">
+        <!-- Samningsmiðinn úr Samstarfi (eflingartímanum, 3 stig). Fyllt í table_v3.js -->
+        <div id="t3-contract" class="t3-contract hidden" aria-label="Samningur dagsins"></div>
+        <div id="t3-board" class="t3-board">
+          <!-- VINSTRI DÁLKUR Á PC (gegnsær á síma) -->
+          <div class="t3-col-left">
+            <!-- 1. EFRA SPJALD: ÁSKORUN, LOTUR, LÍFSORKA + MOHOST SEXHYRNINGUR -->
+            <div id="t3-head-panel" class="t3-head-panel">
+              <div class="t3-head-main">
+                <div class="t3-title-row">
+                  <h1 id="t3-title" class="t3-title">Fyrsti dagurinn við borðið</h1>
+                  <div class="t3-lens-grp">
+                    <button type="button" id="t3-lens-pill" class="t3-lens-pill px" onclick="openHelp('cmope')">IÐJA</button>
+                    <button type="button" onclick="openHelp('cmope')" class="q-help q-mini" title="Um CMOP-E">?</button>
+                  </div>
+                </div>
+                <div id="t3-rule" class="t3-rule"></div>
+                <div class="t3-meta-row">
+                  <div id="t3-lotur" class="t3-lotur"></div>
+                  <div id="t3-hp-txt" class="t3-hp-txt px">240 / 240</div>
+                </div>
+                <div id="t3-hp-bar" class="t3-hp-bar">
+                  <div id="t3-hp-trail" class="t3-hp-trail" style="width:100%;"></div>
+                  <div id="t3-hp-fill" class="t3-hp-fill" style="width:100%;"></div>
+                  <div id="t3-hp-ghost" class="t3-hp-ghost" style="width:0%; left:100%;"></div>
+                  <canvas id="t3-hp-corrupt" class="t3-hp-corrupt" width="120" height="9" aria-hidden="true"></canvas>
+                  <div class="t3-hp-notches" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <!-- MOHOST-SEXHYRNINGUR Í HORNI (0px aukahæð á síma; smellanlegur!) -->
+              <button type="button" id="t3-hex-btn" class="t3-hex-btn" onclick="openMohoModalV3()" aria-label="Skoða MOHOST og Einkenniskort">
+                <span id="t3-hex-trait-dot" class="t3-hex-trait-dot hidden"></span>
+                <svg id="t3-hex-mini" class="t3-hex-svg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+                <span class="t3-hex-lbl px">MOHOST</span>
+                <span id="t3-hex-cap" class="t3-hex-cap px">0/6 A+</span>
+              </button>
+            </div>
+
+            <!-- 2. VERKSTÆÐISSENA (2:1) + LÓÐRÉTTUR ÁLAGSMÆLIR VIÐ HLIÐINA -->
+            <div class="t3-stage-row">
+              <div class="t3-scene" aria-label="Verkstæði">
+                <div class="t3-scene-bar px">
+                  <span id="t3-time" class="t3-time">MORGUNN · 08:30</span>
+                  <div class="t3-scene-pills">
+                    <span class="t3-pill-badge">
+                      <span id="t3-trust">Traust 50%</span>
+                      <button type="button" onclick="openHelp('trust')" class="q-help q-mini" title="Um Traust &amp; Use of Self">?</button>
+                    </span>
+                    <span id="t3-pc-wrap" class="t3-pill-badge">
+                      <span id="t3-pc">🌱 Lág trú</span>
+                      <button type="button" onclick="openHelp('personalCausation')" class="q-help q-mini" title="Um Trú á eigin áhrifamátt (MOHO)">?</button>
+                    </span>
+                    <span id="t3-engage-wrap" class="t3-pill-badge">
+                      <span id="t3-engage">Flæði 0/2</span>
+                      <button type="button" onclick="openHelp('engagement')" class="q-help q-mini" title="Um CMOP-E Þátttöku">?</button>
+                    </span>
+                  </div>
+                </div>
+                <div class="t3-scene-cv-wrap">
+                  <canvas id="workshop-cv" width="260" height="130"></canvas>
+                  <div id="t3-pc-bubble" class="t3-pc-bubble hidden" role="status"></div>
+                </div>
+              </div>
+
+              <!-- LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) UTAN VIÐ SENUNA + ? Á EFRA HÆGRA HORNI -->
+              <div id="t3-thermo" class="t3-thermo" data-zone="calm" title="Álag (Just-Right Challenge)">
+                <button type="button" onclick="openHelp('jrc')" class="q-help q-mini t3-th-q" title="Lesa um Just-Right Challenge og heimildir">?</button>
+                <div class="t3-th-tube" onclick="openHelp('jrc')">
+                  <div class="t3-th-z calm"></div>
+                  <div class="t3-th-z flow"></div>
+                  <div class="t3-th-z danger"></div>
+                  <span class="t3-th-2x px">3×</span>
+                  <div id="t3-th-fill" class="t3-th-fill"></div>
+                  <div id="t3-th-ghost" class="t3-th-ghost"></div>
+                  <div id="t3-th-needle" class="t3-th-needle"></div>
+                </div>
+                <div id="t3-th-bulb" class="t3-th-bulb px">18%</div>
+                <div id="t3-th-lbl" class="t3-th-lbl px">ÁLAG</div>
+              </div>
+            </div>
+
+            <!-- PC-ONLY: STÓR ALLTAF-OPINN MOHOST-SEXHYRNINGUR + EINKENNISKORT -->
+            <div class="t3-pc-moho">
+              <div class="t3-pc-moho-head px">
+                <span>MOHOST (6 SVIÐ • FAIR)</span>
+                <button type="button" onclick="openHelp('mohost')" class="q-help q-mini" title="Um MOHOST">?</button>
+              </div>
+              <div id="t3-grad-pc" class="t3-grad-line px"></div>
+              <div class="t3-pc-moho-body">
+                <svg id="t3-hex-pc-svg" class="t3-hex-big-svg" viewBox="0 0 340 240" aria-hidden="true"></svg>
+                <div id="t3-moho-pc-list" class="t3-moho-list"></div>
+              </div>
+              <div class="t3-traits-sec-head px">
+                <span>MOHO-KORT (ÁHUGI · GILDI · HLUTVERK)</span>
+                <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini" title="Um MOHO-kort">?</button>
+              </div>
+              <div id="t3-traits-pc" class="t3-traits-grid"></div>
+            </div>
+          </div>
+
+          <!-- HÆGRI DÁLKUR Á PC (gegnsær á síma) -->
+          <div class="t3-col-right">
+            <!-- 3. BLÖNDUFORSKOÐUN, LIFANDI MOHOST-PILLUR, 3 RAUFAR & SPILA -->
+            <div class="t3-board-zone">
+              <div class="t3-prompt-box">
+                <div class="t3-prompt-row">
+                  <div id="t3-prompt" class="t3-prompt">Veldu 1–3 spil fyrir blöndu</div>
+                  <button type="button" id="t3-dev-win" class="dev-quick-btn t3-dev-win" onclick="cheatFinishDay('zone_win')" title="Prófunartakki: klára daginn strax með sigri">⚡ Klára dag</button>
+                  <button type="button" onclick="openHelp('grading')" class="q-help q-mini" title="Um blöndur og stigbreytingu iðju">?</button>
+                </div>
+                <div id="t3-moho-live" class="t3-moho-live"></div>
+              </div>
+
+              <div class="t3-slots-wrap">
+                <button type="button" id="t3-tools-btn" class="t3-side-btn" onclick="openToolsModalV3()" aria-label="Bjargráð" title="Bjargráð (1× á dag)">
+                  <span>🧰</span><small class="px">1</small>
+                </button>
+                <div class="t3-slots">
+                  <div class="t3-slot" id="t3-s0" data-num="1"></div>
+                  <div class="t3-slot" id="t3-s1" data-num="2"></div>
+                  <div class="t3-slot" id="t3-s2" data-num="3"></div>
+                </div>
+                <div class="t3-right-actions">
+                  <button type="button" id="t3-play-mob" class="t3-play-mob px" onclick="playComboV3()" aria-label="Spila" title="Spila" disabled>▶</button>
+                  <button type="button" id="t3-undo" class="t3-side-btn t3-undo-btn" onclick="undoSlotsV3()" aria-label="Afturkalla" title="Tæma raufar" disabled>↩</button>
+                </div>
+              </div>
+
+              <button type="button" id="t3-play" class="t3-play-btn px" onclick="playComboV3()" disabled>VELDU SPIL Í RAUF</button>
+            </div>
+
+            <!-- 4. SPILAHÖND (5:7) -->
+            <div class="t3-hand-wrap">
+              <div id="t3-hand-head" class="t3-hand-head px"><span>HÖND</span><span>Stokkur: 0</span></div>
+              <div id="t3-hand" class="t3-hand"></div>
+            </div>
+
+            <!-- PC / TAFLA: SÝNILEG BJARGRÁÐASPJÖLD -->
+            <div id="t3-pc-tools" class="t3-pc-tools">
+              <div id="t3-pc-tools-head" class="t3-pc-tools-head px">BJARGRÁÐ</div>
+              <div id="t3-pc-tools-list" class="t3-tools-list"></div>
+            </div>
+          </div>
+
+          <!-- ÝKT STIGAPRENGJA / COMBO-SPREKKING (Í MIÐJU Á SPILABORÐINU Á PC!) -->
+          <div id="t3-boom" class="t3-boom" aria-live="polite">
+            <div class="t3-boom-rays" aria-hidden="true"></div>
+            <div class="t3-boom-ring" aria-hidden="true"></div>
+            <div class="t3-boom-top">
+              <span id="t3-boom-num" class="t3-boom-num px"></span>
+              <span id="t3-boom-mult" class="t3-boom-mult px"></span>
+            </div>
+            <span id="t3-boom-stamp" class="t3-boom-stamp px"></span>
+            <span id="t3-boom-sub" class="t3-boom-sub px"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 3: UMBUN / BAKSLAG (SKRIFBORÐ IÐJUÞJÁLFANS)               -->
+      <!-- ================================================================ -->
+      <section id="scr-rew" class="screen office-screen hidden">
+        <div class="office-banner">
+          <canvas id="rew-canvas" width="240" height="82"></canvas>
+          <div class="hud-top mono">
+            <span id="rew-hud-lbl" class="plaque">SKRIFSTOFA IÐJUÞJÁLFANS • UPPGJÖR</span>
+            <div class="hud-top-grp">
+              <span id="rew-trust-plaque" class="plaque trust hidden">Traust: 50%</span>
+              <button class="folder-btn" onclick="openEhrModal()">SJÚKRASKRÁ</button>
+            </div>
+          </div>
+        </div>
+        <div class="office-desk-body">
+          <div class="paper-card office-paper">
+            <div id="rew-title" class="mono office-title"></div>
+            <div id="rew-log" class="clinical-log"></div>
+            <div id="rew-pick-head" class="mono office-subhead">VELDU 1 NÝTT SPIL Í STOKK:</div>
+            <div id="rew-fan" class="card-row-show"></div>
+            <div id="rew-tools" class="tool-pick-grid hidden"></div>
+            <div id="rew-desc" class="office-desc"></div>
+            <button id="btn-skip-rew" onclick="goFollowUp()" class="cta-brass hidden" style="margin-top:10px;">ÁFRAM Í SEINNA VIÐTAL ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 5B: NÝI EFLINGARTÍMINN (pixel-borðið, sjá mechanic_plan.md 1.0b) -->
+      <!-- Fasinn er 'workshop'; sýnt þegar S.ef.active. Teiknað í enablement.js -->
+      <!-- Val → Titilspjald → Leikur → Lok. Stika efst, „Næst: …“ og aðgerðir neðst. -->
+      <!-- ================================================================ -->
+      <section id="scr-ef" class="screen ef-root hidden" aria-label="Eflingartími">
+        <div id="ef-bar" class="ef-bar" aria-live="polite"></div>
+        <div id="ef-stage" class="ef-stage">
+          <canvas id="ef-scene" class="ef-scene" width="320" height="240" aria-label="Borðið: skjólstæðingurinn situr á móti þér"></canvas>
+          <!-- Málsvörn: skjár símans á borðinu (DOM ofan á striganum, sjá enablement_simi.js) -->
+          <div id="ef-simi" class="ef-simi hidden" aria-live="polite"></div>
+          <div id="ef-bubble" class="ef-bubble" aria-live="polite"></div>
+          <div id="ef-panel" class="ef-panel hidden" aria-live="polite"></div>
+        </div>
+        <div id="ef-note" class="ef-note hidden" aria-live="polite"></div>
+        <div id="ef-hint" class="ef-hint" aria-live="polite"></div>
+        <div id="ef-acts" class="ef-acts"></div>
+        <div id="ef-lift" class="ef-lift hidden"></div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 5.5: COPM — MARKMIÐAVAL & ENDURMAT (KVÖLDROÐASENA)        -->
+      <!-- ================================================================ -->
+      <section id="scr-copm" class="screen vn-fullscreen hidden">
+        <canvas id="vn-copm-canvas" class="vn-bg-canvas" width="215" height="360"></canvas>
+
+        <!-- Stiginn: smáleikurinn sem setur markmiðið (js/engine/copm_stigi.js) -->
+        <div id="stg-root">
+          <canvas id="stg-cv" aria-label="Stiginn: dragðu fingurinn yfir skjáinn til að byggja stiga að markmiðinu"></canvas>
+          <canvas id="stg-mynd" class="hidden" aria-hidden="true"></canvas>
+          <div id="stg-spil" class="t3-focus-card-wrap hidden"></div>
+          <div id="stg-bubble" class="hidden" aria-live="polite"></div>
+          <div id="stg-bottom"><div id="stg-lysing" class="hidden" aria-live="polite"></div><div id="stg-hint" class="hidden"></div><div id="stg-btns"></div></div>
+          <div id="stg-panel" class="hidden" role="dialog"></div>
+          <button type="button" onclick="STIGI.klara()" class="dev-quick-btn" title="Prófunartakki: hæsta spilið strax">⚡</button>
+        </div>
+
+        <div class="hud-top mono">
+          <span class="plaque">COPM • MARKMIÐ &amp; SJÁLFSMAT</span>
+          <button class="folder-btn" onclick="openEhrModal()">SJÚKRASKRÁ</button>
+        </div>
+
+        <div class="vn-bottom-overlay copm-overlay-wrap">
+          <div class="copm-overlay-card">
+            <div id="copm-scr-title" class="mono copm-head-title">📋 COPM – MARKMIÐ SKJÓLSTÆÐINGS (1–10)</div>
+            <div id="copm-scr-sub" class="copm-head-sub"></div>
+            <div id="copm-goals-list"></div>
+            <div id="copm-quiz-box" class="hidden"></div>
+            <button id="btn-copm-go" onclick="finishCopmScreen()" class="cta-brass hidden" style="margin-top:10px;">▶ ÁFRAM</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SCREEN 6: LOKASKJÁR — ÚTSKRIFT / BROTTFALL / TÍMI ÚTRUNNINN      -->
+      <!-- ================================================================ -->
+      <section id="scr-end" class="screen office-screen end-screen hidden">
+        <canvas id="end-sunburst" class="end-sunburst hidden" aria-hidden="true"></canvas>
+        <div id="end-drop-curtain" class="end-drop-curtain hidden" onclick="dismissDropoutCurtain()">
+          <div class="end-drop-curtain-inner">
+            <div class="end-drop-door px">🚪</div>
+            <div id="end-drop-curtain-title" class="end-drop-curtain-title px">HURÐIN LOKAST</div>
+            <div id="end-drop-curtain-sub" class="end-drop-curtain-sub"></div>
+            <div class="end-drop-curtain-stamp px">MÁLI LOKAÐ • BROTTFALL</div>
+            <div class="end-drop-curtain-hint mono">Smelltu til að skoða skýrslu</div>
+          </div>
+        </div>
+
+        <div class="office-desk-body end-desk-body">
+          <div id="end-card" class="paper-card office-paper end-card">
+            <div id="end-stamp" class="end-stamp px"></div>
+            <div class="end-hero">
+              <div id="end-port-wrap" class="end-port-box">
+                <canvas id="end-port" width="64" height="64" style="width:100%; height:100%;"></canvas>
+                <span id="end-port-tag" class="end-port-tag px hidden"></span>
+              </div>
+              <div class="end-hero-text">
+                <div id="end-kicker" class="end-kicker mono"></div>
+                <div id="end-title" class="mono office-title end-main-title"></div>
+                <div id="end-sub" class="end-sub"></div>
+              </div>
+            </div>
+            <div id="end-body" class="end-body-grid"></div>
+            <div class="end-actions">
+              <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SKJALAMAPPA (SLIDE-UP SKÚFFA — AÐEINS ÞAÐ SEM ÞÚ HEFUR KOMIST AÐ)-->
+      <!-- ================================================================ -->
+      <div id="notes-drawer" class="drawer-backdrop hidden" onclick="closeNotesDrawer()">
+        <div class="folder-drawer" onclick="event.stopPropagation()">
+          <div class="drawer-head">
+            <strong id="notes-drawer-title" class="mono" style="font-size:11.5px;">MAPPA • SKRÁÐAR UPPLÝSINGAR</strong>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button class="folder-btn" onclick="closeNotesDrawer(); openEhrModal();">🖥️ SJÚKRASKRÁ</button>
+              <button class="folder-btn" onclick="closeNotesDrawer()">✖ LOKA</button>
+            </div>
+          </div>
+          <div id="notes-drawer-body" class="drawer-body"></div>
+        </div>
+      </div>
+
+    </div><!-- /.game-frame -->
+  </div><!-- /.stage -->
+
+  <!-- ERFIÐLEIKASTIG (NÝLIÐI / IÐJUÞJÁLFI) MODAL -->
+  <div id="diff-pop" class="pop-backdrop hidden" onclick="closeDifficultyModal()">
+    <div class="pop-card pixel-pop" onclick="event.stopPropagation()" style="max-width:500px;">
+      <div id="diff-pop-tag" class="pop-tag px">⚙ ERFIÐLEIKASTIG</div>
+      <h3 id="diff-pop-title" class="px" style="margin:0 0 10px; font-size:16px;">Veldu erfiðleikastig</h3>
+      <div class="diff-grid">
+        <button type="button" id="diff-opt-novice" class="diff-opt-btn" onclick="selectDifficultyOption('novice')">
+          <div class="diff-opt-ico">🌱</div>
+          <div class="diff-opt-name px">NÝLIÐI</div>
+          <div class="diff-opt-sub">Mælt með í fyrsta sinn</div>
+        </button>
+        <button type="button" id="diff-opt-ot" class="diff-opt-btn" onclick="selectDifficultyOption('ot')">
+          <div class="diff-opt-ico">🩺</div>
+          <div class="diff-opt-name px">IÐJUÞJÁLFI</div>
+          <div class="diff-opt-sub">Meiri áskorun</div>
+        </button>
+      </div>
+      <div id="diff-desc-box" class="pop-callout diff-desc-box">
+        Smelltu á erfiðleikastig hér að ofan til að lesa stutta lýsingu.
+      </div>
+      <div class="diff-actions">
+        <button type="button" id="btn-diff-cancel" onclick="closeDifficultyModal()" class="choice-btn" style="text-align:center; padding:10px;">Til baka</button>
+        <button type="button" id="btn-diff-confirm" onclick="confirmDifficultySelection()" class="cta-brass" style="padding:10px;" disabled>▶ STAÐFESTA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLINICAL (?) GLOSSARY & FRÆÐI HUB POPUP -->
+  <div id="help-pop" class="pop-backdrop hidden" onclick="closeHelp()">
+    <div class="pop-card pixel-pop" onclick="event.stopPropagation()">
+      <div id="help-tag" class="pop-tag px">IÐJUÞJÁLFUN</div>
+      <h3 id="help-title" class="px" style="margin:0 0 10px; font-size:16px;"></h3>
+      <div id="help-menu-view" class="hidden"></div>
+      <div id="help-detail-view">
+        <p id="help-text" style="margin:0 0 10px; font-size:13.5px; line-height:1.55;"></p>
+        <ul id="help-bullets" class="help-bullets hidden"></ul>
+        <div id="help-game" class="pop-callout"></div>
+      </div>
+      <div class="help-footer-btns">
+        <button id="btn-help-back" onclick="openGlossaryMenu()" class="choice-btn hidden" style="text-align:center; padding:10px;">◀ Til baka í fræðilista</button>
+        <button id="btn-help-close" onclick="closeHelp()" class="cta-brass" style="padding:10px;">Skil — loka</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPOTLIGHT TABLE GUIDE (6 SHORT INTERACTIVE STEPS!) -->
+  <div id="spot-dim" class="spot-dim hidden" onclick="nextSpotlightStep()"></div>
+  <div id="spot-card" class="spot-card hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <span id="spot-step-lbl" class="px" style="font-size:11.5px; color:#facc15;">🧭 LEIÐSÖGN • SKREF 1/6</span>
+      <button id="btn-spot-off" onclick="disableSpotlightTutorial()" class="mini-btn" style="padding:3px 8px; font-size:11px;">✖ Slökkva</button>
+    </div>
+    <div id="spot-text" style="font-size:13.5px; line-height:1.45;"></div>
+    <div id="spot-ot-box" class="spot-ot-box hidden">
+      <div class="px" style="font-size:10px; color:var(--brass-hi); margin-bottom:2px;">🩺 SAMHENGI Í IÐJUÞJÁLFUN</div>
+      <div id="spot-ot" style="font-size:12px; line-height:1.42; color:#e5dec9;"></div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button id="btn-spot-skip" onclick="closeSpotlight()" class="mini-btn" style="padding:7px 12px;">Sleppa</button>
+      <button id="spot-next-btn" onclick="nextSpotlightStep()" class="choice-btn gold" style="width:auto; padding:7px 16px; font-size:13px;">Næsta ▶</button>
+    </div>
+  </div>
+
+  <!-- LEIÐSÖGN (SHORT CONTEXTUAL TUTORIAL POPUP) -->
+  <div id="tut-pop" class="pop-backdrop hidden" onclick="closeTutorial()">
+    <div class="pop-card pixel-pop" onclick="event.stopPropagation()" style="max-width:500px;">
+      <div id="tut-pop-tag" class="pop-tag px">🧭 LEIÐSÖGN</div>
+      <h3 id="tut-title" class="px" style="margin:0 0 12px; font-size:16px;"></h3>
+      <div class="tut-box">
+        <div id="tut-do-head" class="px" style="font-size:10.5px; color:var(--teal); margin-bottom:4px;">🎯 HVAÐ GERIR ÞÚ HÉR?</div>
+        <div id="tut-do"></div>
+      </div>
+      <div class="tut-box ot">
+        <div id="tut-ot-head" class="px" style="font-size:10.5px; color:var(--brass-lo); margin-bottom:4px;">🩺 TENGING VIÐ IÐJUÞJÁLFUN</div>
+        <div id="tut-ot"></div>
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+        <button id="btn-tut-close" onclick="closeTutorial()" class="cta-brass" style="padding:10px;">✓ Loka</button>
+        <button id="tut-off-btn" onclick="disableTutorial()" class="choice-btn" style="text-align:center; padding:10px;">✖ Slökkva á Leiðsögn</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHEAT / DEV JUMP MODAL -->
+  <div id="cheat-pop" class="pop-backdrop hidden" onclick="closeCheatModal()">
+    <div id="cheat-pop-card" class="pop-card pixel-pop" onclick="event.stopPropagation()">
+      <div id="ch-tag" class="pop-tag px" style="border-color:var(--stamp-red); color:var(--stamp-red); background:rgba(181,43,43,0.1);">⚡ PRÓFUNAR- &amp; SVINDLVALMYND</div>
+      <h3 id="ch-title" class="px" style="margin:0 0 10px; font-size:15.5px;">Hoppa á milli daga &amp; útkomna</h3>
+
+      <div class="cheat-sec-lbl">SKJÓLSTÆÐINGUR (SKIPTA UM PERSÓNU):</div>
+      <div id="ch-client-bar" class="cheat-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:8px;"></div>
+
+      <div id="ch-h0" class="cheat-sec-lbl">0. HOPPA BEINT Í AÐ SPILA DAG 1 (SLEPPA VIÐTALI):</div>
+      <div class="cheat-grid">
+        <button id="ch-d1-ok" onclick="cheatStartDay1(true)" class="choice-btn teal" style="padding:8px; font-size:12px; text-align:center;">✅ Dagur 1 — Allt RÉTT valið</button>
+        <button id="ch-d1-bad" onclick="cheatStartDay1(false)" class="choice-btn crimson" style="padding:8px; font-size:12px; text-align:center;">❌ Dagur 1 — Allt RANGT valið</button>
+      </div>
+
+      <div id="ch-h1" class="cheat-sec-lbl">1. KLÁRA NÚVERANDI DAG STRAX:</div>
+      <div class="cheat-grid">
+        <button id="ch-win" onclick="cheatFinishDay('zone_win')" class="choice-btn teal" style="padding:8px; font-size:12px;">🔥 Stóð sig vel (Just-Right)</button>
+        <button id="ch-rel" onclick="cheatFinishDay('relapse')" class="choice-btn crimson" style="padding:8px; font-size:12px; text-align:center;">💥 Stóð sig illa (Bakslag)</button>
+        <button id="ch-safe" onclick="cheatFinishDay('safe_fail')" class="choice-btn" style="padding:8px; font-size:12px; text-align:center;">⏳ Of varlegt (Stöðnun)</button>
+        <button id="ch-eng" onclick="cheatFinishDay('engagement')" class="choice-btn teal" style="padding:8px; font-size:12px; text-align:center;">✨ Þátttaka (Engagement)</button>
+        <button id="ch-boost" onclick="cheatBoostStats()" class="choice-btn gold" style="padding:8px; font-size:12px;">⭐ Bústa tölur + opna kort</button>
+      </div>
+
+      <div id="ch-h2" class="cheat-sec-lbl">2. HOPPA BEINT Á SPILABORÐ DAGS (7 DAGA VIKA):</div>
+      <div class="cheat-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <button id="ch-day1" onclick="cheatJumpDay(1)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 1</button>
+        <button id="ch-day2" onclick="cheatJumpDay(2)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 2</button>
+        <button id="ch-day3" onclick="cheatJumpDay(3)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 3</button>
+        <button id="ch-day4" onclick="cheatJumpDay(4)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 4</button>
+        <button id="ch-day5" onclick="cheatJumpDay(5)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 5</button>
+        <button id="ch-day6" onclick="cheatJumpDay(6)" class="choice-btn" style="padding:7px; font-size:11.5px; text-align:center;">Dagur 6</button>
+        <button id="ch-day7" onclick="cheatJumpDay(7)" class="choice-btn gold" style="padding:7px; font-size:11.5px; text-align:center; grid-column: span 2;">Dagur 7 (Lokadagur)</button>
+      </div>
+
+      <div id="ch-h3" class="cheat-sec-lbl">3. HOPPA BEINT Í SAMTALSSENUR (VEL / ILLA):</div>
+      <div class="cheat-grid">
+        <button id="ch-s1w" onclick="cheatJumpScene(1, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">💬 D1: Skömm/Vilji (Vel)</button>
+        <button id="ch-s1r" onclick="cheatJumpScene(1, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">💬 D1: Skömm/Vilji (Illa)</button>
+        <button id="ch-s2w" onclick="cheatJumpScene(2, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">📞 D2: Símtal (Vel)</button>
+        <button id="ch-s2r" onclick="cheatJumpScene(2, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">📞 D2: Símtal (Illa)</button>
+        <button id="ch-s3w" onclick="cheatJumpScene(3, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">📐 D3: Heimili &amp; borð (Vel)</button>
+        <button id="ch-s3r" onclick="cheatJumpScene(3, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">📐 D3: Heimili &amp; borð (Illa)</button>
+        <button id="ch-s4w" onclick="cheatJumpScene(4, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">📻 D4: Útvarp afa (Vel)</button>
+        <button id="ch-s4r" onclick="cheatJumpScene(4, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">📻 D4: Útvarp afa (Illa)</button>
+        <button id="ch-s5w" onclick="cheatJumpScene(5, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">📞 D5: Símtal (Vel)</button>
+        <button id="ch-s5r" onclick="cheatJumpScene(5, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">📞 D5: Símtal (Illa)</button>
+        <button id="ch-s6w" onclick="cheatJumpScene(6, 'zone_win')" class="choice-btn" style="padding:7px; font-size:11px;">🧭 D6: Fyrir lokadag (Vel)</button>
+        <button id="ch-s6r" onclick="cheatJumpScene(6, 'relapse')" class="choice-btn crimson" style="padding:7px; font-size:11px;">🧭 D6: Fyrir lokadag (Illa)</button>
+        <button id="ch-s7g" onclick="cheatJumpScene(7, 'grad')" class="choice-btn teal" style="padding:7px; font-size:11px;">🎓 D7: Útskriftarsena!</button>
+        <button id="ch-cpk" onclick="cheatJumpCopm('pick')" class="choice-btn gold" style="padding:7px; font-size:11px;">📋 COPM: Velja markmið</button>
+        <button id="ch-cre" onclick="cheatJumpCopm('reassess')" class="choice-btn teal" style="padding:7px; font-size:11px;">📈 COPM: Endurmat (1–10)</button>
+        <button id="ch-core" onclick="cheatUnlockCoreProject()" class="choice-btn gold" style="padding:7px; font-size:11px;">📻 Opna Kjarnaverkefni</button>
+        <button id="ch-cri" onclick="cheatJumpCrisis()" class="choice-btn crimson" style="padding:7px; font-size:11px;">🚨 3. bakslag (Krísa!)</button>
+      </div>
+
+      <div id="ch-h4" class="cheat-sec-lbl">4. HOPPA BEINT Á SKJÁ:</div>
+      <div class="cheat-grid">
+        <button id="ch-email" onclick="cheatJumpEmail()" class="choice-btn" style="padding:7px; font-size:11px;">📬 Morgunpóstur (D2–D6)</button>
+        <button id="ch-reels" onclick="cheatJumpReels()" class="choice-btn gold" style="padding:7px; font-size:11px;">🎡 Verðlaunahjólin snúast</button>
+        <button id="ch-ws" onclick="cheatJumpWorkshop()" class="choice-btn teal" style="padding:7px; font-size:11px;">🌙 Eflingartími</button>
+        <button id="ch-end-grad" onclick="cheatJumpEnd('grad')" class="choice-btn teal" style="padding:7px; font-size:11px;">🎓 Lokaskjár: Útskrift</button>
+        <button id="ch-end-gold" onclick="cheatJumpEnd('gold')" class="choice-btn gold" style="padding:7px; font-size:11px;">🏆 Lokaskjár: Gull-útskrift</button>
+        <button id="ch-s7d" onclick="cheatJumpScene(7, 'drop')" class="choice-btn crimson" style="padding:7px; font-size:11px;">✖ Lokaskjár: Brottfall</button>
+        <button id="ch-end-time" onclick="cheatJumpEnd('timeout')" class="choice-btn" style="padding:7px; font-size:11px;">⏳ Lokaskjár: Tími útrunninn</button>
+      </div>
+
+      <div id="ch-h5" class="cheat-sec-lbl">5. EFLINGARTÍMINN (NÝI):</div>
+      <div class="cheat-grid">
+        <button onclick="cheatJumpWorkshop()" class="choice-btn teal" style="padding:7px; font-size:11px;">🌙 Valskjárinn (núverandi dagur)</button>
+        <button onclick="cheatJumpWorkshop(3)" class="choice-btn teal" style="padding:7px; font-size:11px;">🌙 Valskjárinn á Degi 3 (öll fjögur)</button>
+        <button onclick="cheatJumpEfGame('adapt')" class="choice-btn teal" style="padding:7px; font-size:11px;">🔧 Aðlaga (Dagur 1–2)</button>
+        <button onclick="cheatJumpEfGame('adapt', 3)" class="choice-btn teal" style="padding:7px; font-size:11px;">🔧 Aðlaga á Degi 3</button>
+        <button onclick="cheatJumpEfGame('coach')" class="choice-btn teal" style="padding:7px; font-size:11px; grid-column: span 2;">🧱 Fræða &amp; þjálfa (Hugsanirnar koma)</button>
+        <button onclick="cheatJumpEfGame('collab')" class="choice-btn teal" style="padding:7px; font-size:11px; grid-column: span 2;">🤝 Samstarf (vogaskálin)</button>
+        <button onclick="cheatJumpEfGame('advocate')" class="choice-btn teal" style="padding:7px; font-size:11px; grid-column: span 2;">📣 Málsvörn (síminn á borðinu)</button>
+        <button onclick="cheatEfTalpunktar()" class="choice-btn teal" style="padding:7px; font-size:11px; grid-column: span 2;">📞 Talpunktarnir í símtalinu síðar (Málsvörn 3 stig)</button>
+        <button onclick="cheatEfBest()" class="choice-btn gold" style="padding:7px; font-size:11px; grid-column: span 2;">⚡ Klára umferð með bestu útkomu</button>
+      </div>
+      <div id="ch-ef-todo" class="cheat-sec-lbl" style="text-transform:none;"></div>
+
+      <button id="ch-close" onclick="closeCheatModal()" class="choice-btn" style="text-align:center; padding:8px;">Loka svindlglugga</button>
+    </div>
+  </div>
+
+  <!-- SJÚKRASKRÁ / EHR CRT COMPUTER MONITOR MODAL -->
+  <div id="ehr-pop" class="pop-backdrop hidden" onclick="closeEhrModal()">
+    <div class="ehr-shell" onclick="event.stopPropagation()">
+      <div class="monitor-topbar px">
+        <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+          <div class="vent-slots"><span></span><span></span></div>
+          <span id="ehr-header-txt" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">🖥️ HEILBRIGÐISKERFI FÆRIBANDSINS • SJÚKRASKRÁ</span>
+        </div>
+        <button id="btn-ehr-close" onclick="closeEhrModal()" class="mini-btn btn-ehr-accent" style="padding:4px 10px;">✖ Loka</button>
+      </div>
+      <div id="ehr-tabs" class="ehr-tabs"></div>
+      <div id="ehr-body" class="ehr-body"></div>
+    </div>
+  </div>
+
+  <!-- KJARNAVERKEFNI (CORE PROJECT) UNLOCK / COMPLETE LEVEL-UP CELEBRATION -->
+  <div id="core-pop" class="core-cele-overlay hidden" onclick="closeCorePop()">
+    <div class="core-sunburst"></div>
+    <div id="core-flash" class="core-flash"></div>
+    <div class="core-cele-card" onclick="event.stopPropagation()">
+      <div id="core-pop-tag" class="core-cele-stamp px">★ KJARNAVERKEFNI OPNAÐ! ★</div>
+      <h3 id="core-pop-title" class="px core-cele-title"></h3>
+      <div id="core-pop-card" class="core-cele-card-wrap"></div>
+      <div id="core-pop-body" class="core-cele-body"></div>
+      <button id="btn-core-ok" onclick="closeCorePop()" class="cta-brass">▶ FRÁBÆRT — HALDA ÁFRAM</button>
+    </div>
+  </div>
+
+  <!-- CARD COMPENDIUM / SPILASAFN MODAL -->
+  <div id="lib-pop" class="pop-backdrop hidden" onclick="closeLibrary()">
+    <div class="lib-card" onclick="event.stopPropagation()">
+      <div class="lib-head">
+        <div>
+          <div id="lib-title" class="px" style="color:var(--brass-hi); font-size:16px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
+          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn MOHO Áhugalista-iðjuspil (endurnýtanleg fyrir alla skjólstæðinga, styrkur stjórnast af MOHOST) + COPM markmið &amp; Kjarnaverkefni. Smelltu á spil til að sjá rök!</div>
+        </div>
+        <button id="btn-lib-close" onclick="closeLibrary()" class="mini-btn" style="padding:6px 12px;">✖ Loka</button>
+      </div>
+      <div id="lib-tabs" class="lib-tabs"></div>
+      <div class="lib-body">
+        <div id="lib-list" class="lib-list"></div>
+        <div id="lib-meta" class="lib-meta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPILABORÐ v3 OVERLAYS: STÆKKAÐ SPIL M/ ÖRVUM (SÍMI), MOHOST-SEXHYRNINGUR & BJARGRÁÐ -->
+  <div id="t3-focus" class="t3-focus" onclick="if(event.target===this) closeFocusV3(true)">
+    <div id="t3-focus-counter" class="t3-focus-counter px"></div>
+    <div class="t3-focus-stage">
+      <button type="button" id="t3-focus-prev" class="t3-focus-nav px" onclick="stepFocusV3(-1)" aria-label="Fyrra spil">◀</button>
+      <div id="t3-focus-card-wrap" class="t3-focus-card-wrap"></div>
+      <button type="button" id="t3-focus-next" class="t3-focus-nav px" onclick="stepFocusV3(1)" aria-label="Næsta spil">▶</button>
+    </div>
+    <div id="t3-focus-info" class="t3-focus-info"></div>
+  </div>
+
+  <div id="t3-moho-modal" class="t3-overlay hidden" onclick="closeMohoModalV3()">
+    <div class="t3-modal" onclick="event.stopPropagation()">
+      <div class="t3-modal-head">
+        <span class="t3-modal-title px">MOHOST (6 SVIÐ • FAIR) <button type="button" onclick="openHelp('mohost')" class="q-help q-mini">?</button></span>
+        <button type="button" class="t3-modal-close px" onclick="closeMohoModalV3()">✖ Loka</button>
+      </div>
+      <div class="t3-hex-big-wrap">
+        <svg id="t3-hex-modal-svg" class="t3-hex-big-svg" viewBox="0 0 340 240" aria-hidden="true"></svg>
+        <div id="t3-grad-modal" class="t3-grad-line px"></div>
+      </div>
+      <div id="t3-moho-modal-list" class="t3-moho-list"></div>
+      <div class="t3-traits-sec-head px">
+        <span>MOHO-KORT (ÁHUGI · GILDI · HLUTVERK)</span>
+        <button type="button" onclick="openHelp('einkenniskort')" class="q-help q-mini">?</button>
+      </div>
+      <div id="t3-traits-modal" class="t3-traits-grid"></div>
+    </div>
+  </div>
+
+  <div id="t3-tools-modal" class="t3-overlay hidden" onclick="closeToolsModalV3()">
+    <div class="t3-modal" onclick="event.stopPropagation()">
+      <div class="t3-modal-head">
+        <span class="t3-modal-title px">🧰 BJARGRÁÐ (1× Á DAG) <button type="button" onclick="openHelp('coping')" class="q-help q-mini">?</button></span>
+        <button type="button" class="t3-modal-close px" onclick="closeToolsModalV3()">✖ Loka</button>
+      </div>
+      <div id="t3-tools-modal-list" class="t3-tools-list"></div>
+    </div>
+  </div>
+
+  <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
+  <script src="js/data/glossary.js?v=3.14.0"></script>
+  <script src="js/data/tutorials.js?v=3.14.0"></script>
+  <script src="js/data/generic_cards.js?v=3.9.6"></script>
+  <script src="js/data/enablement_text.js?v=3.13.1"></script>
+  <script src="js/art/card_icons.js?v=3.9.0"></script>
+  <script src="js/art/scenes.js?v=3.9.7"></script>
+
+  <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
+  <script src="js/clients/jonas/art.js?v=3.14.3"></script>
+  <script src="js/clients/jonas/data.js?v=3.14.4"></script>
+  <script src="js/clients/jonas/enablement.js?v=3.13.6"></script>
+  <script src="js/clients/sigrun/art.js?v=3.9.0"></script>
+  <script src="js/clients/sigrun/data.js?v=3.14.0"></script>
+  <script src="js/clients/sigrun/enablement.js?v=3.13.7"></script>
+  <script src="js/clients/arnar/art.js?v=3.9.0"></script>
+  <script src="js/clients/arnar/data.js?v=3.14.0"></script>
+  <script src="js/clients/arnar/enablement.js?v=3.13.2"></script>
+  <script src="js/clients/registry.js?v=3.9.0"></script>
+
+  <!-- 3. Leikjavél (óháð skjólstæðingum) -->
+  <script src="js/engine/audio_ui.js?v=3.9.0"></script>
+  <script src="js/engine/state.js?v=3.14.1"></script>
+  <script src="js/engine/dev_tools.js?v=3.13.0"></script>
+  <script src="js/engine/dialogue.js?v=3.14.0"></script>
+  <script src="js/engine/fx.js?v=3.9.0"></script>
+  <script src="js/engine/cards_core.js?v=3.9.6"></script>
+  <script src="js/engine/table_v3.js?v=3.14.5"></script>
+  <script src="js/engine/reward_chest.js?v=3.9.0"></script>
+  <script src="js/engine/morning_email.js?v=3.9.0"></script>
+  <script src="js/engine/tool_talk.js?v=3.9.0"></script>
+  <script src="js/engine/crisis.js?v=3.9.0"></script>
+  <script src="js/engine/reward_screen.js?v=3.12.0"></script>
+  <script src="js/engine/workshop.js?v=3.9.7"></script>
+  <script src="js/engine/anim.js?v=3.9.2"></script>
+  <script src="js/engine/enablement_scene.js?v=3.12.0"></script>
+  <script src="js/engine/enablement.js?v=3.13.1"></script>
+  <script src="js/engine/enablement_games.js?v=3.9.5"></script>
+  <script src="js/engine/enablement_hindrun.js?v=3.9.6"></script>
+  <script src="js/engine/enablement_malsvorn.js?v=3.9.7"></script>
+  <script src="js/engine/enablement_adlaga.js?v=3.10.1"></script>
+  <script src="js/engine/enablement_hugsanir.js?v=3.11.0"></script>
+  <script src="js/engine/enablement_vogin.js?v=3.12.1"></script>
+  <script src="js/engine/enablement_simi.js?v=3.13.0"></script>
+  <script src="js/engine/end_screen.js?v=3.9.0"></script>
+  <script src="js/engine/copm_stigi.js?v=3.14.14"></script>
+  <script src="js/engine/copm_core.js?v=3.14.0"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.9.6"></script>
+
+  <!-- 4. Ræsing -->
+  <script src="js/main.js?v=3.9.0"></script>
+</body>
+</html>

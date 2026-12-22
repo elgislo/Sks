@@ -1,0 +1,297 @@
+/* ============================================================================
+   MORGUNPÓSTUR — SAMA OT-TERM 88 TÖLVAN OG TILVÍSUN (STÖÐLUÐ HLUTFÖLL)
+   ============================================================================ */
+#scr-email .crt-housing,
+#scr-email .crt-bezel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+#scr-email .email-crt-glass {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-x: hidden;
+}
+#scr-email .crt-os-bar {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#scr-email .email-head-split {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  align-items: stretch;
+  border-bottom: 2px dashed #145345;
+  padding-bottom: 9px;
+  min-width: 0;
+}
+#scr-email .email-port-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 5px;
+  overflow: hidden;
+  align-self: start;
+  box-sizing: border-box;
+}
+#scr-email .email-port-box canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+  image-rendering: pixelated;
+}
+#scr-email .email-meta-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #bbf7d0;
+  text-align: left;
+}
+#scr-email .email-meta-line,
+#scr-email .email-meta-subj {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#scr-email .email-meta-subj {
+  color: #fde047;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+#scr-email .email-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+#scr-email .email-step-tag {
+  background: rgba(34, 197, 94, 0.18);
+  border: 1px solid #4ade80;
+  color: #86efac;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+#scr-email .email-dev-btns {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+#scr-email .email-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1 1 auto;
+  max-height: 230px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 4px;
+  text-align: left;
+}
+#scr-email .email-msg {
+  padding: 7px 9px;
+  border-left: 3px solid #2dd4bf;
+  background: rgba(4, 20, 16, 0.78);
+  font-size: 12px;
+  line-height: 1.46;
+  color: #d1fae5;
+  overflow-wrap: break-word;
+}
+#scr-email .email-msg.ot {
+  border-left-color: #38bdf8;
+  background: rgba(14, 42, 64, 0.42);
+  color: #bae6fd;
+  opacity: 0.85;
+}
+#scr-email .email-msg.client.latest {
+  background: rgba(13, 56, 46, 0.65);
+  border-left-color: #fde047;
+}
+#scr-email .email-msg-who {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  opacity: 0.84;
+  margin-bottom: 2px;
+}
+#scr-email .email-crt-fb {
+  padding: 7px 9px;
+  border: 1px solid #4ade80;
+  background: rgba(20, 83, 45, 0.55);
+  color: #ecfdf5;
+  font-size: 11.5px;
+  line-height: 1.42;
+}
+#scr-email .email-crt-fb.neg {
+  border-color: #fb7185;
+  background: rgba(127, 29, 29, 0.55);
+  color: #fee2e2;
+}
+#scr-email .email-opts-box {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  box-sizing: border-box;
+}
+#scr-email .email-reply-lbl {
+  font-size: 10.5px;
+  color: var(--brass-hi);
+  text-align: left;
+  letter-spacing: 0.5px;
+}
+#scr-email .email-reply-btn {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.38;
+  padding: 9px 11px !important;
+}
+
+/* PC MODE: Erfir nákvæmlega sama .ref-screen Grid og .crt-unit og Tilvísun! */
+body.pc-mode #scr-email .email-head-split {
+  grid-template-columns: 134px 1fr;
+  gap: 14px;
+}
+body.pc-mode #scr-email .email-thread {
+  max-height: clamp(180px, 28vh, 270px);
+}
+body.pc-mode #scr-email .email-opts-box {
+  justify-self: stretch;
+  gap: clamp(8px, 1.1vh, 12px);
+}
+body.pc-mode #scr-email .email-reply-btn {
+  padding: clamp(10px, 1.15vh, 14px) clamp(12px, 1.1vw, 15px) !important;
+  font-size: clamp(11.5px, 0.92vw, 13.8px);
+  line-height: 1.4;
+}
+
+/* TABLET MODE (3:4): Nákvæmlega sami 580px rammi og standur og Tilvísun */
+body.tablet-mode #scr-email.email-screen {
+  justify-content: flex-start;
+  gap: 12px;
+}
+body.tablet-mode #scr-email .email-crt-unit,
+body.tablet-mode #scr-email .email-opts-box {
+  flex: 0 0 auto;
+  max-width: 580px;
+  width: 100%;
+  margin: 0 auto;
+}
+body.tablet-mode #scr-email .email-head-split {
+  grid-template-columns: 116px 1fr;
+  gap: 10px;
+}
+body.tablet-mode #scr-email .email-crt-glass {
+  min-height: 290px;
+}
+body.tablet-mode #scr-email .email-thread {
+  max-height: 210px;
+}
+
+/* MOBILE MODE: Samræmd þétt OT-TERM 88 tölva í báðum skjám (Tilvísun & Morgunpóstur) */
+body.mobile-mode .ref-screen {
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 6px 14px;
+}
+body.mobile-mode .ref-screen .crt-unit {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 100%;
+}
+body.mobile-mode .ref-screen .crt-housing {
+  padding: 6px 6px 5px;
+  gap: 5px;
+  border-width: 3px;
+}
+body.mobile-mode .ref-screen .crt-bezel {
+  padding: 4px;
+  border-width: 2px;
+}
+body.mobile-mode .ref-screen .crt-vents {
+  justify-content: center;
+}
+body.mobile-mode .ref-screen .crt-vents .vent-slots {
+  display: none;
+}
+body.mobile-mode .ref-screen .crt-stand-neck {
+  width: 82px;
+  height: 9px;
+}
+body.mobile-mode .ref-screen .crt-stand-base {
+  width: 136px;
+  height: 7px;
+}
+body.mobile-mode #scr-email .email-crt-glass {
+  min-height: 220px;
+  padding: 8px;
+  gap: 6px;
+}
+body.mobile-mode #scr-email .crt-os-bar {
+  font-size: 8.5px;
+  padding-bottom: 4px;
+}
+body.mobile-mode #scr-email .email-head-split {
+  grid-template-columns: 76px 1fr;
+  gap: 8px;
+  padding-bottom: 6px;
+}
+body.mobile-mode #scr-email .email-port-box {
+  padding: 3px;
+}
+body.mobile-mode #scr-email .email-meta-info {
+  font-size: 10px;
+  gap: 3px;
+}
+body.mobile-mode #scr-email .email-meta-subj {
+  font-size: 11px;
+}
+body.mobile-mode #scr-email .email-thread {
+  max-height: 195px;
+  gap: 5px;
+}
+body.mobile-mode #scr-email .email-msg {
+  font-size: 11.5px;
+  padding: 5px 7px;
+}
+body.mobile-mode #scr-email .email-reply-btn {
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 9px 10px !important;
+}
+
+.copm-client-goal-box {
+  background: var(--paper-hi);
+  color: var(--paper-ink);
+  border: 2px solid var(--ink-black);
+  border-left: 5px solid var(--brass);
+  padding: 9px 11px;
+  margin-bottom: 9px;
+  text-align: left;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.22);
+}
+.copm-tier-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.copm-tier-btn {
+  text-align: left !important;
+  padding: 9px 11px !important;
+}
+
+/* Tryggja að Fræðagluggi (#help-pop) birtist alltaf OFAN Á Sjúkraskrá (#ehr-pop) og spilaglugga */
+#help-pop { z-index: 260; }
+

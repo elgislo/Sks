@@ -1,0 +1,52 @@
+/* ============================================================================
+   STIGINN (COPM-markmiðasetning) — sjá js/engine/copm_stigi.js
+   Allt er teiknað á #stg-cv; hér er talblaðran, hnapparnir og kynningarboxið.
+   ============================================================================ */
+#stg-root { display: none; position: absolute; inset: 0; z-index: 12; overflow: hidden; background: #0e0906; color: #f8f3e4; touch-action: none; user-select: none; -webkit-user-select: none; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+#scr-copm.stigi-on #stg-root { display: block; }
+#scr-copm.stigi-on .copm-overlay-wrap, #scr-copm.stigi-on #vn-copm-canvas { display: none; }
+#scr-copm.stigi-on .hud-top { z-index: 13; }
+#stg-cv { position: absolute; left: 0; top: 0; image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+#stg-root .dev-quick-btn { position: absolute; right: 8px; bottom: 8px; z-index: 5; min-height: 0; font-size: 11px; padding: 3px 6px; box-shadow: none; opacity: .7; }
+#stg-root button { font: inherit; border: 3px solid #141210; background: #ecc26c; color: #141210; padding: 11px 14px; font-size: 14px; cursor: pointer; box-shadow: 4px 4px 0 #141210; min-height: 44px; }
+#stg-root button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #141210; }
+#stg-root button:focus-visible { outline: 3px solid #48b8b0; outline-offset: 2px; }
+#stg-root button.dark { background: #332215; color: #f8f3e4; }
+#stg-root .hidden { display: none !important; }
+#stg-bubble { position: absolute; background: #f8f3e4; color: #141210; border: 3px solid #141210; box-shadow: 4px 4px 0 rgba(0,0,0,.55); padding: 9px 11px; font-size: 13px; line-height: 1.4; z-index: 2; pointer-events: none; }
+#stg-bubble.bump { animation: stg-bump .22s steps(4); }
+@keyframes stg-bump { 0% { transform: translateY(6px); } 60% { transform: translateY(-3px); } 100% { transform: none; } }
+#stg-bottom { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 12px 14px; display: flex; flex-direction: column; align-items: center; gap: 9px; z-index: 3; pointer-events: none; }
+#stg-bottom > * { pointer-events: auto; }
+#stg-hint { background: #141210; border: 2px solid #56402a; padding: 6px 10px; font-size: 13px; line-height: 1.35; text-align: center; max-width: 600px; pointer-events: none; }
+#stg-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+#stg-root #stg-act { background: #e05252; color: #fff6d8; font-size: 18px; padding: 14px 30px; }
+#stg-root #stg-act { opacity: .55; } #stg-root #stg-act.heitt { opacity: 1; background: #ffd84a; color: #141210; outline: 4px solid #e05252; }
+#stg-panel { position: absolute; left: 50%; bottom: 14px; width: min(420px, calc(100% - 28px)); transform: translateX(-50%); background: #f8f3e4; color: #141210; border: 3px solid #141210; box-shadow: 6px 6px 0 rgba(0,0,0,.6); padding: 16px; z-index: 4; font-size: 14px; line-height: 1.5; }
+#stg-panel h2 { font-size: 18px; margin: 0 0 8px; padding-bottom: 7px; border-bottom: 3px solid #141210; text-wrap: balance; }
+#stg-panel p { margin: 0 0 10px; }
+#stg-panel { max-height: calc(100% - 56px); overflow-y: auto; touch-action: pan-y; }
+#stg-panel h3 { font-size: 13px; margin: 14px 0 8px; padding-top: 10px; border-top: 2px dashed #a8813f; text-transform: uppercase; color: #8a2f2a; }
+#stg-panel .tilvitnun { font-style: italic; }
+#stg-panel .smatt { font-size: 12px; font-weight: 400; }
+#stg-panel .lina { display: flex; gap: 11px; align-items: center; margin: 0 0 9px; }
+#stg-panel .lina canvas { flex: none; width: 56px; height: 56px; image-rendering: pixelated; }
+#stg-panel .lina p { margin: 0; }
+#stg-lysing { background: #f8f3e4; color: #141210; border: 3px solid #141210; box-shadow: 4px 4px 0 rgba(0,0,0,.55); padding: 7px 12px; font-size: 14px; line-height: 1.35; text-align: center; max-width: 560px; }
+#stg-lysing strong { color: #8a2f2a; }
+#stg-panel .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { #stg-bubble.bump { animation: none; } }
+
+/* Sími: prófunartakkinn má ekki liggja ofan á hnöppunum neðst */
+@media (max-width: 899px) { #stg-root .dev-quick-btn { bottom: 72px; z-index: 2; } }
+
+/* Alvöru markmiðsspilið í lok Stigans. Staðsetning og stærð koma úr copm_stigi.js (stadsetjaKort). */
+#stg-spil { position: absolute; z-index: 1; pointer-events: none; }
+#stg-spil .t3-card { width: 180px; }
+#stg-spil .t3-c-name { font-size: 11px; overflow-wrap: anywhere; }
+#stg-spil .t3-c-dom { font-size: 11px; }
+#stg-spil .t3-c-pow { font-size: 13px; }
+#stg-spil .t3-c-load { font-size: 13px; }
+#stg-spil .t3-c-ribbon { font-size: 11px; }
+/* Myndaspilið: liggur ofan á #stg-cv í upplausn skjásins */
+#stg-mynd { position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated; }

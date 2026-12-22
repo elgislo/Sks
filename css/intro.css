@@ -1,0 +1,242 @@
+/* ================================================================== */
+/* 0. FORSÍÐA: INNGANGURINN AÐ FÆRIBANDINU + RÁÐNINGARBRÉF            */
+/* ================================================================== */
+.title-viewport {
+  width: 100%;
+  height: 210px;
+  background: #171c26;
+  border-bottom: 4px solid var(--ink-black);
+  position: relative;
+  flex-shrink: 0;
+}
+.title-viewport canvas { width: 100%; height: 100%; display: block; }
+.title-desk {
+  flex: 1;
+  padding: 12px;
+  background-color: #21252e;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 8px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow-y: auto;
+}
+.title-logo { font-size: 19px; font-weight: 800; margin-bottom: 5px; color: var(--paper-ink); }
+.title-sub-text { font-size: 12px; line-height: 1.46; color: var(--paper-muted); margin-bottom: 11px; }
+.title-field-lbl { font-size: 9.5px; font-weight: 800; color: var(--paper-muted); display: block; }
+.desk-input {
+  width: 100%;
+  background: var(--paper-hi);
+  border: 2px solid var(--ink-black);
+  padding: 8px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--paper-ink);
+  margin: 4px 0 10px;
+  outline: none;
+}
+.desk-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(27, 107, 102, 0.28); }
+.tut-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--paper-hi);
+  border: 2px solid var(--ink-black);
+  padding: 7px 9px;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+.tut-toggle-row:hover { background: #fffdf5; }
+.tut-pill {
+  padding: 3px 8px;
+  font-size: 10px;
+  border: 2px solid var(--ink-black);
+  background: #524b44;
+  color: #e6dac6;
+  flex-shrink: 0;
+}
+.tut-pill.on { background: var(--stamp-green); color: #fff; }
+
+/* ================================================================== */
+/* 1. TILVÍSUN: STÓR PIXEL-ART CRT TÖLVUSKJÁR (OT-TERM 88)            */
+/* ================================================================== */
+.ref-screen {
+  background-color: #171a1c;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 8px 8px;
+  padding: 10px;
+  justify-content: space-between;
+  gap: 10px;
+  overflow-y: auto;
+}
+.crt-unit { display: flex; flex-direction: column; flex: 1; min-height: 0; justify-content: center; }
+.crt-housing {
+  background: #6b675b;
+  border: 4px solid var(--ink-black);
+  box-shadow: inset 4px 4px 0 #948f80, inset -4px -4px 0 #423f37, 6px 6px 0 rgba(0, 0, 0, 0.65);
+  padding: 10px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.crt-vents { display: flex; justify-content: space-between; align-items: center; padding: 0 2px; gap: 6px; }
+.crt-model { font-size: 9px; font-weight: 800; color: #2b2924; text-align: center; }
+.vent-slots { display: flex; gap: 4px; flex-shrink: 0; }
+.vent-slots span { width: 14px; height: 4px; background: #2b2924; border-bottom: 1px solid #8a8577; display: block; }
+.crt-bezel {
+  background: #262420;
+  border: 3px solid var(--ink-black);
+  padding: 6px;
+  box-shadow: inset 3px 3px 0 #141311;
+}
+.crt-glass {
+  background: #061c17;
+  border: 3px solid var(--ink-black);
+  color: #a7f3d0;
+  position: relative;
+  overflow-y: auto;
+  padding: 10px;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 0 28px rgba(16, 185, 129, 0.16);
+}
+.crt-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0px,
+    rgba(0, 0, 0, 0.22) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+  z-index: 4;
+}
+.crt-os-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #145345;
+  padding-bottom: 5px;
+  font-size: 9.5px;
+  color: #5eead4;
+}
+.crt-top-split {
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  gap: 12px;
+  align-items: stretch;
+  border-bottom: 2px dashed #145345;
+  padding-bottom: 9px;
+}
+.crt-portrait-box {
+  background: #04120f;
+  border: 2px solid #2dd4bf;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 0 12px rgba(45, 212, 191, 0.22);
+}
+.crt-portrait-box canvas {
+  width: 114px;
+  height: 114px;
+  display: block;
+}
+.crt-top-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.crt-patient-head {
+  background: rgba(13, 56, 46, 0.55);
+  border: 2px solid #165e4e;
+  padding: 7px 9px;
+}
+.crt-pat-name { font-size: 14px; color: #5eead4; }
+.crt-pat-job { font-size: 11px; color: #a7f3d0; margin-top: 2px; }
+.crt-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px 10px;
+  font-size: 10.5px;
+  color: #6ee7b7;
+}
+.crt-meta-grid strong { color: #2dd4bf; font-size: 9px; }
+.crt-jargon-lbl { font-size: 9.5px; color: #5eead4; }
+.crt-letter {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.52;
+  color: #d1fae5;
+  background: rgba(4, 20, 16, 0.8);
+  border-left: 3px solid #2dd4bf;
+  padding: 8px 9px;
+  flex: 1;
+}
+.crt-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 11px;
+  background: #5eead4;
+  vertical-align: middle;
+  margin-left: 3px;
+  animation: crtBlink 0.9s steps(2, start) infinite;
+}
+.ref-reject-msg {
+  background: rgba(181, 43, 43, 0.25);
+  border: 2px solid #f87171;
+  padding: 7px 9px;
+  font-size: 11px;
+  color: #fecdd3;
+  line-height: 1.42;
+  position: relative;
+  z-index: 6;
+}
+.crt-chin { display: flex; justify-content: space-between; align-items: center; padding: 2px 4px; }
+.crt-brand { font-size: 10px; color: #24221d; letter-spacing: 0.08em; }
+.crt-controls { display: flex; align-items: center; gap: 7px; }
+.crt-knob { width: 14px; height: 14px; background: #38352e; border: 2px solid var(--ink-black); box-shadow: inset 2px 2px 0 #575248; }
+.crt-pwr-led { width: 10px; height: 10px; background: #4ade80; border: 2px solid var(--ink-black); animation: crtBlink 1.5s steps(2, start) infinite; }
+@keyframes crtBlink { to { opacity: 0.2; } }
+
+.crt-stand-neck {
+  width: 110px; height: 14px; background: #4d4940;
+  border: 3px solid var(--ink-black); border-top: none; margin: 0 auto;
+  box-shadow: inset 3px 0 0 #706b5f, inset -3px 0 0 #2e2b25;
+}
+.crt-stand-base {
+  width: 180px; height: 9px; background: #38352e;
+  border: 3px solid var(--ink-black); border-top: none; margin: 0 auto;
+}
+.stamped-mark {
+  position: absolute; top: 14px; right: 12px;
+  border: 3px solid #4ade80; color: #4ade80; font-size: 13px; padding: 3px 9px;
+  transform: rotate(-7deg); background: rgba(6, 28, 23, 0.95);
+  pointer-events: none; opacity: 0; z-index: 8; transition: opacity 0.1s steps(2);
+}
+.stamped-mark.show { opacity: 1; }
+.stamped-mark.rej { border-color: #f87171; color: #f87171; }
+
+.stamp-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex-shrink: 0; }
+.stamp-block {
+  padding: 11px 8px;
+  border: 3px solid var(--ink-black);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+}
+.stamp-block:active { transform: translate(2px, 2px); }
+.stamp-block.ok { background: var(--stamp-green); box-shadow: inset 2px 2px 0 var(--stamp-green-hi), 4px 4px 0 rgba(0, 0, 0, 0.55); }
+.stamp-block.no { background: var(--stamp-red); box-shadow: inset 2px 2px 0 var(--stamp-red-hi), 4px 4px 0 rgba(0, 0, 0, 0.55); }
+
