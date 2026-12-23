@@ -364,7 +364,7 @@ function executeAutoCollaborate(nextCh, rejectedAdvForTrust = false, slip = null
     slip: slip || { key: 'collab', clock: 'KL. 20:30', tag: 'MORGUNÁÆTLUN', tagCls: 'green', dossierCode: 'PLAN', title: 'Takturinn & næsta skref', line: 'Skýr morgunáætlun fyrir fyrstu 2 loturnar.', cmopLabel: 'SAMSTARF', stake: '+1 spil í 2 lotur + markmiðsspil í 1. hönd' },
     title: 'Skýr morgunáætlun (2 lotur)',
     goalName,
-    changeDesc: `<strong>Hvað breyttist:</strong> Fyrstu <strong>2 loturnar</strong> á morgun fá <strong>+1 auka spil á hendi</strong> + <strong>${goalName}</strong> kemur örugglega í 1. hönd${evoNote}${loadCut ? ` • −${loadCut}% upphafsálag á morgun` : ''}.`,
+    changeDesc: `<strong>Hvað breyttist:</strong> Fyrstu <strong>2 loturnar</strong> næst fá <strong>+1 auka spil á hendi</strong> + <strong>${goalName}</strong> kemur örugglega í 1. hönd${evoNote}${loadCut ? ` • −${loadCut}% upphafsálag næst` : ''}.`,
     clientQuote,
     animPlayed: false
   };

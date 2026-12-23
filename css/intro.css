@@ -37,6 +37,13 @@
   outline: none;
 }
 .desk-input:focus { border-color: var(--teal); box-shadow: 0 0 0 2px rgba(27, 107, 102, 0.28); }
+/* Kyn spilarans (js/engine/kyn.js) */
+.kyn-val { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.kyn-val span { font-size: 11px; font-weight: 800; margin-right: 2px; white-space: nowrap; }
+.kyn-val button { flex: 1; min-height: 36px; padding: 4px; border: 2px solid var(--ink-black); background: var(--paper-hi); color: var(--paper-ink); font: 800 13px 'JetBrains Mono', monospace; cursor: pointer; }
+.kyn-val button.on { background: var(--stamp-green); color: #fff; }
+.kyn-val.vantar { animation: kyn-vantar .4s steps(6); outline: 3px solid #b83a34; outline-offset: 3px; }
+@keyframes kyn-vantar { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .tut-toggle-row {
   display: flex;
   align-items: center;

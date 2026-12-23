@@ -895,8 +895,9 @@ function showRelapseCrashOverlay(opts = {}) {
     const bgCv = document.getElementById('rel-bg-cv');
     const bannerEl = document.getElementById('rel-banner');
 
-    if (titleEl) titleEl.textContent = relapseNum >= 3 ? 'ALVARLEGT BAKSLAG!' : 'OF MIKIÐ ÁLAG (100%)!';
-    if (subEl) subEl.textContent = `Álagið fór yfir þolmörk — ${cName} bugaðist í miðri lotu og spilaborðið stöðvast.`;
+    if (titleEl) titleEl.textContent = relapseNum >= 3 ? 'ALVARLEGT BAKSLAG!' : bord4Virkt() ? 'DAGURINN VARÐ OF ÞUNGUR' : 'OF MIKIÐ ÁLAG (100%)!';
+    const kick = ov.querySelector('.rel-kicker'); if (kick) kick.textContent = bord4Virkt() ? '⚠ BAKSLAG: OF MIKIL ÞREYTA ⚠' : '⚠ 100% OFÁLAG — BAKSLAG ⚠';
+    if (subEl) subEl.textContent = bord4Virkt() ? `Tvær lotur urðu of þungar. ${cName} getur ekki meira í dag.` : `Álagið fór yfir þolmörk — ${cName} bugaðist í miðri lotu og spilaborðið stöðvast.`;
     if (effEl) {
       const pills = [
         `<span class="rel-pill bad">${trustDelta}% TRAUST</span>`,

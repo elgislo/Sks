@@ -139,7 +139,7 @@ const EF_TEXT = {
     rettLeid: 'Rétt leið: {leid}',
     rangLeid: '({linsa} hefði hentað betur)',
     morgun1: '{spil} fær aðlögun: {adlogun}.',
-    morgun2: 'Aukalega minna álag og meiri kraftur á spilinu.',
+    morgun2: 'Spilið gefur líka meira XP.',
     morgun3: 'Merkið „{merki}“ sést þegar þú lyftir spilinu.'
   },
 
@@ -217,14 +217,14 @@ const EF_TEXT = {
     _almennt: {
       tegundir: [
         { takn: 'verkur', nafn: 'VERKUR', hugsanir: ['[VANTAR TEXTA] „Þetta á eftir að meiða.“', '[VANTAR TEXTA] „Líkaminn ræður ekki við þetta.“'], stadreynd: '[VANTAR TEXTA] Verkur er ekki alltaf merki um skaða.' },
-        { takn: 'hradi', nafn: 'HRAÐI', hugsanir: ['[VANTAR TEXTA] „Ég er orðin(n) svo hæg(ur).“', '[VANTAR TEXTA] „Allt tekur of langan tíma.“'], stadreynd: '[VANTAR TEXTA] Hægari vinna er aðlögun, ekki mistök.' },
+        { takn: 'hradi', nafn: 'HRAÐI', hugsanir: ['[VANTAR TEXTA] „Ég er svo lengi að öllu.“', '[VANTAR TEXTA] „Allt tekur of langan tíma.“'], stadreynd: '[VANTAR TEXTA] Hægari vinna er aðlögun, ekki mistök.' },
         { takn: 'tilgangur', nafn: 'TILGANGUR', hugsanir: ['[VANTAR TEXTA] „Til hvers að reyna?“', '[VANTAR TEXTA] „Þetta skiptir engu máli.“'], stadreynd: '[VANTAR TEXTA] Lítill hluti er líka árangur.' }
       ],
       kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND', hugsun: '[VANTAR TEXTA] „Ef ég get þetta ekki lengur, hver er ég þá?“', stadreynd: '[VANTAR TEXTA] Hlutverk geta breyst án þess að hverfa.' },
       byrja: '[VANTAR TEXTA] „Það er alltaf eitthvað í hausnum á mér.“',
       nadi: '[VANTAR TEXTA] „…Æ. Þetta situr í mér.“',
       kjarniNadi: '[VANTAR TEXTA] „…Kannski er ég bara ekki neitt lengur.“',
-      kjarniStodvud: '[VANTAR TEXTA] „…Já. Ég er enn ég sjálf(ur).“',
+      kjarniStodvud: '[VANTAR TEXTA] „…Já. Ég er enn ég.“',
       stodvud: ['[VANTAR TEXTA] „Já… það er kannski rétt.“', '[VANTAR TEXTA] „Ókei. Það er satt.“', '[VANTAR TEXTA] „Hmm. Já.“'],
       ekki: '[VANTAR TEXTA] „Ha? Ég var ekki að hugsa um það.“',
       anda: '[VANTAR TEXTA] „…Inn. Og út.“',
@@ -279,8 +279,8 @@ const EF_TEXT = {
     hjartaOk: '{verk} (♥) er með',
     hjartaNei: '{verk} (♥), það sem skiptir {hannThf} mestu, var ekki með',
     dagurinnLok: 'Dagurinn: {verk}.',
-    morgun1: '+1 spil í fyrstu 2 lotunum og COPM-markmiðið í fyrstu hönd.',
-    morgun2: 'Lægra upphafsálag.',
+    morgun1: 'Í fyrstu 2 lotunum telst Næstum sem PASSAR og COPM-markmiðið er í fyrstu hönd.',
+    morgun2: 'Fyrsta þreytumerkið telur ekki.',
     morgun3: 'Samkomulagið ykkar liggur sem miði á spilaborðinu.'
   },
 
@@ -379,7 +379,7 @@ const EF_TEXT = {
     lok: {
       1: '[VANTAR TEXTA] „Ég veit ekki hvort ég ræð við þetta símtal.“',
       2: '[VANTAR TEXTA] „Nú veit ég betur hvað ég ætla að segja.“',
-      3: '[VANTAR TEXTA] „Ég veit hvað ég ætla að segja. Ég hringi sjálf(ur).“'
+      3: '[VANTAR TEXTA] „Ég veit hvað ég ætla að segja. Ég sé um símtalið.“'
     }
   },
 

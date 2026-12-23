@@ -144,3 +144,14 @@ function drawArt(cv, art) {
     p(9,3,2,5,'#facc15'); p(10,8,2,4,'#facc15');
   }
 }
+
+// Bakhlið spilanna, sú sama alls staðar í leiknum (dagslok og Stiginn): 65×92 pixlar
+function spilabak() {
+  const cv = document.createElement('canvas'); cv.width = 65; cv.height = 92;
+  const c = cv.getContext('2d'), p = (x, y, a, b, col) => { c.fillStyle = col; c.fillRect(x, y, a, b); };
+  p(2, 0, 61, 92, '#141210'); p(0, 2, 65, 88, '#141210'); p(2, 2, 61, 88, '#c99438'); p(2, 2, 61, 1, '#ffe08e'); p(4, 4, 57, 84, '#141210'); p(5, 5, 55, 82, '#16463c');
+  for (let y = 5; y < 87; y++) for (let x = 5; x < 60; x++) { const a = (x + y) % 10, b = (x - y + 200) % 10; if (!a || !b) p(x, y, 1, 1, '#1f6354'); if (!a && !b) p(x, y, 1, 1, '#ecc26c'); }
+  p(20, 32, 25, 28, '#141210'); p(21, 33, 23, 26, '#c99438'); p(22, 34, 21, 24, '#10342d');
+  efsText(c, '?', 33, 39, '#ffe08e', 3, 'center');
+  return cv;
+}

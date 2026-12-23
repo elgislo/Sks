@@ -55,7 +55,7 @@ function cheatSwitchClient(clientId) {
     ? S.playerName
     : (readPlayerName() || 'Iðjuþjálfi');
   setActiveClient(clientId);
-  init();
+  init();                                  // ein persóna í einu: S.vika er null
   S.playerName = keepName;
   S.phase = 'referral';
   S.refRejected = false;
@@ -64,7 +64,112 @@ function cheatSwitchClient(clientId) {
   render();
 }
 
+// Lýkur degi manneskjunnar strax og opnar dagatalið. Virkar líka beint af titilskjánum
+function cheatNaestaManneskja() {
+  closeCheatModal();
+  if (S.phase === 'end') { eftirLokaskja(); return; }
+  if (!vikaVirk()) hefjaViku();
+  if (S.phase === 'dagatal') { vikaHefjaDag(); return; }
+  ensurePreparedForCheat();
+  S.busy = false; S.lastOutcome = 'zone_win';
+  if (!S.dayHistory.some(h => h.day === S.day)) S.dayHistory.push({ day: S.day, outcome: 'zone_win' });
+  startNextDay();
+}
+
+// Svissar á milli gamla og nýja spilaborðsins. Sé dagur í gangi á borðinu byrjar hann aftur
+function cheatSvissaBordi() {
+  bord4Val = !bord4Val;
+  try { localStorage.setItem('skref_bord', bord4Val ? 'nytt' : 'gamalt'); } catch (e) {}
+  syncBordTakki();
+  if (S && S.phase === 'table') { S.busy = false; closeCheatModal(); startTable(); } else SFX.tap();
+}
+function syncBordTakki() {
+  const b = document.getElementById('ch-bord');
+  if (b) b.textContent = bord4Nytt() ? 'Spilaborð: NÝTT (smelltu fyrir gamla)' : 'Spilaborð: GAMALT (smelltu fyrir nýja)';
+}
+
+// ⚡ í efstu stikunni: hver smellur klárar skjáinn sem er opinn með bestu útkomu, svo hægt sé að þjóta í gegnum
+// leikinn. Birtist þegar Dev er opnað; hægt að slökkva á honum efst í valmyndinni
+let eldurSyn = true;
+try { eldurSyn = localStorage.getItem('skref_eldur') !== '0'; } catch (e) {}
+function syncEldur() {
+  document.getElementById('btn-eldur')?.classList.toggle('hidden', !eldurSyn);
+  const b = document.getElementById('ch-eldur'); if (b) b.textContent = eldurSyn ? '⚡ Hraðtakki efst á skjánum: KVEIKT' : '⚡ Hraðtakki efst á skjánum: SLÖKKT';
+}
+function cheatSvissaEldi() {
+  eldurSyn = !eldurSyn;
+  try { localStorage.setItem('skref_eldur', eldurSyn ? '1' : '0'); } catch (e) {}
+  syncEldur(); SFX.tap();
+}
+function cheatAfram() {
+  document.querySelectorAll('.pop-backdrop:not(.hidden)').forEach(e => e.classList.add('hidden'));
+  const f = S.phase;
+  if (f === 'title') { if (!leikKyn) veljaKyn('kk'); beginCareerAfterDifficulty(); }
+  else if (f === 'referral') acceptReferral();
+  else if (f === 'init_dlg') {
+    if (S.diagConfirmed) openCopmScreen('pick');
+    else if (S.interviewSub === 'deduce') cheatFillCorrectDiag(false);
+    else cheatFinishInitInterview();
+  } else if (f === 'copm') {
+    const g = S.copmMode === 'pick' && pickNextPersonalCopmGoal();
+    if (g) finalizeCopmTierPick(g, 'ambitious', getCopmTierInfo(g, 'ambitious'));
+    finishCopmScreen();
+  } else if (f === 'email') { cheatFinishEmailTalk(); finishMorningEmail(); }
+  else if (f === 'table') cheatFinishDay('zone_win');
+  else if (f === 'reward') {
+    if (S.lastOutcome === 'relapse' && !S.relapseDone) cheatPickBestRelapse();
+    else { if (S.rewMode === 'chest_closed') openRewardChest(); if (S.phase === 'reward') goFollowUp(); }
+  } else if (f === 'fu_dlg') {
+    if (!S.fuChoiceDone) cheatSkipAndPickBestFu();
+    else if (S.lastOutcome === 'relapse') startNextDay();
+    else openWs('hub');
+  } else if (f === 'workshop') { if (S.ef && S.ef.stage !== 'done') efCheatBest(); else afterWorkshopDone(); }
+  else if (f === 'crisis') cheatPickCrisisAnswer();
+  else if (f === 'dagatal') { if (!S.vika.buin) vikaHefjaDag(); }
+  else if (f === 'end') eftirLokaskja();
+}
+syncEldur();
+
+// Dev-takkinn í efstu stikunni. Allir prófunartakkar eru faldir (body.dev-laest í base.css) þar til lykilorðið er
+// slegið inn. Þetta er ekki öryggislæsing, aðeins til að fólk rekist ekki á svindlið
+const DEV_LYKILORD = '123';
+let devOpid = false;
+try { devOpid = localStorage.getItem('skref_dev') === '1'; } catch (e) {}
+function syncDev() {
+  document.body.classList.toggle('dev-laest', !devOpid);
+  document.getElementById('btn-dev')?.classList.toggle('cheat-btn', devOpid);
+}
+function setjaDev(opid) {
+  devOpid = opid;
+  try { localStorage.setItem('skref_dev', opid ? '1' : '0'); } catch (e) {}
+  syncDev();
+}
+function opnaDev() {
+  closeMobMenu();
+  if (devOpid) { openCheatModal(); return; }
+  document.getElementById('dev-villa').textContent = '';
+  const inn = document.getElementById('dev-lykill');
+  inn.value = '';
+  document.getElementById('dev-las').classList.remove('hidden');
+  inn.focus(); SFX.tap();
+}
+function lokaDevLas() {
+  document.getElementById('dev-lykill').blur();
+  document.getElementById('dev-las').classList.add('hidden'); SFX.tap();
+}
+function stadfestaDev() {
+  const inn = document.getElementById('dev-lykill');
+  if (inn.value.trim() !== DEV_LYKILORD) {
+    document.getElementById('dev-villa').textContent = 'Rangt lykilorð';
+    inn.select(); return;
+  }
+  setjaDev(true); lokaDevLas(); openCheatModal();
+}
+function laesaDev() { setjaDev(false); closeCheatModal(); }
+syncDev();
+
 function openCheatModal() {
+  syncBordTakki(); syncEldur();
   renderCheatClientSwitcher();
   document.getElementById('cheat-pop').classList.remove('hidden');
   SFX.tap();
@@ -189,7 +294,7 @@ function cheatFinishDay(outcome) {
     buildDaySummary('zone_win', 3);
     closeCheatModal(); SFX.win(); openReward();
   } else if (outcome === 'relapse') {
-    S.load = 100; S.relapses++; S.trust = Math.max(15, S.trust - 22); S.mood = 'anxious';
+    S.load = 100; S.relapses++; if (S.relapses === 1 && bord4Virkt() && !S.firstRelapseChallengeDay && S.day < S.maxDays) S.firstRelapseChallengeDay = S.day + 1; S.trust = Math.max(15, S.trust - 22); S.mood = 'anxious';
     if (typeof dropPersonalCausationOnRelapse === 'function') dropPersonalCausationOnRelapse();
     S.deck.push({ uid:`ch_tr_${Date.now()}`, id:'curse_doubt', adapted:false });
     const t = S.traits.find(x => !x.locked); if (t) t.locked = true;
@@ -211,7 +316,6 @@ function cheatFinishDay(outcome) {
     // CMOP-E Þátttaka (Engagement) prófun!
     S.tv2.flowPlaysToday = 2; S.tv2.meaningfulPlaysToday = 2;
     S.lastOutcome = 'engagement';
-    S.rewEngagementPicked = false;
     S.mood = 'thinking';
     MOHOST_KEYS.slice(0, 3).forEach(k => {
       const r = applyMohostGain(k, 6);
@@ -384,12 +488,14 @@ function cheatJumpEnd(kind) {
   closeCheatModal();
   S.day = S.maxDays;
   S.coreProjectDone = kind === 'gold';
-  if (kind === 'timeout') {
-    S.endResult = 'timeout';
+  S.opinnEndir = kind === 'opinn';
+  S.endAnimPlayed = false;
+  if (kind === 'opinn') {
     S.mohost = { vol: 40, pat: 38, comm: 40, proc: 50, mot: 34, env: 30 };
     ensureCopmGoalForCheat(1);
     S.copmActiveGoals.forEach(g => { g.p = g.initP; g.s = g.initS; g.stage = 1; });
     syncCopmAvg();
+    startGradScene(); return;
   } else {
     S.endResult = 'graduated';
     cheatSetGradStats();
@@ -404,6 +510,7 @@ function cheatJumpScene(dayNum, outcome) {
   if (outcome === 'grad') {
     S.day = 7;
     cheatSetGradStats();
+    S.opinnEndir = false;
     S.endAnimPlayed = false;
     SFX.win(); startGradScene(); return;
   }

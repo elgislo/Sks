@@ -1,0 +1,78 @@
+/* Klíníska matsblaðið (js/engine/matsblad.js): opna í dagbók skjólstæðingsins. .pc = opin bók, .simi = ein síða, .ligg = lág opna */
+body.in-deduce #scr-dlg { background: #16302a; overflow: hidden; }
+body.in-deduce #scr-dlg :is(.vn-bg-canvas, .vn-phone-call, .vn-bottom-overlay, #tal-lag) { display: none !important; }
+body.mobile-mode.in-deduce { padding-bottom: 0; }
+body.mobile-mode.in-deduce #scr-dlg { min-height: calc(100dvh - 62px); height: calc(100dvh - 62px); padding: 0; }
+#dlg-deduce { position: absolute; left: 0; top: 0; overflow: hidden; color: #33241a; font: 400 20px/1.05 'Jersey 15', 'JetBrains Mono', monospace; text-align: left; }
+#dlg-deduce.hidden, body:not(.in-deduce) #dlg-deduce { display: none; }
+#mb-bok { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+#mb-inni { position: absolute; display: flex; }
+.mb-sida { position: relative; box-sizing: border-box; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 34px 14px 22px; }
+.mb-sida[data-bls="1"] { padding: 14px 24px 14px 36px; }
+.mb-sida h2 { margin: 0; font: inherit; font-size: 34px; line-height: 1; color: #8f2430; }
+.mb-sida h3 { margin: 0; font: inherit; font-size: 25px; line-height: 1; display: flex; align-items: center; gap: 7px; white-space: nowrap; } .mb-sida h3 small { font-size: 19px; color: #7a6550; }
+.mb-sida header { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .mb-sida header em { font-style: normal; font-size: 18px; color: #7a6550; }
+.mb-halft { min-height: 0; } .mb-sida button { font: inherit; border-radius: 0; cursor: pointer; } .mb-sida button:disabled { cursor: default; }
+.mb-hjalp { box-sizing: border-box; width: 21px; height: 21px; padding: 0; font-size: 17px !important; line-height: 14px !important; color: #7a6550; background: none; border: 2px solid #c4b28d; } .mb-hjalp:hover { color: #33241a; border-color: #7a6550; }
+
+/* miðinn með því sem kom fram í viðtalinu; fyrirsögnin stendur á límbandinu */
+.mb-haus { display: flex; align-items: center; gap: 8px; } .mb-haus h2 { margin-right: auto; white-space: nowrap; } .mb-haus button { font-size: 18px; line-height: 1; padding: 3px 9px 4px; color: #5a4310; background: #ecd58c; border: 2px solid #a8893a; } .mb-haus button:hover { background: #fdf2c4; }
+.mb-halft:has(.mb-midi) { display: flex; flex-direction: column; gap: 18px; }
+.mb-midi { position: relative; box-sizing: border-box; flex: 1; min-height: 0; display: flex; padding: 16px 14px 8px; background: #f6e39d; border: 2px solid #35261f; box-shadow: inset 0 0 0 2px #fdf2c4, 4px 4px 0 rgba(53,38,31,.22); }
+.mb-sida .mb-midi h3 { position: absolute; left: 50%; top: -12px; transform: translateX(-50%); padding: 2px 16px 3px; font-size: 19px; color: #5a4a35; background: #e2d2a6; border: solid #c4b28d; border-width: 0 3px; }
+.mb-texti b { font-weight: 400; color: #8f2430; }
+.mb-texti { flex: 1; min-height: 0; overflow: hidden; font-size: 20px; line-height: 1.02; } .mb-texti p { margin: 0; }
+.mb-texti ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .3em; } .mb-texti li { position: relative; padding-left: 16px; } .mb-texti li::before { content: ''; position: absolute; left: 2px; top: .35em; width: 6px; height: 6px; background: #a3263a; }
+
+/* MOHOST: eyðublað með tveimur dálkum */
+.mb-mohost { height: 100%; display: flex; flex-direction: column; }
+.mb-mohost header, .mb-svid { display: grid; grid-template-columns: minmax(0, 1fr) 116px 116px; gap: 0 10px; align-items: center; }
+.mb-mohost header { padding-bottom: 5px; border-bottom: 2px solid #35261f; } .mb-mohost header span { text-align: center; font-size: 16px; line-height: .95; color: #7a6550; } .mb-mohost header span b { display: block; font-weight: 400; font-size: 21px; color: #33241a; }
+.mb-svid { flex: 1; min-height: 0; grid-template-columns: 30px minmax(0, 1fr) 21px 116px 116px; border-bottom: 2px dotted #cdbb92; } .mb-svid:last-child { border-bottom: 0; }
+.mb-svid > canvas { width: 26px; height: 26px; image-rendering: pixelated; } .mb-svid div { white-space: nowrap; } .mb-svid div b { font-weight: 400; font-size: 23px; } .mb-svid div small { margin-left: 7px; font-size: 16px; color: #8a7560; }
+.mb-reitur { height: 100%; padding: 0; display: grid; place-items: center; background: none; border: 0; color: inherit; }
+.mb-reitur i { position: relative; box-sizing: border-box; width: 28px; height: 28px; font-style: normal; font-size: 23px; line-height: 23px; text-align: center; background: #fffaea; border: 2px solid #35261f; box-shadow: inset 2px 2px 0 #d8c9a4; }
+.mb-reitur:hover:not(:disabled) i { background: #ffe9a8; } .mb-reitur:disabled:not(.rett, .valid) i { opacity: .4; }
+.mb-reitur.valid i { background: #f3c95a; box-shadow: none; } .mb-reitur.valid i::after { content: ''; position: absolute; left: 6px; top: 6px; width: 12px; height: 12px; background: #35261f; }
+.mb-reitur.rett i { width: 40px; color: #fff; background: #3f7d47; box-shadow: inset 2px 2px 0 #6fae72; }
+
+/* áhugalistinn og umhverfið: myndaspjöld */
+.mb-ahugi, .mb-umhverfi { display: flex; flex-direction: column; gap: 8px; }
+.mb-spjold { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; } .mb-spjold.tvo { grid-template-columns: 1fr 1fr; }
+.mb-spjald { position: relative; min-width: 0; padding: 8px 2px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 20px !important; line-height: 1 !important; color: #33241a; background: #eadfc0; border: 2px solid #35261f; box-shadow: inset 0 0 0 2px #fbf3dc, 3px 3px 0 rgba(53,38,31,.2); }
+.mb-spjald canvas { width: 72px; height: 72px; image-rendering: pixelated; } .mb-spjold.tvo .mb-spjald { flex-direction: row; justify-content: center; gap: 12px; padding: 6px; } .mb-spjold.tvo canvas { width: 60px; height: 60px; }
+.mb-spjald:hover:not(:disabled) { background: #fff8e4; } .mb-spjald:disabled:not(.rett, .valid) { opacity: .5; }
+.mb-spjald.valid { background: #f6d67c; box-shadow: inset 0 0 0 3px #d08f1e; } .mb-spjald.rett { background: #cfe0bd; box-shadow: inset 0 0 0 3px #3f7d47; }
+.mb-spjald:is(.valid, .rett)::after { content: ''; position: absolute; right: 7px; top: 7px; width: 18px; height: 15px; background: #8a5a0a; clip-path: polygon(0 40%, 17% 40%, 17% 60%, 33% 60%, 33% 40%, 50% 40%, 50% 20%, 67% 20%, 67% 0, 100% 0, 100% 20%, 84% 20%, 84% 40%, 67% 40%, 67% 60%, 50% 60%, 50% 100%, 33% 100%, 33% 80%, 17% 80%, 17% 60%, 0 60%); } .mb-spjald.rett::after { background: #2f6a35; }
+.mb-nylidi { margin: 0 0 12px; padding: 7px 11px 8px; font-size: 19px; background: #dfe8cc; border-left: 5px solid #3f7d47; } .mb-nylidi b { font-weight: 400; color: #235c2c; }
+.mb-svar { margin: 12px 0 0; font-size: 19px; color: #2f6a35; }
+
+/* takkarnir neðst */
+.mb-sida footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; } .mb-sida footer button { padding: 9px 16px 11px; font-size: 22px; line-height: 1; color: #33241a; background: #e3d2a6; border: 3px solid #1b0f0c; box-shadow: inset 2px 2px 0 #f6ebcd, 3px 3px 0 rgba(53,38,31,.3); } .mb-sida footer button:hover { background: #f1e4c4; }
+.mb-sida footer button.gull { background: #dca035; box-shadow: inset 2px 2px 0 #ffdf8e, 3px 3px 0 rgba(53,38,31,.3); } .mb-sida footer button.gull:hover { background: #ecb84c; }
+.mb-dev { position: absolute; right: 24px; bottom: 70px; padding: 1px 7px 2px; font-size: 15px !important; color: #8a3b3b; background: none; border: 2px dashed #c79a8a; opacity: .75; }
+
+/* PC: báðar síður í einu */
+#dlg-deduce.pc :is(.mb-fletta, .mb-bak) { display: none; }
+#dlg-deduce.pc .mb-sida[data-bls="0"] .mb-halft:nth-of-type(1) { flex: 1 1 0; } #dlg-deduce.pc .mb-sida[data-bls="0"] .mb-halft:nth-of-type(2) { flex: 0 0 272px; }
+#dlg-deduce.pc .mb-sida[data-bls="1"] { gap: 20px; padding-top: 20px; }
+/* sími og sími á hlið: ein síða eða ein opna í einu */
+#dlg-deduce:not(.pc)[data-bls="0"] .mb-sida[data-bls="1"], #dlg-deduce:not(.pc)[data-bls="1"] .mb-sida[data-bls="0"], #dlg-deduce:not(.pc) .mb-adeins-pc { display: none; }
+#dlg-deduce.simi .mb-sida { padding: 12px 14px 12px 16px; gap: 9px; }
+#dlg-deduce.simi .mb-sida h2 { font-size: 29px; }
+#dlg-deduce.simi .mb-sida[data-bls="0"] .mb-halft:nth-of-type(1) { flex: 1 1 0; } #dlg-deduce.simi .mb-sida[data-bls="0"] .mb-halft:nth-of-type(2) { flex: 0 0 280px; }
+#dlg-deduce.simi .mb-mohost header { grid-template-columns: minmax(0, 1fr) 80px 80px; gap: 0 6px; } #dlg-deduce.simi .mb-svid { grid-template-columns: 28px minmax(0, 1fr) 21px 80px 80px; gap: 0 6px; } #dlg-deduce.simi .mb-svid div b { display: block; font-size: 21px; line-height: .85; } #dlg-deduce.simi .mb-svid div small { display: block; margin: 0; font-size: 15px; }
+#dlg-deduce.simi .mb-ahugi header { flex-wrap: wrap; } #dlg-deduce.simi .mb-umhverfi header { flex-wrap: wrap; gap: 3px 8px; } #dlg-deduce.simi header em { font-size: 17px; }
+#dlg-deduce.simi .mb-ahugi .mb-spjold { grid-template-columns: repeat(6, 1fr); } #dlg-deduce.simi .mb-ahugi .mb-spjald { grid-column: span 2; padding: 6px 2px; } #dlg-deduce.simi .mb-ahugi .mb-spjald:nth-child(n + 4) { grid-column: span 3; }
+#dlg-deduce.simi .mb-spjald canvas { width: 48px; height: 48px; } #dlg-deduce.simi .mb-spjald { font-size: 19px !important; } #dlg-deduce.simi .mb-spjold.tvo .mb-spjald { flex-direction: column; gap: 4px; }
+#dlg-deduce.simi footer { gap: 7px; } #dlg-deduce.simi footer button { flex: 1 1 auto; padding: 9px 6px 11px; font-size: 20px; }
+#dlg-deduce.simi .mb-dev { right: 14px; bottom: 62px; }
+#dlg-deduce.ligg .mb-sida { flex-flow: row wrap; padding: 10px 20px 8px; gap: 6px 52px; align-content: flex-start; } #dlg-deduce.ligg .mb-haus { position: absolute; left: 22px; bottom: 13px; } #dlg-deduce.ligg .mb-sida h2 { font-size: 25px; margin-right: 8px; } #dlg-deduce.ligg .mb-midi { margin-top: 8px; }
+#dlg-deduce.ligg .mb-halft { flex: 1 1 0; height: calc(100% - 48px); margin-top: 0; min-width: 0; } #dlg-deduce.ligg .mb-sida footer { flex: 0 0 100%; margin: 0; } #dlg-deduce.ligg .mb-sida footer button { padding: 5px 14px 7px; font-size: 20px; }
+#dlg-deduce.ligg .mb-mohost header { grid-template-columns: minmax(0, 1fr) 62px 62px; } #dlg-deduce.ligg .mb-svid { grid-template-columns: 26px minmax(0, 1fr) 21px 62px 62px; } #dlg-deduce.ligg .mb-mohost header span { font-size: 14px; } #dlg-deduce.ligg .mb-svid div b { font-size: 21px; } #dlg-deduce.ligg .mb-svid div small { font-size: 14px; margin-left: 5px; } #dlg-deduce.ligg .mb-reitur i { width: 25px; height: 25px; line-height: 20px; font-size: 21px; } #dlg-deduce.ligg .mb-reitur.valid i::after { left: 5px; top: 5px; width: 11px; height: 11px; } #dlg-deduce.ligg .mb-reitur.rett i { width: 36px; }
+#dlg-deduce.ligg .mb-nylidi { font-size: 17px; margin-bottom: 7px; padding: 4px 9px 5px; } #dlg-deduce.ligg .mb-ahugi { gap: 5px; } #dlg-deduce.ligg .mb-ahugi .mb-spjold { gap: 5px; } #dlg-deduce.ligg .mb-spjald { padding: 9px 1px 8px; gap: 5px; font-size: 17px !important; } #dlg-deduce.ligg .mb-spjald canvas { width: 48px; height: 48px; } #dlg-deduce.ligg .mb-ahugi header em { display: none; }  #dlg-deduce.ligg .mb-umhverfi header { flex-wrap: wrap; }
+#dlg-deduce.ligg .mb-dev { right: 22px; bottom: 56px; }
+#dlg-deduce.pc .mb-spjald { padding: 14px 2px 13px; gap: 9px; font-size: 21px !important; } #dlg-deduce.pc .mb-spjold.tvo .mb-spjald { padding: 12px 6px; } #dlg-deduce.pc .mb-spjold.tvo canvas { width: 72px; height: 72px; }
+/* nafnið stendur í bókinni, svo efsta línan er bara traustið og sjúkraskráin */
+body.mobile-mode.in-deduce #scr-dlg .hud-top > :first-child { display: none; } body.mobile-mode.in-deduce #scr-dlg .hud-top { justify-content: flex-end; } body.in-deduce #scr-dlg .hud-top-grp { flex-wrap: nowrap; }
+#dlg-deduce.ligg .mb-mohost header { padding-bottom: 2px; } #dlg-deduce.ligg .mb-mohost header span { font-size: 12px; } #dlg-deduce.ligg .mb-mohost header span b { font-size: 18px; } #dlg-deduce.ligg .mb-svid > canvas { width: 22px; height: 22px; } #dlg-deduce.ligg .mb-svid .mb-hjalp { height: 19px; line-height: 12px !important; } #dlg-deduce.ligg .mb-mohost .mb-reitur i { height: 23px; line-height: 18px; } #dlg-deduce.ligg .mb-mohost .mb-reitur.valid i::after { top: 4px; }

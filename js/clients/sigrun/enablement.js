@@ -87,7 +87,7 @@ CLIENT_SIGRUN.enablement = {
         },
         rettSkyring: 'hún ætlaði sér of mikið í einu: verkið var vandinn',
         merki: 'Ein sena í einu',
-        takk: '„Bara ein sena… Það get ég alveg, elsku vinur.“'
+        takk: '„Bara ein sena… Það get ég alveg, {elsku vinur|elsku vinkona|elskan mín}.“'
       },
       { texti: 'Skrifa áfram', linsa: 'person',
         svar: '„Þegar ég var byrjuð gleymdi ég öllu. Það var yndislegt.“' }
@@ -113,7 +113,7 @@ CLIENT_SIGRUN.enablement = {
       nadi: '„…Æi. Kannski er ég bara að gera of mikið úr þessu.“',
       kjarniNadi: '„…Kannski er ég bara ekki nógu dugleg.“',
       kjarniStodvud: '„…Ég er veik. Ekki löt. Það er munur á því.“',
-      stodvud: ['„Já… það er kannski rétt, elsku vinur.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
+      stodvud: ['„Já… það er kannski rétt, {elsku vinur|elsku vinkona|elskan mín}.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
       ekki: '„Ha? Nei, ég var ekki að hugsa um það.“',
       anda: '„…Inn. Og út.“',
       lok: {
@@ -135,11 +135,11 @@ CLIENT_SIGRUN.enablement = {
       kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND',
         hugsun: '„Ef ég er ekki til staðar fyrir alla, hvers virði er ég þá?“',
         stadreynd: 'Virði þitt felst ekki bara í því sem þú gerir fyrir aðra.' },
-      byrja: '„Ég get þetta ekki, elsku vinur. Ég veit það bara.“',
+      byrja: '„Ég get þetta ekki, {elsku vinur|elsku vinkona|elskan mín}. Ég veit það bara.“',
       nadi: '„…Fyrirgefðu. Þetta tók í.“',
       kjarniNadi: '„…Kannski er ég einskis virði ef ég hjálpa engum.“',
       kjarniStodvud: '„…Ég má líka vera til fyrir sjálfa mig.“',
-      stodvud: ['„Já… það er kannski rétt, elsku vinur.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
+      stodvud: ['„Já… það er kannski rétt, {elsku vinur|elsku vinkona|elskan mín}.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
       ekki: '„Ha? Nei, ég var ekki að hugsa um það.“',
       anda: '„…Inn. Og út.“',
       lok: {
@@ -165,7 +165,7 @@ CLIENT_SIGRUN.enablement = {
       nadi: '„…Ég segi bara ekki neitt.“',
       kjarniNadi: '„…Já, já. Ég geri bara eins og mér er sagt.“',
       kjarniStodvud: '„…Ókei. Mér fannst þetta ekki rétt áðan. Þarna, ég sagði það.“',
-      stodvud: ['„Já… það er kannski rétt, elsku vinur.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
+      stodvud: ['„Já… það er kannski rétt, {elsku vinur|elsku vinkona|elskan mín}.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
       ekki: '„Ha? Nei, ég var ekki að hugsa um það.“',
       anda: '„…Inn. Og út.“',
       lok: {
@@ -191,7 +191,7 @@ CLIENT_SIGRUN.enablement = {
       nadi: '„…Æi. Ég geri þetta bara, það er minnst vesen.“',
       kjarniNadi: '„…Ég hef víst aldrei fengið að ráða neinu.“',
       kjarniStodvud: '„…Ég má velja. Þetta er mitt líf.“',
-      stodvud: ['„Já… það er kannski rétt, elsku vinur.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
+      stodvud: ['„Já… það er kannski rétt, {elsku vinur|elsku vinkona|elskan mín}.“', '„Ókei. Það er satt.“', '„Hmm. Já.“'],
       ekki: '„Ha? Nei, ég var ekki að hugsa um það.“',
       anda: '„…Inn. Og út.“',
       lok: {
@@ -223,7 +223,7 @@ CLIENT_SIGRUN.enablement = {
         tekid: '„Ég geri það bara sjálf. Það er fljótlegra.“' },
       sg_corner: { texti: 'Útbúa horn bara fyrir mig', alag: 4, ahugi: 3,
         segir: '„Einn stóll og lampi. Bara minn.“',
-        tekid: '„Sófinn dugar alveg, elsku vinur.“' },
+        tekid: '„Sófinn dugar alveg, {elsku vinur|elsku vinkona|elskan mín}.“' },
       sg_walk: { texti: 'Göngutúr ein, ekkert erindi', alag: 2, ahugi: 2,
         segir: '„Bara út. Ekki í búðina, bara út.“',
         tekid: '„Ég fer þá bara út ef ég þarf að sækja eitthvað.“' }
@@ -243,7 +243,7 @@ CLIENT_SIGRUN.enablement = {
       { id: 'thvottur', texti: 'Þvo þvottinn', alag: 2, ahugi: 0,
         segir: '„Karfan fyllist hvort sem er.“' }
     ],
-    byrja: '„Ókei, morgundagurinn. Ég skal bara finna pláss fyrir allt, elsku vinur.“',
+    byrja: '„Ókei, morgundagurinn. Ég skal bara finna pláss fyrir allt, {elsku vinur|elsku vinkona|elskan mín}.“',
     tekid: '„Allt í lagi, sleppum því. Ég geri það kannski seinna.“',
     lok: {
       3: '„Þetta er dagur sem ég ræð við. Og eitthvað fyrir mig líka.“',
@@ -300,7 +300,7 @@ CLIENT_SIGRUN.enablement = {
         // heiti og lysing = vandamálið á valskjá eflingartímans (1.0b)
         heiti: 'Símtalið við Gróu',
         lysing: 'Gróa hringdi á Degi 2, gerði lítið úr veikindaleyfinu og bað um far. Sigrún gaf eftir í símtalinu.',
-        samthykkt: '„…Já, elsku vinur. Ég vil ekki biðjast afsökunar aftur.“',
+        samthykkt: '„…Já, {elsku vinur|elsku vinkona|elskan mín}. Ég vil ekki biðjast afsökunar aftur.“',
 
         // Málsvörn: síminn á borðinu (1.8). Línur Gróu og fyrstu tvö svör Sigrúnar eru orðrétt úr
         // day2_groa í data.js; „Já… Auðvitað, Gróa… Bless.“ er viðbót (í senunni leggur hún bara á).

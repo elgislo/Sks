@@ -7,19 +7,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Jersey+15&family=Jersey+20&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/base.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/intro.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/dialogue.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/office_popups.css?v=3.9.7" />
-  <link rel="stylesheet" href="css/layout_modes.css?v=3.9.7" />
-  <link rel="stylesheet" href="css/dayend.css?v=3.9.7" />
+  <link rel="stylesheet" href="css/base.css?v=4.3.0" />
+  <link rel="stylesheet" href="css/intro.css?v=4.2.0" />
+  <link rel="stylesheet" href="css/dialogue.css?v=3.35.0" />
+  <link rel="stylesheet" href="css/office_popups.css?v=4.3.0" />
+  <link rel="stylesheet" href="css/layout_modes.css?v=4.2.0" />
+  <link rel="stylesheet" href="css/dayend.css?v=3.24.0" />
   <link rel="stylesheet" href="css/email.css?v=3.9.0" />
   <link rel="stylesheet" href="css/phone_chat.css?v=3.9.0" />
-  <link rel="stylesheet" href="css/end_screen.css?v=3.9.0" />
+  <link rel="stylesheet" href="css/end_screen.css?v=3.36.1" />
   <link rel="stylesheet" href="css/table_v3.css?v=3.9.6" />
+  <link rel="stylesheet" href="css/table_v4.css?v=3.33.0" />
+  <link rel="stylesheet" href="css/dagbok.css?v=3.33.0" />
+  <link rel="stylesheet" href="css/leidsogn.css?v=3.33.0" />
+  <link rel="stylesheet" href="css/matsblad.css?v=3.35.0" />
   <link rel="stylesheet" href="css/enablement.css?v=3.22.0" />
-  <link rel="stylesheet" href="css/copm_stigi.css?v=3.21.0" />
-  <link rel="stylesheet" href="css/talblodrur.css?v=3.20.0" />
+  <link rel="stylesheet" href="css/copm_stigi.css?v=4.2.0" />
+  <link rel="stylesheet" href="css/talblodrur.css?v=3.24.0" />
+  <link rel="stylesheet" href="css/dagslok.css?v=3.24.0" />
+  <link rel="stylesheet" href="css/dagatal.css?v=4.0.0" />
 </head>
 <body data-theme="emerald">
   <!-- FULL-SCREEN FX CANVAS, DANGER VIGNETTE, MOHO LEVEL-UP -->
@@ -77,12 +83,13 @@
       </div>
       <div class="topbar-right">
         <span id="deadline-pill" class="deadline-pill px hidden">7 D.</span>
-        <button onclick="openDifficultyModal(false)" id="btn-diff-top" class="mini-btn btn-diff-accent mob-hide hidden" title="Skipta um erfiðleikastig (Nýliði / Iðjuþjálfi)">🌱 NÝLIÐI</button>
+        <button onclick="openDifficultyModal(false)" id="btn-diff-top" class="mini-btn btn-diff-accent mob-hide hidden" title="Breyta erfiðleika: Nýliði eða Iðjuþjálfi, létt eða venjulegt">🌱 NÝLIÐI</button>
         <button onclick="openEhrModal()" id="btn-ehr-top" class="mini-btn btn-ehr-accent mob-hide hidden" title="Opna sjúkraskrá skjólstæðings (COPM 1–10 tafla, MOHO, prófíll & tilvísun)">SJÚKRASKRÁ</button>
         <button onclick="openGlossaryMenu()" id="btn-theory-top" class="mini-btn mob-hide btn-theory-accent" title="Opna fræðahorn iðjuþjálfunar (MOHO, MOHOST, CMOP-E, COPM, Áhugalisti o.fl.)">FRÆÐI</button>
-        <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spil í MOHOST, MOHO Áhugalista, COPM-markmiðum og Kjarnaverkefni">SPILASAFN</button>
+        <button onclick="openLibrary()" class="mini-btn mob-hide btn-teal-accent" title="Skoða öll spilin: Undirbúa, Gera, Hvílast og hindranir">SPILASAFN</button>
         <button onclick="openTutorialForCurrentPage()" id="btn-tut-top" class="mini-btn btn-gold-accent" title="Opna stutta leiðsögn fyrir þessa síðu">LEIÐSÖGN</button>
-        <button onclick="openCheatModal()" class="mini-btn cheat-btn mob-hide" title="Prófunar- og svindlvalmynd">SVINDL</button>
+        <button onclick="opnaDev()" id="btn-dev" class="mini-btn" title="Prófunarvalmynd (lykilorð)">Dev</button>
+        <button onclick="cheatAfram()" id="btn-eldur" class="mini-btn cheat-btn hidden" title="Prófunartakki: klárar þennan skjá með bestu útkomu">⚡</button>
         <button onclick="toggleMobileMode()" id="btn-viewmode" class="mini-btn mode-toggle mob-hide" title="Skipta milli Síma, Töflu og PC">PC ▸</button>
         <button onclick="toggleMute()" id="btn-mute" class="mini-btn mob-hide" title="Hljóð">🔊</button>
         <button onclick="restart()" class="mini-btn mob-hide" title="Byrja upp á nýtt">↺</button>
@@ -104,7 +111,6 @@
           <button id="btn-diff-mob" onclick="openDifficultyModal(false); closeMobMenu();" class="mini-btn btn-diff-accent" style="justify-content:center;">🌱 NÝLIÐI</button>
         </div>
         <div class="mob-menu-row">
-          <button onclick="openCheatModal(); closeMobMenu();" class="mini-btn cheat-btn" style="justify-content:center;">SVINDL</button>
           <button id="btn-viewmode-mob" onclick="toggleMobileMode()" class="mini-btn mode-toggle" style="justify-content:center;">SÍMI ▸</button>
         </div>
         <div class="mob-menu-row">
@@ -145,11 +151,17 @@
             <div class="paper-stamp mono">RÁÐNINGARBRÉF • FJÁRSVELT DEILD</div>
             <div class="mono title-logo">SKREF FYRIR SKREF</div>
             <div class="title-sub-text">
-              <strong>Velkomin(n) til starfa sem nýr iðjuþjálfi!</strong><br>
+              <strong>Gott að fá þig til starfa sem nýr iðjuþjálfi!</strong><br>
               Þú ert að hefja störf hjá <strong>Endurhæfingarúrræðinu Færibandinu</strong> — fjársveltu úrræði sem sinnir biðlistum á við <strong>tíu deildir</strong>. Stjórnin telur bara dagana, en ef þú hlustar ekki á manneskjuna á bak við tölurnar, brotnar hún.
             </div>
             <label for="ot-name-input" class="mono title-field-lbl">NAFN IÐJUÞJÁLFA (ÞITT NAFN):</label>
             <input id="ot-name-input" class="desk-input" type="text" maxlength="22" placeholder="Sláðu inn nafnið þitt..." />
+            <div id="title-kyn" class="kyn-val" role="group" aria-label="Kyn, svo leikurinn ávarpi þig rétt">
+              <span class="mono">ÉG ER:</span>
+              <button type="button" data-kyn="kk" onclick="veljaKyn('kk')">Karl</button>
+              <button type="button" data-kyn="kvk" onclick="veljaKyn('kvk')">Kona</button>
+              <button type="button" data-kyn="hk" onclick="veljaKyn('hk')">Kvár</button>
+            </div>
             <div onclick="toggleTutorialSetting()" class="tut-toggle-row" title="Kveikja eða slökkva á stuttri leiðsögn á hverri síðu">
               <div>
                 <div style="font-weight:800; font-size:12px;">🧭 Leiðsögn (mælt með fyrir nýja spilara)</div>
@@ -157,7 +169,8 @@
               </div>
               <span id="title-tut-pill" class="tut-pill on px">KVEIKT</span>
             </div>
-            <button onclick="beginCareer()" class="cta-brass">▶ STIMPLA SIG INN Á VAKT</button>
+            <button id="btn-halda-afram" onclick="haldaAfram()" class="cta-brass hidden">▶ HALDA ÁFRAM</button>
+            <button id="btn-byrja" onclick="beginCareer()" class="cta-brass">▶ STIMPLA SIG INN Á VAKT</button>
           </div>
         </div>
       </section>
@@ -165,6 +178,9 @@
       <!-- ================================================================ -->
       <!-- SCREEN 0.5: TILVÍSUN — STÓR PIXEL-ART CRT TÖLVUSKJÁR (OT-TERM 88)-->
       <!-- ================================================================ -->
+      <!-- DAGATALIÐ milli daga (vikan.js) -->
+      <section id="scr-dagatal" class="screen hidden"></section>
+
       <section id="scr-referral" class="screen ref-screen hidden">
         <div class="crt-unit">
           <div class="crt-housing">
@@ -352,17 +368,10 @@
             </div>
           </div>
 
-          <!-- Klínískt mat (MOHOST & Áhugalisti) + Minnisblað úr viðtali á skrifborði þegar in-deduce er virkt -->
-          <div id="dlg-deduce-shell" class="clipboard-wrap">
-            <div id="deduce-notes-sheet" class="deduce-notes-sheet"></div>
-            <div class="px-clipboard">
-              <div class="px-clip-metal"></div>
-              <div id="dlg-deduce" class="px-clip-paper deduce-box hidden"></div>
-            </div>
-          </div>
-
           <div id="dlg-choices" class="vn-choices btn-stack"></div>
         </div>
+        <!-- Klíníska matsblaðið (js/engine/matsblad.js), sést þegar in-deduce er virkt -->
+        <div id="dlg-deduce" class="hidden"></div>
         <!-- Talblöðrur (js/engine/talblodrur.js): koma í stað staflans hér að ofan þegar þær eru virkar -->
         <div id="tal-lag"></div>
       </section>
@@ -435,9 +444,9 @@
                 </div>
               </div>
 
-              <!-- LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) UTAN VIÐ SENUNA + ? Á EFRA HÆGRA HORNI -->
-              <div id="t3-thermo" class="t3-thermo" data-zone="calm" title="Álag (Just-Right Challenge)">
-                <button type="button" onclick="openHelp('jrc')" class="q-help q-mini t3-th-q" title="Lesa um Just-Right Challenge og heimildir">?</button>
+              <!-- LÓÐRÉTTUR ÁLAGSMÆLIR UTAN VIÐ SENUNA + ? Á EFRA HÆGRA HORNI -->
+              <div id="t3-thermo" class="t3-thermo" data-zone="calm" title="Álag">
+                <button type="button" onclick="openHelp('jrc')" class="q-help q-mini t3-th-q" title="Lesa um flow">?</button>
                 <div class="t3-th-tube" onclick="openHelp('jrc')">
                   <div class="t3-th-z calm"></div>
                   <div class="t3-th-z flow"></div>
@@ -530,29 +539,20 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SCREEN 3: UMBUN / BAKSLAG (SKRIFBORÐ IÐJUÞJÁLFANS)               -->
+      <!-- SCREEN 3: DAGSLOK / BAKSLAG (teiknað í js/engine/dagslok.js)     -->
       <!-- ================================================================ -->
-      <section id="scr-rew" class="screen office-screen hidden">
-        <div class="office-banner">
-          <canvas id="rew-canvas" width="240" height="82"></canvas>
-          <div class="hud-top mono">
-            <span id="rew-hud-lbl" class="plaque">SKRIFSTOFA IÐJUÞJÁLFANS • UPPGJÖR</span>
-            <div class="hud-top-grp">
-              <span id="rew-trust-plaque" class="plaque trust hidden">Traust: 50%</span>
-              <button class="folder-btn" onclick="openEhrModal()">SJÚKRASKRÁ</button>
-            </div>
-          </div>
-        </div>
-        <div class="office-desk-body">
-          <div class="paper-card office-paper">
-            <div id="rew-title" class="mono office-title"></div>
-            <div id="rew-log" class="clinical-log"></div>
-            <div id="rew-pick-head" class="mono office-subhead">VELDU 1 NÝTT SPIL Í STOKK:</div>
-            <div id="rew-fan" class="card-row-show"></div>
-            <div id="rew-tools" class="tool-pick-grid hidden"></div>
-            <div id="rew-desc" class="office-desc"></div>
-            <button id="btn-skip-rew" onclick="goFollowUp()" class="cta-brass hidden" style="margin-top:10px;">ÁFRAM Í SEINNA VIÐTAL ▶</button>
-          </div>
+      <!-- NÝJA SPILABORÐIÐ (js/engine/table_v4.js), á bak við rofa í SVINDL -->
+      <section id="scr-tbl4" class="screen hidden b4" aria-label="Spilaborð">
+        <div id="b4-sida"><div id="b4-hreyf"><canvas id="b4-cv" aria-hidden="true"></canvas><div id="b4-inni"></div><canvas id="b4-fx" aria-hidden="true"></canvas></div></div>
+      </section>
+
+      <section id="scr-rew" class="screen hidden">
+        <!-- Lóðrétt hreyfióskýring fyrir spilin sem þjóta (css/dagslok.css, js/engine/dagslok.js) -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dl-hr1" x="0" width="1"><feGaussianBlur stdDeviation="0 3"/></filter><filter id="dl-hr2" x="0" width="1"><feGaussianBlur stdDeviation="0 8"/></filter><filter id="dl-hr3" x="0" width="1"><feGaussianBlur stdDeviation="0 16"/></filter></svg>
+        <div id="dl-sida">
+          <header id="dl-haus"></header>
+          <main id="dl-sena"><canvas id="dl-cv"></canvas><div id="dl-inni"></div></main>
+          <footer id="dl-fotur"></footer>
         </div>
       </section>
 
@@ -585,8 +585,10 @@
         <!-- Stiginn: smáleikurinn sem setur markmiðið (js/engine/copm_stigi.js) -->
         <div id="stg-root">
           <canvas id="stg-cv" aria-label="Stiginn: dragðu fingurinn yfir skjáinn til að byggja stiga að markmiðinu"></canvas>
+          <canvas id="stg-andlit" class="hidden" width="64" height="64" aria-hidden="true"></canvas>
           <canvas id="stg-mynd" class="hidden" aria-hidden="true"></canvas>
           <div id="stg-spil" class="t3-focus-card-wrap hidden"></div>
+          <canvas id="stg-yfir" aria-hidden="true"></canvas>
           <div id="stg-bubble" class="hidden" aria-live="polite"></div>
           <div id="stg-bottom"><div id="stg-lysing" class="hidden" aria-live="polite"></div><div id="stg-hint" class="hidden"></div><div id="stg-btns"></div></div>
           <div id="stg-panel" class="hidden" role="dialog"></div>
@@ -638,9 +640,15 @@
                 <div id="end-sub" class="end-sub"></div>
               </div>
             </div>
+            <div id="end-flipar" class="end-flipar" role="group" aria-label="Lokaskýrslan">
+              <button type="button" onclick="endaFlipi('endir')" data-f="endir">Endirinn</button>
+              <button type="button" onclick="endaFlipi('tolur')" data-f="tolur">Árangur</button>
+              <button type="button" onclick="endaFlipi('vikan')" data-f="vikan">Vikan</button>
+              <button type="button" onclick="endaFlipi('still')" data-f="still">Stíllinn</button>
+            </div>
             <div id="end-body" class="end-body-grid"></div>
             <div class="end-actions">
-              <button id="btn-end-restart" onclick="restart()" class="cta-brass">🔄 SPILA AFTUR</button>
+              <button id="btn-end-restart" onclick="eftirLokaskja()" class="cta-brass">🔄 SPILA AFTUR</button>
             </div>
           </div>
         </div>
@@ -667,23 +675,42 @@
 
   <!-- ERFIÐLEIKASTIG (NÝLIÐI / IÐJUÞJÁLFI) MODAL -->
   <div id="diff-pop" class="pop-backdrop hidden" onclick="closeDifficultyModal()">
-    <div class="pop-card pixel-pop" onclick="event.stopPropagation()" style="max-width:500px;">
+    <div class="pop-card pixel-pop diff-kort" onclick="event.stopPropagation()" style="max-width:500px;">
       <div id="diff-pop-tag" class="pop-tag px">⚙ ERFIÐLEIKASTIG</div>
       <h3 id="diff-pop-title" class="px" style="margin:0 0 10px; font-size:16px;">Veldu erfiðleikastig</h3>
-      <div class="diff-grid">
-        <button type="button" id="diff-opt-novice" class="diff-opt-btn" onclick="selectDifficultyOption('novice')">
-          <div class="diff-opt-ico">🌱</div>
-          <div class="diff-opt-name px">NÝLIÐI</div>
-          <div class="diff-opt-sub">Mælt með í fyrsta sinn</div>
-        </button>
-        <button type="button" id="diff-opt-ot" class="diff-opt-btn" onclick="selectDifficultyOption('ot')">
-          <div class="diff-opt-ico">🩺</div>
-          <div class="diff-opt-name px">IÐJUÞJÁLFI</div>
-          <div class="diff-opt-sub">Meiri áskorun</div>
-        </button>
+      <div class="diff-spurningar">
+        <div>
+          <p class="diff-spurn">1. Hve vel þekkir þú iðjuþjálfun?</p>
+          <div class="diff-grid">
+            <button type="button" id="diff-opt-novice" class="diff-opt-btn" onclick="selectDifficultyOption('novice')">
+              <div class="diff-opt-ico">🌱</div>
+              <div class="diff-opt-name px">NÝLIÐI</div>
+              <div class="diff-opt-sub">Lítið sem ekkert</div>
+            </button>
+            <button type="button" id="diff-opt-ot" class="diff-opt-btn" onclick="selectDifficultyOption('ot')">
+              <div class="diff-opt-ico">🩺</div>
+              <div class="diff-opt-name px">IÐJUÞJÁLFI</div>
+              <div class="diff-opt-sub">Ég þekki hugtökin</div>
+            </button>
+          </div>
+        </div>
+        <div>
+          <p class="diff-spurn">2. Hve erfiður á leikurinn að vera?</p>
+          <div class="diff-grid">
+            <button type="button" id="diff-opt-lett" class="diff-opt-btn" onclick="selectLettOption(true)">
+              <div class="diff-opt-ico">🍃</div>
+              <div class="diff-opt-name px">LÉTT</div>
+              <div class="diff-opt-sub">Ég spila sjaldan leiki</div>
+            </button>
+            <button type="button" id="diff-opt-venjulegt" class="diff-opt-btn" onclick="selectLettOption(false)">
+              <div class="diff-opt-ico">🎮</div>
+              <div class="diff-opt-name px">VENJULEGT</div>
+              <div class="diff-opt-sub">Ég spila oft leiki</div>
+            </button>
+          </div>
+        </div>
       </div>
       <div id="diff-desc-box" class="pop-callout diff-desc-box">
-        Smelltu á erfiðleikastig hér að ofan til að lesa stutta lýsingu.
       </div>
       <div class="diff-actions">
         <button type="button" id="btn-diff-cancel" onclick="closeDifficultyModal()" class="choice-btn" style="text-align:center; padding:10px;">Til baka</button>
@@ -748,13 +775,29 @@
     </div>
   </div>
 
+  <!-- LYKILORÐ FYRIR DEV (opnaDev() í dev_tools.js) -->
+  <div id="dev-las" class="pop-backdrop hidden" onclick="lokaDevLas()">
+    <form class="pop-card pixel-pop dev-las-kort" onclick="event.stopPropagation()" onsubmit="stadfestaDev(); return false;">
+      <label for="dev-lykill" class="px">Lykilorð</label>
+      <input id="dev-lykill" class="desk-input" type="text" inputmode="numeric" autocomplete="off" maxlength="12" onkeydown="event.stopPropagation()" />
+      <div id="dev-villa" class="dev-villa" role="alert"></div>
+      <div class="dev-las-rod">
+        <button type="button" onclick="lokaDevLas()" class="choice-btn">Hætta við</button>
+        <button type="submit" class="choice-btn gold">Opna</button>
+      </div>
+    </form>
+  </div>
+
   <!-- CHEAT / DEV JUMP MODAL -->
   <div id="cheat-pop" class="pop-backdrop hidden" onclick="closeCheatModal()">
     <div id="cheat-pop-card" class="pop-card pixel-pop" onclick="event.stopPropagation()">
       <div id="ch-tag" class="pop-tag px" style="border-color:var(--stamp-red); color:var(--stamp-red); background:rgba(181,43,43,0.1);">⚡ PRÓFUNAR- &amp; SVINDLVALMYND</div>
       <h3 id="ch-title" class="px" style="margin:0 0 10px; font-size:15.5px;">Hoppa á milli daga &amp; útkomna</h3>
 
-      <div class="cheat-sec-lbl">SKJÓLSTÆÐINGUR (SKIPTA UM PERSÓNU):</div>
+      <button id="ch-eldur" onclick="cheatSvissaEldi()" class="choice-btn teal" style="padding:8px; font-size:12px; text-align:center; margin-bottom:8px; width:100%;">⚡</button>
+      <button id="ch-bord" onclick="cheatSvissaBordi()" class="choice-btn gold" style="padding:8px; font-size:12px; text-align:center; margin-bottom:8px; width:100%;">Spilaborð</button>
+      <button onclick="cheatNaestaManneskja()" class="choice-btn teal" style="padding:8px; font-size:12px; text-align:center; margin-bottom:8px; width:100%;">📅 Ljúka deginum og fara í næstu manneskju</button>
+      <div class="cheat-sec-lbl">SPILA AÐEINS EINA PERSÓNU:</div>
       <div id="ch-client-bar" class="cheat-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom:8px;"></div>
 
       <div id="ch-h0" class="cheat-sec-lbl">0. HOPPA BEINT Í AÐ SPILA DAG 1 (SLEPPA VIÐTALI):</div>
@@ -765,7 +808,7 @@
 
       <div id="ch-h1" class="cheat-sec-lbl">1. KLÁRA NÚVERANDI DAG STRAX:</div>
       <div class="cheat-grid">
-        <button id="ch-win" onclick="cheatFinishDay('zone_win')" class="choice-btn teal" style="padding:8px; font-size:12px;">🔥 Stóð sig vel (Just-Right)</button>
+        <button id="ch-win" onclick="cheatFinishDay('zone_win')" class="choice-btn teal" style="padding:8px; font-size:12px;">🔥 Stóð sig vel (Flow)</button>
         <button id="ch-rel" onclick="cheatFinishDay('relapse')" class="choice-btn crimson" style="padding:8px; font-size:12px; text-align:center;">💥 Stóð sig illa (Bakslag)</button>
         <button id="ch-safe" onclick="cheatFinishDay('safe_fail')" class="choice-btn" style="padding:8px; font-size:12px; text-align:center;">⏳ Of varlegt (Stöðnun)</button>
         <button id="ch-eng" onclick="cheatFinishDay('engagement')" class="choice-btn teal" style="padding:8px; font-size:12px; text-align:center;">✨ Þátttaka (Engagement)</button>
@@ -807,12 +850,12 @@
       <div id="ch-h4" class="cheat-sec-lbl">4. HOPPA BEINT Á SKJÁ:</div>
       <div class="cheat-grid">
         <button id="ch-email" onclick="cheatJumpEmail()" class="choice-btn" style="padding:7px; font-size:11px;">📬 Morgunpóstur (D2–D6)</button>
-        <button id="ch-reels" onclick="cheatJumpReels()" class="choice-btn gold" style="padding:7px; font-size:11px;">🎡 Verðlaunahjólin snúast</button>
+        <button id="ch-reels" onclick="cheatJumpReels()" class="choice-btn gold" style="padding:7px; font-size:11px;">🃏 Verðlaunaspilin þjóta</button>
         <button id="ch-ws" onclick="cheatJumpWorkshop()" class="choice-btn teal" style="padding:7px; font-size:11px;">🌙 Eflingartími</button>
         <button id="ch-end-grad" onclick="cheatJumpEnd('grad')" class="choice-btn teal" style="padding:7px; font-size:11px;">🎓 Lokaskjár: Útskrift</button>
         <button id="ch-end-gold" onclick="cheatJumpEnd('gold')" class="choice-btn gold" style="padding:7px; font-size:11px;">🏆 Lokaskjár: Gull-útskrift</button>
         <button id="ch-s7d" onclick="cheatJumpScene(7, 'drop')" class="choice-btn crimson" style="padding:7px; font-size:11px;">✖ Lokaskjár: Brottfall</button>
-        <button id="ch-end-time" onclick="cheatJumpEnd('timeout')" class="choice-btn" style="padding:7px; font-size:11px;">⏳ Lokaskjár: Tími útrunninn</button>
+        <button id="ch-end-opinn" onclick="cheatJumpEnd('opinn')" class="choice-btn" style="padding:7px; font-size:11px;">📖 Opinn endi (samtal og lokaskjár)</button>
       </div>
 
       <div id="ch-h5" class="cheat-sec-lbl">5. EFLINGARTÍMINN (NÝI):</div>
@@ -829,6 +872,7 @@
       </div>
       <div id="ch-ef-todo" class="cheat-sec-lbl" style="text-transform:none;"></div>
 
+      <button onclick="laesaDev()" class="choice-btn crimson" style="text-align:center; padding:8px;">🔒 Læsa Dev og fela alla takkana</button>
       <button id="ch-close" onclick="closeCheatModal()" class="choice-btn" style="text-align:center; padding:8px;">Loka svindlglugga</button>
     </div>
   </div>
@@ -865,13 +909,14 @@
   <div id="lib-pop" class="pop-backdrop hidden" onclick="closeLibrary()">
     <div class="lib-card" onclick="event.stopPropagation()">
       <div class="lib-head">
-        <div>
-          <div id="lib-title" class="px" style="color:var(--brass-hi); font-size:16px;">📚 SPILASAFN &amp; META-YFIRLIT</div>
-          <div id="lib-sub" style="font-size:11.5px; color:#c7b8a1;">Almenn MOHO Áhugalista-iðjuspil (endurnýtanleg fyrir alla skjólstæðinga, styrkur stjórnast af MOHOST) + COPM markmið &amp; Kjarnaverkefni. Smelltu á spil til að sjá rök!</div>
-        </div>
+        <div id="lib-title" class="px">📚 SPILASAFN</div>
         <button id="btn-lib-close" onclick="closeLibrary()" class="mini-btn" style="padding:6px 12px;">✖ Loka</button>
       </div>
-      <div id="lib-tabs" class="lib-tabs"></div>
+      <div class="lib-linan">
+        <div id="lib-tabs" class="lib-tabs"></div>
+        <div id="lib-sub"></div>
+        <div id="lib-blad" class="lib-blad"></div>
+      </div>
       <div class="lib-body">
         <div id="lib-list" class="lib-list"></div>
         <div id="lib-meta" class="lib-meta"></div>
@@ -920,56 +965,64 @@
   </div>
 
   <!-- 1. Sameiginleg gögn og pixlateikningar fyrir almenn spil & senur -->
-  <script src="js/data/glossary.js?v=3.14.0"></script>
-  <script src="js/data/tutorials.js?v=3.14.0"></script>
-  <script src="js/data/generic_cards.js?v=3.9.6"></script>
-  <script src="js/data/enablement_text.js?v=3.23.0"></script>
-  <script src="js/art/card_icons.js?v=3.9.0"></script>
-  <script src="js/art/scenes.js?v=3.20.0"></script>
+  <script src="js/data/glossary.js?v=3.36.0"></script>
+  <script src="js/data/tutorials.js?v=4.2.0"></script>
+  <script src="js/data/generic_cards.js?v=3.37.0"></script>
+  <script src="js/data/table_v4_tolur.js?v=4.3.0"></script>
+  <script src="js/data/enablement_text.js?v=4.2.0"></script>
+  <script src="js/art/card_icons.js?v=4.2.0"></script>
+  <script src="js/art/scenes.js?v=3.25.0"></script>
 
   <!-- 2. Skjólstæðingar (bættu við einni script-línu hér fyrir hverja nýja persónu) -->
-  <script src="js/clients/jonas/art.js?v=3.15.0"></script>
-  <script src="js/clients/jonas/data.js?v=3.16.0"></script>
+  <script src="js/clients/jonas/art.js?v=4.2.0"></script>
+  <script src="js/clients/jonas/data.js?v=4.2.0"></script>
   <script src="js/clients/jonas/enablement.js?v=3.13.6"></script>
   <script src="js/clients/sigrun/art.js?v=3.9.0"></script>
-  <script src="js/clients/sigrun/data.js?v=3.16.0"></script>
-  <script src="js/clients/sigrun/enablement.js?v=3.13.7"></script>
+  <script src="js/clients/sigrun/data.js?v=4.2.0"></script>
+  <script src="js/clients/sigrun/enablement.js?v=4.2.0"></script>
   <script src="js/clients/arnar/art.js?v=3.9.0"></script>
-  <script src="js/clients/arnar/data.js?v=3.16.0"></script>
-  <script src="js/clients/arnar/enablement.js?v=3.23.0"></script>
-  <script src="js/clients/registry.js?v=3.9.0"></script>
+  <script src="js/clients/arnar/data.js?v=4.2.0"></script>
+  <script src="js/clients/arnar/enablement.js?v=3.23.3"></script>
+  <script src="js/engine/kyn.js?v=4.2.0"></script>
+  <script src="js/clients/registry.js?v=3.37.0"></script>
 
   <!-- 3. Leikjavél (óháð skjólstæðingum) -->
-  <script src="js/engine/audio_ui.js?v=3.9.0"></script>
-  <script src="js/engine/state.js?v=3.14.1"></script>
-  <script src="js/engine/dev_tools.js?v=3.13.0"></script>
-  <script src="js/engine/talblodrur.js?v=3.21.0"></script>
-  <script src="js/engine/dialogue.js?v=3.19.0"></script>
-  <script src="js/engine/fx.js?v=3.9.0"></script>
-  <script src="js/engine/cards_core.js?v=3.9.6"></script>
-  <script src="js/engine/table_v3.js?v=3.14.6"></script>
-  <script src="js/engine/reward_chest.js?v=3.9.0"></script>
-  <script src="js/engine/morning_email.js?v=3.9.0"></script>
+  <script src="js/engine/audio_ui.js?v=3.36.1"></script>
+  <script src="js/engine/state.js?v=4.3.0"></script>
+  <script src="js/engine/dev_tools.js?v=4.3.0"></script>
+  <script src="js/engine/talblodrur.js?v=3.24.0"></script>
+  <script src="js/engine/dialogue.js?v=4.2.0"></script>
+  <script src="js/engine/fx.js?v=3.25.0"></script>
+  <script src="js/engine/cards_core.js?v=3.25.0"></script>
+  <script src="js/engine/table_v3.js?v=3.36.0"></script>
+  <script src="js/engine/reward_chest.js?v=3.25.0"></script>
+  <script src="js/engine/morning_email.js?v=3.33.0"></script>
   <script src="js/engine/tool_talk.js?v=3.9.0"></script>
   <script src="js/engine/crisis.js?v=3.20.0"></script>
-  <script src="js/engine/reward_screen.js?v=3.12.0"></script>
-  <script src="js/engine/workshop.js?v=3.9.7"></script>
+  <script src="js/engine/reward_screen.js?v=3.36.0"></script>
+  <script src="js/engine/workshop.js?v=4.2.0"></script>
   <script src="js/engine/anim.js?v=3.9.2"></script>
   <script src="js/engine/enablement_scene.js?v=3.22.0"></script>
-  <script src="js/engine/enablement.js?v=3.21.0"></script>
+  <script src="js/engine/leidsogn.js?v=3.33.0"></script>
+  <script src="js/engine/ovaettur.js?v=3.33.0"></script>
+  <script src="js/engine/table_v4.js?v=4.3.0"></script>
+  <script src="js/engine/matsblad.js?v=4.0.0"></script>
+  <script src="js/engine/dagslok.js?v=4.2.0"></script>
+  <script src="js/engine/enablement.js?v=4.0.0"></script>
   <script src="js/engine/enablement_games.js?v=3.9.5"></script>
   <script src="js/engine/enablement_hindrun.js?v=3.9.6"></script>
   <script src="js/engine/enablement_malsvorn.js?v=3.9.7"></script>
   <script src="js/engine/enablement_adlaga.js?v=3.10.1"></script>
-  <script src="js/engine/enablement_hugsanir.js?v=3.21.0"></script>
+  <script src="js/engine/enablement_hugsanir.js?v=4.3.0"></script>
   <script src="js/engine/enablement_vogin.js?v=3.12.1"></script>
-  <script src="js/engine/enablement_simi.js?v=3.22.0"></script>
-  <script src="js/engine/end_screen.js?v=3.9.0"></script>
-  <script src="js/engine/copm_stigi.js?v=3.21.0"></script>
-  <script src="js/engine/copm_core.js?v=3.14.0"></script>
-  <script src="js/engine/ehr_compendium.js?v=3.9.6"></script>
+  <script src="js/engine/enablement_simi.js?v=4.3.0"></script>
+  <script src="js/engine/end_screen.js?v=4.0.0"></script>
+  <script src="js/engine/copm_stigi.js?v=4.3.0"></script>
+  <script src="js/engine/copm_core.js?v=4.0.0"></script>
+  <script src="js/engine/ehr_compendium.js?v=3.37.0"></script>
 
   <!-- 4. Ræsing -->
+  <script src="js/engine/vikan.js?v=4.3.0"></script>
   <script src="js/main.js?v=3.9.0"></script>
 </body>
 </html>

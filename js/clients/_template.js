@@ -213,6 +213,16 @@ const CLIENT_NAFN = {
   advocacyOpts: [
     { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:3, env:3 } }
   ],
+  // Nýja spilaborðið (js/engine/table_v4.js): eigin spil [reitur, tala] og markmið (reitur). P = Undirbúa, G = Gera, H = Hvílast.
+  // Talan er stuðningur á P og H en þyngd á G. Spil sem vantar hér fá sjálfgefna tölu úr js/data/table_v4_tolur.js.
+  bord4: {
+    lif: [50, 52, 68, 68, 70, 74, 74],             // líf áskorunar á degi 1–7
+    bjargrad: {},                                  // í hvaða áskorunum hvert bjargráð á við, t.d. { cope_1: [1, 3, 4] }
+    spil: {},                                      // t.d. { nafn_spil: ['G', 8], nafn_hvild: ['H', 5] }
+    markmid: {},                                   // t.d. { markmid_1: 'G', markmid_2: 'H' }
+    erfidur: { svid: 'mot', plus: 3 }              // reglan needPrep (dagur 4): Gera-spil í sviðinu eru þyngri; { lotur: 2, plus: 2 } = öll, fyrstu loturnar
+    // tal: { passar: ['...'], naestum: ['...'], lett: ['...'], thungt: ['...'] }   // valfrjálst: línur eftir lotu
+  },
   dailyChallenges: [
     { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:240, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
   ],
@@ -240,7 +250,7 @@ const CLIENT_NAFN = {
   crisisTalk: [
     {
       mood: 'gruff',
-      text: '„Ég er hætt(ur). Ég sé engan tilgang í þessu lengur.“',
+      text: '„Ég er að hætta. Ég sé engan tilgang í þessu lengur.“',
       opts: [
         { ok: false, label: 'Rangt svar 1 (of almennt / klisja).' },
         { ok: false, label: 'Rangt svar 2 (fer gegn persónuleika skjólstæðings).' },

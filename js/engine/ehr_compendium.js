@@ -101,6 +101,7 @@ function renderEhrModal() {
         <div class="ehr-check-grid">
           <div class="ehr-check ${mGrad.ok && revCount === MOHOST_KEYS.length ? 'ok' : ''}">${mGrad.ok && revCount === MOHOST_KEYS.length ? '✅' : '⏳'} MOHOST: ${gradMohostLbl}</div>
           <div class="ehr-check ${cOk ? 'ok' : ''}">${cOk ? '✅' : '⏳'} COPM (≥+2.0): ΔF ${fmtD(gP)} / ΔÁ ${fmtD(gS)}</div>
+          <div class="ehr-check ${dagarUnnir() >= UTSKRIFT_SIGRAR ? 'ok' : ''}">${dagarUnnir() >= UTSKRIFT_SIGRAR ? '✅' : '⏳'} Unnir dagar: ${dagarUnnir()} af minnst ${UTSKRIFT_SIGRAR}</div>
           <div class="ehr-check ${S.trust >= 50 ? 'ok' : ''}">🤝 Traust: ${S.trust}% • Bakslög: ${S.relapses}/${S.maxRelapses}</div>
           <div class="ehr-check">⏳ Dagar eftir: ${S.maxDays - S.day + 1} af ${S.maxDays}</div>
         </div>
@@ -130,7 +131,7 @@ function renderEhrModal() {
       .filter(([, cnt]) => cnt >= HABIT_THRESHOLD)
       .map(([cid]) => CARDS[cid]?.name || cid);
     const habitsTxt = habitNames.length
-      ? `<strong style="color:#5eead4;">🔄 ${habitNames.join(', ')}</strong> (−5% álag)`
+      ? `<strong style="color:#5eead4;">🔄 ${habitNames.join(', ')}</strong>${bord4Virkt() ? ' (betri tala á spilinu)' : ' (−5% álag)'}`
       : '<span style="color:#94a3b8;">Engin spil orðin að venju enn (spilaðu sama iðjuspili 3×)</span>';
     const capRows = ['comm', 'proc', 'mot'].map(k => {
       const dm = DOM_META[k];
@@ -150,7 +151,7 @@ function renderEhrModal() {
       ? '<span style="color:#94a3b8;">🔒 Óuppgötvað (hlustaðu vandlega eftir merkingu &amp; gildum í viðtölum!)</span>'
       : S.coreProjectDone
       ? `<strong style="color:#fde047;">🏆 KLÁRAÐ! ${cp.title} (3/3)</strong>`
-      : `<strong style="color:#facc15;">✨ OPNAÐ: ${cp.title} — Skref ${S.coreProjectSteps}/${cp.maxSteps} (spilaðu í 50–99% Flæði!)</strong>`;
+      : `<strong style="color:#facc15;">✨ OPNAÐ: ${cp.title} — Skref ${S.coreProjectSteps}/${cp.maxSteps} (${bord4Virkt() ? 'eitt skref í hvert sinn sem þú spilar það' : 'spilaðu í 50–99% Flæði!'})</strong>`;
 
     const uos = getUseOfSelfSummary();
     const histTxt = (S.dayHistory && S.dayHistory.length)
@@ -235,10 +236,17 @@ function renderEhrModal() {
 }
 
 // ============================================================================
-// 14. SPILASAFN / CARD COMPENDIUM (MOHOST + MOHO ÁHUGALISTI + COPM + HINDRANIR)
+// 14. SPILASAFN: öll spilin eftir hlutverki á borðinu (Undirbúa · Gera · Hvílast · Hindranir)
 // ============================================================================
-let libTab = 'all';
-let libSelectedId = 'int_man_bench';
+const LIB_FLIPAR = [
+  { id: 'P', nafn: 'Undirbúa', lysing: 'Gefa stuðning svo erfiðara verk gangi upp.' },
+  { id: 'G', nafn: 'Gera', lysing: 'Iðjan sjálf. Talan er hve þung hún er.' },
+  { id: 'H', nafn: 'Hvílast', lysing: 'Gefa stuðning með hvíld og ró.' },
+  { id: 'X', nafn: 'Hindranir', lysing: 'Taka pláss á hendinni þar til lota passar.' }
+];
+let libTab = 'P';
+let libSelectedId = null;
+let libSida = 0;
 
 function openLibrary() {
   document.getElementById('lib-pop').classList.remove('hidden');
@@ -247,106 +255,83 @@ function openLibrary() {
 function closeLibrary() {
   document.getElementById('lib-pop').classList.add('hidden'); SFX.tap();
 }
-function setLibTab(t) { libTab = t; SFX.tap(); renderLibrary(); }
+function setLibTab(t) { libTab = t; libSelectedId = null; libSida = 0; SFX.tap(); renderLibrary(); }
 function selectLibCard(id) { libSelectedId = id; SFX.tap(); renderLibrary(); }
+function flettaLib(n) { libSida += n; SFX.tap(); renderLibrary(); }
+window.addEventListener('resize', () => {
+  const p = document.getElementById('lib-pop');
+  if (p && !p.classList.contains('hidden')) renderLibrary();
+});
+
+const libStjarna = c => c.type === 'core' || !!c.isCopmGoal;
+// Spilin á einum flipa: ★-spil og persónubundin spil fyrst, svo eftir tölu
+function libSpil(flipi) {
+  const tala = c => (flipi === 'X' ? 0 : BORD4.tala({ uid: 'lib', id: c.id }));
+  return Object.entries(CARDS)
+    .filter(([k, c]) => k !== 'curse_distrust' && (!c.bord4 || bord4Virkt()) && BORD4.gerd({ uid: 'lib', id: c.id }) === flipi)
+    .map(([, c]) => c)
+    .sort((a, b) => libStjarna(b) - libStjarna(a) || tala(a) - tala(b));
+}
+
+// Stærsta spilastærð þar sem allt kemst á eina síðu; annars minnsta stærð og blaðsíður (ekkert skrun)
+function libReikna(n, b, h, minnst) {
+  const BIL = 9, HLUTFALL = 152 / 104;
+  const rymi = w => [Math.max(1, Math.floor((b + BIL) / (w + BIL))), Math.max(1, Math.floor((h + BIL) / (w * HLUTFALL + BIL)))];
+  for (let w = 132; w > minnst; w -= 2) { const [d, r] = rymi(w); if (d * r >= n) return { w, a: d * r }; }
+  const w = Math.min(minnst, Math.floor(h / HLUTFALL)), [d, r] = rymi(w);
+  return { w, a: d * r };
+}
 
 function renderLibrary() {
-  const allList = Object.entries(CARDS).filter(([k]) => k !== 'curse_distrust').map(([, v]) => v);
-  const counts = {
-    all: allList.length,
-    interest: allList.filter(c => c.group === 'interest').length,
-    copm: allList.filter(c => c.group === 'copm').length,
-    core: allList.filter(c => c.group === 'core').length,
-    curse: allList.filter(c => c.group === 'curse').length
-  };
-  const tabs = [
-    { id:'all', lbl:`Allt (${counts.all})` },
-    { id:'interest', lbl:`MOHO Áhugalisti (${counts.interest})` },
-    { id:'copm', lbl:`COPM Markmið (${counts.copm})` },
-    { id:'core', lbl:`Kjarnaverkefni & Bjargráð (${counts.core})` },
-    { id:'curse', lbl:`Hindranir (${counts.curse})` }
-  ];
-  document.getElementById('lib-tabs').innerHTML = tabs.map(t =>
-    `<button onclick="setLibTab('${t.id}')" class="lib-tab ${libTab===t.id ? 'active' : ''}">${t.lbl}</button>`
+  document.getElementById('lib-tabs').innerHTML = LIB_FLIPAR.map(t =>
+    `<button onclick="setLibTab('${t.id}')" class="lib-tab ${t.id} ${libTab === t.id ? 'active' : ''}">${t.nafn} <small>${libSpil(t.id).length}</small></button>`
   ).join('');
+  document.getElementById('lib-sub').textContent = LIB_FLIPAR.find(t => t.id === libTab).lysing;
 
-  const listEl = document.getElementById('lib-list');
-  listEl.innerHTML = '';
-
-  const addSection = (title, sub, cards) => {
-    if (!cards.length) return;
-    const box = document.createElement('div');
-    box.className = 'lib-group';
-    box.innerHTML = `<div class="lib-group-title px"><span>${title}</span><span style="font-size:11px; color:var(--muted);">${cards.length} spil</span></div>` +
-      (sub ? `<div class="lib-group-sub">${sub}</div>` : '');
-    const grid = document.createElement('div'); grid.className = 'lib-cards-grid';
-    cards.forEach(c => {
-      grid.appendChild(makeCardEl({ uid:`lib_${c.id}`, id:c.id, adapted:false }, () => selectLibCard(c.id), libSelectedId === c.id ? 'lib-sel' : '', { ignoreMohost: true }));
-    });
-    box.appendChild(grid);
-    listEl.appendChild(box);
-  };
-
-  if (libTab === 'all' || libTab === 'interest') {
-    Object.values(INTEREST_META).forEach(m => {
-      addSection(`${m.icon} MOHO ÁHUGALISTI • ${m.name}`, `${m.desc} (Styrkur hvers spils breytist eftir MOHOST-sviðinu sínu.)`, allList.filter(c => c.group === 'interest' && c.interestKey === m.id));
-    });
-  }
-  if (libTab === 'all') {
-    addSection('ALMENN GRUNNSPIL', 'Fylgja öllum skjólstæðingum frá Degi 1.', allList.filter(c => c.group === 'base'));
-  }
-  if (libTab === 'all' || libTab === 'copm') {
-    addSection(`COPM MARKMIÐSSPIL (CMOP-E) • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Iðja sem lokamarkmið — fyllir sýnilega framvindustiku (Stig I → II → III).', allList.filter(c => c.group === 'copm'));
-  }
-  if (libTab === 'all' || libTab === 'core') {
-    addSection(`✨ ANDLEG VÍDD / KJARNAVERKEFNI & BJARGRÁÐ • ${ACTIVE_CLIENT.name.toUpperCase()}`, 'Kjarnaverkefnið opnast með góðri hlustun (eða 100% réttu mati); bjargráð opnast í Morgunpósti á dögum 2–7.', allList.filter(c => c.group === 'core'));
-  }
-  if (libTab === 'all' || libTab === 'curse') {
-    addSection('HINDRANIR (CMOP-E RÆTUR)', 'Stífla höndina þar til þær eru endurrammaðar og losaðar með 🧭 Fræðslu & Þjálfun í Eflingartíma.', allList.filter(c => c.group === 'curse'));
-    addSection('SNÚNAR HINDRANIR', 'Hindrun sem er unnin á 3 stigum í Fræða & þjálfa snýst við í jákvætt spil.', allList.filter(c => c.group === 'turned'));
-  }
-
+  const spil = libSpil(libTab), listEl = document.getElementById('lib-list');
+  if (!spil.some(c => c.id === libSelectedId)) libSelectedId = spil[0].id;
   renderLibMeta();
+
+  const simi = document.body.classList.contains('mobile-mode') || window.innerHeight < 500;
+  const m = libReikna(spil.length, listEl.clientWidth, listEl.clientHeight, simi ? 76 : 90);
+  const sidur = Math.ceil(spil.length / m.a);
+  libSida = Math.max(0, Math.min(sidur - 1, libSida));
+  listEl.style.setProperty('--w', m.w + 'px');
+  listEl.replaceChildren(...spil.slice(libSida * m.a, (libSida + 1) * m.a).map(c =>
+    makeCardEl({ uid: `lib_${c.id}`, id: c.id, adapted: false }, () => selectLibCard(c.id), libSelectedId === c.id ? 'lib-sel' : '', { ignoreMohost: true })));
+
+  const bl = document.getElementById('lib-blad');
+  bl.innerHTML = `<button class="mini-btn" onclick="flettaLib(-1)" aria-label="Fyrri síða" ${libSida ? '' : 'disabled'}>‹</button><span>${libSida + 1} / ${sidur}</span><button class="mini-btn" onclick="flettaLib(1)" aria-label="Næsta síða" ${libSida < sidur - 1 ? '' : 'disabled'}>›</button>`;
+  bl.classList.toggle('ein', sidur < 2);
+}
+
+// Hvað spilið gerir á borðinu
+function libTolur(c) {
+  if (c.type === 'curse') return ['Ekki hægt að spila', 'Hverfur í dag þegar lota passar', 'Fræða & þjálfa á kvöldin getur losað hana'];
+  const dm = c.domain && DOM_META[c.domain], ut = [];
+  if (bord4Virkt()) ut.push(`${libTab === 'G' ? 'Þyngd' : 'Stuðningur'} ${BORD4.tala({ uid: 'lib', id: c.id })}`);
+  else ut.push(`Álag ${c.load > 0 ? '+' : ''}${c.load}%`, `Kraftur ★${c.base}`);
+  if (dm) ut.push(`${dm.icon} ${dm.short}`);
+  return ut;
 }
 
 function renderLibMeta() {
-  const c = CARDS[libSelectedId] || Object.values(CARDS)[0];
-  const metaEl = document.getElementById('lib-meta');
-  const scopeBadge = (c.group === 'core' || c.group === 'copm')
-    ? `<span class="lib-badge cli">👤 EINSTAKLINGSBUNDIÐ (${ACTIVE_CLIENT.name})</span>`
-    : c.group === 'curse'
-    ? `<span class="lib-badge cur">🚫 HINDRUN</span>`
-    : `<span class="lib-badge gen">🌐 ALMENNT SPIL (Allir skjólstæðingar)</span>`;
-  const catLabel = c.group === 'interest' ? `MOHO Áhugi • ${INTEREST_META[c.interestKey]?.short || c.interestKey}`
-    : c.group === 'copm' ? `COPM • ${c.area}`
-    : c.group === 'base' ? 'Grunnspil'
-    : c.group === 'core' ? (c.isCopingCard ? `Bjargráðaspil (${ACTIVE_CLIENT.name})` : `Kjarnaverkefni (${ACTIVE_CLIENT.name})`)
-    : (c.curseRoot || 'Hindrun');
-  const dm = c.domain && DOM_META[c.domain] ? DOM_META[c.domain] : null;
-  const inDeck = S && S.deck.some(d => d.id === c.id);
-
+  const c = CARDS[libSelectedId], metaEl = document.getElementById('lib-meta');
+  const tegund = c.type === 'curse' ? (c.curseRoot || 'Hindrun')
+    : c.isCopmGoal ? `Markmið ${clientName('gen')}`
+    : c.isCopingCard ? `Bjargráð ${clientName('gen')}`
+    : c.group === 'core' ? `★ Spil ${clientName('gen')}`
+    : c.group === 'turned' ? 'Var hindrun' : 'Almennt spil';
+  const iStokk = S && S.deck.some(d => d.id === c.id);
   metaEl.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-      ${scopeBadge}<span class="lib-badge">${catLabel}</span>
-    </div>
-    <div id="lib-meta-preview" style="display:flex; justify-content:center; margin:4px 0;"></div>
-    <div class="px" style="font-size:15px; color:var(--accent); text-align:center;">${c.name}</div>
-    <div style="font-size:12.5px; color:var(--muted); text-align:center;">${c.desc}</div>
-    <div class="lib-meta-box" style="border-left-color:var(--accent);">
-      <div class="px" style="font-size:11px; color:var(--accent); margin-bottom:5px;">📊 TÖLFRÆÐI &amp; ÁHRIF</div>
-      <div>• <strong>Álag:</strong> ${c.type==='curse' ? 'Stíflar hönd' : (c.load > 0 ? `+${c.load}%` : `${c.load}% (kæling)`)}</div>
-      <div>• <strong>Grunnkraftur:</strong> ${c.type==='curse' ? '0' : `★${c.base}`}</div>
-      ${dm ? `<div>• <strong>MOHOST svið:</strong> ${dm.icon} ${dm.full}</div>` : ''}
-      ${c.draw ? `<div>• <strong>Bónus:</strong> 🃏 Dregur +${c.draw} spil á næstu hönd</div>` : ''}
-    </div>
-    <div class="lib-meta-box">
-      <div class="px" style="font-size:11px; color:#2dd4bf; margin-bottom:5px;">🧠 FRÆÐILEG RÖK</div>
-      <div>${c.metaWhy || 'Almennt iðjuspil.'}</div>
-    </div>
-    ${inDeck ? `<div style="font-size:12px; color:#22c55e; font-weight:800; text-align:center;">✓ Þetta spil er í virka stokknum þínum núna!</div>` : ''}
-  `;
-  const pvWrap = document.getElementById('lib-meta-preview');
-  const bigCard = makeCardEl({ uid:`meta_${c.id}`, id:c.id, adapted:false }, () => {}, '', { ignoreMohost: true });
-  bigCard.style.marginLeft = '0';
-  pvWrap.appendChild(bigCard);
+    <div class="lib-synis"></div>
+    <div class="lib-nafn px">${c.name}</div>
+    <div class="lib-merki"><span>${tegund}</span>${iStokk ? '<span class="i">✓ Í stokknum</span>' : ''}</div>
+    <p>${c.desc}</p>
+    <div class="lib-tolur">${libTolur(c).map(t => `<span>${t}</span>`).join('')}</div>
+    <p class="lib-rok"><b>Fræðin</b> ${c.metaWhy || ''}</p>`;
+  const stort = makeCardEl({ uid: `meta_${c.id}`, id: c.id, adapted: false }, () => {}, '', { ignoreMohost: true });
+  metaEl.firstElementChild.appendChild(stort);
+  // Langur texti minnkar frekar en að skruna
+  for (let z = 1; z >= .7; z -= .05) { metaEl.style.setProperty('--z', z); if (metaEl.scrollHeight <= metaEl.clientHeight + 1) break; }
 }

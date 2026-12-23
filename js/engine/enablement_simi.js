@@ -23,6 +23,7 @@
 
 // --- Stillingar (tölur sem notandinn stillir í prófun; EFLINGARTIMI_SMIDI.md kafli 7) ---
 const EF_MV_BATTERI = 30;       // sekúndur af leit (notandinn tvöfaldaði 15 sek 2026-12-21)
+const EF_MV_LETT = 0.6;         // „Létt“ (erLett() í state.js): batteríið tæmist svona hratt
 const EF_MV_HRADI0 = 2.5;       // skilaboð á sek þegar byrjað er að halda inni
 const EF_MV_HRADI1 = 12;        // skilaboð á sek þegar haldið hefur verið í EF_MV_HRODUN sek
 const EF_MV_HRODUN = 1.4;       // sek þar til fullum hraða er náð (×2 → ×4 → ×8 á OSD)
@@ -250,7 +251,7 @@ function efmvTick() {
   const now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - efmvLast) / 1000));
   efmvLast = now;
   if (s.mode === 'leit') {
-    s.bat = Math.max(0, s.bat - dt);
+    s.bat = Math.max(0, s.bat - dt * (erLett() ? EF_MV_LETT : 1));
     const scr = document.getElementById('ef-simi');
     if (efmvIn.dir !== 0) {
       efmvIn.held += dt;

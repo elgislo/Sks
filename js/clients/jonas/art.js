@@ -86,7 +86,11 @@ function drawJonasEfFigure(c, cx, baseY, mood = 'thinking', blink = false) {
 
 function drawJonas(cv, mood = 'tired', blink = false) {
   if (!cv) return;
-  const c = cv.getContext('2d'); c.clearRect(0, 0, 64, 64);
+  const c = cv.getContext('2d'), n = cv.width; c.clearRect(0, 0, n, cv.height);
+  // Stærri strigi en 64: myndin 1:1, engum pixlum sleppt. Stærðin ræður hve mikið sést utan um andlitið
+  if (n > 64 && JONAS_SHEET && JONAS_SHEET.complete && JONAS_SHEET.naturalWidth) {
+    c.drawImage(JONAS_SHEET, getJonasSheetFrame(mood, blink, true) * 128 + 64 - (n >> 1), Math.min(10, 128 - n), n, n, 0, 0, n, n); return;
+  }
   if (drawJonasSheet(c, mood, blink, 0, 0, 64, 64, true)) return;
   const p = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
   const out = '#191314', sk = '#f0c6a2', sh = '#cf9e7b', hd = '#de6d43', hsh = '#b04a27';

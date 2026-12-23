@@ -26,6 +26,7 @@ const EF_HU_KAELING = 1.4;      // sek sem staðreynd er að hlaðast aftur
 const EF_HU_ANDA = 3.5;         // sek sem „Anda djúpt“ hægir á
 const EF_HU_ANDA_HRADI = 0.35;  // hraðinn á meðan andað er
 const EF_HU_MINNI = 0.6;        // minni hreyfing (prefers-reduced-motion): allt hægar
+const EF_HU_LETT = 0.65;         // „Létt“ (erLett() í state.js): allt hægar
 const EF_HU_BRAUT_PX = 108;     // lengd brautar í frumgerðinni; hraðinn í bylgjunni er px/sek á henni
 const EF_HU_BIL = 50;           // bil milli brauta á borðinu (pixlar senunnar)
 // Föst röð (sanngjörn og eins í hvert sinn): [sek, braut 0–2, tegund (0–2 eða 'K' = kjarnatrúin), hraði].
@@ -165,7 +166,7 @@ function efhuTick(dt) {
   efhuFx = efhuFx.filter(f => f.age < 0.8);
   if (!s.running) return;
   const d = efhuData(), wave = d.bylgja, n = d.tegundir.length;
-  const k = (s.anda ? EF_HU_ANDA_HRADI : 1) * (efhuReduce() ? EF_HU_MINNI : 1);
+  const k = (s.anda ? EF_HU_ANDA_HRADI : 1) * Math.min(efhuReduce() ? EF_HU_MINNI : 1, erLett() ? EF_HU_LETT : 1);
   let ui = false, cards = false;
   s.t += dt * k;
   if (s.anda && (s.andaT -= dt) <= 0) { s.anda = false; ui = true; }

@@ -87,7 +87,7 @@ function answerMorningEmailStep(origIdx) {
       S.emailThread.push({ who: 'client', text: opt.resp });
       S.emailFb = {
         kind: 'pos',
-        note: `🧰 VARANLEGT BJARGRÁÐ OPNAÐ (+4% Traust): <strong>${toolObj ? toolObj.name : talk.toolId}</strong> — ${toolObj ? toolObj.desc : 'Tiltækt 1× á dag á spilaborðinu!'}`
+        note: `🧰 NÝTT BJARGRÁÐ (+4% Traust): <strong>${toolObj ? toolObj.name : talk.toolId}</strong> — ${toolObj ? toolObj.desc : ''} Það birtist á borðinu í dag og aðra daga þegar það á við.`
       };
       if (typeof SFX !== 'undefined') {
         if (SFX.levelUp) SFX.levelUp(); else SFX.win();

@@ -20,7 +20,7 @@ const CLIENT_SIGRUN = {
   overCompliant: true,
   overCompliantLoad: { balanced: 8, ambitious: 15 },
   copmOverCompliant: {
-    balanced: '„Ertu alveg viss, elsku vinur? …Já, auðvitað — þú ert nú sérfræðingurinn hérna! Ég skal bara herða mig upp og reyna mitt allra besta fyrir þig.“',
+    balanced: '„Ertu alveg viss, {elsku vinur|elsku vinkona|elskan mín}? …Já, auðvitað — þú ert nú sérfræðingurinn hérna! Ég skal bara herða mig upp og reyna mitt allra besta fyrir þig.“',
     ambitious: '„Ó, jæja… mér líst nú satt best að segja ekkert of vel á þetta stökk, en ef þú segir að ég eigi að gera það þá segi ég auðvitað já!“'
   },
 
@@ -55,7 +55,7 @@ const CLIENT_SIGRUN = {
   },
 
   openingGreeting: (playerName) =>
-    `„Nei sko, sæl(l) elsku ${playerName}! Mikið rosalega er nú gott að sjá þig — ertu alveg viss um að þér sé ekki kalt hérna á stofunni? Þú lítur nú út fyrir að vera búin(n) að hlaupa í allan morgun, hjartað mitt! Ég er með aukapenna, plástra og rjómakaramellur í töskunni ef þig vantar. En annars — ég hef bara allt í ljómandi fínu lagi, Dr. Björn bað mig bara um að kíkja hingað til þín.“`,
+    `„Nei sko, {sæll|sæl|sælt} elsku ${playerName}! Mikið rosalega er nú gott að sjá þig — ertu alveg viss um að þér sé ekki kalt hérna á stofunni? Þú lítur nú út fyrir að vera {búinn|búin|búið} að hlaupa í allan morgun, hjartað mitt! Ég er með aukapenna, plástra og rjómakaramellur í töskunni ef þig vantar. En annars — ég hef bara allt í ljómandi fínu lagi, Dr. Björn bað mig bara um að kíkja hingað til þín.“`,
   crisisSavedLine: (playerName) =>
     `„…Allt í lagi, elsku ${playerName}. Ég set töskuna niður á gólfið og sest aftur. Einn séns enn — en ef ég fer aftur að brosa og segja ‚ekkert mál‘ þegar ég er alveg tóm, þá lofarðu mér að stoppa mig.“`,
   dropoutQuote: (playerName) =>
@@ -76,7 +76,7 @@ const CLIENT_SIGRUN = {
     if (res === 'dropout') {
       return `📩 YFIRMAÐUR: „Sigrún færð af listanum án útskriftar (${S.day}. dagur). Biðlistinn bíður ekki, ${S.playerName} — næsta tilvísun er tilbúin.“`;
     }
-    return `📩 YFIRMAÐUR: „Sjö dagar eru liðnir hjá Sigrúnu, ${S.playerName}. Kerfið leyfir ekki framlengingu — mál fært af listanum óútskrifað.“`;
+    return `📩 YFIRMAÐUR: „Sjö dagar eru liðnir hjá Sigrúnu, ${S.playerName}. Kerfið leyfir ekki framlengingu — ég tek málið af listanum. Hvernig þetta fer kemur víst í ljós.“`;
   },
 
   // --------------------------------------------------------------------------
@@ -86,18 +86,18 @@ const CLIENT_SIGRUN = {
     cardId: 'sigrun_book',
     title: 'Handritið í skúffunni (Glæpasagan)',
     maxSteps: 3,
-    unlockIntro: 'Þú sást í gegnum elskulega umönnunarbrosið hennar Sigrúnar og gafst henni leyfi til að eiga sína eigin rödd. <strong>Handritið í skúffunni</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)!<br><br>Það kostar hana mikið hugrekki í upphafi (<strong>+40% álag!</strong>), en ef þú spilar því <strong>3 sinnum í Flæði (50–99%)</strong> verður það öflugasta trompspil stokksins.',
-    diag100UnlockIntro: '<em>„Nei sko, hjartað mitt… það þýðir bara ekkert að bjóða þér karamellur og skipta um umræðuefni! Mér líður í fyrsta sinn eins og einhver sjái mig almennilega. Kannski… kannski þori ég loksins að draga gömlu stílabókina upp úr skúffunni.“</em><br><br>Þú náðir <strong>100% réttu mati</strong> á MOHOST &amp; Áhugalista — <strong>Handritið í skúffunni</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)! Spilaðu því <strong>3 sinnum í Flæði (50–99%)</strong> til að gera það að öflugasta trompspili stokksins.',
+    unlockIntro: 'Þú sást í gegnum elskulega umönnunarbrosið hennar Sigrúnar og gafst henni leyfi til að eiga sína eigin rödd. <strong>Handritið í skúffunni</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)!<br><br>Það kostar hana mikið hugrekki í upphafi og er þyngsta spilið í stokknum. Í hvert sinn sem þú <strong>spilar því</strong> tekur verkefnið eitt skref. Eftir <strong>3 skref</strong> er það orðið eitt sterkasta spilið þitt.',
+    diag100UnlockIntro: '<em>„Nei sko, hjartað mitt… það þýðir bara ekkert að bjóða þér karamellur og skipta um umræðuefni! Mér líður í fyrsta sinn eins og einhver sjái mig almennilega. Kannski… kannski þori ég loksins að draga gömlu stílabókina upp úr skúffunni.“</em><br><br>Þú náðir <strong>100% réttu mati</strong> á MOHOST &amp; Áhugalista — <strong>Handritið í skúffunni</strong> bætist í stokkinn sem <strong>gullspjald</strong> (✨ Andleg vídd í CMOP-E)! Spilaðu því <strong>3 sinnum</strong> og það verður eitt sterkasta spilið þitt.',
     steps: [
       {
         name: '★ Handritið: Opna skúffu', cost: 2, base: 26, load: 40, roleHint: 'work', shortStat: '★26 • 1/3',
-        desc: 'Skref 1/3: Þungt fyrsta skref (+40% álag!) — draga stílabókina fram og skrifa 10 mínútur bara fyrir sjálfa sig!',
+        desc: 'Skref 1/3: Þungt fyrsta skref — draga stílabókina fram og skrifa 10 mínútur bara fyrir sjálfa sig!',
         bubble: '„Ég opnaði loksins gömlu stílabókina! Það kostaði mig alvöru hnút í magann — en um leið og penninn fór af stað gleymdi ég öllu!“'
       },
       {
         name: '★ Handritið: Fyrsti kafli', cost: 2, base: 36, load: 36, roleHint: 'work', shortStat: '★36 • 2/3',
-        desc: 'Skref 2/3: Skrifa kaffiboðssenuna í Flæði (+36% álag) — krefst góðs undirbúnings!',
-        bubble: '„Aðalpersónan mín býður freku eldri frænkunni ósköp sérstaka heimatilbúna karamellu — bara klassísk lítil gáta, elsku vinur!“'
+        desc: 'Skref 2/3: Skrifa kaffiboðssenuna — krefst góðs undirbúnings!',
+        bubble: '„Aðalpersónan mín býður freku eldri frænkunni ósköp sérstaka heimatilbúna karamellu — bara klassísk lítil gáta, {elsku vinur|elsku vinkona|elskan mín}!“'
       },
       {
         name: '★ Handritið: Eigin rödd', cost: 2, base: 46, load: 32, roleHint: 'work', shortStat: '★46 • 3/3!',
@@ -106,12 +106,12 @@ const CLIENT_SIGRUN = {
       },
       {
         name: '★ Glæpasagan (Trompspil!)', cost: 1, base: 52, load: 8, draw: 1, comboBonus: 0.3, roleHint: 'work', shortStat: '★52 • TROMP!',
-        desc: 'Kjarnaverkefni klárað! Öflugasta trompspil stokksins: ★52, aðeins +8% álag, +1 spil & +0.3× á blöndu!',
+        desc: 'Kjarnaverkefni klárað! Létt og gefandi iðja sem er komin til að vera.',
         bubble: '„Nú er stílabókin ofan í töskunni hjá mér — rétt við hliðina á karamellunum. Bara handa mér!“'
       }
     ],
     completeTitle: '📖 KJARNAVERKEFNI LOKIÐ: HANDRITIÐ Í SKÚFFUNNI!',
-    completeStory: 'Sigrún leggur handskrifaða stílabók á borðið með ekta, afslöppuðu brosi — hún réttir ekki til blýantana þína og spyr ekki hvort þér sé kalt:<br><br><em>„Veistu, elsku vinur… ég hélt alltaf að góður kennari og góð mamma mætti ekki einu sinni hugsa svona villtar sögur, hvað þá skrifa þær. Aðalpersónan mín er reyndar farin að plana annan kafla um frekan foreldrafund — en það er auðvitað bara skáldskapur! Takk fyrir að leyfa mér að finna röddina mína aftur.“</em><br><br><strong>🏆 Bónus:</strong> Glæpasagan verður <strong>trompspil</strong> (★52, +8% álag, +1 spil &amp; +0.3×) • +12% Traust • +10 Hvatning • +1,5 COPM Ánægja!'
+    completeStory: 'Sigrún leggur handskrifaða stílabók á borðið með ekta, afslöppuðu brosi — hún réttir ekki til blýantana þína og spyr ekki hvort þér sé kalt:<br><br><em>„Veistu, {elsku vinur|elsku vinkona|elskan mín}… ég hélt alltaf að góður kennari og góð mamma mætti ekki einu sinni hugsa svona villtar sögur, hvað þá skrifa þær. Aðalpersónan mín er reyndar farin að plana annan kafla um frekan foreldrafund — en það er auðvitað bara skáldskapur! Takk fyrir að leyfa mér að finna röddina mína aftur.“</em><br><br><strong>🏆 Bónus:</strong> Glæpasagan verður <strong>trompspil</strong> (★52, +8% álag, +1 spil &amp; +0.3×) • +12% Traust • +10 Hvatning • +1,5 COPM Ánægja!'
   },
 
   // --------------------------------------------------------------------------
@@ -138,13 +138,13 @@ const CLIENT_SIGRUN = {
   // Ekki notað síðan Stiginn kom (dagur 1 verður smáleikur); textinn er geymdur.
   copmDecline: {
     balanced: '„Æi, hjartað mitt… ég held ég treysti mér nú ekki alveg í svona stórt skref strax.“',
-    ambitious: '„Nei, elsku vinur, ég verð eiginlega að biðja um að byrja aðeins smærra ennþá.“'
+    ambitious: '„Nei, {elsku vinur|elsku vinkona|elskan mín}, ég verð eiginlega að biðja um að byrja aðeins smærra ennþá.“'
   },
   copmPool: [
     {
       id: 'sg_rest', firstGoal: true, area: 'Sjálfsumönnun', art: 'rest', domain: 'pat', tag: '🔄 Hvíld', fit: 'great', importance: 9, initP: 2, initS: 2,
       title: 'Hvíldarstund ein í næði (án samviskubits)',
-      clientIntro: '„Æi, elsku vinur, þetta hljómar nú eiginlega kjánalega — en ef ég sest niður ein í fimm mínútur fæ ég strax hnút í magann yfir öllu sem ég ætti að vera að gera fyrir aðra. Mig langar bara að geta átt rólega stund ein í þögn án þess að skammast mín.“',
+      clientIntro: '„Æi, {elsku vinur|elsku vinkona|elskan mín}, þetta hljómar nú eiginlega kjánalega — en ef ég sest niður ein í fimm mínútur fæ ég strax hnút í magann yfir öllu sem ég ætti að vera að gera fyrir aðra. Mig langar bara að geta átt rólega stund ein í þögn án þess að skammast mín.“',
       tiers: {
         gentle: {
           name: 'Varlegt skref – 10 mín. kaffibolli í þögn á morgnana',
@@ -156,7 +156,7 @@ const CLIENT_SIGRUN = {
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – föst morgun- og kvöldhvíld sem heimilið virðir',
-          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni (+15% álag!), en við gott Traust skilar það öflugasta blöndubónusnum!'
+          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni, en við gott Traust skilar það öflugasta blöndubónusnum!'
         }
       },
       reactAccept: {
@@ -165,9 +165,9 @@ const CLIENT_SIGRUN = {
         ambitious: '„Ókei — ég treysti þér alveg í þetta! Við festum alvöru hvíldarrútínu sem allir heima læra að virða.“'
       },
       stages: [
-        { name: 'Lokuð hurð', base: 15, load: -10, solo: true, shortStat: '★15 • -10% álag', desc: 'COPM-markmið (Stig I): Fyrstu 10 mínúturnar ein í þögn — kælir álag og fellur vel í blöndur.', roleHint: 'calm' },
-        { name: 'Hvíld í næði +', base: 20, load: -16, solo: true, draw: 1, shortStat: '★20 • -16% & blanda', desc: 'COPM-markmið (Stig II): Öruggari hvíld án sektarkenndar — kælir vel, dregur +1 spil og styrkir blöndu!', roleHint: 'calm' },
-        { name: 'Friðhelg stund', base: 26, load: -22, solo: true, draw: 1, shortStat: '★26 • -22% & blanda!', desc: 'COPM-markmið (Stig III): Sjálfvirk, samviskulaus hvíldarvenja með öflugum blöndubónus!', roleHint: 'calm' }
+        { name: 'Lokuð hurð', base: 15, load: -10, solo: true, shortStat: '★15 • -10% álag', desc: 'COPM-markmið (Stig I): Fyrstu 10 mínúturnar ein í þögn.', roleHint: 'calm' },
+        { name: 'Hvíld í næði +', base: 20, load: -16, solo: true, draw: 1, shortStat: '★20 • -16% & blanda', desc: 'COPM-markmið (Stig II): Öruggari hvíld án sektarkenndar.', roleHint: 'calm' },
+        { name: 'Friðhelg stund', base: 26, load: -22, solo: true, draw: 1, shortStat: '★26 • -22% & blanda!', desc: 'COPM-markmið (Stig III): Sjálfvirk, samviskulaus hvíldarvenja.', roleHint: 'calm' }
       ]
     },
     {
@@ -185,18 +185,18 @@ const CLIENT_SIGRUN = {
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – föst vikuleg padel-stund og spjall á eftir',
-          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni (+15% álag!), en við gott Traust skilar það öflugasta blöndubónusnum!'
+          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni, en við gott Traust skilar það öflugasta blöndubónusnum!'
         }
       },
       reactAccept: {
-        gentle: '„Bara eitt lítið skilaboð í spjallgrúppuna? Já, elsku vinur, ég get alveg látið verða af því!“',
+        gentle: '„Bara eitt lítið skilaboð í spjallgrúppuna? Já, {elsku vinur|elsku vinkona|elskan mín}, ég get alveg látið verða af því!“',
         balanced: '„Einn stuttur padel-tími… vá, ég fæ alveg fiðring í magann bara við að hugsa um það!“',
         ambitious: '„Nú jæja, látum slag standa — ég fer aftur á völlinn með stelpunum í hverri viku!“'
       },
       stages: [
         { name: 'Vinkonuskilaboð', base: 18, load: 14, shortStat: '★18 • Stig I', desc: 'COPM-markmið (Stig I): Fyrsta skrefið í að endurheimta gömlu vinkonurnar.', roleHint: 'work' },
-        { name: 'Padel-tími +', base: 24, load: 10, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Hlæja á vellinum á jafningjagrundvelli — dregur +1 spil og eflir blöndu!', roleHint: 'work' },
-        { name: 'Padel m/ stelpunum!', base: 32, load: 6, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Endurheimt vinátta og lífsgleði — öflugur blöndubónus & lágt álag!', roleHint: 'work' }
+        { name: 'Padel-tími +', base: 24, load: 10, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Hlæja á vellinum á jafningjagrundvelli.', roleHint: 'work' },
+        { name: 'Padel m/ stelpunum!', base: 32, load: 6, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Endurheimt vinátta og lífsgleði.', roleHint: 'work' }
       ]
     },
     {
@@ -214,7 +214,7 @@ const CLIENT_SIGRUN = {
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – skýr mörk gagnvart bæði heimili og tengdamömmu',
-          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni (+15% álag!), en við gott Traust skilar það öflugasta blöndubónusnum!'
+          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni, en við gott Traust skilar það öflugasta blöndubónusnum!'
         }
       },
       reactAccept: {
@@ -223,9 +223,9 @@ const CLIENT_SIGRUN = {
         ambitious: '„Húff… að standa á mínu við bæði heimilið og Gróu! En ég treysti þér — förum í þetta!“'
       },
       stages: [
-        { name: 'Verkaskipting', base: 18, load: 12, shortStat: '★18 • Stig I', desc: 'COPM-markmið (Stig I): Færa eitt daglegt heimilisverk yfir á aðra — styður blöndur.', roleHint: 'prep' },
-        { name: 'Skýr mörk +', base: 24, load: 8, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Kurteist „nei“ án langra afsakana — dregur +1 spil og eflir blöndu!', roleHint: 'prep' },
-        { name: 'Jafningjamörk', base: 32, load: 4, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Traust mörk heima og í samskiptum — öflugur blöndubónus & lágt álag!', roleHint: 'prep' }
+        { name: 'Verkaskipting', base: 18, load: 12, shortStat: '★18 • Stig I', desc: 'COPM-markmið (Stig I): Færa eitt daglegt heimilisverk yfir á aðra.', roleHint: 'prep' },
+        { name: 'Skýr mörk +', base: 24, load: 8, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Kurteist „nei“ án langra afsakana.', roleHint: 'prep' },
+        { name: 'Jafningjamörk', base: 32, load: 4, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Traust mörk heima og í samskiptum.', roleHint: 'prep' }
       ]
     },
     {
@@ -243,7 +243,7 @@ const CLIENT_SIGRUN = {
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – fullbúið friðhelgt skrif- og lestrarhorn',
-          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni (+15% álag!), en við gott Traust skilar það öflugasta blöndubónusnum!'
+          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni, en við gott Traust skilar það öflugasta blöndubónusnum!'
         }
       },
       reactAccept: {
@@ -253,8 +253,8 @@ const CLIENT_SIGRUN = {
       },
       stages: [
         { name: 'Eigið borðhorn', base: 18, load: 12, solo: true, shortStat: '★18 • Stig I', desc: 'COPM-markmið (Stig I): Ryðja eitt horn heima fyrir sjálfa sig.', roleHint: 'prep' },
-        { name: 'Kyrrðarhorn +', base: 24, load: 8, solo: true, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Persónulegt rými sem kveikir sköpun — +1 spil & blöndubónus!', roleHint: 'prep' },
-        { name: 'Skrifhornið mitt', base: 32, load: 4, solo: true, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Friðhelgt eigið rými heima — öflugur blöndubónus & lágt álag!', roleHint: 'prep' }
+        { name: 'Kyrrðarhorn +', base: 24, load: 8, solo: true, draw: 1, shortStat: '★24 • +1 & blanda', desc: 'COPM-markmið (Stig II): Persónulegt rými sem kveikir sköpun.', roleHint: 'prep' },
+        { name: 'Skrifhornið mitt', base: 32, load: 4, solo: true, draw: 1, shortStat: '★32 • Stór blanda!', desc: 'COPM-markmið (Stig III): Friðhelgt eigið rými heima.', roleHint: 'prep' }
       ]
     },
     {
@@ -272,7 +272,7 @@ const CLIENT_SIGRUN = {
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – föst dagleg útivera með símann heima',
-          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni (+15% álag!), en við gott Traust skilar það öflugasta blöndubónusnum!'
+          sub: 'Krefjandi markmið — ef Traust er of lágt samþykkir Sigrún af hlýðni, en við gott Traust skilar það öflugasta blöndubónusnum!'
         }
       },
       reactAccept: {
@@ -281,9 +281,9 @@ const CLIENT_SIGRUN = {
         ambitious: '„Skilja símann eftir heima og ganga á hverjum degi! Ég er til!“'
       },
       stages: [
-        { name: 'Erindalaus ganga', base: 15, load: -10, solo: true, shortStat: '★15 • -10% álag', desc: 'COPM-markmið (Stig I): Stutt útivera ein í ró sem kælir álag.', roleHint: 'calm' },
-        { name: 'Ganga í þögn +', base: 20, load: -16, solo: true, draw: 1, shortStat: '★20 • -16% & blanda', desc: 'COPM-markmið (Stig II): Regluleg ganga án erinda — +1 spil & sterkur blöndubónus!', roleHint: 'calm' },
-        { name: 'Frjáls göngutúr', base: 26, load: -22, solo: true, draw: 1, shortStat: '★26 • -22% & blanda!', desc: 'COPM-markmið (Stig III): Endurnærandi dagleg útivera með öflugum blöndubónus!', roleHint: 'calm' }
+        { name: 'Erindalaus ganga', base: 15, load: -10, solo: true, shortStat: '★15 • -10% álag', desc: 'COPM-markmið (Stig I): Stutt útivera ein í ró.', roleHint: 'calm' },
+        { name: 'Ganga í þögn +', base: 20, load: -16, solo: true, draw: 1, shortStat: '★20 • -16% & blanda', desc: 'COPM-markmið (Stig II): Regluleg ganga án erinda.', roleHint: 'calm' },
+        { name: 'Frjáls göngutúr', base: 26, load: -22, solo: true, draw: 1, shortStat: '★26 • -22% & blanda!', desc: 'COPM-markmið (Stig III): Endurnærandi dagleg útivera.', roleHint: 'calm' }
       ]
     }
   ],
@@ -297,7 +297,7 @@ const CLIENT_SIGRUN = {
   trueSocialPref: 'solo',
   mohoProfile: {
     initCausation: 'low',
-    lowCausationQuote: '„Ég skal auðvitað redda öllu fyrir alla aðra, elsku vinur — mér finnst bara eins og ég þurfi leyfi til að sitja kyrr í tíu mínútur sjálf.“',
+    lowCausationQuote: '„Ég skal auðvitað redda öllu fyrir alla aðra, {elsku vinur|elsku vinkona|elskan mín} — mér finnst bara eins og ég þurfi leyfi til að sitja kyrr í tíu mínútur sjálf.“',
     value: {
       code: 'GILDI: HLÝJA & EIGIÐ VIRÐI',
       short: 'Umhyggja & eigið virði',
@@ -327,37 +327,37 @@ const CLIENT_SIGRUN = {
     {
       id: 'tool_timer', icon: '⏱️', art: 'pacing', name: '10 mín. tímarammi', cmopLens: 'occ', starter: true,
       effect: 'zeroLoad', loadDelta: 0, activeDays: [1, 2, 3, 4],
-      desc: '🛠️ Iðja • Kennaratímamælirinn fyrir þig sjálfa: næsta blanda kostar 0% álag (1× á dag)!',
+      desc: '🛠️ Iðja • Kennaratímamælirinn fyrir þig sjálfa. Gildir um lotuna sem þú ert að leggja í núna: hún getur ekki orðið Of þung. Vanti stuðning telst hún Næstum og þreytan kemur ekki.',
       quote: '„Nú jæja — næstu tíu mínútur á klukkunni tilheyra mér og engum öðrum.“'
     },
     {
       id: 'tool_quiet_break', icon: '🚪', art: 'quiet_corner', name: '5 mín. áreitishlé í næði', cmopLens: 'env',
       effect: 'muteRule', loadDelta: -15, activeDays: [2, 5, 7],
-      desc: '🏠 Umhverfi • Stíga afsíðis í 5 mín. án útskýringa: þaggar reglu dagsins & -15% álag (allan daginn á 🏠 degi)!',
+      desc: '🏠 Umhverfi • Stíga afsíðis í 5 mín. án útskýringa: Regla dagsins gildir ekki meira í dag.',
       quote: '„Ahh… bara fimm mínútur í þögn án þess að nokkur kalli á mig. Ég næ strax andanum.“'
     },
     {
       id: 'tool_pause_reply', icon: '💬', art: 'shield', name: '24 tíma svarfrestur', cmopLens: 'occ',
       effect: 'doubleDmg', loadDelta: -8, activeDays: [3, 5, 7],
-      desc: '🛠️ Iðja • „Ég athuga dagskrána og læt vita“: 1,5× kraftur á næstu blöndu & -8% álag!',
+      desc: '🛠️ Iðja • „Ég athuga dagskrána og læt vita“. Gildir um lotuna sem þú ert að leggja í núna: hún hefur fjórðungi meiri áhrif á áskorunina.',
       quote: '„Ég sagði ekki já á staðnum! Bara það að kaupa mér sólarhring breytir öllu.“'
     },
     {
       id: 'tool_transition_breath', icon: '🌬️', art: 'breath', name: '5 mín. skiptihlé & öndun', cmopLens: 'person',
       effect: 'redraw', loadDelta: -20, activeDays: [4, 6],
-      desc: '🧠 Manneskja • 5 mín. jarðtenging áður en gengið er inn í næsta hlutverk: ný spil á hendi OG -20% álag!',
+      desc: '🧠 Manneskja • 5 mín. jarðtenging áður en gengið er inn í næsta hlutverk: Ný spil á hendi.',
       quote: '„Fimm rólegir andardrættir áður en ég opna dyrnar — hugurinn hreinsast strax.“'
     },
     {
       id: 'tool_guiltfree_rest', icon: '☕', art: 'coffee', name: 'Hvíldarpása án afsökunar', cmopLens: 'person',
       effect: 'cool', loadDelta: -25, activeDays: [5, 6],
-      desc: '🧠 Manneskja • Róar taugakerfið og sektarkenndina: -25% álag (þaggar reglu á 🧠 degi)!',
+      desc: '🧠 Manneskja • Róar taugakerfið og sektarkenndina: Tekur burt eitt þreytumerki. Sé ekkert komið ver það gegn því næsta.',
       quote: '„Ég má alveg sitja kyrr í fimm mínútur án þess að biðja nokkurn afsökunar.“'
     },
     {
       id: 'tool_brain_dump', icon: '📝', art: 'book', name: 'Tæma hugann á blað', cmopLens: 'occ',
       effect: 'extraPlay', loadDelta: 0, activeDays: [6, 7],
-      desc: '🛠️ Iðja • Skrifa hringhugsanir og áhyggjur á blað og loka bókinni: +1 auka lota í dag!',
+      desc: '🛠️ Iðja • Skrifa hringhugsanir og áhyggjur á blað og loka bókinni: Stutt aukalota í lok dags. Hún tekur fjórðung af venjulegu lífi en gefur fullt XP.',
       quote: '„Um leið og allt fór niður á blaðið hætti hausinn að snúast í hringi — ég fékk alveg auka orku!“'
     }
   ],
@@ -366,11 +366,12 @@ const CLIENT_SIGRUN = {
     {
       toolId: 'tool_quiet_break',
       forDays: [2],
+      forChallengeId: 's_d2',
       topic: 'Kaffiboðið hjá tengdamömmu í dag',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Góðan daginn, elsku vinur! Vonandi svafstu nú vel — þú ert alltaf svo dugleg(ur) hérna. Ég vildi bara skrifa stuttan póst af því í dag er kaffiboð hjá Gróu tengdamömmu og ég finn strax kvíðahnút. Full stofa af fólki, endalausar athugasemdir og allir ætlast til að ég helli upp á og haldi uppi fjörinu.“',
+          clientLine: '„Góðan daginn, {elsku vinur|elsku vinkona|elskan mín}! Vonandi svafstu nú vel — þú ert alltaf svo {duglegur|dugleg|duglegt} hérna. Ég vildi bara skrifa stuttan póst af því í dag er kaffiboð hjá Gróu tengdamömmu og ég finn strax kvíðahnút. Full stofa af fólki, endalausar athugasemdir og allir ætlast til að ég helli upp á og haldi uppi fjörinu.“',
           opts: [
             { kind: 'wrong', label: '„Satt best að segja svaf ég frekar illa líka — geturðu ekki bara hringt þig inn veika og sleppt boðinu?“', resp: '„Æi aumingja þú að sofa illa! En nei, ég get ekki skrópað hjá Gróu — þá fæ ég aldrei frið. Gleymdu því að ég hafi skrifað.“' },
             { kind: 'closed', label: '„Æi, svona boð geta verið mjög lýjandi — viltu ekki bara reyna að sitja stutt og fara snemma heim?“', resp: '„Já, ætli ég reyni það ekki bara, hjartað mitt. Takk fyrir svarið!“' },
@@ -391,7 +392,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Ef ég fengi bara fimm mínútur ein í þögn án þess að þurfa að útskýra mig fyrir neinum, þá myndi ég þola allt boðið miklu betur.“',
           opts: [
             { kind: 'wrong', label: '„Ertu ekki viss um að það sé bara best að láta manninn þinn sjá um að svara fyrir þig allan tímann?“', resp: '„Nei, ég vil ekki búa til neitt vesen á milli hans og mömmu hans. Gleymum þessu bara.“' },
-            { kind: 'closed', label: '„Fimm mínútur geta skipt sköpum — gott að þú vitir hvað þú þarft.“', resp: '„Já, takk elsku vinur. Sjáumst á eftir!“' },
+            { kind: 'closed', label: '„Fimm mínútur geta skipt sköpum — gott að þú vitir hvað þú þarft.“', resp: '„Já, takk {elsku vinur|elsku vinkona|elskan mín}. Sjáumst á eftir!“' },
             { kind: 'open', label: '„Hvað þyrftirðu að hafa tilbúið fyrirfram svo þú getir stigið í 5 mínútna þögn — hvort sem er í boði, heima eða í skólanum — án þess að réttlæta þig?“', resp: '„Kannski bara að ákveða það áður en ég mæti að ég megi fara afsíðis — á baðið, út á svalir eða í tómt herbergi — í fimm mínútur án þess að spyrja um leyfi.“' }
           ]
         },
@@ -400,7 +401,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Að líta ekki á það sem flótta heldur bara stutt hlé… en hvað ef mér líður samt eins og ég sé að bregðast gestgjafanum?“',
           opts: [
             { kind: 'wrong', label: '„Þá skaltu bara sitja kyrr í stofunni og taka tvær rjómakaramellur til að dreifa huganum.“', resp: '„Haha, karamellurnar laga nú ekki allt! En takk samt.“' },
-            { kind: 'closed', label: '„Þú ert alls ekki að bregðast neinum — reyndu bara að muna það í dag.“', resp: '„Takk fyrir það, elsku vinur. Ég reyni mitt besta!“' },
+            { kind: 'closed', label: '„Þú ert alls ekki að bregðast neinum — reyndu bara að muna það í dag.“', resp: '„Takk fyrir það, {elsku vinur|elsku vinkona|elskan mín}. Ég reyni mitt besta!“' },
             { kind: 'open', label: '„Eigum við að prófa ‚5 mínútna áreitishlé í næði‘ sem skýra reglu í dag: þegar þú finnur þrengslin stígurðu afsíðis í 5 mínútur og kemur svo til baka með nýjan kraft?“', resp: '„…Fimm mínútna áreitishlé í næði! Það virkar ekki bara hjá Gróu — ég gæti notað þetta í frímínútum í skólanum og heima líka! Takk, hjartað mitt!“' }
           ]
         }
@@ -409,11 +410,12 @@ const CLIENT_SIGRUN = {
     {
       toolId: 'tool_pause_reply',
       forDays: [3],
+      forChallengeId: 's_d3',
       topic: 'Eftirmálar símtals Gróu & „ég skal redda þessu“',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Sæl(l) í morgun, elsku hjartað mitt! Ertu búin(n) að fá þér morgunkaffið? Ég vaknaði klukkan sex í dag með samviskubit eftir símtalið frá Gróu í gærkvöldi. Ég er þegar búin að lofa að keyra hana í búðina, baka fyrir skólaforeldrafélagið og þrífa geymsluna — allt í dag!“',
+          clientLine: '„{Sæll|Sæl|Sælt} í morgun, elsku hjartað mitt! Ertu {búinn|búin|búið} að fá þér morgunkaffið? Ég vaknaði klukkan sex í dag með samviskubit eftir símtalið frá Gróu um daginn. Ég er þegar búin að lofa að keyra hana í búðina, baka fyrir skólaforeldrafélagið og þrífa geymsluna — allt í dag!“',
           opts: [
             { kind: 'wrong', label: '„Já takk, kaffið var gott! En af hverju sagðirðu bara já við öllu þessu þegar þú ert í veikindaleyfi?“', resp: '„Fyrirgefðu… ég veit alveg að þetta var heimskulegt hjá mér. Ég ætla ekki að tefja þig meir.“' },
             { kind: 'closed', label: '„Þetta er allt of mikið á einum degi — geturðu ekki bara hringt strax og afbókað allt saman?“', resp: '„Ég þori ekki að hringja og svíkja loforðin mín núna… en takk fyrir svarið.“' },
@@ -433,7 +435,7 @@ const CLIENT_SIGRUN = {
           mood: 'thinking',
           clientLine: '„Ef ég þyrfti ekki að segja nei á staðnum, heldur hefði bara einhverja kurteisa setningu til að fresta svarinu… þá næði ég að hugsa málið í ró!“',
           opts: [
-            { kind: 'wrong', label: '„Viltu ekki bara biðja mig um að skrifa svörin fyrir þig í hvert sinn sem einhver sendir þér skilaboð?“', resp: '„Nei, elsku vinur, ég get ekki verið að leggja svoleiðis á þig — þú ert með alveg nóg á þinni könnu!“' },
+            { kind: 'wrong', label: '„Viltu ekki bara biðja mig um að skrifa svörin fyrir þig í hvert sinn sem einhver sendir þér skilaboð?“', resp: '„Nei, {elsku vinur|elsku vinkona|elskan mín}, ég get ekki verið að leggja svoleiðis á þig — þú ert með alveg nóg á þinni könnu!“' },
             { kind: 'closed', label: '„Kurteis biðsetning er mjög góð hugmynd — það ættirðu að prófa!“', resp: '„Já, ég reyni að muna eftir því einhvern tímann. Takk!“' },
             { kind: 'open', label: '„Hvernig myndi kurteis setning hljóma í þinni eigin rödd — eitthvað sem kaupir þér tíma án þess að lofa neinu á staðnum?“', resp: '„Eitthvað eins og: ‚Takk fyrir að spyrja, ég athuga dagskrána mína og læt þig vita á morgun‘! Það hljómar alls ekki dónalegt.“' }
           ]
@@ -443,7 +445,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„‚Ég athuga og læt þig vita‘… vá, bara að skrifa það í póstinum létti þyngslunum af brjóstinu á mér!“',
           opts: [
             { kind: 'wrong', label: '„Flott — en mundu samt að svara Gróu innan klukkutíma svo hún verði ekki pirruð.“', resp: '„Innan klukkutíma? Þá er ég komin aftur í sama stressið. Nei takk.“' },
-            { kind: 'closed', label: '„Frábær setning — gangi þér vel að nota hana í dag.“', resp: '„Takk fyrir póstinn, elsku vinur.“' },
+            { kind: 'closed', label: '„Frábær setning — gangi þér vel að nota hana í dag.“', resp: '„Takk fyrir póstinn, {elsku vinur|elsku vinkona|elskan mín}.“' },
             { kind: 'open', label: '„Gerum þetta að föstu verkfæri frá og með deginum í dag: 24 tíma svarfrestur á allar nýjar beiðnir — ertu til í að prófa það?“', resp: '„24 tíma svarfrestur! Ég þarf aldrei að segja já á staðnum aftur — hvorki við Gróu, skólann né nokkurn annan. Þetta er algjör gullmoli!“' }
           ]
         }
@@ -452,6 +454,7 @@ const CLIENT_SIGRUN = {
     {
       toolId: 'tool_transition_breath',
       forDays: [4],
+      forChallengeId: 's_d4',
       topic: 'Þungur morgunn & tilfinningin úr bílnum',
       steps: [
         {
@@ -459,7 +462,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Góðan daginn… fyrirgefðu hvað ég er sein að senda póst. Í morgun lagðist þunglyndið yfir mig eins og blautt teppi — þegar ég settist inn í bílinn fékk ég nákvæmlega sömu tilfinningu og daginn sem ég gat ekki stigið út í heimkeyrslunni. Ég er bara alveg dofin.“',
           opts: [
             { kind: 'wrong', label: '„Stundum verður maður bara að rífa sig upp og þvinga sig út úr bílnum, er það ekki?“', resp: '„Ég reyndi það í sex vikur og hrundi… fyrirgefðu að ég hafi truflað þig með þessu.“' },
-            { kind: 'closed', label: '„Þungir morgnar í þunglyndi eru ótrúlega erfiðir — þetta léttist örugglega þegar líður á daginn.“', resp: '„Já, vonandi… takk fyrir svarið, elsku vinur.“' },
+            { kind: 'closed', label: '„Þungir morgnar í þunglyndi eru ótrúlega erfiðir — þetta léttist örugglega þegar líður á daginn.“', resp: '„Já, vonandi… takk fyrir svarið, {elsku vinur|elsku vinkona|elskan mín}.“' },
             { kind: 'open', label: '„Takk fyrir að segja mér hreint út hvernig morgunninn er. Hvað gerist í líkamanum og huganum á sekúndunni sem þú átt að skipta úr einu hlutverki yfir í annað?“', resp: '„Það er eins og allar kröfur dagsins — kennarinn, mamman, heimilið — komi allar í einu eins og flóðbylgja. Og þá bara slokknar á mér og ég frýs.“' }
           ]
         },
@@ -486,7 +489,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Fimm mínútur í bílnum, á bekk eða í forstofu áður en næsta hlutverk byrjar… það virkar í raun hvar sem er!“',
           opts: [
             { kind: 'wrong', label: '„Haltu þig samt við að gera þetta bara í bílnum, annars gæti það virkað skrítið á aðra.“', resp: '„Já einmitt… ég má auðvitað ekki líta skrítið út. Gleymum þessu.“' },
-            { kind: 'closed', label: '„Þetta er mjög falleg hugsun sem gott er að hafa bak við eyrað.“', resp: '„Takk fyrir það, elsku vinur.“' },
+            { kind: 'closed', label: '„Þetta er mjög falleg hugsun sem gott er að hafa bak við eyrað.“', resp: '„Takk fyrir það, {elsku vinur|elsku vinkona|elskan mín}.“' },
             { kind: 'open', label: '„Prófum ‚5 mínútna skiptihlé & öndun‘ sem fast bjargráð þegar þunglyndisþokan skellur á — fimm rólegir andardrættir til að skipta um gír á eigin forsendum?“', resp: '„5 mínútna skiptihlé & öndun! Mér líður eins og ég hafi tekið bílinn í heimkeyrslunni til baka — nú er hann ekki lengur óvinur, heldur skiptistöð! Takk!“' }
           ]
         }
@@ -495,11 +498,12 @@ const CLIENT_SIGRUN = {
     {
       toolId: 'tool_guiltfree_rest',
       forDays: [5],
+      forChallengeId: 's_d5',
       topic: 'Pressa að heiman & sektarkennd yfir hvíld',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Sæl(l), elsku vinur! Vona að þú sért búin(n) að borða almennilegan morgunmat! Hér heima er allt á suðupunkti fyrir helgina og Gróa er farin að senda skilaboð aftur. Ég settist niður með kaffibolla í fimm mínútur en stökk strax upp af því mér leið eins og ég væri að svíkja alla.“',
+          clientLine: '„{Sæll|Sæl|Sælt}, {elsku vinur|elsku vinkona|elskan mín}! Vona að þú sért {búinn|búin|búið} að borða almennilegan morgunmat! Hér heima er allt á suðupunkti fyrir helgina og Gróa er farin að senda skilaboð aftur. Ég settist niður með kaffibolla í fimm mínútur en stökk strax upp af því mér leið eins og ég væri að svíkja alla.“',
           opts: [
             { kind: 'wrong', label: '„Já, ég fékk mér hafragraut — en geturðu ekki bara klárað húsverkin fyrst svo þú fáir frið?“', resp: '„Já, þú hefur örugglega rétt fyrir þér, hjartað mitt — ég dríf mig bara í ryksuguna!“' },
             { kind: 'closed', label: '„Þú ert í veikindaleyfi og mátt alveg drekka kaffið þitt í friði — reyndu að slaka á.“', resp: '„Auðveldara sagt en gert, en takk fyrir hlýju orðin!“' },
@@ -529,7 +533,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Að hlaða áður en ég spring — án þess að útskýra mig eða biðjast afsökunar… það hljómar næstum því bannað, en ótrúlega gott!“',
           opts: [
             { kind: 'wrong', label: '„Bara passaðu samt að allir í húsinu viti að þú sért að hvíla þig samkvæmt læknisráði svo enginn fari í fýlu.“', resp: '„Já, einmitt — þá þarf ég aftur að réttlæta mig fyrir öllum. Nei takk.“' },
-            { kind: 'closed', label: '„Frábært markmið fyrir daginn í dag — njóttu bollans!“', resp: '„Takk fyrir póstinn, elsku vinur.“' },
+            { kind: 'closed', label: '„Frábært markmið fyrir daginn í dag — njóttu bollans!“', resp: '„Takk fyrir póstinn, {elsku vinur|elsku vinkona|elskan mín}.“' },
             { kind: 'open', label: '„Tökum ‚Hvíldarpásu án afsökunar‘ inn sem bjargráð í dag — stutt endurhleðsla sem dregur beint úr álagi og samviskubiti?“', resp: '„Hvíldarpása án afsökunar! Nú sit ég með kaffibollann minn í fimm mínútur áður en ég mæti — og ég ætla ekki einu sinni að ryksuga fyrst!“' }
           ]
         }
@@ -538,14 +542,15 @@ const CLIENT_SIGRUN = {
     {
       toolId: 'tool_brain_dump',
       forDays: [6],
+      forChallengeId: 's_d6',
       topic: 'Svefnlaus nótt & hringhugsanir í hausnum',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Góðan daginn, elsku vinur… ég svaf varla dúr í nótt. Hausinn fór í endalausa hringi — ‚var ég of hörð við Gróu?‘, ‚hvað ef krakkarnir þurfa eitthvað?‘, ‚hvernig fer lokadagurinn á morgun?‘. Nú er hausinn eins og þvottavél á þeytivindu.“',
+          clientLine: '„Góðan daginn, {elsku vinur|elsku vinkona|elskan mín}… ég svaf varla dúr í nótt. Hausinn fór í endalausa hringi — ‚var ég of hörð við Gróu?‘, ‚hvað ef krakkarnir þurfa eitthvað?‘, ‚hvernig fer lokadagurinn?‘. Nú er hausinn eins og þvottavél á þeytivindu.“',
           opts: [
             { kind: 'wrong', label: '„Ertu ekki búin að prófa að telja kindur eða leggja þig bara aftur núna strax?“', resp: '„Ef það dygði að telja kindur hefði ég sofið í alla nótt. Gleymdu þessu bara.“' },
-            { kind: 'closed', label: '„Svefnleysi eftir erfiða viku er alveg skiljanlegt — þú nærð þér á strik á morgun.“', resp: '„Vonandi… takk fyrir hlýtt svar, hjartað mitt.“' },
+            { kind: 'closed', label: '„Svefnleysi eftir erfiða viku er alveg skiljanlegt — þú nærð þér á strik.“', resp: '„Vonandi… takk fyrir hlýtt svar, hjartað mitt.“' },
             { kind: 'open', label: '„Þeytivinda í hausnum er algjör orkuþjófur — hvað gerist hjá þér þegar allar þessar áhyggjur sitja inni í höfðinu án þess að komast út?“', resp: '„Sömu fimm setningarnar spilast aftur og aftur eins og biluð plata — og ég þori ekki að sleppa þeim af ótta við að gleyma einhverju mikilvægu.“' }
           ]
         },
@@ -572,7 +577,7 @@ const CLIENT_SIGRUN = {
           clientLine: '„Skrifa allt út úr hausnum, loka bókinni og halda áfram… mikið léttir manni bara við tilhugsunina!“',
           opts: [
             { kind: 'wrong', label: '„Bara passaðu að skrifa þetta snyrtilega í töflu svo þú getir farið yfir það í kvöld.“', resp: '„Í töflu?! Þá er þetta orðin önnur skylda! Nei takk.“' },
-            { kind: 'closed', label: '„Góð lausn — vonandi sefurðu betur í nótt!“', resp: '„Takk fyrir póstinn, elsku vinur.“' },
+            { kind: 'closed', label: '„Góð lausn — vonandi sefurðu betur í nótt!“', resp: '„Takk fyrir póstinn, {elsku vinur|elsku vinkona|elskan mín}.“' },
             { kind: 'open', label: '„Setjum ‚Tæma hugann á blað‘ inn sem nýtt bjargráð í dag — gefur þér auka rými og kraft til að ná auka lotu þegar þreytan sækir að?“', resp: '„Tæma hugann á blað! Ég er komin með penna og blað strax — nú hættir þvottavélin í hausnum loksins að snúast. Takk, hjartað mitt!“' }
           ]
         }
@@ -589,7 +594,7 @@ const CLIENT_SIGRUN = {
       title: 'Málsvörn: símtalið við Gróu',
       sub: 'Farið yfir símtalið við Gróu svo Sigrún geti sjálf sagt henni hvað hún getur. Mýkir Pressudag frá Gróu.',
       consentAsk: '„Sigrún, viltu fara yfir símtalið við Gróu með mér, svo þú vitir hvað þú vilt segja næst?“',
-      acceptResp: '„…Já, elsku vinur. Ég vil ekki biðjast afsökunar aftur.“',
+      acceptResp: '„…Já, {elsku vinur|elsku vinkona|elskan mín}. Ég vil ekki biðjast afsökunar aftur.“',
       rejectResp: '„Æi, hjartað mitt… ég get ekki hugsað um Gróu í kvöld.“',
       minTrust: 48, trustGain: 6, mohoBoost: { comm: 3, env: 3 }
     },
@@ -607,12 +612,20 @@ const CLIENT_SIGRUN = {
   // --------------------------------------------------------------------------
   // 6. 7 DAGLEGAR ÁSKORANIR (HP 240→650, gild ruleType án max2)
   // --------------------------------------------------------------------------
+  // Nýja spilaborðið (js/engine/table_v4.js): eigin spil og markmið, [reitur, tala] eða reitur. Sjá js/data/table_v4_tolur.js
+  bord4: {
+    lif: [50, 50, 71, 65, 65, 70, 68],          // líf áskorunar á degi 1–7, stillt í hermi
+    bjargrad: { tool_timer: [1, 2, 3, 4], tool_quiet_break: [2, 5, 7], tool_pause_reply: [3, 5, 7], tool_transition_breath: [4, 6], tool_guiltfree_rest: [5, 6], tool_brain_dump: [6, 7] },   // í hvaða áskorunum hvert bjargráð á við
+    spil: { sigrun_work_end: ['G', 8], sigrun_silent_phone: ['P', 5], sigrun_say_no: ['G', 10], sigrun_pause_phrase: ['H', 6], sigrun_locked_door: ['H', 5] },
+    markmid: { sg_rest: 'H', sg_padel: 'G', sg_boundaries: 'P', sg_corner: 'P', sg_walk: 'H' },
+    erfidur: { lotur: 2, plus: 2 }                 // dagur 4: Gera-spil eru þyngri í fyrstu lotunum
+  },
   dailyChallenges: [
     {
       id: 's_d1', day: 1, name: 'Fyrsti dagurinn: Bara fyrir mig', art: 'coffee', hp: 240, ruleType: 'none', cmopLens: 'occ',
       previewHint: '🛠️ Iðjuáskorun: Fyrsti dagurinn (engin mínus-regla — prófaðu að gefa Sigrúnu rými).',
       rule: 'Engin mínus-regla í dag — prófaðu blöndur og náðu Flæði (50–99%)!',
-      intro: '„Nú jæja, elsku vinur — byrjum bara rólega. Það er nú svolítið skrítið að vera að hugsa bara um mig!“'
+      intro: '„Nú jæja, {elsku vinur|elsku vinkona|elskan mín} — byrjum bara rólega. Það er nú svolítið skrítið að vera að hugsa bara um mig!“'
     },
     {
       id: 's_d2', day: 2, name: 'Kaffiboð hjá tengdamömmu (Gróu)', art: 'event', hp: 310, ruleType: 'needCalm', strainExtra: 14, cmopLens: 'env',
@@ -641,14 +654,14 @@ const CLIENT_SIGRUN = {
     {
       id: 's_d6', day: 6, name: 'Svefnlaus nótt & samviskubit', art: 'rest', hp: 540, ruleType: 'smallHand', strainExtra: 8, cmopLens: 'person',
       previewHint: '🧠 Manneskjuáskorun á morgun: Svefnlaus nótt & samviskubit (bara 4 spil á hendi & +8% auka álag á leik!).',
-      rule: 'Þreyta & hringhugsanir: bara 4 spil á hendi (5 með Meðbyr) & +8% auka álag á leik!',
+      rule: 'Þreyta & hringhugsanir: bara 4 spil á hendi (5 eftir sigurdag) & +8% auka álag á leik!',
       intro: '„Svaf varla neitt í nótt — hausinn fór í hringi yfir öllu. Ég sé færri leiðir en venjulega í dag.“'
     },
     {
       id: 's_d7', day: 7, name: 'Lokapróf: Venjulegur dagur á eigin forsendum', art: 'book', hp: 650, ruleType: 'escalate', escalateSteps: [0, 6, 12, 18], cmopLens: 'occ',
       previewHint: '🛠️ Iðjuáskorun á morgun: Lokapróf — venjulegur dagur á eigin forsendum (álag stigmagnast: +0% → +6% → +12% → +18%).',
       rule: 'Fullur dagur á eigin forsendum: +0% → +6% → +12% → +18% álag yfir loturnar!',
-      intro: '„Síðasti dagurinn á Færibandinu, elsku vinur! Kröfurnar hlaðast upp yfir daginn — nú sýnum við að ég held mínum mörkum!“'
+      intro: '„Síðasti dagurinn á Færibandinu, {elsku vinur|elsku vinkona|elskan mín}! Kröfurnar hlaðast upp yfir daginn — nú sýnum við að ég held mínum mörkum!“'
     }
   ],
 
@@ -659,12 +672,12 @@ const CLIENT_SIGRUN = {
     {
       emotionTag: '😣 SPRUNGIN GRÍMA & SAMVISKUBIT',
       mood: 'anxious',
-      monologue: '„Æi… fyrirgefðu mér, elsku vinur! Ég reyndi svo rosalega að brosa og gera allt rétt fyrir þig — en mér líður eins og ég geti ekki haldið andlitinu uppi eina sekúndu lengur. Ég kann bara ekki að segja nei! Ertu nokkuð orðin(n) alveg þreytt(ur) á mér?“',
+      monologue: '„Æi… fyrirgefðu mér, {elsku vinur|elsku vinkona|elskan mín}! Ég reyndi svo rosalega að brosa og gera allt rétt fyrir þig — en mér líður eins og ég geti ekki haldið andlitinu uppi eina sekúndu lengur. Ég kann bara ekki að segja nei! Ertu nokkuð {orðinn|orðin|orðið} alveg {þreyttur|þreytt|þreytt} á mér?“',
       options: [
         {
           tier: 'worst',
-          label: '„Satt best að segja er ég orðin(n) ansi lúin(n) í dag — heldurðu samt ekki að það sé best að halda áfram svo takturinn detti ekki niður?“',
-          resp: '„Ó, fyrirgefðu! Ég vissi að ég væri að þreyta þig, hjartað mitt… ég skal bara þegja og reyna harðar á morgun.“',
+          label: '„Satt best að segja er ég {orðinn|orðin|orðið} ansi {lúinn|lúin|lúið} í dag — heldurðu samt ekki að það sé best að halda áfram svo takturinn detti ekki niður?“',
+          resp: '„Ó, fyrirgefðu! Ég vissi að ég væri að þreyta þig, hjartað mitt… ég skal bara þegja og reyna harðar næst.“',
           trustDelta: -8
         },
         {
@@ -692,7 +705,7 @@ const CLIENT_SIGRUN = {
       options: [
         {
           tier: 'worst',
-          label: '„Heldurðu ekki að það myndi rífa þig upp úr þessum tómleika að mæta í stóran stuðningshóp hérna á morgun svo þú sitjir ekki ein?“',
+          label: '„Heldurðu ekki að það myndi rífa þig upp úr þessum tómleika að mæta í stóran stuðningshóp hérna svo þú sitjir ekki ein?“',
           resp: '„Í stóran hóp þegar ég á ekkert eftir?! Ég myndi bara brosa og gefa öllum karamellur þangað til ég liði út af… hlustaðirðu ekkert á mig?“',
           trustDelta: -8
         },
@@ -717,7 +730,7 @@ const CLIENT_SIGRUN = {
   ],
 
   mismatchComplaints: {
-    mohostHigh: '„Ég skal auðvitað reyna ef þú vilt, elsku vinur… úff, ég finn bara alveg hnút í maganum, þetta er of þungt fyrir mig eins og er.“',
+    mohostHigh: '„Ég skal auðvitað reyna ef þú vilt, {elsku vinur|elsku vinkona|elskan mín}… úff, ég finn bara alveg hnút í maganum, þetta er of þungt fyrir mig eins og er.“',
     social: '„Æi, fyrirgefðu — ég brosi alveg í svona margmenni, en ég er gjörsamlega að tæmast og þarf svo mikið á þögn að halda…“',
     interest: '„Ég skal alveg gera þetta ef þú heldur að það hjálpi — en satt best að segja finn ég eiginlega ekkert við þetta.“'
   },
@@ -728,10 +741,10 @@ const CLIENT_SIGRUN = {
   crisisTalk: [
     {
       mood: 'gruff',
-      text: '„Þetta er komið gott, elsku vinur. Þrisvar sinnum í þessari viku hef ég brosað, sagt ‚ekkert mál‘ og samt hrunið. Ég er bara að taka dýrmætan tíma frá þér sem átt miklu meira en nóg að gera.“',
+      text: '„Þetta er komið gott, {elsku vinur|elsku vinkona|elskan mín}. Þrisvar sinnum í þessari viku hef ég brosað, sagt ‚ekkert mál‘ og samt hrunið. Ég er bara að taka dýrmætan tíma frá þér sem átt miklu meira en nóg að gera.“',
       opts: [
-        { ok: false, label: '„Satt að segja er alveg brjálað að gera hjá mér, en ef þú bítur bara á jaxlinn á morgun þá náum við þessu, er það ekki?“' },
-        { ok: false, label: '„Komdu bara á morgun í hópastarfið og hjálpaðu mér að halda stemningunni góðri á stofunni — þá líður þér strax betur.“' },
+        { ok: false, label: '„Satt að segja er alveg brjálað að gera hjá mér, en ef þú bítur bara á jaxlinn næst þá náum við þessu, er það ekki?“' },
+        { ok: false, label: '„Komdu bara í hópastarfið og hjálpaðu mér að halda stemningunni góðri á stofunni — þá líður þér strax betur.“' },
         { ok: true,  label: '„Stopp aðeins, Sigrún — ekki hugsa um minn tíma núna. Ég stillti álaginu of hátt og það var mitt verk, ekki þitt. Gefðu mér fimm mínútur á jafningjagrundvelli þar sem þú þarft ekki að redda neinum.“' }
       ]
     },
@@ -739,16 +752,16 @@ const CLIENT_SIGRUN = {
       mood: 'anxious',
       text: '(Sigrún nemur staðar við útidyrnar með töskuna kreppta að sér — allt hlýja skrafið er horfið.) „Fimm mínútur… en ég veit ekki einu sinni hver ég er ef ég er ekki að hjálpa öðrum. Hvernig á ég að mæta hingað þegar ég á ekkert sem er mitt?“',
       opts: [
-        { ok: false, label: '„Við getum bara spjallað um hvernig mér sjálfum/sjálfri líður þegar ég er þreytt(ur) — þá sérðu að við erum alveg eins.“' },
+        { ok: false, label: '„Við getum bara spjallað um hvernig mér {sjálfum|sjálfri|sjálfu} líður þegar ég er {þreyttur|þreytt|þreytt} — þá sérðu að við erum alveg eins.“' },
         { ok: false, label: '„Þú þarft bara að hætta að vera svona góð við alla og láta Gróu og fjölskylduna sjá um sig sjálf.“' },
         { ok: true,  label: '„Þú ert ekki tóm að innan — glæpasagan í skúffunni er sönnun þess að þarna inni býr kona með skarpa rödd, húmor og eigið líf. Við erum ekki að eyða umhyggjunni þinni, við erum að gefa Sigrúnu pláss við hliðina á henni.“' }
       ]
     },
     {
       mood: 'thinking',
-      text: '(Sigrún lætur töskuna síga hægt og andar frá sér.) „…Ókei. En hvernig veit ég að ég segi ekki bara aftur ‚já og amen‘ á morgun þangað til ég hryn í fjórða skiptið?“',
+      text: '(Sigrún lætur töskuna síga hægt og andar frá sér.) „…Ókei. En hvernig veit ég að ég segi ekki bara aftur ‚já og amen‘ næst þangað til ég hryn í fjórða skiptið?“',
       opts: [
-        { ok: false, label: '„Engar áhyggjur, ég ákveð bara hvert einasta skref fyrir þig á morgun svo þú þurfir ekki að hafa áhyggjur af neinu.“' },
+        { ok: false, label: '„Engar áhyggjur, ég ákveð bara hvert einasta skref fyrir þig í næsta tíma svo þú þurfir ekki að hafa áhyggjur af neinu.“' },
         { ok: false, label: '„Ef þú spyrð mig bara hvernig ég hef það þá spjöllum við létt um daginn og veginn svo þér líði þægilegar.“' },
         { ok: true,  label: '„Við gerum skýran samning saman: um leið og þú ferð að bjóða mér karamellur til að forðast umræðuna eða segir ósjálfrátt já, þá stoppum við — og þú ræður hraðanum.“' }
       ]
@@ -761,7 +774,7 @@ const CLIENT_SIGRUN = {
       return {
         ...st,
         opts: st.opts.map(o => o.ok
-          ? { ...o, label: '„Þú ert ekki bara kennari, móðir og tengdadóttir — þarna inni er manneskja sem hefur gleymt hvað henni þykir skemmtilegt af því hún fékk aldrei þögn. Við þurfum ekki að finna allt á morgun, bara byrja á litlum skrefum sem eru þín.“' }
+          ? { ...o, label: '„Þú ert ekki bara kennari, móðir og tengdadóttir — þarna inni er manneskja sem hefur gleymt hvað henni þykir skemmtilegt af því hún fékk aldrei þögn. Við þurfum ekki að finna allt strax, bara byrja á litlum skrefum sem eru þín.“' }
           : o
         )
       };
@@ -785,7 +798,7 @@ const CLIENT_SIGRUN = {
   coreCards: {
     sigrun_book: {
       id: 'sigrun_book', art: 'book', name: '★ Handritið í skúffunni', type: 'core', cost: 2, base: 26, load: 40, roleHint: 'work', tag: '✨ Kjarna', shortStat: '★26 • 1/3',
-      desc: 'Einstaklingsbundin kjarnaiðja Sigrúnar! +40% álag í upphafi — verður öflugasta trompspil stokksins!', domain: 'vol', isCore: true,
+      desc: 'Einstaklingsbundin kjarnaiðja Sigrúnar! Þung í byrjun en léttist með hverju skrefi.', domain: 'vol', isCore: true,
       group: 'core', clientId: 'sigrun', catKey: 'KJARNAIÐJA', catVal: 'Sigrún', starterCore: true,
       metaWhy: 'Einstaklingsbundin kjarnaiðja Sigrúnar (Andleg vídd í CMOP-E): glæpasagan í skúffunni gefur henni skapandi rödd og frelsi án skyldu.'
     },
@@ -797,7 +810,7 @@ const CLIENT_SIGRUN = {
     },
     sigrun_silent_phone: {
       id: 'sigrun_silent_phone', art: 'quiet_corner', name: '★ Síminn á þögult', type: 'core', cost: 1, base: 18, load: 14, draw: 1, roleHint: 'prep', tag: 'Umhverfi', shortStat: '★18 • +1 spil',
-      desc: 'Lokar fyrir stanslausar kröfur og boð — býr til andrými og dregur +1 spil!', domain: 'env', isCore: true,
+      desc: 'Lokar fyrir stanslausar kröfur og boð — býr til andrými.', domain: 'env', isCore: true,
       group: 'core', clientId: 'sigrun', catKey: 'KJARNAIÐJA', catVal: 'Sigrún', starterCore: true,
       metaWhy: 'Einstaklingsbundin umhverfisaðlögun Sigrúnar: dregur úr stöðugu áreiti úr félagslegu umhverfi (símtölum og kröfum) og eflir MOHOST Umhverfi.'
     },
@@ -809,13 +822,13 @@ const CLIENT_SIGRUN = {
     },
     sigrun_pause_phrase: {
       id: 'sigrun_pause_phrase', art: 'shield', name: '🛡️ „Ég læt þig vita“', type: 'core', base: 10, load: -26, roleHint: 'calm', tag: 'Bjargráð', shortStat: '★10 • -26% álag',
-      desc: '24 tíma svarfrestur sem brýtur sjálfvirka „já“-ið: kælir -26% álag!', domain: 'comm', solo: true, isCore: false, isCopingCard: true,
+      desc: '24 tíma svarfrestur sem brýtur sjálfvirka „já“-ið.', domain: 'comm', solo: true, isCore: false, isCopingCard: true,
       group: 'core', clientId: 'sigrun', catKey: 'BJARGRÁÐ', catVal: 'Sigrún', starterCore: false,
       metaWhy: 'Einstaklingsbundið bjargráðaspil Sigrúnar: kaupir henni svigrúm til að meta eigin orku áður en hún skuldbindur sig.'
     },
     sigrun_locked_door: {
       id: 'sigrun_locked_door', art: 'coffee', name: '☕ 10 mín. lokuð hurð', type: 'core', base: 9, load: -24, roleHint: 'calm', tag: 'Bjargráð', shortStat: '★9 • -24% álag',
-      desc: 'Loka hurðinni í þögn án þess að nokkur megi banka: kælir -24% álag!', domain: 'pat', solo: true, isCore: false, isCopingCard: true,
+      desc: 'Loka hurðinni í þögn án þess að nokkur megi banka.', domain: 'pat', solo: true, isCore: false, isCopingCard: true,
       group: 'core', clientId: 'sigrun', catKey: 'BJARGRÁÐ', catVal: 'Sigrún', starterCore: false,
       metaWhy: 'Einstaklingsbundið bjargráðaspil Sigrúnar: gefur innhverfri konu löngu tímabært skynjunarhlé í einveru.'
     }
@@ -848,12 +861,12 @@ const CLIENT_SIGRUN = {
     5: [
       { id: 'clutter', icon: '📞', title: 'Stanslaus skilaboð frá Gróu!', desc: 'Í lok lotu: +28% álag nema þú setjir mörk / símann á þögult!', dmgLoad: 28 },
       { id: 'pain', icon: '💓', title: 'Hjartsláttur yfir að segja nei!', desc: 'Í lok lotu: +30% álag nema þú róir taugakerfið!', dmgLoad: 30 },
-      { id: 'final', icon: '⏳', title: 'Lokahönd Dags 5!', desc: 'Stór áfangi í sjálfstæði á morgun!', dmgLoad: 0 }
+      { id: 'final', icon: '⏳', title: 'Lokahönd Dags 5!', desc: 'Stór áfangi í sjálfstæði næst þegar þið hittist!', dmgLoad: 0 }
     ],
     6: [
       { id: 'clutter', icon: '🌀', title: 'Þvottavél af áhyggjum í hausnum!', desc: 'Í lok lotu: +30% álag nema þú komir skipulagi á hugann!', dmgLoad: 30 },
       { id: 'pain', icon: '😴', title: 'Örmögnun eftir svefnlausa nótt!', desc: 'Í lok lotu: +32% álag nema þú verjir hvíldina!', dmgLoad: 32 },
-      { id: 'final', icon: '⏳', title: 'Lokahönd Dags 6!', desc: 'Undirbúðu stokkinn fyrir lokadaginn á morgun!', dmgLoad: 0 }
+      { id: 'final', icon: '⏳', title: 'Lokahönd Dags 6!', desc: 'Undirbúðu stokkinn fyrir lokadaginn!', dmgLoad: 0 }
     ],
     7: [
       { id: 'clutter', icon: '🏥', title: 'Lokaúttekt Færibandsins!', desc: 'Í lok lotu: +32% álag nema þú sýnir skýrt skipulag og mörk!', dmgLoad: 32 },
@@ -862,15 +875,15 @@ const CLIENT_SIGRUN = {
     ]
   },
   memos: (name, S) => [
-    `🏥 YFIRMAÐUR til ${name}: „Ný tilvísun: Sigrún (46). Hún er afar kurteis og þæg — láttu hana bara skila MOHOST A/F (≥2 F) og COPM +2,0 innan 7 daga.“`,
+    `🏥 YFIRMAÐUR til ${name}: „Ný tilvísun: Sigrún (46). Hún er afar kurteis og þæg — láttu hana bara skila MOHOST A/F (≥2 F), COPM +2,0 og 3 unnum dögum innan 7 daga.“`,
     `🏥 YFIRMAÐUR til ${name}: „Biðlistinn stækkar — passaðu að Sigrún fari ekki að spjalla tímann í burtu við þig!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Hún virkar alveg frábær á ganginum — af hverju eru MOHOST-tölurnar hennar ekki komnar hærra?“`,
     (S && S.coreProjectUnlocked)
       ? `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Heyrði ég rétt að hún sé að skrifa einhverja glæpasögu í meðferðinni?! Vertu viss um að tölurnar skili sér!“`
       : `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnuð með vikuna — vertu viss um að framfarirnar skili sér í skýrsluna.“`,
     `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Sigrúnu. Næsti skjólstæðingur er þegar bókaður á mánudaginn!“`,
-    `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Ef MOHOST nær ekki A/F (≥2 F) og COPM +2,0 á morgun færist hún af listanum óútskrifuð.“`,
-    `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR SIGRÚNAR (7/7)! Í dag ræðst hvort hún útskrifast eða fer heim óbreytt!“`
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Til útskriftar þarf MOHOST A/F (≥2 F), COPM +2,0 og minnst 3 unna daga. Annars veit enginn hvernig þetta fer.“`,
+    `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR SIGRÚNAR (7/7)! Í dag ræðst hvort hún útskrifast eða fer heim með framhaldið óskrifað!“`
   ],
 
   // --------------------------------------------------------------------------
@@ -888,7 +901,7 @@ const CLIENT_SIGRUN = {
           tier: 'very_wrong',
           label: '„Ooh, rjómakaramella hljómar dásamlega! Áttu eina aukalega — ég hef varla náð að borða síðan í morgun?“',
           trust: -12, mood: 'interested',
-          resp: '„Ó nei, elsku vinur! Fáðu þér endilega tvær og sestu almennilega — ég skal passa upp á að þú hafir það gott hérna!“',
+          resp: '„Ó nei, {elsku vinur|elsku vinkona|elskan mín}! Fáðu þér endilega tvær og sestu almennilega — ég skal passa upp á að þú hafir það gott hérna!“',
           fb: '⚠️ -12% Traust — Þú féllst í umönnunargildruna og fórst að þiggja þjónustu hennar! Sigrún hvarf aftur á bak við hlýja brosið.'
         },
         {
@@ -921,7 +934,7 @@ const CLIENT_SIGRUN = {
       id: 'q_goodday',
       unlocksCoreProject: true,
       q: '„Hvað hefur þér þótt skemmtilegt að gera í frítíma — og hvernig er líkaminn og skipulagið að halda sér?“',
-      a: '„Áhugamál? Haha, elsku vinur, hver hefur tíma fyrir svoleiðis — hvað gerir ÞÚ sjálf(ur) þegar þú ert ekki í vinnunni? Ég get svo sem skipulagt heila skólaferð með lokuð augun og skrokkurinn er óskaddaður, þó allt sé þungt í þunglyndinu. Í gamla daga elskaði ég reyndar bækur, að skrifa og að fara út að ganga eða í padel með vinkonunum — en ég á ekki einu sinni áhugamál lengur.“',
+      a: '„Áhugamál? Haha, {elsku vinur|elsku vinkona|elskan mín}, hver hefur tíma fyrir svoleiðis — hvað gerir ÞÚ {sjálfur|sjálf|sjálft} þegar þú ert ekki í vinnunni? Ég get svo sem skipulagt heila skólaferð með lokuð augun og skrokkurinn er óskaddaður, þó allt sé þungt í þunglyndinu. Í gamla daga elskaði ég reyndar bækur, að skrifa og að fara út að ganga eða í padel með vinkonunum — en ég á ekki einu sinni áhugamál lengur.“',
       clue: '📖 0 virk áhugamál í dag, en 2 gleymd úr fortíðinni: List/menning (bækur & skrif) og Hreyfing (göngur & padel). Úrvinnsla (A) og Hreyfing (A) eru óskertir styrkleikar þó þunglyndið þyngi orkuna.',
       mood: 'interested',
       replies: [
@@ -930,7 +943,7 @@ const CLIENT_SIGRUN = {
           label: '„Ég fer stundum í bíó og á kaffihús þegar ég næ því — hefurðu ekki prófað að drífa þig bara á námskeið til að finna þér nýtt hobbí?“',
           trust: -12, mood: 'happy',
           resp: '„Ó, hvaða mynd sástu síðast, hjartað mitt?! Segðu mér allt — þú átt svo innilega skilið að fara oftar í bíó!“',
-          fb: '⚠️ -12% Traust — Þú fórst að tala um sjálfan þig og gafst yfirborðskennt ráð! Sigrún slapp alveg við að tala um sig.'
+          fb: '⚠️ -12% Traust — Þú fórst að tala um {sjálfan|sjálfa|sjálft} þig og gafst yfirborðskennt ráð! Sigrún slapp alveg við að tala um sig.'
         },
         {
           tier: 'good',
@@ -952,7 +965,7 @@ const CLIENT_SIGRUN = {
           tier: 'best',
           label: '„Minn frítími bíður betri tíma — en augun þín lifnuðu við í eina sekúndu þegar þú nefndir bækur, skrif og göngur. Þú ert bæði líkamlega fær og skipulögð; hvað var það sem þú skrifaðir hér áður fyrr?“',
           trust: 4, mood: 'interested',
-          resp: '„…Úff, þú tekur nú eftir öllu, elsku vinur! Líkamlega og í skipulagi ræð ég alveg við mitt — og satt best að segja liggur gamalt handrit neðst í skúffu heima. Bara kjánaleg glæpasaga um miðaldra konu sem missir þolinmæðina… alls ekkert merkilegt!“',
+          resp: '„…Úff, þú tekur nú eftir öllu, {elsku vinur|elsku vinkona|elskan mín}! Líkamlega og í skipulagi ræð ég alveg við mitt — og satt best að segja liggur gamalt handrit neðst í skúffu heima. Bara kjánaleg glæpasaga um miðaldra konu sem missir þolinmæðina… alls ekkert merkilegt!“',
           fb: '✓ +4% Traust — Frábær endurbeining! Staðfesti Úrvinnslu (A), Hreyfifærni (A), hlutverk — og opnaði Kjarnaverkefnið!',
           reveals: [{ type: 'mohost', key: 'proc' }, { type: 'mohost', key: 'mot' }, { type: 'role' }]
         }
@@ -969,12 +982,12 @@ const CLIENT_SIGRUN = {
           tier: 'very_wrong',
           label: '„Ertu ekki viss um að þér myndi bara líða betur ef ég set þig beint í stóran stuðningshóp hérna — og svo máttu alveg rétta mér þessar möppur?“',
           trust: -12, mood: 'happy',
-          resp: '„Já auðvitað, elsku vinur — ég skal strax flokka möppurnar fyrir þig og mæta í hópinn ef þú segir það!“',
+          resp: '„Já auðvitað, {elsku vinur|elsku vinkona|elskan mín} — ég skal strax flokka möppurnar fyrir þig og mæta í hópinn ef þú segir það!“',
           fb: '⚠️ -12% Traust — Þú þvingaðir hópastarfi sem yfirvald og lést hana þjónusta þig! Hún hlýddi á yfirborðinu en traustið hrundi.'
         },
         {
           tier: 'good',
-          label: '„Ég sé sjálf(ur) um möppurnar mínar — finnst þér að fólk gangi oft yfir mörkin þín af því þú átt erfitt með að segja nei?“',
+          label: '„Ég sé {sjálfur|sjálf|sjálft} um möppurnar mínar — finnst þér að fólk gangi oft yfir mörkin þín af því þú átt erfitt með að segja nei?“',
           trust: 2, mood: 'thinking',
           resp: '„Já… ég brosi bara og samþykki allt, jafnvel þegar mig langar að öskra.“',
           fb: '✓ +2% Traust — Staðfesti hindrunina í Samskiptafærni (I), en fór ekki dýpra í tómleikann og hvatninguna.',
@@ -1049,7 +1062,7 @@ const CLIENT_SIGRUN = {
       id: 'ex_ref_mot_proc',
       targets: ['mot', 'proc'],
       q: '„Hvernig reyndist líkamlega þolið og yfirsýnin í verkefnum dagsins?“',
-      a: '„Skrokkurinn þolir nú alveg sitt og skipulagið klikkar ekki þegar ég byrja — en bíddu, situr þú ekki allt of mikið við þessa tölvu, elsku vinur? Axlirnar á þér eru alveg upp við eyru!“',
+      a: '„Skrokkurinn þolir nú alveg sitt og skipulagið klikkar ekki þegar ég byrja — en bíddu, situr þú ekki allt of mikið við þessa tölvu, {elsku vinur|elsku vinkona|elskan mín}? Axlirnar á þér eru alveg upp við eyru!“',
       clue: '🔧 Eftirfylgni: Hreyfifærni (A) og Úrvinnslufærni (A) eru óskertir styrkleikar, þó hún feli þunglyndisþreytuna á bak við umhyggju fyrir öxlunum á þér.',
       mood: 'interested',
       replies: [
@@ -1090,7 +1103,7 @@ const CLIENT_SIGRUN = {
       id: 'ex_ref_comm_vol',
       targets: ['comm', 'vol'],
       q: '„Hvernig gekk þér þegar einhver bað þig um greiða í dag — og hvað fannstu fyrir innra með þér?“',
-      a: '„Ég brosti bara og sagði já, elsku vinur… ég get bara ekki sagt nei, fólk labbar yfir mig og inni í mér er allt flatt og þungt. Vona að ég sé nú ekki að vera til mikillar byrði fyrir þig hérna?“',
+      a: '„Ég brosti bara og sagði já, {elsku vinur|elsku vinkona|elskan mín}… ég get bara ekki sagt nei, fólk labbar yfir mig og inni í mér er allt flatt og þungt. Vona að ég sé nú ekki að vera til mikillar byrði fyrir þig hérna?“',
       clue: '💬 Eftirfylgni: Fólk labbar yfir hana og hún getur ekki tjáð eigin mörk (Samskipti: I), auk djúps tómleika og skylduþvingunar (Hvatning: R).',
       mood: 'anxious',
       replies: [
@@ -1140,7 +1153,7 @@ const CLIENT_SIGRUN = {
           label: '„Ég elska að fara á tónleika með stórum vinahópi — ættirðu ekki að prófa að fara í stóran leshring með fullt af fólki?“',
           trust: -11, mood: 'happy',
           resp: '„Oh, tónleikar eru svo skemmtilegir fyrir þig! En ég fengi nú alveg ofbirtu í stórum hóp…“',
-          fb: '⚠️ -11% Traust — Þú fórst að tala um sjálfan þig og stakkst upp á fjölmenni gegn einveruþörf hennar.'
+          fb: '⚠️ -11% Traust — Þú fórst að tala um {sjálfan|sjálfa|sjálft} þig og stakkst upp á fjölmenni gegn einveruþörf hennar.'
         },
         {
           tier: 'good',
@@ -1172,14 +1185,14 @@ const CLIENT_SIGRUN = {
       isCoreUnlockQ: true,
       unlocksCoreProject: true,
       q: '„Áður en við ljúkum í dag — er eitthvað eitt lítið verkefni heima sem er eingöngu fyrir þig og enginn annar veit af?“',
-      a: '„…Æi, elsku vinur, ekkert merkilegt! Bara plástrar og karamellur í töskunni. Ja… nema kannski gamla stílabókin neðst í náttborðsskúffunni. Bara kjánaleg saga sem ég byrjaði á fyrir mörgum árum — um miðaldra konu sem fær nóg.“',
+      a: '„…Æi, {elsku vinur|elsku vinkona|elskan mín}, ekkert merkilegt! Bara plástrar og karamellur í töskunni. Ja… nema kannski gamla stílabókin neðst í náttborðsskúffunni. Bara kjánaleg saga sem ég byrjaði á fyrir mörgum árum — um miðaldra konu sem fær nóg.“',
       clue: '📖 Kjarnaverkefni: Handritið í skúffunni — leynileg glæpasaga sem Sigrún þorir varla að nefna!',
       mood: 'thinking',
       replies: [
         { tier: 'very_wrong', label: '„Ooh, ertu enn með karamellu? Eigum við ekki bara að geyma svona stílabækur þar til þú ert komin aftur í fulla vinnu?“', trust: -12, mood: 'happy', resp: '„Gjörðu svo vel, fáðu þér endilega karamellu! Já, bókin má alveg liggja áfram í skúffunni.“', fb: '⚠️ -12% Traust — Þú tókst karamelluna og ýttir dýpstu rödd hennar ofan í skúffuna!' },
         { tier: 'good', label: '„Það er alls ekki kjánalegt að eiga stílabók í skúffunni.“', trust: 2, mood: 'thinking', resp: '„Takk, hjartað mitt — ég læt hana samt líklega bara bíða.“', fb: '✓ +2% Traust — Hlýtt svar, en bauð ekki upp á að taka handritið inn í vikuna.' },
         { tier: 'wrong', label: '„Heldurðu ekki að það sé best að bíða með skrif þangað til heimilið og svefninn eru komin í fullkomið lag?“', trust: -4, mood: 'gruff', resp: '„Já, einmitt það sem ég hélt sjálf…“', fb: '⚠️ -4% Traust — Ýtti eigin merkingu hennar enn lengra burt.' },
-        { tier: 'best', label: '„Geymum karamellurnar — þessi stílabók hljómar frábærlega! Eigum við að draga handritið upp úr skúffunni og gefa sögunni þinni pláss í vikunni?“', trust: 6, mood: 'interested', resp: '„…Í alvöru, elsku vinur? Hún er reyndar svolítið myrk glæpasaga um konu sem losar sig við frekt fólk — en bara skáldskapur auðvitað! Mikið væri gaman að opna hana aftur!“', fb: '✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!', reveals: [{ type: 'role' }, { type: 'value' }] }
+        { tier: 'best', label: '„Geymum karamellurnar — þessi stílabók hljómar frábærlega! Eigum við að draga handritið upp úr skúffunni og gefa sögunni þinni pláss í vikunni?“', trust: 6, mood: 'interested', resp: '„…Í alvöru, {elsku vinur|elsku vinkona|elskan mín}? Hún er reyndar svolítið myrk glæpasaga um konu sem losar sig við frekt fólk — en bara skáldskapur auðvitað! Mikið væri gaman að opna hana aftur!“', fb: '✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!', reveals: [{ type: 'role' }, { type: 'value' }] }
       ]
     },
     {
@@ -1188,14 +1201,14 @@ const CLIENT_SIGRUN = {
       isCoreUnlockQ: true,
       unlocksCoreProject: true,
       q: '„Þú talaðir um að sakna þess að skrifa — hvaða saga er það sem hefur legið lengst í kollinum á þér?“',
-      a: '„Haha, æi góða/góði, þú myndir nú halda að ég væri biluð! Ég byrjaði einu sinni á morðgátu um 46 ára konu sem missir þolinmæðina við fólkið í kringum sig. Alveg klassísk lítil glæpasaga, alls ekki byggt á neinum í alvörunni — en kennarar eiga nú ekki að skrifa svoleiðis.“',
+      a: '„Haha, æi {góði|góða|elskan}, þú myndir nú halda að ég væri biluð! Ég byrjaði einu sinni á morðgátu um 46 ára konu sem missir þolinmæðina við fólkið í kringum sig. Alveg klassísk lítil glæpasaga, alls ekki byggt á neinum í alvörunni — en kennarar eiga nú ekki að skrifa svoleiðis.“',
       clue: '📖 Kjarnaverkefni: Sigrún er algjörlega ómeðvituð um að morðgátan sé hennar eigin útrás og rödd!',
       mood: 'interested',
       replies: [
         { tier: 'very_wrong', label: '„Morðgáta?! Ertu viss um að það sé hollt fyrir þig að skrifa um svona myrka hluti þegar þú ert þunglynd?“', trust: -11, mood: 'anxious', resp: '„Ó, fyrirgefðu! Ég vissi að ég hefði ekki átt að minnast á þetta — ég hendi henni bara.“', fb: '⚠️ -11% Traust — Dómharka kæfði einu skapandi röddina hennar!' },
         { tier: 'good', label: '„Það hljómar eins og skemmtilega óvænt hugmynd að sögu.“', trust: 2, mood: 'thinking', resp: '„Takk… en ætli hún liggi ekki bara áfram ofan í skúffunni.“', fb: '✓ +2% Traust — Hlýtt, en opnaði ekki verkefnið.' },
         { tier: 'wrong', label: '„Væri ekki skynsamlegra að byrja frekar á ljúfri barnabók fyrst þú ert grunnskólakennari?“', trust: -4, mood: 'gruff', resp: '„Jú, auðvitað… ég er nú vön að gera það sem ætlast er til af mér.“', fb: '⚠️ -4% Traust — Þrýsti henni aftur inn í kennarahlutverkið.' },
-        { tier: 'best', label: '„Þetta hljómar eins og algjör snilld — kennarar mega alveg skrifa glæpasögur bara sér til skemmtunar! Tökum handritið upp úr skúffunni sem skref-fyrir-skref verkefni í vikunni.“', trust: 6, mood: 'interested', resp: '„…Þú meinar það?! Engar barnabækur, bara mín eigin morðgáta? Vá, elsku vinur — ég sæki stílabókina strax í kvöld!“', fb: '✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!', reveals: [{ type: 'role' }, { type: 'value' }] }
+        { tier: 'best', label: '„Þetta hljómar eins og algjör snilld — kennarar mega alveg skrifa glæpasögur bara sér til skemmtunar! Tökum handritið upp úr skúffunni sem skref-fyrir-skref verkefni í vikunni.“', trust: 6, mood: 'interested', resp: '„…Þú meinar það?! Engar barnabækur, bara mín eigin morðgáta? Vá, {elsku vinur|elsku vinkona|elskan mín} — ég sæki stílabókina strax í kvöld!“', fb: '✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!', reveals: [{ type: 'role' }, { type: 'value' }] }
       ]
     },
     {
@@ -1208,7 +1221,7 @@ const CLIENT_SIGRUN = {
       clue: '📖 Kjarnaverkefni: Glæpasagan um „skálduðu“ eldri konuna og heimatilbúnu karamelluna — skýr skapandi útrás!',
       mood: 'interested',
       replies: [
-        { tier: 'very_wrong', label: '„Bíddu — ertu að skrifa um að eitra fyrir tengdamömmu þinni?! Þetta verðum við að ræða strax við lækni!“', trust: -12, mood: 'anxious', resp: '„Hvað?! Nei, elsku vinur, alls ekki! Ég sagði að hún væri skálduð! Gleymdu öllu sem ég sagði!“', fb: '⚠️ -12% Traust — Ofviðbrögð og skömm lokuðu alveg á hana.' },
+        { tier: 'very_wrong', label: '„Bíddu — ertu að skrifa um að eitra fyrir tengdamömmu þinni?! Þetta verðum við að ræða strax við lækni!“', trust: -12, mood: 'anxious', resp: '„Hvað?! Nei, {elsku vinur|elsku vinkona|elskan mín}, alls ekki! Ég sagði að hún væri skálduð! Gleymdu öllu sem ég sagði!“', fb: '⚠️ -12% Traust — Ofviðbrögð og skömm lokuðu alveg á hana.' },
         { tier: 'good', label: '„Það er greinilegt að þú hefur virkilega gott hugmyndaflug og húmor.“', trust: 2, mood: 'thinking', resp: '„Haha, takk — en ég hef nú varla tíma til að skrifa í þessari viku.“', fb: '✓ +2% Traust — Hlýtt, en festi ekki verkefnið.' },
         { tier: 'wrong', label: '„Geymum hana bara sem verðlaun þegar þú ert búin að útskrifast héðan, er það ekki?“', trust: -3, mood: 'thinking', resp: '„Jæja… þá sefur hún bara áfram í skúffunni.“', fb: '⚠️ -3% Traust — Missti af sterku hvatningartækifæri.' },
         { tier: 'best', label: '„Ég elska þessa hugmynd — og skáldskapur á að fá að vera óheftur og skemmtilegur! Tökum fyrstu línurnar í handritinu inn í vikuna núna.“', trust: 6, mood: 'interested', resp: '„…Ó, mikið léttir mér! Það er í fyrsta sinn í mörg ár sem mig hlakkar í alvörunni til að setjast við skrifborðið!“', fb: '✓ +6% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar!', reveals: [{ type: 'role' }, { type: 'value' }] }
@@ -1227,7 +1240,7 @@ const CLIENT_SIGRUN = {
         { tier: 'very_wrong', label: '„Við höfum bara þrjá daga eftir til að skila tölum til yfirmannsins — getur bókin ekki beðið?“', trust: -12, mood: 'gruff', resp: '„Jú auðvitað, fyrirgefðu að ég hafi nefnt þetta… ég fylgi bara planinu.“', fb: '⚠️ -12% Traust — Færibandspressa kæfði neistann.' },
         { tier: 'good', label: '„Takk fyrir að treysta mér fyrir þessu — þetta hljómar mjög skemmtilegt.“', trust: 2, mood: 'thinking', resp: '„Takk, hjartað mitt… en ætli tíminn sé ekki bara orðinn of stuttur núna.“', fb: '✓ +2% Traust — Hlýtt, en opnaði ekki verkefnið í tæka tíð.' },
         { tier: 'wrong', label: '„Er ekki orðið aðeins of seint í vikunni til að bæta við stóru verkefni núna?“', trust: -4, mood: 'gruff', resp: '„Já, einmitt… ég hefði ekki átt að minnast á hana.“', fb: '⚠️ -4% Traust — Lokaði á síðasta tækifærið.' },
-        { tier: 'best', label: '„Það er aldrei of seint fyrir það sem kveikir í þér — tökum handritið í skúffunni inn í seinni hluta vikunnar og leyfum sögunni þinni að lifna við!“', trust: 7, mood: 'interested', resp: '„…Takk, elsku vinur! Ég næ í stílabókina í kvöld — nú er loksins komið eitthvað í vikuna sem er bara fyrir mig!“', fb: '✓ +7% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar á lokametrunum!', reveals: [{ type: 'role' }, { type: 'value' }] }
+        { tier: 'best', label: '„Það er aldrei of seint fyrir það sem kveikir í þér — tökum handritið í skúffunni inn í seinni hluta vikunnar og leyfum sögunni þinni að lifna við!“', trust: 7, mood: 'interested', resp: '„…Takk, {elsku vinur|elsku vinkona|elskan mín}! Ég næ í stílabókina í kvöld — nú er loksins komið eitthvað í vikuna sem er bara fyrir mig!“', fb: '✓ +7% Traust — Þú opnaðir Kjarnaverkefni Sigrúnar á lokametrunum!', reveals: [{ type: 'role' }, { type: 'value' }] }
       ]
     }
   ],
@@ -1236,6 +1249,28 @@ const CLIENT_SIGRUN = {
   // 14. 7 DAGA SÖGUSENUR (getFollowUpScene — 5×6 kvöldopnanir, 2 símtöl Gróu,
   //     kvíslun ef bók ólæst, 3 útskriftarlok á Degi 7!)
   // --------------------------------------------------------------------------
+  // Opinn endi (Dagur 7), sama snið og hjá Jónasi: [gekk vel, óvíst] á hverju MOHOST-sviði
+  opinnEndirLinur: {
+    vol:  ['Mig langaði í eitthvað, bara fyrir mig.', 'ég veit ekki alveg hvað ég vil þegar enginn þarf neitt frá mér.'],
+    pat:  ['Ég hvíldi mig án þess að biðjast afsökunar.', 'ég veit ekki hvort hvíldin lifir af fyrstu vinnuvikuna.'],
+    comm: ['Ég sagði nei og heimurinn stóð það af sér.', 'ég segi enn já áður en ég er búin að hugsa.'],
+    proc: ['Ég þarf ekki að muna allt fyrir alla.', 'listinn í hausnum er enn ansi langur.'],
+    mot:  ['Ég fór út að ganga og naut þess.', 'ég er enn þreytt í öllum skrokknum.'],
+    env:  ['Ég á loksins horn heima sem er bara mitt.', 'ég sit enn stundum aðeins of lengi í bílnum.']
+  },
+  opinnEndir: (S) => {
+    const { gott, ovist } = opinnEndirVal(S);
+    return {
+      isGraduation: true,
+      lines: [
+        { sp: 'SIGRÚN (46 • LOKADAGUR)', cls: '', mood: 'thinking', text: `„Jæja, elsku ${S.playerName}. Ég ætlaði að koma með þetta allt klárt handa þér í dag.“` },
+        { sp: '📋 KENNSLUÁÆTLUNIN Í TÖSKUNNI', cls: '', mood: 'thinking', text: '(Sigrún er með kennsluáætlunina í töskunni en tekur hana ekki upp.)' },
+        { sp: 'SIGRÚN (46)', cls: '', mood: 'thinking', text: `„${gott} En ${ovist}“` },
+        { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: '„Kannski þarf ég ekki að vera með allt klárt. Það er skrýtið að segja það upphátt.“' }
+      ],
+      choices: [{ label: '„Það er alveg nóg í dag. Farðu vel með þig, Sigrún.“ ▶', finishGrad: true, gold: true }]
+    };
+  },
   getFollowUpScene: (S) => {
     const p = S.playerName;
     const dIdx = Math.max(0, Math.min(5, (S.day || 1) - 1));
@@ -1262,7 +1297,7 @@ const CLIENT_SIGRUN = {
         `„Stöðugur og góður dagur, ${p}. Mér finnst þyngslin vera pínulítið léttari í kvöld.“`,
         `„Góð vakt í dag, ${p} — við héldum okkur innan marka og ég komst alla leið.“`,
         `„Ég er sátt við daginn, ${p} — ég hélt mínu striki án þess að fórna allri orkunni minni.“`,
-        `„Fínn og öruggur dagur, elsku ${p} — gott veganesti fyrir lokadaginn á morgun.“`
+        `„Fínn og öruggur dagur, elsku ${p} — gott veganesti fyrir lokadaginn.“`
       ],
       engagement: [
         `„Ég náði ekki að klára allt af listanum í dag, ${p} — en ég sprakk ekki og mér fannst gott að taka þátt á mínum hraða.“`,
@@ -1275,10 +1310,10 @@ const CLIENT_SIGRUN = {
       safe_fail: [
         `„Þetta var nú alveg þægilegt í dag, elsku ${p}… en mér finnst samt lítið hafa breyst, og vikan líður svo hratt.“`,
         `„Við fórum mjög varlega í dag, ${p} — ég er ekki búin á því, en mér finnst við ekki hafa hreyfst mikið fram.“`,
-        `„Svolítið flatur dagur, ${p}… ætli við þurfum ekki að þora aðeins meira á morgun?“`,
+        `„Svolítið flatur dagur, ${p}… ætli við þurfum ekki að þora aðeins meira næst?“`,
         `„Öruggur dagur svosem, ${p}, en mig vantaði neistann til að brjóta þunglyndisþokuna.“`,
         `„Við lékum mjög varlega í dag, ${p} — ég veit ekki hvort þetta dugar þegar vikan klárast.“`,
-        `„Þetta var kannski aðeins of létt í dag, ${p} — á morgun þurfum við að setja meiri kraft í lokadaginn.“`
+        `„Þetta var kannski aðeins of létt í dag, ${p} — næst þurfum við að setja meiri kraft í lokadaginn.“`
       ]
     };
     const pool = introsByOutcome[S.lastOutcome] || introsByOutcome.win;
@@ -1291,9 +1326,9 @@ const CLIENT_SIGRUN = {
           { sp: 'SIGRÚN (46)', cls: '', mood: 'anxious', text: '„Má ég segja þér eitt sem ég hef eiginlega ekki sagt neinum? Daginn sem ég lagði bílnum í heimkeyrslunni og komst ekki út… ég var ekki einu sinni að gráta. Ég sat bara og starði á stýrið af því mér fannst ég ekki eiga eina einustu mínútu eftir sem tilheyrði mér.“' }
         ],
         choices: S.lastOutcome === 'relapse' ? [
-          { label: '„Ég skal bara létta allt á morgun — viltu ekki bara sitja og spjalla rólega í staðinn?“', trust: -3, mood: 'thinking', resp: '„Æi, ég vil heldur ekki sóa tímanum þínum — ég vil bara að þú hjálpir mér án þess að ég springi!“' },
-          { label: '„Þetta var ekki þér að kenna, Sigrún — ég hlóð of miklu á þig vitandi að þú segir alltaf já. Við stillum hraðann betur saman á morgun.“', trust: 5, unlockTraits: true, mood: 'thinking', resp: `„…Takk fyrir að segja það, ${S.playerName}. Ég skal reyna að vera hreinskilnari áður en ég spring.“` },
-          { label: '„Við höfum bara sjö daga hérna — geturðu ekki bara reynt að herða þig aðeins upp á morgun?“', trust: -12, mood: 'gruff', resp: '„Já… auðvitað. Ég skal bara brosa og reyna harðar, eins og venjulega.“' },
+          { label: '„Ég skal bara létta allt næst — viltu ekki bara sitja og spjalla rólega í staðinn?“', trust: -3, mood: 'thinking', resp: '„Æi, ég vil heldur ekki sóa tímanum þínum — ég vil bara að þú hjálpir mér án þess að ég springi!“' },
+          { label: '„Þetta var ekki þér að kenna, Sigrún — ég hlóð of miklu á þig vitandi að þú segir alltaf já. Við stillum hraðann betur saman næst.“', trust: 5, unlockTraits: true, mood: 'thinking', resp: `„…Takk fyrir að segja það, ${S.playerName}. Ég skal reyna að vera hreinskilnari áður en ég spring.“` },
+          { label: '„Við höfum bara sjö daga hérna — geturðu ekki bara reynt að herða þig aðeins upp næst?“', trust: -12, mood: 'gruff', resp: '„Já… auðvitað. Ég skal bara brosa og reyna harðar, eins og venjulega.“' },
           { label: '„Takk fyrir að deila þessu. Hvað í deginum fór fyrst yfir strikið þótt þú hafir reynt að fela það?“', trust: 4, unlockTraits: true, mood: 'thinking', resp: '„Þegar of mikið hlóðst upp í einu og mér fannst ég þurfa að standa mig fyrir þig. Tölum betur saman áður en morgundagurinn byrjar.“' }
         ] : [
           { label: '„Þú mátt ekki láta svona neikvæðar hugsanir ná yfirhöndinni — verðurðu ekki bara að horfa á björtu hliðarnar?“', trust: -3, mood: 'gruff', resp: '„Jú auðvitað, hjartað mitt… ég á víst ekki að vera að kvarta svona.“' },
@@ -1365,12 +1400,12 @@ const CLIENT_SIGRUN = {
       return {
         lines: [
           { sp: 'SIGRÚN (46)', cls: '', mood: S.lastOutcome === 'relapse' ? 'anxious' : 'thinking', text: outcomeIntro },
-          { sp: 'SIGRÚN (46)', cls: '', mood: 'thinking', text: `„Bara tveir dagar eftir á Færibandinu, elsku ${S.playerName} — og á morgun ætla ég loksins að svara Gróu á mínum eigin forsendum.“` },
+          { sp: 'SIGRÚN (46)', cls: '', mood: 'thinking', text: `„Bara tveir dagar eftir á Færibandinu, elsku ${S.playerName} — og næst ætla ég loksins að svara Gróu á mínum eigin forsendum.“` },
           { sp: 'SIGRÚN (46)', cls: '', mood: 'anxious', text: '„Ég finn að hvíldarstundin og síminn á þögult eru farin að virka heima, en hjartað slær samt hratt við tilhugsunina um símtalið við Gróu. Hverju eigum við að halda fast í?“' }
         ],
         choices: [
           { label: '„Höldum fast í stutta, kurteisa setningu án afsakana — þú þarft ekki að réttlæta mörkin þín.“', trust: 9, comm: 3, pat: 2, unlockTraits: true, mood: 'interested', resp: '„Já — stutt, hlýtt og skýrt nei, engin löng skýring. Ég æfi hana í kvöld!“' },
-          { label: '„Verndaðu svefninn og friðinn í kvöld svo þú mætir skýr í slaginn á morgun.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Skynsamlegt. Ég set símann á þögult snemma í kvöld og sef vel.“' },
+          { label: '„Verndaðu svefninn og friðinn í kvöld svo þú mætir skýr í slaginn næst.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Skynsamlegt. Ég set símann á þögult snemma í kvöld og sef vel.“' },
           { label: '„Viltu ekki bara fresta því að tala við hana fram yfir helgi fyrst þú kvíðir svona mikið?“', trust: -5, mood: 'thinking', resp: '„Ef ég fresta því lengur heldur kvíðinn bara áfram að vaxa — ég þarf að klára þetta.“' },
           { label: '„Ekki hugsa of mikið — keyrðu hana bara í þetta eina sinn svo það verði friður um helgina.“', trust: -11, mood: 'gruff', resp: '„Keyra hana og gefa öll mörkin eftir?! Nei takk, nú er nóg komið!“' }
         ]
@@ -1387,7 +1422,7 @@ const CLIENT_SIGRUN = {
         choices: [
           { label: '„Frábært! Reyndu þá bara að vaka í kvöld og klára alla bókina á meðan þú ert í svona góðu stuði!“', trust: -5, mood: 'anxious', resp: '„Bíddu… ef ég vaki í alla nótt og keyri mig út þá fer svefninn aftur í klessu!“' },
           { label: '„Þetta er nákvæmlega ástæðan fyrir því að við opnuðum skúffuna — í fyrsta sinn í marga mánuði ertu að skemmta þér bara fyrir sjálfa þig.“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: '„Haha, og enginn einasti sem þarf að græða á þessu nema ég! Skoðum næsta skref fyrir morgundaginn!“' },
-          { label: '„Stórkostlegt — höldum skrifunum í stuttum, nærandi lotum svo þú njótir þeirra áfram án pressu.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Sammála, elsku vinur — tuttugu mínútur í senn og engin skylda!“' },
+          { label: '„Stórkostlegt — höldum skrifunum í stuttum, nærandi lotum svo þú njótir þeirra áfram án pressu.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Sammála, {elsku vinur|elsku vinkona|elskan mín} — tuttugu mínútur í senn og engin skylda!“' },
           { label: '„Gaman að heyra, en gleymum ekki að miðvikuúttektin snýst líka um að hækka MOHO-tölurnar — ertu viss um að sagan hjálpi því?“', trust: -8, mood: 'gruff', resp: '„Já einmitt… tölurnar. Stundum finnst mér Færibandið bara horfa á reitina á blaðinu.“' }
         ]
       };
@@ -1422,29 +1457,29 @@ const CLIENT_SIGRUN = {
         ],
         choices: [
           { label: '„Þú hefðir nú átt að bera orðalagið undir mig fyrst áður en þú hringdir í hana.“', trust: -7, mood: 'gruff', resp: '„Ég er 46 ára kona — hélt ég að markmiðið væri að ég þyrfti ekki lengur leyfi frá öllum?“' },
-          { label: '„Þú tókst stjórnina sjálf og stóðst með þér af hlýju og festu — það er mesti sigur vikunnar!“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: S.day >= 6 ? '„Nú er bara lokadagurinn á morgun — klárum þetta af krafti!“' : '„Nú klárum við síðustu tvo dagana af krafti!“' },
+          { label: '„Þú tókst stjórnina sjálf og stóðst með þér af hlýju og festu — það er mesti sigur vikunnar!“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: S.day >= 6 ? '„Nú er bara lokadagurinn eftir — klárum þetta af krafti!“' : '„Nú klárum við síðustu tvo dagana af krafti!“' },
           { label: '„Frábært — nú æfum við líka hvernig þú heldur ró þinni ef samviskubitið bankar upp á í kvöld.“', trust: 9, pat: 4, unlockTraits: true, mood: 'interested', resp: '„Já! Ég læt samviskubitið ekki plata mig í að hringja aftur og bakka út úr þessu!“' },
-          { label: '„Æðislegt — þá ættirðu að geta farið beint í 100% kennslu á mánudaginn, er það ekki?“', trust: -4, mood: 'anxious', resp: '„Róleg(ur), elsku vinur… byrjum nú bara á 50% og sjáum hvernig orkan heldur sér!“' }
+          { label: '„Æðislegt — þá ættirðu að geta farið beint í 100% kennslu á mánudaginn, er það ekki?“', trust: -4, mood: 'anxious', resp: '„{Rólegur|Róleg|Rólegt}, {elsku vinur|elsku vinkona|elskan mín}… byrjum nú bara á 50% og sjáum hvernig orkan heldur sér!“' }
         ]
       };
     }
 
     if (S.fuScene === 'day6_prep') {
       const bookLine = S.coreProjectDone
-        ? '„Handritið er komið á fullt skrið heima — og ég sendi meira að segja vinkonunum skilaboð um padel! Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn á morgun?“'
+        ? '„Handritið er komið á fullt skrið heima — og ég sendi meira að segja vinkonunum skilaboð um padel! Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn?“'
         : S.coreProjectUnlocked
-        ? '„Í kvöld ætla ég að skrifa í tuttugu mínútur í glæpasögunni í kyrrðinni heima. Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn á morgun?“'
-        : '„Í kvöld ætla ég að setja símann á þögult, hvíla mig í friði og fara yfir áætlunina fyrir næstu viku. Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn á morgun?“';
+        ? '„Í kvöld ætla ég að skrifa í tuttugu mínútur í glæpasögunni í kyrrðinni heima. Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn?“'
+        : '„Í kvöld ætla ég að setja símann á þögult, hvíla mig í friði og fara yfir áætlunina fyrir næstu viku. Hvað finnst þér að við ættum að fínstilla fyrir lokadaginn?“';
       return {
         lines: [
           { sp: 'SIGRÚN (46)', cls: '', mood: S.lastOutcome === 'relapse' ? 'anxious' : 'interested', text: outcomeIntro },
-          { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Á morgun er Dagur 7 — síðasti dagurinn minn á Færibandinu, elsku ${S.playerName}. Ég trúi varla hversu öðruvísi mér líður en á mánudaginn.“` },
+          { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Næst er Dagur 7 — síðasti dagurinn minn á Færibandinu, elsku ${S.playerName}. Ég trúi varla hversu öðruvísi mér líður en á mánudaginn.“` },
           { sp: 'SIGRÚN (46)', cls: '', mood: 'thinking', text: bookLine }
         ],
         choices: [
-          { label: '„Þú ræður ferðinni — metum saman hvað skiptir þig mestu máli að taka með þér inn í lokadaginn á þínum forsendum!“', trust: 10, vol: 4, unlockTraits: true, mood: 'interested', resp: '„Takk fyrir allt þessa viku, hjartað mitt. Sjáumst á lokadeginum á morgun!“' },
-          { label: '„Verndum hvíldarstundina og svefninn í kvöld svo þú mætir úthvíld og skýr á morgun.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: S.coreProjectUnlocked && !S.coreProjectDone ? '„Gott ráð — ég skrifa stutt og fer svo snemma að sofa.“' : '„Gott ráð — ég tek því rólega í kvöld og nýt kyrrðarinnar.“' },
-          { label: '„Passaðu bara að ná útskriftarviðmiðunum á morgun svo yfirmaðurinn minn verði sáttur.“', trust: -7, mood: 'gruff', resp: '„Jæja… ég ætla samt í fyrsta sinn að gera þetta fyrir sjálfa mig, ekki yfirmanninn.“' },
+          { label: '„Þú ræður ferðinni — metum saman hvað skiptir þig mestu máli að taka með þér inn í lokadaginn á þínum forsendum!“', trust: 10, vol: 4, unlockTraits: true, mood: 'interested', resp: '„Takk fyrir allt þessa viku, hjartað mitt. Sjáumst á lokadeginum!“' },
+          { label: '„Verndum hvíldarstundina og svefninn í kvöld svo þú mætir úthvíld og skýr næst.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: S.coreProjectUnlocked && !S.coreProjectDone ? '„Gott ráð — ég skrifa stutt og fer svo snemma að sofa.“' : '„Gott ráð — ég tek því rólega í kvöld og nýt kyrrðarinnar.“' },
+          { label: '„Passaðu bara að ná útskriftarviðmiðunum á lokadeginum svo yfirmaðurinn minn verði sáttur.“', trust: -7, mood: 'gruff', resp: '„Jæja… ég ætla samt í fyrsta sinn að gera þetta fyrir sjálfa mig, ekki yfirmanninn.“' },
           { label: '„Ég skal bara ákveða áætlunina fyrir þig í kvöld svo þú þurfir ekkert að hugsa um hana.“', trust: -4, mood: 'thinking', resp: '„Nei, ég vil taka þátt í ákvörðuninni sjálf — ég er búin að læra að það er mitt líf!“' }
         ]
       };
@@ -1455,7 +1490,7 @@ const CLIENT_SIGRUN = {
       return {
         isGraduation: true,
         lines: [
-          { sp: 'SIGRÚN (46 • MEÐ HANDRITIÐ)', cls: '', mood: 'interested', text: `„Sæl(l), elsku ${S.playerName}… ég kom með smá sýnishorn með mér á skrifstofuna í dag — og nei, í þetta sinn ætla ég EKKI að spyrja hvort þér sé kalt eða hvort þú sért búin(n) að borða!“` },
+          { sp: 'SIGRÚN (46 • MEÐ HANDRITIÐ)', cls: '', mood: 'interested', text: `„{Sæll|Sæl|Sælt}, elsku ${S.playerName}… ég kom með smá sýnishorn með mér á skrifstofuna í dag — og nei, í þetta sinn ætla ég EKKI að spyrja hvort þér sé kalt eða hvort þú sért {búinn|búin|búið} að borða!“` },
           { sp: '📖 GLÆPASAGAN Á BORÐINU', cls: '', mood: 'interested', text: '(Sigrún leggur snyrtilega útprentaðan kafla á borðið — og brosir ekta, afslöppuðu brosi á meðan axlirnar hvíla niðri.)' },
           { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Ég er komin með 50% kennsluáætlun, padel-spaðann í skottinu og kafla tvö í kollinum — um frekan foreldrafund, alveg skáldaðan auðvitað! Þegar ég mætti hingað hélt ég að ég mætti bara vera til fyrir aðra. Þú leyfðir mér ekki að fela mig á bak við karamellurnar. Takk fyrir mig, ${S.playerName}.“` }
         ],
@@ -1468,7 +1503,7 @@ const CLIENT_SIGRUN = {
       return {
         isGraduation: true,
         lines: [
-          { sp: 'SIGRÚN (46 • ÚTSKRIFTARDAGUR)', cls: '', mood: 'interested', text: `„Sæl(l), elsku ${S.playerName}… ég náði ekki alveg að klára alla kaflana í glæpasögunni áður en vikan rann út, en stílabókin liggur opin á skrifborðinu mínu heima!“` },
+          { sp: 'SIGRÚN (46 • ÚTSKRIFTARDAGUR)', cls: '', mood: 'interested', text: `„{Sæll|Sæl|Sælt}, elsku ${S.playerName}… ég náði ekki alveg að klára alla kaflana í glæpasögunni áður en vikan rann út, en stílabókin liggur opin á skrifborðinu mínu heima!“` },
           { sp: '📋 ENDURKOMUÁÆTLUN & NÝR NEISTI', cls: '', mood: 'interested', text: '(Sigrún leggur 50% kennsluáætlun með vinnulokum kl. 16 á borðið og brosir rólega.)' },
           { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Ég kann loksins að setja mörk, ég hvíli mig án afsökunar og ég er farin að hitta vinkonurnar aftur. Takk fyrir vikuna, ${S.playerName}.“` }
         ],
@@ -1480,7 +1515,7 @@ const CLIENT_SIGRUN = {
     return {
       isGraduation: true,
       lines: [
-        { sp: 'SIGRÚN (46 • ÚTSKRIFTARDAGUR)', cls: '', mood: 'interested', text: `„Sæl(l), elsku ${S.playerName}… mig langaði að þakka þér almennilega áður en ég geng út af Færibandinu.“` },
+        { sp: 'SIGRÚN (46 • ÚTSKRIFTARDAGUR)', cls: '', mood: 'interested', text: `„{Sæll|Sæl|Sælt}, elsku ${S.playerName}… mig langaði að þakka þér almennilega áður en ég geng út af Færibandinu.“` },
         { sp: '📋 ENDURKOMUÁÆTLUN Á BORÐINU', cls: '', mood: 'interested', text: '(Sigrún leggur snyrtilega 50% kennsluáætlun með skýrum vinnulokum og hvíldarrútínu á skrifborðið.)' },
         { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Í fyrsta sinn í áraraðir kann ég að segja nei án þess að brotna, ég á minn eigin frið heima og ég þarf ekki lengur að flýja inn í bílinn til að anda. Takk fyrir faglega og hlýja aðstoð, ${S.playerName}.“` }
       ],

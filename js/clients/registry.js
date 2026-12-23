@@ -30,7 +30,7 @@ function setActiveClient(clientOrId) {
       tag: g.tag, shortStat: s0.shortStat, desc: s0.desc, domain: g.domain,
       solo: !!s0.solo, draw: s0.draw || 0, roleHint: s0.roleHint || null,
       group: 'copm', clientId: ACTIVE_CLIENT.id, catKey: 'COPM', catVal: g.area,
-      metaWhy: `COPM Markmiðsspil (Iðja sem lokamarkmið — ${g.area}): „${g.title}“. Fær reynslu í spilun og þróast (Stig I → II → III)!`
+      metaWhy: `COPM Markmiðsspil (Iðja sem lokamarkmið — ${g.area}): „${g.title}“. Spilið vex frá stigi I upp í III þegar iðjan er stunduð.`
     };
   });
 

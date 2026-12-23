@@ -20,10 +20,12 @@ const KOSTAR = [0, 16, 36, 64];   // þrek sem þrep upp um 1, 2 eða 3 kostar
 const HVILD = 30;                 // þrek sem pallur gefur
 const MAX_THREP = 3;              // hærra þrep en þetta er ómögulegt
 const LEIDI = 3;                  // svona margir pallar í röð = leiði
-// Sigrún: fjöldi kassa á hverjum stöpli eftir markmiði, þyngd hvers kassa á þrep og flugtími
-const KASSAR = [[1, 1, 1, 1, 1, 0], [1, 1, 2, 1, 1, 0], [1, 2, 1, 2, 1, 0]], KASSI_THYNGD = 4, KASSI_FLUG = 1.8;
+// Sigrún: fjöldi kassa á hverjum stöpli eftir markmiði, þyngd hvers kassa á þrep, flugtími og viðvörunin á undan
+const KASSAR = [[1, 1, 1, 1, 1, 0], [1, 1, 2, 1, 1, 0], [1, 2, 1, 2, 1, 0]], KASSI_THYNGD = 4, KASSI_FLUG = 1.5, KASSI_VIDVORUN = .55;
 // Arnar: hve hratt hann hitnar (á sekúndu) og hvenær má stoppa hann
 const HITNUN = [.8, .95, 1.1], HEITT = .5;
+// „Létt“ (erLett() í state.js): kassar fljúga hægar, Arnar hitnar hægar og ein tilraun bætist við
+const LETT = { flug: 1.6, hitnun: .65, tilraunir: 1 };
 const SKY_KOSTAR = 2;             // þrep undir skýi kostar svona margfalt
 const THREPHEITI = ['VARLEGT', 'PASSLEGT', 'METNAÐARFULLT'];
 // Bjargráðin í Stiganum (gilda bara hér, tengjast ekki copingTools): k(ostnaður þreps) og h(víld) á stöplinum þar sem þau standa
@@ -117,7 +119,7 @@ function nyr() {
   const F = personugogn(gDef);
   G = {
     F, fasi: 'intro', h: Array(DAGAR + 1).fill(null), fall: Array(DAGAR + 1).fill(0), gamalt: null, flagg: null,
-    blod: F.tilraunir[markNr - 1], blodAlls: F.tilraunir[markNr - 1], best: -1, bestH: null, hiti: 0, pasa: false, ofhitnadi: 0, sky: F.sky[markNr - 1], tk: [], tok: null, threk: byrjunarThrek(traust), skap: 'tired', byrdi: 0, kassar: [], stoppLas: 0,
+    blod: F.tilraunir[markNr - 1] + (erLett() ? LETT.tilraunir : 0), blodAlls: F.tilraunir[markNr - 1] + (erLett() ? LETT.tilraunir : 0), best: -1, bestH: null, hiti: 0, pasa: false, ofhitnadi: 0, sky: F.sky[markNr - 1], tk: [], tok: null, threk: byrjunarThrek(traust), skap: 'tired', byrdi: 0, kassar: [], stoppLas: 0,
     ped: { x: 0, y: 0, stell: 'kyrr', snu: 0, sk: 1, kret: 0 }, hlutY: -60, kveikt: false, valinn: 1, titrar: false, runa: (G ? G.runa + 1 : 1), leiftur: 0,
     spil: null, naest: 0, kubbar: [], stokkur: 0, pedFalid: false
   };
@@ -243,9 +245,10 @@ function hlutur(x, y, k) {
 // Markmiðsspilið. (x, y) = miðja, s = stækkun, t = þrep (-1 = tómt)
 const SB = 65, SH = 91;            // 5:7, sömu hlutföll og spilin á spilaborðinu
 function stjarna(x, y, k, c) { ['..#..', '..#..', '#####', '.###.', '.#.#.'].forEach((l, j) => { for (let i = 0; i < 5; i++) if (l[i] === '#') R(x + i * k, y + j * k, k, k, c); }); }
+let bak = null;
 function teiknaSpil(x, y, s, opts = {}) {       // bakhliðin
   ctx.save(); ctx.translate(Math.round(x), Math.round(y)); if (opts.rot) ctx.rotate(opts.rot); ctx.scale(s, s); ctx.translate(-SB / 2, -SH / 2);
-  R(0, 0, SB, SH, EFS_INK); R(2, 2, SB - 4, SH - 4, '#8a3b32'); R(5, 5, SB - 10, SH - 10, '#b0564a'); stjarna(SB / 2 - 7, SH / 2 - 7, 3, '#ecc26c');
+  ctx.drawImage(bak || (bak = spilabak()), 0, 0);
   ctx.restore();
 }
 // Myndaspilið: pixel art á eigin striga (#stg-mynd) með tvöfalt fínni pixlum en borðið (130 × 182).
@@ -461,13 +464,33 @@ function teiknaFlagg() {
   const x = Math.round(kx(f.i)), y = ky(f.l);
   R(x, y - 20, 1, 20, EFS_INK); R(x + 1, y - 20, 10, 7, EFS_INK); R(x + 1, y - 19, 9, 5, '#e05252'); R(x + 4, y - 18, 1, 3, '#fff6d8');
 }
+// Kassarnir eru á eigin striga (#stg-yfir) svo þeir séu alltaf fyrir framan markmiðsspilið
+const kassaBreidd = t => Math.max(24, efsPixWidth(t) + 8);
 function teiknaKassa() {
+  const e = $('yfir'); if (e.width !== L.W || e.height !== L.H) { e.width = L.W; e.height = L.H; }
+  Object.assign(e.style, { width: L.W * L.P + 'px', height: L.H * L.P + 'px' });
+  const bord = ctx; ctx = e.getContext('2d'); ctx.clearRect(0, 0, L.W, L.H);
   G.kassar.forEach(k => {
-    const x = Math.round(k.x), y = Math.round(k.y), w = Math.max(24, efsPixWidth(k.t) + 8);
+    const x = Math.round(k.x), y = Math.round(k.y), w = kassaBreidd(k.t);
+    if (k.koma < 1) {                                // viðvörun: hér er kassi að koma
+      const a = Math.round(w / 2 * (.7 + .3 * k.koma)), b = Math.round(9 * (.7 + .3 * k.koma)), l = Math.sin(klukka * 26) > 0 ? '#fff6d8' : '#e05252';
+      R(x - a - 2, y - b - 2, a * 2 + 4, b * 2 + 4, l); R(x - a, y - b, a * 2, b * 2, EFS_INK); efsText(ctx, '!', x, y - 5, l, 2); return;
+    }
     R(x - w / 2 - 2, y - 11, w + 4, 22, Math.sin(klukka * 18) > 0 ? '#fff6d8' : '#ecc26c');
     R(x - w / 2, y - 9, w, 18, EFS_INK); R(x - w / 2 + 1, y - 8, w - 2, 16, '#c79a5b'); R(x - w / 2 + 1, y - 8, w - 2, 3, '#e8cf9a');
     efsText(ctx, k.t, x, y - 1, EFS_INK);
   });
+  agnir.filter(a => a.t).forEach(a => efsText(ctx, a.t, a.x, a.y, a.c, 2));   // orðin („+ÞREK“) líka fyrir framan
+  ctx = bord;
+}
+
+// Sími: andlitið er á eigin striga (#stg-andlit) svo hver pixill úr myndinni fái heila tölu skjápixla
+function teiknaAndlit(blikk) {
+  const e = $('andlit'), css = 64 * L.P, px = css * (window.devicePixelRatio || 1), st = ACTIVE_CLIENT.andlitStaerd;
+  const n = st ? Math.min(128, Math.floor(px / Math.max(1, Math.round(px / st)))) : 64;
+  if (e.width !== n) e.width = e.height = n;
+  Object.assign(e.style, { left: 8 * L.P + 'px', top: 28 * L.P + 'px', width: css + 'px', height: css + 'px' });
+  e.classList.remove('hidden'); drawClientPortrait(e, G.skap, blikk);
 }
 
 function mynd() {
@@ -478,9 +501,9 @@ function mynd() {
   // Persónan sjálf fylgist með af hliðarlínunni
   const blikk = Math.sin(klukka * 1.3) > .97; 
   if (L.simi) {
-    drawClientPortrait(port, G.skap, blikk);
-    R(6, 26, 68, 68, EFS_INK); R(8, 28, 64, 64, EFS_WALL[4]); ctx.drawImage(port, 8, 28);
+    R(6, 26, 68, 68, EFS_INK); R(8, 28, 64, 64, EFS_WALL[4]); teiknaAndlit(blikk);
   } else {
+    $('andlit').classList.add('hidden');
     const px = Math.round(L.x0 / 2 - 64), py = L.base - 128;
     if (!(typeof ACTIVE_CLIENT.drawEfFigure === 'function' && ACTIVE_CLIENT.drawEfFigure(ctx, px + 64, L.base, G.skap, blikk) !== false)) { drawClientPortrait(port, G.skap, blikk); ctx.drawImage(port, px, py, 128, 128); }
     ctx.drawImage(bg[G.kveikt ? 1 : 0], 0, L.base, L.x0, 6, 0, L.base, L.x0, 6);
@@ -507,7 +530,6 @@ function mynd() {
   if (G.kort) { const t = 'NÝTT SPIL Í STOKKINN', y = Math.round(L.H * .5 - SH * .575 - 24), w = efsPixWidth(t, 2) + 12; R(L.W / 2 - w / 2, y - 7, w, 22, EFS_INK); efsText(ctx, t, L.W / 2, y, '#fff2a8', 2); }
   if (G.leiftur > 0) { ctx.globalAlpha = Math.min(.45, G.leiftur * 1.5); R(-8, -8, L.W + 16, L.H + 16, '#cfe4ff'); ctx.globalAlpha = 1; }
   agnir.forEach(a => R(a.x, a.y, a.s, a.s, a.c));
-  agnir.filter(a => a.t).forEach(a => efsText(ctx, a.t, a.x, a.y, a.c, 2));
 }
 // Hreyfimynd sem sýnir dráttinn (hverfur um leið og spilarinn snertir)
 function synahond() {
@@ -529,7 +551,7 @@ function lykkja(n) {
   kl.forEach(t => { if (t.runa !== G.runa) return; t.t += dt; const k = Math.min(1, t.t / t.d); t.f && t.f(k); if (k < 1) tweens.push(t); else t.r(); });
   for (let i = 1; i <= DAGAR; i++) if (G.fall[i] > 0) { G.fall[i] = Math.max(0, G.fall[i] - dt * 260); if (!G.fall[i]) ryk(kx(i), ky(G.h[i] || 0), 2); }
   if (G.fasi === 'klifra' && G.F.stjorn === 'stopp' && G.hitnar) {
-    const adur = G.hiti; G.hiti = Math.min(1, G.hiti + dt * HITNUN[markNr - 1]);
+    const adur = G.hiti; G.hiti = Math.min(1, G.hiti + dt * HITNUN[markNr - 1] * (erLett() ? LETT.hitnun : 1));
     if (adur < HEITT && G.hiti >= HEITT) { tonn(880, .07, 'square', .04); tonn(1100, .07, 'square', .04, .08); }
   }
   $('act')?.classList.toggle('heitt', G.hiti >= HEITT);
@@ -589,7 +611,8 @@ function kassi(titill, efni, hnappur) {
 }
 // Kassi 1: hvað COPM-markmið er
 function copmKassi() {
-  const T = markNr === 1 ? KASSAR_TEXTI.copm : KASSAR_TEXTI.copmNaest;
+  // Löngu útskýringuna fær spilarinn einu sinni, hjá fyrsta skjólstæðingnum
+  const stutt = markNr === 1 && vikaVirk() && S.vika.saga.length > 0, T0 = markNr === 1 ? KASSAR_TEXTI.copm : KASSAR_TEXTI.copmNaest, T = stutt ? { titill: T0.titill, a: [T0.a[0]] } : T0;
   const l = [...T.a, ...(markNr === 1 && G.F.ekkiMarkmid ? [G.F.ekkiMarkmid] : []), ...(T.b ? [T.b] : [])];
   return kassi(T.titill, l.map(t => malsgrein(t)), 'ÁFRAM ▶');
 }
@@ -709,10 +732,15 @@ const hvilist = (n = HVILD) => { G.threk = Math.min(100, G.threk + n); ord('+ÞR
 async function sendaKassa(t, nr, tof) {
   if (tof) await bida(tof);
   if (G.fasi !== 'klifra') return;
-  const min = L.simi ? 112 : 34, att = nr % 3, k = { t, burt: false };
-  const sx = att === 0 ? L.W - 24 : att === 1 ? Math.max(24, G.ped.x - 70) : Math.min(L.W - 24, G.ped.x + 45), sy = Math.max(min, G.ped.y - (att === 0 ? 60 : 105));
+  const min = L.simi ? 112 : 34, att = nr % 3, k = { t, burt: false, koma: 0 };
+  let sx = att === 0 ? L.W - 24 : att === 1 ? Math.max(24, G.ped.x - 70) : Math.min(L.W - 24, G.ped.x + 45); const sy = Math.max(min, G.ped.y - (att === 0 ? 60 : 105));
+  sx = Math.max(kassaBreidd(t) / 2 + 4, Math.min(L.W - kassaBreidd(t) / 2 - 4, sx));
+  const sp = G.spil, hs = SB / 2 + kassaBreidd(t) / 2 + 4;                // kemur aldrei fram ofan á spilinu
+  if (sp && Math.abs(sx - sp.x) < hs && Math.abs(sy - sp.y) < SH / 2 + 12) sx = Math.min(L.W - kassaBreidd(t) / 2 - 4, sp.x + hs);
   k.x = sx; k.y = sy; G.kassar.push(k); tonn(620 + att * 60, .07, 'square', .025);
-  await tw(KASSI_FLUG, q => { if (k.burt) return; const e = q * q * .6 + q * .4; k.x = sx + (G.ped.x - sx) * e; k.y = sy + (G.ped.y - 34 - G.byrdi * 8 - sy) * e - Math.sin(q * Math.PI) * 8; });
+  await tw(KASSI_VIDVORUN, q => { k.koma = q; }); if (k.burt || !G.kassar.includes(k)) return;
+  tonn(420, .06, 'square', .03);
+  await tw(KASSI_FLUG * (erLett() ? LETT.flug : 1), q => { if (k.burt) return; const e = q * q * .6 + q * .4; k.x = sx + (G.ped.x - sx) * e; k.y = sy + (G.ped.y - 34 - G.byrdi * 8 - sy) * e - Math.sin(q * Math.PI) * 8; });
   if (k.burt || !G.kassar.includes(k)) return;
   G.kassar = G.kassar.filter(a => a !== k);
   G.byrdi++; segja(G.F.t.hvild); skjalfti = 1.5; tonn(130, .15, 'sine', .12); ord('ÞYNGRA', G.ped.x, G.ped.y - 50, '#e05252');

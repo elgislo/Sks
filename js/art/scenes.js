@@ -536,6 +536,7 @@ function redrawActiveScenes(blink = false) {
       ...(typeof TALBLODRUR !== 'undefined' ? TALBLODRUR.senuOpts() : {})
     });
   } else if (S.phase === 'table') {
+    if (S.tv2 && S.tv2.v4) return;   // nýja borðið teiknar sína senu sjálft (table_v4.js)
     const tv = S.tv2;
     const tIdx = tv ? Math.min(3, tv.playIdx) : 0;
     const pMood = typeof getTableClientMood === 'function'
@@ -558,29 +559,7 @@ function redrawActiveScenes(blink = false) {
       blink
     });
   } else if (S.phase === 'reward') {
-    const cv = document.getElementById('rew-canvas');
-    const vis = (ACTIVE_CLIENT && ACTIVE_CLIENT.visuals) || {};
-    if (S.lastOutcome === 'relapse') {
-      const sc = typeof getRelapseScenario === 'function' ? getRelapseScenario() : null;
-      drawVnScene(cv, {
-        room: vis.vnRoom || 'clinic',
-        mood: S.relapseDone ? S.mood : ((sc && sc.mood) || 'anxious'),
-        blink
-      });
-    } else if (getSceneViewMode() === 'pc') {
-      const rewMood = S.rewMode === 'tool_talk'
-        ? (S.mood || 'thinking')
-        : S.lastOutcome === 'safe_fail'
-        ? 'tired'
-        : 'interested';
-      drawVnScene(cv, {
-        room: vis.copmRoom || 'sunset',
-        mood: rewMood,
-        blink
-      });
-    } else {
-      drawOfficeBanner(cv, 'ot_office');
-    }
+    if (typeof DAGSLOK !== 'undefined') DAGSLOK.mala(blink);
   } else if (S.phase === 'workshop' && S.ef && S.ef.active) {
     if (typeof efDrawClient === 'function') efDrawClient(blink);
   }

@@ -14,8 +14,8 @@
 .end-screen.is-dropout {
   background: radial-gradient(circle at 50% 18%, #2a1419 0%, #151218 60%, #0b0a0e 100%);
 }
-.end-screen.is-timeout {
-  background: radial-gradient(circle at 50% 18%, #352815 0%, #1c1914 60%, #100f0d 100%);
+.end-screen.is-opinn {
+  background: radial-gradient(circle at 50% 18%, #234450 0%, #14272e 60%, #0c171c 100%);
 }
 
 /* 16-bita pixel-art ljósgeislar á útskrift (fyllir 100% af öllum skjám — enginn klipptur kassi!) */
@@ -135,9 +135,9 @@
   border-color: #7f1d1d;
   box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.3), 6px 6px 0 rgba(0, 0, 0, 0.72);
 }
-.end-screen.is-timeout .end-card {
-  border-color: #854d0e;
-  box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.6);
+.end-screen.is-opinn .end-card {
+  border-color: #2f5f73;
+  box-shadow: inset 0 0 0 2px rgba(98, 169, 218, 0.35), 6px 6px 0 rgba(0, 0, 0, 0.6);
 }
 
 /* Skelli-stimpill efst í hægra horni */
@@ -159,7 +159,7 @@
 .end-stamp.grad { color: #15803d; background: #ecfdf5; }
 .end-stamp.gold { color: #92400e; background: #fef3c7; border-color: #b45309; }
 .end-stamp.dropout { color: #b91c1c; background: #fff1f2; transform: rotate(-6deg); }
-.end-stamp.timeout { color: #b45309; background: #fffbeb; }
+.end-stamp.opinn { color: #2f5f73; background: #eef7fa; }
 @keyframes endStampSlam {
   0% { opacity: 0; transform: scale(2.1) rotate(-14deg); }
   75% { opacity: 1; transform: scale(0.94) rotate(4deg); }
@@ -467,3 +467,59 @@ body.mobile-mode .end-metrics-row,
 body.mobile-mode .end-bottom-row { grid-template-columns: 1fr; }
 body.mobile-mode .end-timeline { gap: 3px; }
 body.mobile-mode .end-day-pill { font-size: 9px; padding: 4px 2px; }
+
+/* Opinn endi: auð, línustrikuð síða í stað eftirmála og ekkert rautt */
+.end-epilogue-box.opinn { border-color: #2f5f73; border-left-color: #62a9da; }
+.end-epilogue-box.opinn .end-epilogue-lbl { color: #2f5f73; }
+.end-autt { height: 28px; background: repeating-linear-gradient(180deg, transparent 0 13px, #d8c9a6 13px 14px); }
+.end-screen.is-opinn .end-moho-cell.weak { border-color: #64748b; background: #f1f5f9; }
+.end-screen.is-opinn .end-moho-cell.weak .end-moho-delta { color: #475569 !important; }
+.end-screen.is-opinn .end-copm-fill.low { background: #62a9da; }
+
+/* Flipar: aðeins þegar skýrslan kemst ekki öll fyrir (radaLokaskja í end_screen.js) */
+.end-flipar { display: none; }
+.end-card.med-flipum { display: flex; flex-direction: column; align-self: stretch; }
+.end-card.med-flipum .end-flipar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+.end-flipar button {
+  min-height: 40px;
+  padding: 4px;
+  font: 700 12.5px 'IBM Plex Sans', sans-serif;
+  color: var(--paper-ink);
+  background: #e0d6bf;
+  border: 2px solid var(--ink-black);
+  cursor: pointer;
+}
+.end-flipar button[aria-pressed="true"] { background: #fffdf5; box-shadow: inset 0 -4px 0 #c9933a; }
+.end-card.med-flipum .end-body-grid { flex: 1 0 auto; }
+.end-card.med-flipum .end-bottom-row { grid-template-columns: 1fr; }
+.end-card.med-flipum[data-flip="endir"] :is(.end-metrics-row, .end-bottom-row, .end-boss-memo),
+.end-card.med-flipum[data-flip="tolur"] :is(.end-epilogue-box, .end-autopsy-box, .end-quote-torn, .end-boss-memo, .end-bottom-row),
+.end-card.med-flipum[data-flip="vikan"] :is(.end-epilogue-box, .end-autopsy-box, .end-quote-torn, .end-metrics-row, .end-bottom-row > :last-child),
+.end-card.med-flipum[data-flip="still"] :is(.end-epilogue-box, .end-autopsy-box, .end-quote-torn, .end-boss-memo, .end-metrics-row, .end-bottom-row > :first-child) { display: none; }
+.end-card.med-flipum { height: 100%; }
+/* Sími: skjárinn fyllir nákvæmlega það sem er eftir undir stikunni */
+body.mobile-mode:has(#scr-end:not(.hidden)) :is(.stage, .game-frame) { min-height: 0; }
+body.mobile-mode #scr-end { min-height: 0; height: calc(100dvh - 68px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+/* Sími á hlið: fyrirsögn, flipar og takki til vinstri, efnið til hægri */
+@media (max-height: 480px) {
+  .end-card.med-flipum { display: grid; grid-template-columns: 216px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; gap: 6px 12px; padding: 8px 10px; }
+  .end-card.med-flipum .end-hero { grid-area: 1 / 1; margin: 0; padding: 0 0 5px; gap: 8px; align-items: flex-start; }
+  .end-card.med-flipum .end-hero .end-port-box { width: 40px; height: 40px; }
+  .end-card.med-flipum .end-kicker { display: none; }
+  .end-card.med-flipum .end-main-title { font-size: 13px; line-height: 1.15; padding-bottom: 2px; margin-bottom: 3px; }
+  .end-card.med-flipum .end-sub { font-size: 11.5px; line-height: 1.25; }
+  .end-card.med-flipum .end-flipar { grid-area: 2 / 1; margin: 0; gap: 4px; grid-template-columns: 1fr 1fr; }
+  .end-card.med-flipum .end-flipar button { min-height: 32px; padding: 2px; font-size: 12px; }
+  .end-card.med-flipum .end-stamp { grid-area: 3 / 1; position: static; align-self: center; justify-self: center; font-size: 10px; padding: 3px 8px; }
+  .end-card.med-flipum .end-actions { grid-area: 4 / 1; margin: 0; }
+  .end-card.med-flipum .end-actions .cta-brass { padding: 7px 10px; }
+  .end-card.med-flipum .end-body-grid { grid-area: 1 / 2 / 5 / 3; align-self: start; }
+}
+body.mobile-mode .end-card.med-flipum .end-hero { margin-top: 20px; }
+body.mobile-mode .end-card.med-flipum .end-chips { gap: 4px; }
+body.mobile-mode .end-card.med-flipum .end-chip { padding: 2px 5px; }
+/* Auða síðan fyllir flipann */
+.end-card.med-flipum .end-epilogue-box.opinn { flex: 1 1 auto; display: flex; flex-direction: column; }
+.end-card.med-flipum .end-epilogue-box.opinn .end-autt { flex: 1 1 auto; min-height: 28px; background: repeating-linear-gradient(180deg, transparent 0 21px, #d8c9a6 21px 22px); }
+@media (max-height: 480px) { .end-card.med-flipum[data-flip="endir"] .end-body-grid:has(.opinn) { align-self: stretch; } }
+@media (max-height: 370px) { .end-card.med-flipum .end-stamp { display: none; } }

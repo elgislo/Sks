@@ -97,6 +97,13 @@ function applyFinalCopmReassessment() {
   if (S.tv2) S.tv2.finalCopmDone = true;
 }
 
+// Lok vikunnar: lokaendurmat og svo lokasamtalið, annaðhvort full útskrift eða opinn endi
+function ljukaViku() {
+  applyFinalCopmReassessment();
+  S.opinnEndir = !utskriftOk();
+  startGradScene();
+}
+
 function pickNextPersonalCopmGoal() {
   const active = S.copmActiveGoals || [];
   const activeIds = new Set(active.map(g => g.id));
@@ -360,12 +367,16 @@ function finishCopmScreen() {
   continueToMorningOrTable();
 }
 
+// Dagur manneskjunnar er búinn. Séu fleiri skjólstæðingar kemur dagatalið næst (vikan.js)
 function startNextDay() {
   if (S.day >= S.maxDays) {
-    applyFinalCopmReassessment();
-    if (mohostGradCheck().ok && copmGradOk()) { startGradScene(); return; }
-    S.phase = 'end'; S.endResult = 'timeout'; render(); return;
+    ljukaViku(); return;
   }
+  if (vikaVirk()) { vikaDagurBuinn(); return; }
+  naestiDagurManneskju();
+}
+
+function naestiDagurManneskju() {
   S.day++;
   if (typeof checkAutoTrustCoreUnlock === 'function') checkAutoTrustCoreUnlock();
   // Stig III (Max Level) á COPM-markmiðsspili triggerar COPM Endurmat!
@@ -412,7 +423,7 @@ function showCoreProjectModal(mode, reason = 'interview') {
   if (mode === 'complete') {
     tagEl.textContent = '★ BÓNUSSAGA KLÁRUÐ! ★';
     titleEl.textContent = cp.completeTitle;
-    bodyEl.innerHTML = cp.completeStory;
+    bodyEl.innerHTML = bord4Virkt() ? cp.completeStory.replace(/\(★52[^)]*\)/, `(þyngd ${BORD4_TOLUR.kjarni.tala[3]}, ${BORD4_TOLUR.kjarni.xp[3]} XP)`) : cp.completeStory;
   } else if (reason === 'trust_80') {
     tagEl.textContent = '✨ TRAUST NÁÐI 80% — KJARNAVERKEFNI OPNAÐ! ✨';
     titleEl.textContent = cp.title;

@@ -14,7 +14,7 @@ const GLOSSARY = {
       '<strong>Framkvæmdageta (Performance Capacity):</strong> Hlutlæg líkamleg og hugræn geta manneskjunnar ásamt huglægri upplifun hennar á eigin líkama og færni í verki.',
       '<strong>Umhverfi (Environment):</strong> Efnislegt og félagslegt umhverfi (rými, áhöld, fólk, stuðningur og kröfur) sem annaðhvort styður við eða hamlar iðjuþátttöku.'
     ],
-    game: '<strong>Í leiknum:</strong><br>• <strong>Vilji:</strong> Áhugamál ráða hvaða iðjuspil fara í stokkinn, gildi styrkja merkingarbær spil, og trú á eigin áhrifamætti ræður hvort skjólstæðingur treystir sér í krefjandi verkefni einn og sér.<br>• <strong>Vanamynstur:</strong> Hlutverk styrkja tengd spil, og iðjur sem eru stundaðar reglulega verða að venjum sem krefjast minni orku.<br>• <strong>Framkvæmdageta:</strong> Mælist í færnisviðum MOHOST og ræður hversu öflug spilin eru í framkvæmd.<br>• <strong>Umhverfi:</strong> Birtist í félagslegu umhverfi á matsblaði, umhverfishindrunum, umhverfisaðlögun og málsvörn í Eflingartíma.'
+    game: '<strong>Í leiknum:</strong><br>• <strong>Vilji:</strong> Áhugamál ráða hvaða iðjuspil fara í stokkinn, gildi styrkja merkingarbær spil, og trú á eigin áhrifamætti ræður því hve mikið næst út úr lotu sem passar ekki alveg.<br>• <strong>Vanamynstur:</strong> Hlutverk styrkja tengd spil, og iðjur sem eru stundaðar reglulega verða að venjum sem ganga betur.<br>• <strong>Framkvæmdageta:</strong> Birtist í færnisviðunum þremur í MOHOST: Samskiptum, Úrvinnslu og Hreyfingu.<br>• <strong>Umhverfi:</strong> Birtist í félagslegu umhverfi á matsblaði, umhverfishindrunum, umhverfisaðlögun og málsvörn í Eflingartíma.'
   },
   mohost: {
     tag: 'MOHO SKIMUNARTÆKI • 6 SVIÐ (FAIR) • BLS. 124–125',
@@ -26,7 +26,7 @@ const GLOSSARY = {
       '<strong>A (Allows / Leyfir):</strong> Nægir til að leyfa daglega iðjuþátttöku.',
       '<strong>F (Facilitates / Auðveldar):</strong> Styður virkt við og auðveldar iðjuþátttöku.'
     ],
-    game: '<strong>Í leiknum:</strong> MOHOST-staða hvers sviðs ræður styrk spilanna í því sviði og vex þegar þú þjálfar það upp. Rétt mat á matsblaði afhjúpar styrk spilanna á borðinu — annars birtist hann falinn sem spurningarmerki. Útskrift krefst þess að öll sex sviðin nái A eða F (þar af minnst tvö í F).'
+    game: '<strong>Í leiknum:</strong> Hvert spil á eitt svið og styrkir það þegar þú notar spilið. Sviðin hækka R → I → A → F og þú sérð stöðuna í dagbókinni á spilaborðinu. Fyrir fulla útskrift þurfa öll sex að ná A eða F, og minnst tvö F. Auk þess þurfa COPM-markmiðin að hækka um 2 stig og þú þarft að vinna minnst 3 daga af 7.'
   },
   cmope: {
     tag: 'KJARNALÍKAN • CMOP-E • BLS. 108–109',
@@ -47,7 +47,7 @@ const GLOSSARY = {
       '<strong>5 skref COPM:</strong> Vandamálagreining → Upphafsmat → Íhlutun → Endurmat → Útreikningur breytinga.',
       '<strong>+2,0 stiga bati</strong> á Framkvæmd og Ánægju telst klínískt marktækur árangur.'
     ],
-    game: '<strong>Í leiknum:</strong> Skjólstæðingurinn segir þér hvað skiptir hann máli og þið byggið saman stiga að markmiðinu; hversu hátt hann kemst ræður stigbreytingunni (Varlegt / Passlegt / Metnaðarfullt), og Traust gefur honum meira þrek í klifrið. Markmiðsspilið þróast á Stig I → II → III (fær stærri blöndubónus á Stig II &amp; III) og kveikir á COPM-endurmati á Stig III!'
+    game: '<strong>Í leiknum:</strong> Skjólstæðingurinn segir þér hvað skiptir hann máli og þið byggið saman stiga að markmiðinu; hversu hátt hann kemst ræður stigbreytingunni (Varlegt / Passlegt / Metnaðarfullt), og Traust gefur honum meira þrek í klifrið. Markmiðsspilið (★) þróast á Stig I → II → III, styrkist á hverju stigi og kveikir á COPM-endurmati á Stigi III.'
   },
   enablement: {
     tag: 'CMOP-E • EFLINGARFÆRNI • BLS. 108',
@@ -75,7 +75,7 @@ const GLOSSARY = {
       '<strong>Vitund um eigin getu (Sense of Capacity):</strong> Skilningur og mat manneskjunnar á líkamlegri, hugrænni og félagslegri getu sinni.',
       '<strong>Sjálfsmat á áhrifamætti (Self-Efficacy):</strong> Trú manneskjunnar á að hún geti náð árangri og haft áhrif á útkomuna ef hún reynir.'
     ],
-    game: '<strong>Í leiknum:</strong> Þegar trú á eigin áhrifamætti er lág treystir skjólstæðingurinn sér ekki í þung aðalverk einn og sér heldur þarf stuðning með undirbúningi eða ró. Árangur í flæði byggir trúna upp svo öll verkefni opnast og styrkjast, en bakslag slær hana aftur niður.'
+    game: '<strong>Í leiknum:</strong> Lotur sem <strong>passa</strong> og góðir dagar byggja trúna upp, en bakslag slær hana niður. Því sterkari sem trúin er, því meira fær skjólstæðingurinn út úr lotu sem passar <strong>næstum</strong>.'
   },
   habits: {
     tag: 'MOHO • VANAMYNSTUR (HABITUATION) • BLS. 112',
@@ -85,13 +85,13 @@ const GLOSSARY = {
       '<strong>Venjur (Habits):</strong> Regluleg, hálfsjálfvirk hegðunarmynstur og rútínur sem spara orku og skipuleggja daginn.',
       '<strong>Innri hlutverk (Internalized Roles):</strong> Félagslegar stöður og sjálfsmynd (t.d. fagmaður, foreldri, vinur) sem fylgja ákveðnar væntingar og daglegar iðjur.'
     ],
-    game: '<strong>Í leiknum:</strong> Þegar sama iðjuspilið er spilað reglulega festist það sem venja og veldur minna álagi. Uppgötvað hlutverk birtist sem MOHO-kort og styrkir tengd iðjuspil.'
+    game: '<strong>Í leiknum:</strong> Þegar sama spilið er notað þrisvar verður það að venju. Þá gefur undirbúningur og hvíld meiri stuðning og krefjandi iðja verður léttari. Uppgötvað hlutverk birtist sem MOHO-kort og styrkir tengd iðjuspil.'
   },
-  vol:  { tag:'MOHOST 1/6', title:'🔥 Hvatning til iðju (Motivation)', text:'Vilji, áhugi, gildi og trú manneskjunnar á eigin áhrifamátt (Personal Causation).', game:'<strong>Í leiknum:</strong> Hækkar hratt í Flæði, við merkingarbær iðjuspil, Markmiðsspil og Kjarnaverkefni.' },
+  vol:  { tag:'MOHOST 1/6', title:'🔥 Hvatning til iðju (Motivation)', text:'Vilji, áhugi, gildi og trú manneskjunnar á eigin áhrifamátt (Personal Causation).', game:'<strong>Í leiknum:</strong> Hækkar með spilum sem snúast um áhuga og merkingu, og þegar Kjarnaverkefninu er lokið.' },
   pat:  { tag:'MOHOST 2/6', title:'🔄 Iðjumynstur (Pattern of Occupation)', text:'Daglegar venjur, rútína, hvíldartaktur og lífshlutverk sem halda deginum saman.', game:'<strong>Í leiknum:</strong> Daglegar athafnir, rútínu-, pásu- og jafnvægisspil lyfta Iðjumynstri.' },
   comm: { tag:'MOHOST 3/6', title:'💬 Samskiptafærni (Communication & Interaction)', text:'Hvernig manneskjan tjáir þarfir sínar, setur mörk, á samskipti og vinnur með öðrum.', game:'<strong>Í leiknum:</strong> Félagsleg iðjuspil, 1-á-1 spjall og Málsvörn efla Samskiptafærni.' },
   proc: { tag:'MOHOST 4/6', title:'🧩 Úrvinnslufærni (Process Skills)', text:'Einbeiting, skipulag, skrefaskipting, lausnaleit og að halda þræðinum í verkefnum.', game:'<strong>Í leiknum:</strong> Lestur, rökþrautir, skipulags- og greiningariðjur efla Úrvinnslufærni.' },
-  mot:  { tag:'MOHOST 5/6', title:'💪 Hreyfifærni (Motor Skills)', text:'Líkamleg geta, liðleiki, styrkur, þrek og að framkvæma hreyfingar innan sársaukamarka.', game:'<strong>Í leiknum:</strong> Göngutúrar, teygjur, sund og handverk lyfta Hreyfifærni án ofálags.' },
+  mot:  { tag:'MOHOST 5/6', title:'🚶 Hreyfifærni (Motor Skills)', text:'Líkamleg geta, liðleiki, styrkur, þrek og að framkvæma hreyfingar innan sársaukamarka.', game:'<strong>Í leiknum:</strong> Göngutúrar, teygjur, sund og handverk lyfta Hreyfifærni án ofálags.' },
   env:  { tag:'MOHOST 6/6', title:'🏠 Umhverfi (Environment)', text:'Efnislegt rými, verkfæri, félagslegur stuðningur, stofnanareglur og menningarleg viðmið.', game:'<strong>Í leiknum:</strong> Skipulag rýmis, umhverfisaðlaganir, bjargráð og Málsvörn lyfta Umhverfi.' },
   einkenniskort: {
     tag: 'MOHO-KORT • VILJI & VANAMYNSTUR',
@@ -100,37 +100,36 @@ const GLOSSARY = {
     game: '<strong>Í leiknum:</strong> Gefa skýran bónus (kraft og/eða Traust) á iðjuspil sem tengjast áhugamálum, gildum eða hlutverki skjólstæðings! Bakslag læsir einu korti þar til traustið batnar.'
   },
   jrc: {
-    tag: 'LYKILHUGTAK Í IÐJUÞJÁLFUN • AYRES & CSIKSZENTMIHALYI',
-    title: 'Just-Right Challenge (Passlega krefjandi áskorun)',
-    text: 'Í iðjuþjálfun er kjarninn að stilla kröfur verkefnis rétt við getu manneskjunnar — ekki of létt (stöðnun) og ekki of þungt (ofálag og bakslag). Hugmyndin á rætur sínar í hugtakinu „Just-Right Challenge“ (A. Jean Ayres, 1972/1979) og flæðiskenningu Mihaly Csikszentmihalyi (1990) um jafnvægi milli færni og áskorunar (sjá einnig Christiansen & Haertl, 2023, um stigbreytingu iðju).',
+    tag: 'LYKILHUGTAK • CSIKSZENTMIHALYI (1990)',
+    title: 'Flow (flæði)',
+    text: 'Flow er þegar maður gleymir sér í því sem maður er að gera. Tíminn hverfur og iðjan verður ánægjuleg í sjálfri sér. Sálfræðingurinn Mihaly Csikszentmihalyi setti hugmyndina fram og gerði hana þekkta með samnefndri bók árið 1990.',
     bullets: [
-      '<strong>0–49% (Rólegt):</strong> Öruggt svæði, en hægari færniþróun.',
-      '<strong>50–84% (Passlega krefjandi flæði):</strong> Gullni millivegurinn — færni, trú á eigin getu og markmið þróast þrefalt hraðar.',
-      '<strong>85–99% (Hættusvæði):</strong> Enn í miklum vexti, en við mörk ofálags.',
-      '<strong>100% (Bakslag):</strong> Ofálag — dagurinn rofnar, traust minnkar og efi bætist við.'
+      '<strong>Of létt:</strong> Iðjan reynir lítið á og leiðinn getur tekið við.',
+      '<strong>Flow:</strong> Iðjan er krefjandi, en geta og stuðningur duga til að ráða við hana.',
+      '<strong>Of þungt:</strong> Iðjan verður yfirþyrmandi. Þreyta safnast upp og hætta er á bakslagi.'
     ],
-    game: '<strong>Í leiknum:</strong> Púslaðu saman léttari og krefjandi verkefnum til að halda skjólstæðingnum á gullna milliveginum (50–99%) án þess að fara yfir mörkin.'
+    game: '<strong>Í leiknum:</strong> Stuðningurinn úr <strong>Undirbúa</strong> og <strong>Hvílast</strong> á að vera jafn mikill og iðjan í <strong>Gera</strong> er krefjandi. Þá <strong>passar</strong> lotan. Ef hún er of þung bætist við þreyta, og tvö þreytumerki sama dag verða bakslag.'
   },
   engagement: {
     tag: 'CMOP-E • TOWNSEND & POLATAJKO (2007) • BLS. 108',
-    title: 'Þátttaka — Hvað þýðir „Flæði 0/2 · Merking 0/2“?',
-    text: 'Í CMOP-E nær þátttaka (Occupational Engagement) lengra en full framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Þó hindrun dagsins falli ekki alveg í 0 tryggir þú samt dýrmæta Þátttöku án bakslags með því að fylla ANNAN HVORN teljarann hér efst:',
+    title: 'Þátttaka (Occupational Engagement)',
+    text: 'Í CMOP-E nær þátttaka lengra en framkvæmd (Townsend & Polatajko, 2007; Christiansen & Haertl, 2023, bls. 108). Það skiptir máli að taka þátt í iðju sem hefur merkingu, líka þegar ekki tekst að klára allt.',
     bullets: [
-      '<strong>Flæði (0/2):</strong> Hversu margar lotur dagsins náðu inn í <strong>Just-Right Flæði (50–99% álag)</strong>. Að ná 2 lotum í flæði tryggir Þátttöku!',
-      '<strong>Merking (0/2 á degi 1–2, 0/3 á degi 3–7):</strong> Hversu mörg <strong>merkingarbær spil</strong> þú hefur spilað í dag — þ.e. <strong>COPM-markmiðsspil</strong>, <strong>Kjarnaverkefni</strong>, <strong>aðlöguð spil</strong> úr Eflingartíma, eða notuð <strong>Bjargráð</strong>.'
+      '<strong>Framkvæmd:</strong> Að geta gert iðjuna.',
+      '<strong>Þátttaka:</strong> Að vera með í iðjunni, finna að hún skiptir máli og læra af henni.'
     ],
-    game: '<strong>Í leiknum:</strong> Um leið og annar hvor teljarinn fyllist (án 100% bakslags) birtist <strong>✓ Þátttaka tryggð</strong> — þá færðu CMOP-E Þátttöku-uppgjör í stað stöðnunar þó dagurinn klárist ekki.'
+    game: '<strong>Í leiknum:</strong> Þótt áskorun dagsins klárist ekki getur dagurinn samt endað með <strong>Þátttöku</strong>. Til þess þurfa tvær lotur að <strong>passa</strong> eða passa <strong>næstum</strong>, eða nóg af merkingarbærri iðju að vera á borðinu (2 á degi 1–2, annars 3): ★-spil, aðlöguð spil eða bjargráð. Bakslag kemur í veg fyrir það.'
   },
   grading: {
     tag: 'IÐJUÞJÁLFUN • STIGBREYTING & JAFNVÆGI • BLS. 49–55',
-    title: 'Samsetning dagsins (Activity Grading & Pacing)',
-    text: 'Iðjuþjálfar nota stigbreytingu (grading) og orkustjórnun (pacing) til að brjóta daginn upp í viðráðanleg skref — undirbúa rými og líkama, takast á við aðalverkefnið og tryggja hvíld áður en orkan þrýtur (Christiansen & Haertl, 2023, bls. 49–55).',
+    title: 'Undirbúningur, iðja og hvíld (Grading & Pacing)',
+    text: 'Iðjuþjálfar nota stigbreytingu (grading) og orkustjórnun (pacing) til að gera daginn viðráðanlegan: undirbúa rými og líkama, takast á við iðjuna og hvílast áður en orkan þrýtur (Christiansen & Haertl, 2023, bls. 49–55).',
     bullets: [
-      '<strong>Undirbúningur + Aðalverk + Ró (Dagskeðja):</strong> Sterkasta samsetningin — skilar mestum árangri og dregur úr álagi.',
-      '<strong>Undirbúningur + Aðalverk / Aðalverk + Ró:</strong> Stöðugar blöndur sem auka árangur og milda álag.',
-      '<strong>Tvö Aðalverk saman (Áhlaup):</strong> Skilar miklu afli en eykur álag hratt — gættu að mörkunum!'
+      '<strong>Undirbúa:</strong> Skipuleggja, taka til og skipta verkinu í skref svo það verði viðráðanlegra.',
+      '<strong>Gera:</strong> Iðjan sjálf. Hún má vera krefjandi ef stuðningurinn er nægur.',
+      '<strong>Hvílast:</strong> Hvíld er hluti af deginum og gefur orku til að halda áfram.'
     ],
-    game: '<strong>Í leiknum:</strong> Með því að raða 2–3 spilum sem styðja hvert annað í raufarnar færðu sterkari framvindu og betri stjórn á álaginu.'
+    game: '<strong>Í leiknum:</strong> Í hverri lotu velur þú eitt spil í hvern kassa: Undirbúa, Gera og Hvílast. Því meira krefjandi sem iðjan er, því meiri undirbúning og hvíld þarf hún.'
   },
   coping: {
     tag: 'CMOP-E • EFLING & SJÁLFSTJÓRN • MCCOLL ET AL. (2015)',
@@ -138,9 +137,10 @@ const GLOSSARY = {
     text: 'Bjargráð eru hagnýtar aðferðir sem skjólstæðingurinn tileinkar sér til að takast á við áreiti, þreytu eða hindranir í daglegu lífi (Townsend & Polatajko, 2007; McColl et al., 2015).',
     bullets: [
       'Hvert bjargráð má nota <strong>einu sinni á dag</strong> á spilaborðinu.',
-      'Ef bjargráð passar við <strong>CMOP-E áherslu dagsins</strong> (Manneskja / Umhverfi / Iðja) mildar það eða þaggar hindrun dagsins.'
+      'Aðeins þau bjargráð sem <strong>eiga við áskorun dagsins</strong> eru í töskunni, mest þrjú í einu.',
+      'Ef bjargráð passar við <strong>CMOP-E áherslu dagsins</strong> (Manneskja / Umhverfi / Iðja) gildir regla dagsins ekki í þeirri lotu.'
     ],
-    game: '<strong>Í leiknum:</strong> Þú opnar ný bjargráð með opnum svörum í Morgunpóstinum (tölvupósti frá skjólstæðingnum á morgnana, D2–D7).'
+    game: '<strong>Í leiknum:</strong> Þú opnar ný bjargráð með opnum svörum í Morgunpóstinum (tölvupósti frá skjólstæðingnum á morgnana), og stundum í samtali eftir bakslag.'
   },
   trust: {
     tag: 'CMOP-E • THERAPEUTIC USE OF SELF',
@@ -167,9 +167,9 @@ const GLOSSARY_MENU_SECTIONS = [
     items: [
       { key: 'personalCausation', label: '🌱 Trú á áhrifamætti (MOHO)' },
       { key: 'habits',            label: '🔄 Venjur & Hlutverk (MOHO)' },
-      { key: 'jrc',               label: '🔥 Just-Right Challenge' },
+      { key: 'jrc',               label: '🔥 Flow (flæði)' },
       { key: 'engagement',        label: '✨ Þátttaka (Engagement)' },
-      { key: 'grading',           label: '⚖️ Stigbreyting & Dagskeðja' },
+      { key: 'grading',           label: '⚖️ Undirbúningur & hvíld' },
       { key: 'coping',            label: '🧰 Bjargráð (Coping)' },
       { key: 'trust',             label: '🤝 Traust & Use of Self' },
       { key: 'einkenniskort',     label: '🃏 MOHO-kort (Áhugi/Gildi/Hlutv.)' }
@@ -182,7 +182,7 @@ const GLOSSARY_DOMAIN_ITEMS = [
   { key: 'pat',  label: '🔄 Mynstur' },
   { key: 'comm', label: '💬 Samskipti' },
   { key: 'proc', label: '🧩 Úrvinnsla' },
-  { key: 'mot',  label: '💪 Hreyfing' },
+  { key: 'mot',  label: '🚶 Hreyfing' },
   { key: 'env',  label: '🏠 Umhverfi' }
 ];
 
@@ -243,6 +243,10 @@ function openHelp(key, fromMenu = false) {
   }
   document.getElementById('help-game').innerHTML = g.game;
   document.getElementById('help-pop').classList.remove('hidden');
+  // Langur texti á litlum skjá er minnkaður aðeins svo minna þurfi að skruna
+  const sida = document.getElementById('help-detail-view'), kort = sida.closest('.pop-card');
+  sida.style.zoom = 1;
+  for (let z = .96; kort && kort.scrollHeight > kort.clientHeight + 1 && z > .8; z -= .04) sida.style.zoom = z;
   if (typeof SFX !== 'undefined') SFX.tap();
 }
 function closeHelp() {

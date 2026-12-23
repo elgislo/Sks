@@ -731,7 +731,7 @@ body.pc-mode .t3-boom {
   100% { transform: translate(0, 0); }
 }
 
-/* LÓÐRÉTTUR ÁLAGSMÆLIR (JUST-RIGHT) — ? FLÝTUR Á EFRA HÆGRA HORNI SVO STIKAN KREMST EKKI! */
+/* LÓÐRÉTTUR ÁLAGSMÆLIR — ? FLÝTUR Á EFRA HÆGRA HORNI SVO STIKAN KREMST EKKI! */
 .t3-thermo {
   width: 44px;
   flex: 0 0 44px;

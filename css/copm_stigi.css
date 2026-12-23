@@ -53,5 +53,8 @@
 #stg-spil .t3-c-pow { font-size: 13px; }
 #stg-spil .t3-c-load { font-size: 13px; }
 #stg-spil .t3-c-ribbon { font-size: 11px; }
+/* Andlitið í síma og kassarnir sem fljúga (fyrir framan spilið) */
+#stg-andlit { position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated; }
+#stg-yfir { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; image-rendering: pixelated; }
 /* Myndaspilið: liggur ofan á #stg-cv í upplausn skjásins */
 #stg-mynd { position: absolute; z-index: 1; pointer-events: none; image-rendering: pixelated; }

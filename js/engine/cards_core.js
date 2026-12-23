@@ -153,6 +153,7 @@ function getCardRole(def, st) {
 }
 
 function makeCardEl(inst, onClick, extraCls = '', opts = {}) {
+  if (bord4Virkt()) return BORD4.spjald(inst, onClick, extraCls);   // nýja borðið: Undirbúa · Gera · Hvílast
   const def = CARDS[inst.id], st = getCardStats(inst, opts);
   const role = getCardRole(def, st);
   const rm = ROLE_META[role];
@@ -317,6 +318,7 @@ function buildDaySummary(outcome, stars = 0) {
     mohoGained: { ...tv.mohoGainedToday },
     mohoLevelUps: [...tv.mohoLevelUpsToday],
     evolutions: [...tv.evolutionsToday],
+    evoModalShown: !!tv.v4,   // nýja borðið fagnar þróuninni sjálft, um leið og hún verður
     maxLoadToday: tv.maxLoadToday || 0,
     peakStrainEvent: tv.peakStrainEvent || null,
     curseSeenToday: tv.curseSeenToday || null,

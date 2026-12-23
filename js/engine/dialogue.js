@@ -1,6 +1,9 @@
 // ============================================================================
 // 9. MASTER RENDER & 10. VIÐTAL + MOHOST SKIMUN & MOHO ÁHUGALISTI
 // ============================================================================
+// Fleiri skjólstæðingar: merkið segir hjá hverjum maður er. Dagatalið telur daga leiksins
+const dagsmerki = () => (vikaVirk() ? `${ACTIVE_CLIENT.name.toUpperCase()}, DAGUR ${S.day}` : `DAGUR ${S.day}`);
+
 function render(skipHist = false) {
   if (typeof clearPhoneAutoTimer === 'function') clearPhoneAutoTimer();
   if (S.phase !== 'init_dlg' && S.phase !== 'fu_dlg' && S.phase !== 'crisis') TALBLODRUR.stoppa();
@@ -11,10 +14,13 @@ function render(skipHist = false) {
   const efOn = S.phase === 'workshop' && !!(S.ef && S.ef.active);
   if (!efOn && typeof efStopTimers === 'function') efStopTimers();
   if (S.phase !== 'copm' && typeof STIGI !== 'undefined') STIGI.stoppa();
-  ['scr-title', 'scr-referral', 'scr-email', 'scr-dlg', 'scr-tbl', 'scr-rew', 'scr-ef', 'scr-copm', 'scr-end'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+  if (S.phase !== 'reward' && typeof DAGSLOK !== 'undefined') DAGSLOK.stoppa();
+  const bord4 = S.phase === 'table' && !!(S.tv2 && S.tv2.v4);
+  if (!bord4 && typeof BORD4 !== 'undefined') BORD4.stoppa();
+  ['scr-title', 'scr-referral', 'scr-email', 'scr-dlg', 'scr-tbl', 'scr-tbl4', 'scr-rew', 'scr-ef', 'scr-copm', 'scr-end', 'scr-dagatal'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
   document.body.classList.toggle('phase-table', S.phase === 'table');
   if (typeof closeNotesDrawer === 'function') closeNotesDrawer();
-  const isPre = S.phase === 'title' || S.phase === 'referral';
+  const isPre = S.phase === 'title' || S.phase === 'referral' || S.phase === 'dagatal';
   if (S.phase !== 'table') {
     document.body.removeAttribute('data-time');
     document.getElementById('danger-vignette')?.classList.remove('active');
@@ -26,10 +32,18 @@ function render(skipHist = false) {
   if (typeof syncDifficultyUI === 'function') syncDifficultyUI();
   document.getElementById('boss-memo').classList.toggle('hidden', isPre || S.phase === 'end');
 
+  if (S.phase === 'dagatal') {
+    document.getElementById('phase-lbl').textContent = 'DAGATAL';
+    document.getElementById('scr-dagatal').classList.remove('hidden');
+    document.getElementById('mob-memo-box')?.classList.add('hidden');
+    renderDagatal();
+    if (!skipHist) pushHistory();
+    return;
+  }
   if (S.phase === 'title') {
     document.getElementById('phase-lbl').textContent = 'FÆRIBANDIÐ';
     document.getElementById('scr-title').classList.remove('hidden');
-    syncTutorialUI();
+    syncTutorialUI(); syncHaldaAfram(); syncKyn();
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
     if (!skipHist) pushHistory();
     return;
@@ -54,13 +68,13 @@ function render(skipHist = false) {
   document.body.classList.remove('in-deduce');
 
   const labels = {
-    init_dlg:`DAGUR ${S.day} • 1. VIÐTAL`,
-    email:`DAGUR ${S.day} • MORGUNPÓSTUR`,
-    copm:`DAGUR ${S.day} • COPM MAT`,
-    table:`DAGUR ${S.day} • BORÐ`,
-    reward:`DAGUR ${S.day} • UPPGJÖR`,
-    fu_dlg:`DAGUR ${S.day} • KVÖLDSAMTAL`,
-    workshop:`DAGUR ${S.day} • EFLING`,
+    init_dlg:`${dagsmerki()} • 1. VIÐTAL`,
+    email:`${dagsmerki()} • MORGUNPÓSTUR`,
+    copm:`${dagsmerki()} • COPM MAT`,
+    table:`${dagsmerki()} • BORÐ`,
+    reward:`${dagsmerki()} • UPPGJÖR`,
+    fu_dlg:`${dagsmerki()} • KVÖLDSAMTAL`,
+    workshop:`${dagsmerki()} • EFLING`,
     crisis:`🚨 KRÍSUSAMTAL`,
     end:`NIÐURSTAÐA`
   };
@@ -69,7 +83,7 @@ function render(skipHist = false) {
   if (S.phase === 'init_dlg' || S.phase === 'fu_dlg') { document.getElementById('scr-dlg').classList.remove('hidden'); renderDlg(skipHist); return; }
   else if (S.phase === 'email') { document.getElementById('scr-email').classList.remove('hidden'); renderMorningEmail(); if (!skipHist) maybeShowTutorial('email'); }
   else if (S.phase === 'copm') { document.getElementById('scr-copm').classList.remove('hidden'); renderCopmScreen(); if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false); if (!skipHist && S.copmMode === 'reassess') maybeShowTutorial('copm'); }
-  else if (S.phase === 'table') { document.getElementById('scr-tbl').classList.remove('hidden'); renderTable(); if (!skipHist) maybeShowTutorial('table'); }
+  else if (S.phase === 'table') { document.getElementById(bord4 ? 'scr-tbl4' : 'scr-tbl').classList.remove('hidden'); renderTable(); if (!skipHist) maybeShowTutorial('table'); }
   else if (S.phase === 'reward') { document.getElementById('scr-rew').classList.remove('hidden'); renderReward(); if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false); if (!skipHist) maybeShowTutorial('reward'); }
   else if (S.phase === 'workshop' && efOn) { document.getElementById('scr-ef').classList.remove('hidden'); efRender(skipHist); if (!skipHist && S.ef.stage === 'val') maybeShowTutorial('workshop'); }
   else if (S.phase === 'crisis') { document.getElementById('scr-dlg').classList.remove('hidden'); renderCrisisScreen(); if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false); }
@@ -149,12 +163,8 @@ function renderDlg(skipHist = false) {
         ${order.map(origIdx => `<button onclick="answerInterviewReply(${origIdx})" class="choice-btn reply-opt">${activeQ.replies[origIdx].label}</button>`).join('')}
       </div>`;
     } else if (S.interviewSub === 'deduce') {
-      renderDeductionPanel(false);
-      if (S.diagConfirmed) {
-        chEl.innerHTML = `<button onclick="openCopmScreen('pick')" class="choice-btn gold px" style="font-size:14px; padding:12px;">🎯 ÁFRAM Í COPM MARKMIÐAVAL ▶</button>`;
-      } else {
-        chEl.innerHTML = `<button onclick="setInterviewSub('qa')" class="choice-btn">◀ Til baka í viðtalsspurningar</button>`;
-      }
+      MATSBLAD.syna(false);
+      chEl.innerHTML = '';
     } else {
       const askedCount = S.askedIds.length;
       const unaskedCount = INTERVIEW_QS.filter(q => !S.askedIds.includes(q.id)).length;
@@ -354,124 +364,12 @@ function openClipboardHelp(key) {
   SFX.tap();
 }
 
-// KLÍNÍSKT MATSBLAÐ: 6 SVIÐ MOHOST (R/I/A/F eða ?) + 5 MOHO ÁHUGAFLOKKAR + FÉLAGSÞÖRF
-function renderDeductionNotesSheet() {
-  const sheet = document.getElementById('deduce-notes-sheet');
-  if (!sheet) return;
-  const clues = S.clues || [];
-  const ref = ACTIVE_CLIENT.referral || {};
-  const cluesHtml = clues.length
-    ? clues.map(c => `<div class="ded-note-item">${c}</div>`).join('')
-    : `<div class="ded-note-empty">Engar staðfestar athugasemdir ennþá — spurðu opinna spurninga í viðtalinu til að safna vísbendingum!</div>`;
-  const isMobile = document.body.classList.contains('mobile-mode');
-  sheet.innerHTML = `
-    <details class="ded-notes-details" ${isMobile ? '' : 'open'}>
-      <summary class="ded-notes-head px">
-        <span>📝 VÍSBENDINGAR &amp; ATHUGASEMDIR (${clues.length})</span>
-        <span class="ded-notes-toggle">▾</span>
-      </summary>
-      <div class="ded-notes-body">
-        <div class="ded-notes-sub mono">ÚR VIÐTALI VIÐ ${clientName('acc').toUpperCase()}:</div>
-        <div class="ded-notes-list">${cluesHtml}</div>
-        ${ref.jargon ? `
-          <details class="ded-ref-sub">
-            <summary class="mono">📄 Skoða læknatilvísun (${ref.icd || 'Tilvísun'})</summary>
-            <div class="ded-ref-txt">${ref.jargon}</div>
-          </details>
-        ` : ''}
-      </div>
-    </details>
-  `;
-}
-
-function renderDeductionPanel(isFollowUp = false) {
-  renderDeductionNotesSheet();
-  const el = document.getElementById('dlg-deduce'); el.classList.remove('hidden');
-  const lockedForDay = isFollowUp ? (S.fuDiagDoneDay >= S.day || allDiagConfirmed()) : S.diagConfirmed;
-  const filledM = MOHOST_KEYS.filter(k => !!S.guessMohost[k]).length;
-  const revMCount = MOHOST_KEYS.filter(k => S.mohostRev[k]).length;
-  const noviceBannerHtml = isNoviceMode()
-    ? `<div class="novice-auto-banner">${revMCount >= 6
-        ? '🌱 <strong>Nýliði:</strong> Öll 6 MOHOST-sviðin fylltust sjálfkrafa inn í grænu! Veldu nú sjálf(ur) <strong>2 áhugamál og félagslegt umhverfi</strong> hér neðst (þau ákveða spilastokkinn þinn!) og smelltu á „Staðfesta“.'
-        : `🌱 <strong>Nýliði:</strong> Svör þín fylltu sjálfkrafa inn <strong>${revMCount}/6 MOHOST-svið</strong> í grænu. Veldu nú sjálf(ur) <strong>2 áhugamál og félagslegt umhverfi</strong> hér neðst (og þú mátt fylla inn það sem vantar í MOHOST eða ná því í kvöldsamtölum).`}</div>`
-    : '';
-
-  el.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; border-bottom:3px solid var(--ink-black); padding-bottom:5px;">
-      <div class="px" style="font-size:12px; color:var(--paper-ink);">${isFollowUp ? 'UPPFÆRA MOHOST & ÁHUGAMAT' : 'KLÍNÍSKT MATSBLAÐ • MOHOST'}</div>
-      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-        ${!lockedForDay ? `<button onclick="cheatFillCorrectDiag(${isFollowUp})" class="dev-quick-btn" title="Prófunartakki: velur og staðfestir allt rétt strax">⚡ Velja allt rétt</button>` : ''}
-        <span class="mono" style="background:var(--ink-black); color:var(--brass-hi); padding:1px 6px; font-size:9.5px;">MOHOST-6</span>
-      </div>
-    </div>
-    ${noviceBannerHtml}
-
-    <div class="clip-sec-head mono">
-      <span>MOHOST • 6 SVIÐ (4 STOÐIR MOHO • ${filledM}/6)</span>
-      <button onclick="openClipboardHelp('mohost')" class="q-help q-mini" title="Útskýring á MOHOST skimun">?</button>
-    </div>
-    <div style="font-size:10.5px; color:var(--paper-muted); margin-bottom:5px;">Rétt MOHOST-mat sýnir <strong>styrk spilanna</strong> á borðinu (rangt eða ómetið birtist sem <strong>★?</strong>).</div>
-
-    <div>
-      ${MOHOST_KEYS.map(k => {
-        const dm = DOM_META[k];
-        const rev = S.mohostRev[k], tv = S.mohostTrue[k], trueBand = mohostBand(tv);
-        const gv = S.guessMohost[k] ? mohostBand(S.guessMohost[k]) : null;
-        const dot = rev ? '<span class="ded-status-dot" style="color:var(--stamp-green);">✓</span>' : gv ? '<span class="ded-status-dot" style="color:var(--brass-lo);">✓</span>' : '<span class="ded-status-dot" style="color:var(--paper-muted);">?</span>';
-        const bandOpts = [
-          { val:'RI', lbl: (rev && trueBand === 'RI') ? `✓ R/I (${tv})` : 'R/I • Hamlar/Hindrar' },
-          { val:'AF', lbl: (rev && trueBand === 'AF') ? `✓ A/F (${tv})` : 'A/F • Leyfir/Auðveldar' }
-        ];
-        return `<div class="deduce-row deduce-mohost-row">
-          <span class="mono deduce-lbl">
-            <span class="deduce-name">${dot}${dm.icon} ${dm.short}</span>
-            <span class="deduce-pillar">(${dm.pillar})</span>
-            <button type="button" onclick="openHelp('${k}')" class="q-help q-mini" title="${dm.full}">?</button>
-          </span>
-          <div class="deduce-btns">${bandOpts.map(o => {
-            const isGreen = rev && o.val === trueBand;
-            const isSel = !isGreen && gv === o.val;
-            return `<button type="button" onclick="setMohostGuess('${k}','${o.val}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(rev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
-          }).join('')}</div>
-        </div>`;
-      }).join('')}
-    </div>
-
-    <div class="clip-sec-head mono" style="margin-top:10px;">
-      <span>MOHO ÁHUGALISTI (VILJI • ${S.guessInterests.length}/2) → ÁKVEÐUR SPILASTOKK</span>
-      <button type="button" onclick="openClipboardHelp('interests')" class="q-help q-mini" title="Um MOHO Áhugalistann">?</button>
-    </div>
-
-    <div class="deduce-row deduce-interests-row" style="border-bottom:none; padding:4px 0 2px;">
-      <div class="deduce-btns" style="display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:5px; width:100%;">
-        ${Object.values(INTEREST_META).map(m => {
-          const isGreen = S.interestsRev.includes(m.id);
-          const isSel = !isGreen && S.guessInterests.includes(m.id);
-          return `<button type="button" onclick="toggleInterestGuess('${m.id}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" style="padding:6px 7px; text-align:left; font-size:11px;" ${(isGreen || lockedForDay) ? 'disabled' : ''}>${isGreen || isSel ? '✓ ' : ''}${m.icon} ${m.short}</button>`;
-        }).join('')}
-      </div>
-    </div>
-
-    <div class="deduce-row deduce-social-row" style="border-bottom:none; margin-top:4px;">
-      <span class="mono deduce-lbl" style="font-size:11px;"><span>Félagslegt umhverfi:</span> <button type="button" onclick="openHelp('env')" class="q-help q-mini" title="Um Umhverfi í MOHO">?</button></span>
-      <div class="deduce-btns">
-        ${[{k:'solo', lbl:'👤 Einvera / rólegt'}, {k:'group', lbl:'👥 Hópur / félagsskapur'}].map(o => {
-          const isGreen = S.socialPrefRev && ACTIVE_CLIENT.trueSocialPref === o.k;
-          const isSel = !isGreen && S.guessSocialPref === o.k;
-          return `<button type="button" onclick="setSocialPrefGuess('${o.k}')" class="dbtn ${isGreen ? 'ok' : isSel ? 'sel' : ''}" ${(S.socialPrefRev || lockedForDay) ? 'disabled' : ''}>${o.lbl}</button>`;
-        }).join('')}
-      </div>
-    </div>
-
-    ${!lockedForDay ? `<button onclick="confirmDiagnosis(${isFollowUp})" class="cta-brass" style="margin-top:10px;">✓ STAÐFESTA KLÍNÍSKT MAT</button>` : ''}
-  `;
-}
-
+// Klíníska matsblaðið er teiknað í matsblad.js (MATSBLAD); hér eru svörin geymd og metin
 function setMohostGuess(k, v) {
   const isFu = S.phase === 'fu_dlg';
   if (S.mohostRev[k] || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
   S.guessMohost[k] = S.guessMohost[k] === v ? null : v;
-  SFX.tap(); renderDeductionPanel(isFu);
+  SFX.tap(); MATSBLAD.syna(isFu);
 }
 
 function toggleInterestGuess(intKey) {
@@ -484,14 +382,14 @@ function toggleInterestGuess(intKey) {
     const unconfIdx = S.guessInterests.findIndex(k => !S.interestsRev.includes(k));
     if (unconfIdx >= 0) S.guessInterests.splice(unconfIdx, 1, intKey);
   }
-  SFX.tap(); renderDeductionPanel(isFu);
+  SFX.tap(); MATSBLAD.syna(isFu);
 }
 
 function setSocialPrefGuess(val) {
   const isFu = S.phase === 'fu_dlg';
   if (S.socialPrefRev || (!isFu && S.diagConfirmed) || (isFu && S.fuDiagDoneDay >= S.day)) return;
   S.guessSocialPref = S.guessSocialPref === val ? null : val;
-  SFX.tap(); renderDeductionPanel(isFu);
+  SFX.tap(); MATSBLAD.syna(isFu);
 }
 
 // DEV QUICK-FILL HELPERS
@@ -617,13 +515,25 @@ function startFollowUpScene() {
   applyFollowUpLine(); render();
 }
 
-// Opnar útskriftarsenuna (Dagur 7). Kallandinn sér um skilyrðin (MOHOST + COPM).
+// Opnar lokasamtalið (Dagur 7). ljukaViku() í copm_core.js ákveður hvort endirinn er opinn.
+// Persóna sem á ekki samtal fyrir opna endinn fer beint á lokaskjáinn.
 function startGradScene() {
+  if (S.opinnEndir && typeof ACTIVE_CLIENT.opinnEndir !== 'function') { S.phase = 'end'; S.endResult = 'opinn'; render(); return; }
   S.phase = 'fu_dlg'; S.fuScene = 'day7_grad'; S.fuLineIdx = 0; S.fuChoiceDone = false; S.fuReactionText = ''; S.fuSub = null; S.dlgFb = null; S.showPeer = false;
   applyFollowUpLine(); render();
 }
 
-function getFuScript() { return ACTIVE_CLIENT.getFollowUpScene(S); }
+// Opinn endi: línan um sviðið sem óx mest og línan um sviðið sem stendur veikast
+function opinnEndirVal(S) {
+  const L = ACTIVE_CLIENT.opinnEndirLinur, fyrst = ACTIVE_CLIENT.mohostInit, svid = Object.keys(L);
+  const veikast = [...svid].sort((a, b) => S.mohost[a] - S.mohost[b])[0];
+  const mest = svid.filter(k => k !== veikast).sort((a, b) => (S.mohost[b] - fyrst[b]) - (S.mohost[a] - fyrst[a]))[0];
+  return { gott: L[mest][0], ovist: L[veikast][1] };
+}
+
+function getFuScript() {
+  return S.opinnEndir && S.fuScene === 'day7_grad' ? ACTIVE_CLIENT.opinnEndir(S) : ACTIVE_CLIENT.getFollowUpScene(S);
+}
 
 function applyFollowUpLine() {
   const sc = getFuScript(), ln = sc.lines[Math.min(S.fuLineIdx, sc.lines.length - 1)];
@@ -725,7 +635,7 @@ function renderPhoneChatIfActive() {
   const headPort = document.getElementById('phone-head-port');
   if (headPort && typeof drawSecondaryPortrait === 'function') drawSecondaryPortrait(headPort);
 
-  const renderKey = `${S.day}|${S.fuScene}|${block.idx}`;
+  const renderKey = `${S.clientId}|${S.day}|${S.fuScene}|${block.idx}`;
   const isFreshStep = renderKey !== lastPhoneRenderKey;
   lastPhoneRenderKey = renderKey;
 
@@ -840,6 +750,13 @@ function getAvailableFollowUpQs() {
   return picked;
 }
 
+// Viðvörun kvöldsins fyrir næsta dag. previewHint geymir reglu gamla borðsins í sviganum aftast; nýja borðið segir sína eigin reglu.
+function aminningTexti(ch) {
+  let t = ch.previewHint || ch.name;
+  if (vikaVirk()) t = t.replace(' á morgun', '');
+  return bord4Virkt() ? `${t.replace(/\s*\([^()]*\)\.?\s*$/, '')}. ${BORD4.reglaTexti(ch)}` : t;
+}
+
 function renderFollowUpScene(chEl) {
   const sc = getFuScript();
   if (S.fuChoiceDone) {
@@ -860,10 +777,8 @@ function renderFollowUpScene(chEl) {
       return;
     }
     if (S.fuSub === 'deduce') {
-      renderDeductionPanel(true);
-      chEl.innerHTML = S.lastOutcome === 'relapse'
-        ? `<button onclick="startNextDay()" class="choice-btn gold px" style="padding:12px;">☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶</button>`
-        : `<button onclick="openWs('hub')" class="choice-btn gold px" style="padding:12px;">🩺 ÁFRAM Í EFLINGARTÍMA (CMOP-E) ▶</button>`;
+      MATSBLAD.syna(true);
+      chEl.innerHTML = '';
       return;
     }
     if (S.fuSub === 'retry_list') {
@@ -873,7 +788,7 @@ function renderFollowUpScene(chEl) {
         html += `<button onclick="S.fuSub='deduce'; S.dlgFb=null; renderDlg();" class="choice-btn teal">📋 Uppfæra MOHOST &amp; Áhugalista ▶</button>`;
       }
       html += S.lastOutcome === 'relapse'
-        ? `<button onclick="startNextDay()" class="choice-btn gold">☀️ LJÚKA DEGI &amp; HEFJA DAG ${S.day + 1} ▶</button>`
+        ? `<button onclick="startNextDay()" class="choice-btn gold">☀️ LJÚKA DEGI${vikaVirk() ? '' : ` &amp; HEFJA DAG ${S.day + 1}`} ▶</button>`
         : `<button onclick="openWs('hub')" class="choice-btn gold">🩺 ÁFRAM Í EFLINGARTÍMA (CMOP-E) ▶</button>`;
       chEl.innerHTML = html;
       return;
@@ -884,23 +799,23 @@ function renderFollowUpScene(chEl) {
     const canInterview = !allDiagConfirmed() && (availQs.length > 0 || canRediagnose);
     const nextCh = typeof getDailyChallenge === 'function' ? getDailyChallenge(Math.min(S.maxDays, S.day + 1)) : null;
     const previewLine = (nextCh && S.day < S.maxDays)
-      ? `<div class="dlg-feedback pos dlg-leid" style="text-align:left; margin-bottom:6px;">📅 <strong>Viðvörun fyrir Dag ${S.day + 1}:</strong> ${nextCh.previewHint || nextCh.name}</div>`
+      ? `<div class="dlg-feedback pos dlg-leid" style="text-align:left; margin-bottom:6px;">📅 <strong>${vikaVirk() ? `Næst þegar þú hittir ${clientName('acc')}` : `Viðvörun fyrir Dag ${S.day + 1}`}:</strong> ${aminningTexti(nextCh)}</div>`
       : '';
 
     if (isRelapse) {
-      let html = `${previewLine}<div class="int-section-head dlg-haus" style="color:#fb7185;">⚠️ Vegna bakslags í dag er Eflingartími takmarkaður — hlustaðu og endurskoðaðu MOHOST/Áhugamat fyrir morgundaginn:</div>`;
+      let html = `${previewLine}<div class="int-section-head dlg-haus" style="color:#fb7185;">⚠️ Vegna bakslags í dag er Eflingartími takmarkaður — hlustaðu og endurskoðaðu MOHOST/Áhugamat fyrir næsta dag:</div>`;
       if (canInterview) {
         html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Okei… ef þú ætlar í alvörunni að hlusta núna, hvað viltu vita?“'; renderDlg();" class="choice-btn teal">
           💬 Kafa dýpra í samtal &amp; uppfæra MOHOST mat ▶
-          <span class="choice-sub">Ræða nánar við ${clientName('acc')} og laga MOHOST &amp; Áhugalista fyrir morgundaginn.</span>
+          <span class="choice-sub">Ræða nánar við ${clientName('acc')} og laga MOHOST &amp; Áhugalista fyrir næsta dag.</span>
         </button>`;
       }
-      html += `<button onclick="startNextDay()" class="choice-btn gold">☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶</button>`;
+      html += `<button onclick="startNextDay()" class="choice-btn gold">${vikaVirk() ? '🌙 LJÚKA DEGINUM' : `☀️ HEFJA DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir)`} ▶</button>`;
       chEl.innerHTML = html;
       return;
     }
 
-    let html = `${previewLine}<div class="int-section-head dlg-haus">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir morgundaginn:</div>`;
+    let html = `${previewLine}<div class="int-section-head dlg-haus">Tíminn á Færibandinu er naumur — veldu einn hlut til að vinna í fyrir næsta dag:</div>`;
     if (canInterview) {
       html += `<button onclick="S.fuSub='retry_list'; S.dlgFb=null; S.dlgText='„Hvað viltu ræða nánar við mig í dag? Ég er alveg til í að svara.“'; renderDlg();" class="choice-btn teal">
         💬 Kafa dýpra í samtal &amp; uppfæra MOHOST/Áhugamat ▶
@@ -909,7 +824,7 @@ function renderFollowUpScene(chEl) {
     }
     html += `<button onclick="openWs('hub')" class="choice-btn gold">
       🩺 Fara í Eflingartíma (CMOP-E) ▶
-      <span class="choice-sub">Sestu við borðið með ${clientName('dat')} og veljið saman hvað þið vinnið í fyrir morgundaginn!</span>
+      <span class="choice-sub">Sestu við borðið með ${clientName('dat')} og veljið saman hvað þið vinnið í fyrir næsta dag!</span>
     </button>`;
     chEl.innerHTML = html;
     return;
@@ -942,7 +857,7 @@ function nextFuLine() {
 function pickFuChoice(idx) {
   clearPhoneAutoTimer();
   const ch = getFuScript().choices[idx];
-  if (ch.finishGrad) { S.phase = 'end'; S.endResult = 'graduated'; SFX.win(); render(); return; }
+  if (ch.finishGrad) { S.phase = 'end'; S.endResult = S.opinnEndir ? 'opinn' : 'graduated'; if (S.opinnEndir) SFX.tap(); else SFX.win(); render(); return; }
   const trustDelta = ch.trust || 0;
   if (trustDelta >= 6) recordUseOfSelf('best');
   else if (trustDelta > 0) recordUseOfSelf('good');

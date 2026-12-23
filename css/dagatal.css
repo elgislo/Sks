@@ -1,0 +1,42 @@
+/* ============================================================================
+   DAGATALIÐ (#scr-dagatal) milli daga. Teiknað í js/engine/vikan.js. Öll nöfn byrja á dt-.
+   Aldrei skrun: reitirnir skipta hæðinni jafnt á milli sín (cqh/cqw).
+   ============================================================================ */
+#scr-dagatal { align-items: center; justify-content: center; overflow: hidden; background: #0b0806; padding: 0; }
+body.mobile-mode .stage:has(#scr-dagatal:not(.hidden)) { min-height: 0; height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px); }
+body.mobile-mode .game-frame:has(#scr-dagatal:not(.hidden)) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+body.mobile-mode #scr-dagatal { flex: 1 1 0; min-height: 0; }
+.dt-blad { container-type: size; width: 100%; height: 100%; max-width: 1180px; max-height: 760px; box-sizing: border-box; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; padding: 18px 24px; font: 400 22px/1 'Jersey 15', 'JetBrains Mono', monospace; color: #33241a; background: #e6d3ac; border: 4px solid #141210; box-shadow: inset 0 4px 0 #f6e8c8, inset 0 -4px 0 #b99b68; }
+.dt-blad h1 { margin: 0; font: 400 36px/1 'Jersey 15'; color: #7a3b1d; }
+.dt-net { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 7px; min-height: 0; }
+.dt-dagur { container-type: size; position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #f3e6c8; border: 3px solid #33241a; overflow: hidden; }
+.dt-dagur > b { position: absolute; left: 6px; top: 4px; font-weight: 400; font-size: 22px; color: #8a5a2b; }
+.dt-dagur canvas, .dt-dagur .dt-ny { width: min(64px, 52cqh, 60cqw); height: auto; aspect-ratio: 1; image-rendering: pixelated; }
+.dt-ny { display: grid; place-items: center; font-style: normal; font-size: 34px; color: #f3e6c8; background: #7b6650; }
+.dt-dagur span { font-size: 20px; white-space: nowrap; } .dt-dagur small { font-size: 17px; color: #6b553f; white-space: nowrap; min-height: 1em; }
+.dt-dagur.buid { background: #d8c49b; } .dt-dagur.buid canvas { opacity: .65; }
+.dt-dagur.sigur small { color: #1f6b38; } .dt-dagur.bak small { color: #9c2a2a; } .dt-dagur.thatt small { color: #1f5f73; }
+.dt-dagur.sigur { box-shadow: inset 0 -6px 0 #2f8f50; } .dt-dagur.bak { box-shadow: inset 0 -6px 0 #b83a34; } .dt-dagur.thatt { box-shadow: inset 0 -6px 0 #2f86a0; }
+.dt-dagur.nu { background: #ecc26c; border-color: #7a3b1d; outline: 3px solid #7a3b1d; }
+.dt-idag { display: flex; align-items: center; gap: 16px; font-size: 24px; }
+.dt-idag > canvas, .dt-idag > .dt-ny { width: 72px; height: 72px; image-rendering: pixelated; border: 3px solid #33241a; box-sizing: border-box; background-color: #f3e6c8; flex: none; } .dt-idag > .dt-ny { background: #7b6650; }
+.dt-idag p { margin: 0; flex: 1; min-width: 0; line-height: 1.1; } .dt-idag b { font-weight: 400; font-size: 30px; color: #7a3b1d; }
+.dt-idag .cta-brass { width: auto; flex: none; padding: 14px 24px; }
+.dt-idag.lok > div { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 20px; } .dt-idag.lok canvas { width: 60px; height: 60px; image-rendering: pixelated; flex: none; } .dt-idag.lok b { font-size: 25px; } .dt-idag small { color: #6b553f; }
+@media (max-height: 500px) {
+  .dt-blad { gap: 6px; padding: 6px 12px; grid-template-columns: auto 1fr; grid-template-rows: auto minmax(0, 1fr); align-items: center; } .dt-net { grid-column: 1 / 3; align-self: stretch; gap: 4px; }
+  .dt-blad h1 { font-size: 26px; } .dt-idag { grid-area: 1 / 2; justify-content: flex-end; font-size: 18px; gap: 9px; } .dt-idag > canvas, .dt-idag > .dt-ny { width: 40px; height: 40px; font-size: 24px; } .dt-idag b { font-size: 20px; } .dt-idag p { flex: 0 1 auto; } .dt-idag .cta-brass { padding: 8px 14px; }
+  .dt-idag.lok canvas { width: 34px; height: 34px; } .dt-idag.lok b { font-size: 18px; } .dt-idag.lok > div { flex: 0 1 auto; font-size: 15px; }
+  .dt-dagur { border-width: 2px; gap: 1px; } .dt-dagur > b { font-size: 17px; left: 4px; top: 2px; } .dt-dagur span { font-size: 16px; } .dt-dagur small { font-size: 14px; }
+}
+body.mobile-mode .dt-blad { padding: 10px 9px; gap: 9px; } body.mobile-mode .dt-net { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+body.mobile-mode .dt-dagur { border-width: 2px; display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr 1fr; column-gap: 5px; padding: 0 3px 0 26px; justify-items: start; }
+body.mobile-mode .dt-dagur > b { left: 4px; font-size: 19px; } body.mobile-mode .dt-dagur canvas, body.mobile-mode .dt-dagur .dt-ny { grid-row: 1 / 3; width: min(34px, 70cqh); font-size: 20px; }
+body.mobile-mode .dt-dagur span { font-size: 16px; align-self: end; } body.mobile-mode .dt-dagur small { font-size: 13px; align-self: start; }
+body.mobile-mode .dt-blad h1 { font-size: 30px; } body.mobile-mode .dt-idag { flex-wrap: wrap; font-size: 20px; gap: 9px 12px; } body.mobile-mode .dt-idag b { font-size: 25px; } body.mobile-mode .dt-idag .cta-brass { width: 100%; }
+body.mobile-mode .dt-idag > canvas, body.mobile-mode .dt-idag > .dt-ny { width: 54px; height: 54px; } body.mobile-mode .dt-idag.lok > div { flex: 1 1 100%; }
+/* Lágir reitir: litaröndin neðst segir hvernig dagurinn fór */
+@container (max-height: 72px) { .dt-dagur small { display: none; } body.mobile-mode .dt-dagur span { grid-row: 1 / 3; align-self: center; } }
+@container (max-width: 112px) { body.mobile-mode .dt-dagur small { font-size: 12px; letter-spacing: -.02em; } body.mobile-mode .dt-dagur { column-gap: 3px; } }
+@container (max-width: 90px) { .dt-dagur > b { font-size: 15px !important; } body.mobile-mode .dt-dagur span { font-size: 15px; } }
+#btn-halda-afram { margin-bottom: 10px; }

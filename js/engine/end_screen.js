@@ -12,6 +12,38 @@ function dismissDropoutCurtain() {
   setTimeout(() => { cur.classList.add('hidden'); cur.classList.remove('fading'); }, 300);
 }
 
+// Lokaskjárinn skrunar aldrei: komist skýrslan ekki fyrir skiptist hún í fjóra flipa,
+// og sé flipinn enn of hár minnkar efnið þangað til það passar.
+let endResizeBound = false, endResizeT = null;
+function endaFlipi(flipi) {
+  const card = document.getElementById('end-card');
+  if (!card) return;
+  card.dataset.flip = flipi;
+  document.querySelectorAll('#end-flipar button').forEach(e => e.setAttribute('aria-pressed', String(e.dataset.f === flipi)));
+  const b = document.getElementById('end-body');
+  b.style.zoom = '';
+  if (!card.classList.contains('med-flipum')) return;
+  for (let z = 0.96; z >= 0.6 && endaYfir() > 1; z -= 0.04) b.style.zoom = z.toFixed(2);
+}
+function endaYfir() {
+  const card = document.getElementById('end-card'), rot = document.documentElement;
+  return Math.max(card.scrollHeight - card.clientHeight, rot.scrollHeight - window.innerHeight);
+}
+function radaLokaskja() {
+  if (!S || S.phase !== 'end') return;
+  const card = document.getElementById('end-card');
+  card.classList.remove('med-flipum');
+  const b = document.getElementById('end-body');
+  b.style.zoom = '';
+  // Tölva: munar litlu? Þá minnkar skýrslan örlítið og sést öll í einu, án flipa
+  if (!document.body.classList.contains('mobile-mode') && window.innerHeight > 480) {
+    for (let z = 0.96; z >= 0.84 && endaYfir() > 1; z -= 0.04) b.style.zoom = z.toFixed(2);
+    if (endaYfir() <= 1) return;
+  }
+  card.classList.toggle('med-flipum', endaYfir() > 1);
+  endaFlipi(card.dataset.flip || 'endir');
+}
+
 function renderEnd() {
   const scr = document.getElementById('scr-end');
   const sun = document.getElementById('end-sunburst');
@@ -45,8 +77,8 @@ function renderEnd() {
   }
 
   if (scr) {
-    scr.classList.remove('is-grad', 'is-gold', 'is-dropout', 'is-timeout');
-    scr.classList.add(isGrad ? 'is-grad' : isDrop ? 'is-dropout' : 'is-timeout');
+    scr.classList.remove('is-grad', 'is-gold', 'is-dropout', 'is-opinn');
+    scr.classList.add(isGrad ? 'is-grad' : isDrop ? 'is-dropout' : 'is-opinn');
     if (isGold) scr.classList.add('is-gold');
   }
   if (sun) sun.classList.toggle('hidden', !isGrad);
@@ -55,7 +87,7 @@ function renderEnd() {
     if (isDrop) portTag.textContent = 'BROTTFALL';
   }
 
-  drawClientPortrait(document.getElementById('end-port'), isGrad ? 'interested' : isDrop ? 'anxious' : 'tired', false);
+  drawClientPortrait(document.getElementById('end-port'), isGrad ? 'interested' : isDrop ? 'anxious' : 'thinking', false);
 
   // 1. MOHOST Fyrir -> Eftir kubbar
   const initM = (ACTIVE_CLIENT && ACTIVE_CLIENT.mohostInit) || { vol: 34, pat: 34, comm: 36, proc: 50, mot: 22, env: 24 };
@@ -172,9 +204,13 @@ function renderEnd() {
       ? `📩 YFIRMAÐUR: „Tölurnar komu vel út hjá ${clientName('dat')}, ${S.playerName}. Næsti skjólstæðingur er þegar mættur á biðstofuna.“`
       : isDrop
       ? `📩 YFIRMAÐUR: „${ACTIVE_CLIENT.name} færður af listanum án útskriftar. Næsta tilvísun bíður þegar í innhólfi þínu.“`
-      : `📩 YFIRMAÐUR: „Sjö dagar eru liðnir, ${S.playerName}. Við höfum ekki svigrúm fyrir framlengingu — mál flutt af listanum.“`);
+      : `📩 YFIRMAÐUR: „Sjö dagar eru liðnir, ${S.playerName}. Við höfum ekki svigrúm fyrir framlengingu — ég tek málið af listanum. Hvernig þetta fer kemur víst í ljós.“`);
 
   S.endAnimPlayed = true;
+  const takki = document.getElementById('btn-end-restart');
+  if (takki) takki.textContent = vikaVirk() ? 'ÁFRAM ▶' : '🔄 SPILA AFTUR';
+  if (firstPlay && card) card.dataset.flip = 'endir';
+  if (!endResizeBound) { endResizeBound = true; window.addEventListener('resize', () => { clearTimeout(endResizeT); endResizeT = setTimeout(radaLokaskja, 160); }); }
 
   const bottomPairHtml = `<div class="end-bottom-row">${timelineHtml}${otPanelHtml}</div>`;
 
@@ -235,11 +271,11 @@ function renderEnd() {
     const causeReason = S.trust <= 10
       ? `Traust hrundi niður í <strong>${S.trust}%</strong> — meðferðarsambandið rofnaði áður en við náðum að byggja öryggi.`
       : S.relapses >= S.maxRelapses
-      ? `<strong>${S.relapses}× ofálag (100%)</strong> á sömu vikunni — mörkin voru ítrekað brotin og trú ${clientName('gen')} á eigin getu gaf sig.`
+      ? `<strong>${S.relapses}× bakslag</strong> á sömu vikunni — mörkin voru ítrekað brotin og trú ${clientName('gen')} á eigin getu gaf sig.`
       : `Krísusamtalið við útidyrnar tókst ekki — ${ACTIVE_CLIENT.name} upplifði að ekki væri hlustað á þarfir sínar og mörk.`;
     const clinicalTip = S.trust <= 10
       ? 'Ábending: Forðastu dómhörð/stjórnsöm viðtalssvör og óhentug spil sem ganga þvert á áhugamál og félagsþörf skjólstæðings.'
-      : 'Ábending: Stöðvaðu í Flæðissvæðinu (50–99%), nýttu Ró-spil (🌿) og Bjargráð til að forðast 100% bakslag, og hlustaðu djúpt í krísusamtalinu.';
+      : 'Ábending: Undirbúðu þungu verkin og hvíldu á milli, nýttu bjargráðin áður en þreytan safnast upp og hlustaðu vel í krísusamtalinu.';
     if (sub) sub.textContent = `${ACTIVE_CLIENT.name} gekk út af Færibandinu áður en vikunni lauk.`;
 
     const dq = typeof ACTIVE_CLIENT.dropoutQuote === 'function'
@@ -263,30 +299,27 @@ function renderEnd() {
       endDropCurtainTimer = setTimeout(() => dismissDropoutCurtain(), 2200);
     }
   } else {
+    // Opinn endi: vikan er búin en framhaldið óvíst. Ekki tap, svo hér er hvorki rautt né listi yfir það sem vantaði.
     if (stamp) {
-      stamp.className = 'end-stamp px timeout';
-      stamp.textContent = '⏳ TÍMI ÚTRUNNINN';
+      stamp.className = 'end-stamp px opinn';
+      stamp.textContent = 'VIKUNNI LOKIÐ';
     }
-    if (kicker) kicker.textContent = `LOKASKÝRSLA • DAGUR ${S.maxDays}/${S.maxDays} • TRAUST ${S.trust}%`;
+    if (kicker) kicker.textContent = `VIKULOK • DAGUR ${S.maxDays}/${S.maxDays} • TRAUST ${S.trust}%`;
     if (t) {
-      t.textContent = `⏳ TÍMINN RANN ÚT Á FÆRIBANDINU`;
-      t.style.color = '#b45309';
+      t.textContent = 'Framhaldið er óskrifað';
+      t.style.color = '#2f5f73';
     }
-    const mChk = mohostGradCheck();
-    const missingParts = [];
-    if (!mChk.ok) missingParts.push('MOHOST náði ekki öllum 6 sviðum í A/F (≥2 F)');
-    if (!copmGradOk()) missingParts.push('COPM náði ekki +2,0 bætingu á bæði Framkvæmd og Ánægju');
-    if (sub) {
-      sub.innerHTML = `Sjö dagar liðu án útskriftar: <strong>${missingParts.join(' • ') || 'Útskriftarskilyrði ekki uppfyllt'}</strong>.`;
-    }
+    if (sub) sub.textContent = `Sjö dagarnir með ${clientName('dat')} eru liðnir. Enginn veit enn hvernig þetta fer.`;
     b.innerHTML = `
-      <div class="end-epilogue-box">
-        <div class="end-epilogue-lbl mono">📋 KLÍNÍSK HUGLEIÐING</div>
-        <div class="end-epilogue-txt">Nýttu <strong>50–99% Flæðissvæðið</strong> fyrir 3× MOHOST-bata, þróaðu COPM-markmiðin upp í Stig II–III og nýttu CMOP-E Eflingartímann á hverju kvöldi til að ná útskrift fyrir lok Dags 7!</div>
+      <div class="end-epilogue-box opinn">
+        <div class="end-epilogue-lbl mono">6 VIKUM SÍÐAR…</div>
+        <div class="end-autt" role="img" aria-label="Auð síða í dagbókinni"></div>
       </div>
       ${metricsHtml}
       ${bottomPairHtml}
       <div class="end-boss-memo">${bossLine}</div>`;
-    if (firstPlay) SFX.crash();
+    if (firstPlay && SFX.trait) SFX.trait(1);
   }
+  radaLokaskja();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(radaLokaskja);
 }

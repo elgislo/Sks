@@ -1,0 +1,156 @@
+/* ============================================================================
+   DAGSLOK (#scr-rew): sjúkraskráin á borðinu, talblöðrur og verðlaunaspilin.
+   Teiknað í js/engine/dagslok.js. Öll nöfn byrja á dl-, stöðuklasar (upp, nidur,
+   lent, simi …) aðeins ofan á þeim. Allt innan #dl-sida kvarðast saman með zoom
+   svo aldrei þurfi að skruna (regla 16 í AGENTS.md).
+   ============================================================================ */
+#scr-rew { align-items: center; justify-content: center; overflow: hidden; background: #0b0806; }
+/* Sími: ramminn fyllir skjáinn nákvæmlega (annars stækkar hann með efninu og síðan skrunar) */
+body.mobile-mode .stage:has(#scr-rew:not(.hidden)) { min-height: 0; height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px); }
+body.mobile-mode .game-frame:has(#scr-rew:not(.hidden)) { flex: 1 1 0; height: 0; min-height: 0; overflow: hidden; }
+body.mobile-mode #scr-rew { flex: 1 1 0; min-height: 0; overflow: hidden; }
+
+#dl-sida { position: relative; display: flex; flex-direction: column; font: 400 22px/1 'Jersey 15', 'JetBrains Mono', monospace; color: #ece4cf; }
+#dl-haus { flex: 0 0 58px; display: flex; align-items: center; gap: 14px; padding: 0 20px; background: #1a100a; border-bottom: 3px solid #3a2213; }
+#dl-haus h1 { margin: 0; font: 400 32px/1 'Jersey 15'; letter-spacing: .02em; color: #ecc26c; }
+#dl-haus .dl-undir { color: #b5a78e; }
+#dl-haus .dl-bil { flex: 1; }
+#dl-haus .dl-traust { color: #86efac; }
+#dl-haus button { font: inherit; background: #ece4cf; color: #1c1814; border: 3px solid #141210; padding: 5px 12px 6px; cursor: pointer; }
+#dl-sena { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+#dl-sena > #dl-cv { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+#dl-inni { position: absolute; top: 0; bottom: 0; left: 50%; width: 1240px; margin-left: -620px; }
+#dl-fotur:empty { display: none; }
+#dl-fotur { flex: 0 0 auto; padding: 12px 20px 14px; background: #1a100a; border-top: 3px solid #3a2213; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+/* Talblöðrur: bolur og stél eru ein pixlamynd (bladra()), teiknuð eftir sömu kortum og í samtölunum */
+.dl-bl { position: absolute; isolation: isolate; box-sizing: border-box; padding: 20px 24px 21px; color: #2d181b; text-wrap: pretty; width: fit-content; font-size: 26px; max-width: 540px; }
+.dl-bl > canvas { position: absolute; z-index: -1; image-rendering: pixelated; pointer-events: none; filter: drop-shadow(4px 4px 0 rgba(0,0,0,.4)); }
+.dl-bl.h { left: 692px; } .dl-bl.v { right: 692px; }
+.dl-svar::after { content: ''; position: absolute; inset: 0; z-index: -1; border: 15px solid transparent; border-image: var(--bl-krem) 15 fill / 15px / 0 stretch; }
+.dl-bl p { margin: 0; } .dl-bl p + p { margin-top: 10px; } .dl-bl b { font-weight: 400; color: #8a3b1d; }
+.dl-merki { display: block; margin-bottom: 5px; font-size: 20px; color: #8a5a2b; } .dl-merki.r { color: #b0282f; }
+
+/* Sjúkraskráin sem liggur opin á borðinu */
+#dl-bok { position: absolute; }
+#dl-bok > canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+.dl-opna { position: absolute; top: 16px; bottom: 21px; color: #33241a; display: flex; flex-direction: column; }
+.dl-opna.a { left: 28px; right: calc(50% + 18px); } .dl-opna.b { left: calc(50% + 18px); right: 28px; }
+.dl-opna h2 { margin: 0 0 7px; font: inherit; color: #8a5a2b; border-bottom: 2px solid #c9b48c; padding-bottom: 4px; }
+.dl-lina { flex: 1; display: grid; grid-template-columns: 22px auto 1fr auto; grid-template-rows: 18px 12px; column-gap: 7px; align-content: center; align-items: center; font-size: 21px; max-height: 38px; }
+.dl-lina canvas { grid-row: 1 / 3; width: 22px; height: 22px; image-rendering: pixelated; }
+.dl-lina .dl-stika { grid-column: 2 / 5; }
+.dl-mark canvas { width: 22px; height: 22px; image-rendering: pixelated; }
+.dl-lina .dl-stig { color: #7b6650; font-size: 19px; white-space: nowrap; }
+.dl-lina .dl-br { text-align: right; color: #9a8767; font-size: 19px; white-space: nowrap; } .dl-lina.upp .dl-br { color: #1f7a3f; font-size: 21px; } .dl-lina.stjarna .dl-br { color: #b8530f; }
+.dl-stika { position: relative; height: 12px; background: #cdbb95; border: 2px solid #33241a; box-sizing: border-box; }
+.dl-stika i { position: absolute; top: 0; bottom: 0; left: 0; background: var(--l); box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.18); }
+.dl-stika i.nytt { background: #fff3b0; outline: 2px solid #c9720a; animation: dl-glod 1s steps(2) infinite; box-shadow: none; }
+.dl-stika u { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(51,36,26,.6); }
+@keyframes dl-glod { 50% { background: #ffd54a; } }
+.dl-mark { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 7px; min-height: 28px; font-size: 21px; }
+.dl-mark .dl-reitir { display: flex; gap: 4px; } .dl-mark .dl-reitir i { width: 18px; height: 14px; border: 3px solid #33241a; background: #cdbb95; box-sizing: border-box; } .dl-mark .dl-reitir i.f { background: #2b8a7d; }
+.dl-mark small { font-size: 18px; color: #7b6650; }
+.dl-bord { margin: 2px -20px 2px -8px; padding: 5px 12px 6px; background: #ecc26c; color: #3d2208; border: 3px solid #33241a; box-shadow: inset 0 3px 0 #ffe6a3, inset 0 -3px 0 #c08a2c, 3px 3px 0 rgba(0,0,0,.3); font-size: 21px; }
+.dl-samn { margin-top: auto; white-space: nowrap; border-top: 2px solid #c9b48c; padding-top: 5px; font-size: 19px; color: #1f6d62; }
+
+/* Hægri helmingur borðsins: spilin, miðinn eða svörin, og takkinn */
+#dl-hlid { position: absolute; left: 722px; width: 504px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; }
+#dl-hlid .dl-gull { width: 100%; box-sizing: border-box; }
+#dl-hlid .dl-svor { grid-template-columns: 1fr; gap: 7px; } #dl-hlid .dl-svar { font-size: 21px; padding: 10px 14px 11px; }
+#dl-spil { text-align: center; } #dl-spil h2, .dl-fyrirsogn { margin: 0 0 8px; font: inherit; font-size: 24px; color: #ffe6a3; text-shadow: 2px 2px 0 #1a0e06; }
+.dl-rod { position: relative; display: flex; justify-content: center; gap: 12px; }
+#scr-rew .vcard.eitt, #scr-rew .dl-rauf .vcard { margin: 0; font-family: 'IBM Plex Sans', sans-serif; line-height: 1.12; text-align: left; }
+#scr-rew .vcard.eitt { width: 130px; height: 185px; filter: drop-shadow(5px 6px 0 rgba(20,9,3,.55)); }
+/* Spilagluggarnir þrír: spilin þjóta í gegn með hreyfióskýringu, hægja á sér og smella föst eitt í einu */
+.dl-rauf { --kb: 146px; --kh: 208px; position: relative; width: calc(var(--kb) + 14px); height: var(--rh, 222px); cursor: pointer; }
+.dl-glas { position: absolute; inset: 0; z-index: 1; overflow: hidden; background: #0f0906; box-sizing: border-box; border: 3px solid #141210; box-shadow: inset 0 0 0 3px #5a3a17; }
+.dl-glas::after { content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: linear-gradient(rgba(8,4,2,.9), transparent 24%, transparent 76%, rgba(8,4,2,.9)); }
+.dl-rauf .dl-lest { position: absolute; left: 4px; top: 0; width: var(--kb); will-change: transform; }
+.dl-rauf .dl-lest > * { display: block; width: var(--kb) !important; height: var(--kh) !important; margin: 0 0 10px !important; pointer-events: none; filter: none; box-shadow: none; }
+.dl-rakir { position: absolute; inset: 0; z-index: 2; opacity: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,240,190,.5) 13px 15px, transparent 15px 31px, rgba(255,213,74,.35) 31px 33px, transparent 33px 47px); -webkit-mask: repeating-linear-gradient(0deg, #000 0 60px, transparent 60px 104px); mask: repeating-linear-gradient(0deg, #000 0 60px, transparent 60px 104px); }
+/* Bíður: ljósrák strýkst yfir bakhliðarnar, ein á eftir annarri */
+.dl-rauf.bidur .dl-glas::before { content: ''; position: absolute; z-index: 4; top: -20%; bottom: -20%; width: 34px; left: -60px; transform: rotate(18deg); background: rgba(255,240,190,.32); animation: dl-glampi 2.6s steps(26) infinite; animation-delay: var(--bid); }
+@keyframes dl-glampi { 0%, 55% { left: -60px; } 85%, 100% { left: 125%; } }
+.dl-rauf.bidur:hover { transform: translateY(-4px); }
+.dl-rauf.snyst .dl-glas { box-shadow: inset 0 0 0 3px #a87a2c; } .dl-rauf.snyst .dl-glas::after { opacity: 1; }
+.dl-rauf.sidust .dl-glas { animation: dl-spenna .22s steps(2) infinite; } @keyframes dl-spenna { 50% { border-color: #ffd54a; box-shadow: inset 0 0 0 3px #fff3b0; } }
+/* Lent: gylltur rammi, geislar á bak við, hvítur blossi og spilið hoppar */
+.dl-rauf.lent { z-index: 2; } .dl-rauf.lent .dl-glas { border-color: #141210; box-shadow: inset 0 0 0 3px #ffd54a, 0 0 0 3px #c9861c, 0 0 0 6px #141210; }
+.dl-rauf.lent .dl-lest > :not(.dl-vinn) { filter: brightness(.3); }
+.dl-rauf.nylent { animation: dl-smellur .38s cubic-bezier(.2,.9,.3,1.35); } @keyframes dl-smellur { 0% { transform: translateY(7px) scale(1.02, .95); } 45% { transform: translateY(-9px) scale(1.08); } 100% { transform: none; } }
+.dl-rauf.nylent .dl-glas::before { content: ''; position: absolute; inset: 0; z-index: 5; background: #fffbe6; animation: dl-blossi .34s steps(6) both; } @keyframes dl-blossi { to { opacity: 0; } }
+.dl-geislar { position: absolute; left: 50%; top: 50%; width: 330px; height: 330px; margin: -165px; z-index: 0; opacity: 0; pointer-events: none; background: repeating-conic-gradient(rgba(255,213,74,.75) 0 10deg, transparent 10deg 30deg); -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%); mask: radial-gradient(circle, #000 30%, transparent 70%); }
+.dl-rauf.nylent .dl-geislar { animation: dl-geislar .9s steps(18) both; } @keyframes dl-geislar { 0% { opacity: 1; transform: scale(.5); } 40% { opacity: .9; } 100% { opacity: 0; transform: scale(1.15) rotate(40deg); } }
+.dl-rauf.fagnar { animation: dl-fagna .5s cubic-bezier(.3,.8,.4,1.2) both; animation-delay: var(--bid2); } @keyframes dl-fagna { 45% { transform: translateY(-14px) scale(1.04); } }
+/* Allt annað dofnar á meðan snúningurinn er í gangi */
+#dl-bok, .dl-bl, #dl-hlid .dl-gull, .dl-medbyr { transition: filter .3s steps(4); } #dl-sida.spenna #dl-bok, #dl-sida.spenna .dl-bl { filter: brightness(.5); } #dl-sida.spenna .dl-medbyr { visibility: hidden; }
+.dl-bak { image-rendering: pixelated; }
+.dl-midi { position: relative; box-sizing: border-box; width: 100%; padding: 22px 26px 24px; font-size: 25px; line-height: 1.08; color: #33241a; background: #efe5c9; border: 3px solid #141210; box-shadow: inset 0 0 0 3px #fffaf0, inset 0 -8px 0 #d8c9a2, 6px 7px 0 rgba(18,8,3,.5); text-wrap: pretty; }
+.dl-midi b { display: block; font-weight: 400; font-size: 32px; margin-top: 12px; color: #b0282f; }
+.dl-medbyr { display: inline-block; margin-top: 10px; padding: 4px 11px 5px; background: #1a100a; border: 3px solid #141210; color: #ffe6a3; font-size: 20px; }
+
+.dl-gull { font: 400 26px/1 'Jersey 15'; color: #2a1604; background: #d9a441; border: 3px solid #141210; box-shadow: inset 3px 3px 0 #ffdf8e, inset -3px -3px 0 #96671d, 4px 4px 0 rgba(0,0,0,.5); padding: 13px 28px 14px; cursor: pointer; max-width: 900px; }
+.dl-gull small { display: block; margin-top: 4px; font-size: 19px; color: #5a3a10; }
+.dl-gull:hover { filter: brightness(1.07); }
+
+.dl-svor { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; width: 100%; max-width: 1240px; }
+.dl-svar { position: relative; isolation: isolate; font: 400 21px/1 'Jersey 15'; text-align: left; color: #1d3049; background: none; border: 0; padding: 12px 15px 13px; cursor: pointer; display: flex; align-items: center; }
+.dl-svar::after { border-image-source: var(--bl-bla); }
+.dl-svar:hover { filter: brightness(1.06); } .dl-svar.nei { opacity: .5; cursor: default; }
+.dl-spurn { display: flex; align-items: center; gap: 14px; color: #ffe6a3; } .dl-spurn button { font: 400 18px/1 'Jersey 15'; background: #47151b; color: #fecdd3; border: 2px dashed #e0607a; padding: 4px 9px 5px; cursor: pointer; }
+.dl-hint { font-size: 20px; color: #b5a78e; text-align: center; } .dl-hint.neg { color: #ff9c9c; } .dl-hint.pos { color: #9fe6b4; }
+
+#dl-sida { flex: none; overflow: hidden; }
+
+/* Stærra letur í bókinni á PC; bókin er alltaf jafn stór og á sama stað */
+.dl-opna { font-size: 24px; } .dl-opna h2 { font-size: 24px; }
+.dl-lina { font-size: 24px; max-height: 50px; grid-template-columns: 28px auto 1fr auto; grid-template-rows: 22px 14px; } .dl-lina canvas, .dl-mark canvas { width: 26px; height: 26px; } .dl-stika { height: 14px; }
+.dl-lina .dl-stig, .dl-lina .dl-br { font-size: 20px; } .dl-lina.upp .dl-br { font-size: 23px; } .dl-lina.nidur .dl-br { color: #b0282f; font-size: 23px; } .dl-stika i.tap { background: #c23b43; }
+#dl-sida:not(.simi) .dl-mark .dl-reitir { gap: 2px; } #dl-sida:not(.simi) .dl-mark .dl-reitir i { width: 16px; } #dl-sida:not(.simi) .dl-mark span { white-space: nowrap; }
+.dl-mark { font-size: 21px; min-height: 36px; grid-template-columns: 28px 1fr auto; column-gap: 5px; } .dl-mark small { font-size: 18px; } .dl-samn { font-size: 20px; } .dl-bord { font-size: 20px; white-space: nowrap; }
+#dl-sida:not(.simi) .dl-bak-tal { font-size: 23px; max-width: 545px; padding: 16px 22px 17px; } #dl-hlid .dl-spurn { font-size: 21px; } #dl-hlid .dl-spurn button { white-space: nowrap; }
+#dl-hlid.hatt { left: 748px; width: 478px; } #dl-hlid.hatt .dl-svor { gap: 12px; } #dl-hlid.hatt .dl-svar { font-size: 24px; padding: 15px 18px 16px; } #dl-hlid.hatt .dl-spurn { font-size: 24px; }
+.dl-skratexti { display: grid; grid-template-columns: 1fr auto; gap: 12px; margin-top: 8px; font-size: 22px; } .dl-skratexti p { margin: 0 0 9px; text-wrap: pretty; } .dl-skratexti b { font-weight: 400; color: #b0282f; }
+#scr-rew .dl-skratexti .vcard { width: 112px; height: 159px; }
+
+/* ---------------- SÍMI: skjólstæðingurinn til vinstri, ein blaðra í einu; borðið fyllir afganginn ---------------- */
+.simi #dl-haus { flex-basis: 46px; gap: 8px; padding: 0 10px; }
+.simi #dl-haus h1 { font-size: 20px; line-height: .95; flex: 1; } .simi #dl-haus .dl-undir, .simi #dl-haus .dl-bil { display: none; }
+.simi #dl-haus .dl-traust { white-space: nowrap; font-size: 20px; } .simi #dl-haus button { font-size: 19px; padding: 6px 8px 7px; }
+.simi #dl-inni { inset: 0; width: auto; margin: 0; display: flex; flex-direction: column; }
+.simi #dl-tala { flex: 0 0 var(--th, 166px); box-sizing: border-box; padding: 6px 8px 4px 127px; }
+.simi .dl-bl { position: relative; inset: auto !important; max-width: none; width: 100%; min-height: 122px; font-size: 20px; padding: 14px 15px 28px 17px; cursor: pointer; }
+.simi .dl-merki { font-size: 18px; margin-bottom: 3px; }
+.dl-flett { position: absolute; right: 16px; bottom: 11px; font-size: 17px; color: #8a5a2b; } .dl-flett i { display: inline-block; font-style: normal; animation: dl-hopp .8s steps(2) infinite; }
+@keyframes dl-hopp { 50% { transform: translateY(2px); } }
+.simi #dl-bordid { flex: 1 0 auto; padding: 8px 8px 10px; display: flex; flex-direction: column; }
+.simi #dl-bok { position: relative; inset: auto !important; width: auto !important; height: auto !important; flex: 1 0 auto; display: flex; flex-direction: column; padding: 13px 22px 20px 18px; }
+.simi .dl-opna { position: relative; inset: auto !important; flex: 1 0 auto; font-size: 20px; } .simi .dl-opna.b { margin-top: 8px; flex-grow: .8; }
+.simi .dl-opna h2 { font-size: 19px; padding-bottom: 2px; margin-bottom: 3px; }
+.simi .dl-lina { font-size: 20px; min-height: 29px; max-height: none; grid-template-columns: 22px auto 1fr auto; grid-template-rows: 16px 12px; row-gap: 1px; } .simi .dl-stika { height: 12px; }
+.simi .dl-lina canvas, .simi .dl-mark canvas { width: 22px; height: 22px; } .simi .dl-lina .dl-stig { font-size: 18px; } .simi .dl-lina .dl-br { font-size: 18px; } .simi .dl-lina.upp .dl-br, .simi .dl-lina.nidur .dl-br { font-size: 20px; }
+.simi .dl-mark { flex: 1; min-height: 24px; font-size: 20px; grid-template-columns: 22px 1fr auto; } .simi .dl-bord { font-size: 19px; margin: 1px -6px; padding: 3px 9px 4px; } .simi .dl-samn { font-size: 19px; }
+.simi .dl-skratexti { font-size: 20px; margin-top: 5px; } .simi .dl-skratexti p { margin-bottom: 6px; } #scr-rew .simi .dl-skratexti .vcard { width: 98px; height: 139px; }
+.simi .dl-skratexti .vc-name { font-size: 9px; } .simi .dl-skratexti .vc-dom-row { font-size: 6.5px; } .simi .dl-skratexti .vc-stat { font-size: 7.5px; padding: 1px 2px; }
+.simi #dl-hlid { position: static; width: auto; flex: 1 0 auto; justify-content: space-evenly; gap: 8px; }
+.simi .dl-rod { gap: 6px; } .simi .dl-rauf { --kb: 108px; --kh: 154px; } .simi .dl-geislar { width: 250px; height: 250px; margin: -125px; } .simi .dl-rauf .vc-name { font-size: 9.5px; } .simi .dl-rauf .vc-dom-row { font-size: 7px; } .simi .dl-rauf .vc-stat { font-size: 8px; padding: 1px 3px; }
+.simi .dl-bokmini { width: 100%; min-height: 42px; font: 400 20px/1 'Jersey 15'; color: #f6dcb6; background: #6e2f22; border: 3px solid #141210; box-shadow: inset 0 3px 0 #a0513a, inset 0 -3px 0 #451a12; cursor: pointer; }
+.simi #dl-fotur { padding: 8px 10px 10px; gap: 7px; } .simi .dl-gull { font-size: 21px; padding: 10px 10px 11px; width: 100%; } .simi .dl-gull small { font-size: 17px; margin-top: 3px; }
+.simi .dl-hint { font-size: 18px; } .simi #dl-hlid .dl-svor { flex: 1; } .simi #dl-hlid .dl-svar { font-size: 20px; padding: 9px 13px 10px; min-height: 44px; }
+.simi #dl-hlid .dl-spurn { font-size: 19px; gap: 8px; } .simi .dl-spurn button { white-space: nowrap; }
+#scr-rew .simi .vcard.eitt { width: 112px; height: 159px; }
+@media (prefers-reduced-motion: reduce) { .dl-rauf, .dl-rauf *, .dl-rauf .dl-glas::before, .dl-flett i { animation: none !important; } .dl-stika i.nytt { animation: none; } }
+
+/* Fyrst þegar dagslokin birtast vaxa nýju bitarnir á stikunum, einn á eftir öðrum */
+.dl-vex .dl-stika i.nytt, .dl-vex .dl-stika i.tap { animation: dl-vex .5s steps(8) both, dl-glod 1s steps(2) 1s infinite; animation-delay: var(--bid), 1.5s; }
+.dl-vex .dl-stika i.tap { animation: dl-vex .5s steps(8) both; animation-delay: var(--bid); }
+@keyframes dl-vex { from { width: 0; } }
+.dl-tomt { margin: 4px 0; font-size: 20px; color: #7b6650; }
+.dl-mark .dl-fullt { font-size: 18px; color: #b8530f; white-space: nowrap; }
+.dl-midi h3 { margin: 0 0 8px; font: inherit; font-size: 28px; color: #8a5a2b; }
+@media (prefers-reduced-motion: reduce) { .dl-vex .dl-stika i { animation: none !important; } }
+.dl-skratexti .dl-gott { color: #1f7a3f; }
+/* Löng heiti brotna í línur í stað þess að fara út af blaðsíðunni */
+.dl-bord { white-space: normal; text-wrap: balance; margin-right: -4px; }
+#dl-sida:not(.simi) .dl-samn { white-space: normal; font-size: 19px; }

@@ -11,8 +11,19 @@ try {
   const savedDiff = localStorage.getItem('skref_diff');
   if (savedDiff === 'novice' || savedDiff === 'ot') gameDifficulty = savedDiff;
 } catch (e) {}
+// Hve erfiður leikurinn sjálfur er, óháð Nýliða/Iðjuþjálfa: létt er fyrir fólk sem er óvant tölvuleikjum.
+// Tölurnar eru þar sem þær eru notaðar: TOL.lett (spilaborð), LETT (Stiginn), EF_HU_LETT (Hugsanirnar), EF_MV_LETT (Síminn)
+let leikLett = false;
+try { leikLett = localStorage.getItem('skref_lett') === '1'; } catch (e) {}
+function erLett() { return S && typeof S.lett === 'boolean' ? S.lett : leikLett; }
+// Hvort nýja spilaborðið (table_v4.js) er notað þegar næsti dagur byrjar. SVINDL → Spilaborð
+let bord4Val = true;
+try { bord4Val = localStorage.getItem('skref_bord') !== 'gamalt'; } catch (e) {}
+function bord4Nytt() { return bord4Val; }
+// Dagur sem er hafinn heldur sínu borði; annars ræður rofinn
+function bord4Virkt() { return S && S.tv2 ? !!S.tv2.v4 : bord4Val; }
 let diffModalForStart = false;
-let diffPendingChoice = null;
+let diffPendingChoice = null, diffPendingLett = null;
 
 function isNoviceMode() {
   return ((S && S.difficulty) || gameDifficulty) === 'novice';
@@ -20,7 +31,7 @@ function isNoviceMode() {
 
 function syncDifficultyUI() {
   const isOt = !isNoviceMode();
-  const label = isOt ? '🩺 IÐJUÞJÁLFI' : '🌱 NÝLIÐI';
+  const label = (isOt ? '🩺 IÐJUÞJÁLFI' : '🌱 NÝLIÐI') + (erLett() ? ' · LÉTT' : '');
   const topBtn = document.getElementById('btn-diff-top');
   if (topBtn) {
     topBtn.textContent = label;
@@ -34,16 +45,21 @@ function syncDifficultyUI() {
 }
 
 const DIFF_DESCRIPTIONS = {
-  novice: '<strong>🌱 Nýliði (mælt með í fyrsta sinn):</strong> Fyrir þig sem þekkir ekki hugtök iðjuþjálfunar eða vilt einfaldari byrjun. Þú einbeitir þér að því að hlusta og spila — leikurinn fyllir 6 MOHOST-sviðin sjálfkrafa inn þegar þú svarar vel, en þú velur sjálf(ur) áhugamál og félagslegt umhverfi á matsblaðinu.<br><span style="font-size:11.5px; color:var(--paper-muted);">Þú getur alltaf skipt yfir í Iðjuþjálfa seinna efst í stikunni.</span>',
-  ot: '<strong>🩺 Iðjuþjálfi (meiri áskorun):</strong> Fyrir þig sem þekkir hugtök iðjuþjálfunar eða vilt fulla stjórn. Þú lest sjálf(ur) í svör skjólstæðingsins og fyllir út allt matsblaðið sjálf(ur).<br><span style="font-size:11.5px; color:var(--paper-muted);">Þú getur alltaf skipt yfir í Nýliða seinna efst í stikunni.</span>'
+  novice: '<strong>Nýliði:</strong> Leikurinn fyllir út MOHOST-sviðin fyrir þig þegar þú svarar vel í viðtölum. Þú velur {sjálfur|sjálf|sjálft} áhugamál og félagslegt umhverfi.',
+  ot: '<strong>Iðjuþjálfi:</strong> Þú lest {sjálfur|sjálf|sjálft} í svör skjólstæðingsins og fyllir út allt matsblaðið.',
+  lett: '<strong>Létt:</strong> Áskorun dagsins er auðveldari og smáleikirnir hægari. Reglurnar eru þær sömu.',
+  venjulegt: '<strong>Venjulegt:</strong> Full áskorun og hraðari smáleikir. Þú vinnur ekki alla daga.'
 };
+
+kynja(DIFF_DESCRIPTIONS);
 
 function openDifficultyModal(forStart = false) {
   diffModalForStart = !!forStart;
   diffPendingChoice = forStart ? null : (isNoviceMode() ? 'novice' : 'ot');
+  diffPendingLett = forStart ? null : erLett();
   const titleEl = document.getElementById('diff-pop-title');
   const cancelBtn = document.getElementById('btn-diff-cancel');
-  if (titleEl) titleEl.textContent = forStart ? 'Veldu erfiðleikastig áður en vakt hefst' : 'Skipta um erfiðleikastig';
+  if (titleEl) titleEl.textContent = forStart ? 'Tvær spurningar áður en vaktin hefst' : 'Breyta erfiðleika';
   if (cancelBtn) cancelBtn.textContent = forStart ? 'Til baka' : 'Loka';
   renderDifficultyModalState();
   document.getElementById('diff-pop')?.classList.remove('hidden');
@@ -56,6 +72,12 @@ function selectDifficultyOption(mode) {
   if (typeof SFX !== 'undefined') SFX.tap();
 }
 
+function selectLettOption(lett) {
+  diffPendingLett = !!lett;
+  renderDifficultyModalState();
+  if (typeof SFX !== 'undefined') SFX.tap();
+}
+
 function renderDifficultyModalState() {
   const bNov = document.getElementById('diff-opt-novice');
   const bOt = document.getElementById('diff-opt-ot');
@@ -63,18 +85,16 @@ function renderDifficultyModalState() {
   const confBtn = document.getElementById('btn-diff-confirm');
   if (bNov) bNov.classList.toggle('selected', diffPendingChoice === 'novice');
   if (bOt) bOt.classList.toggle('selected', diffPendingChoice === 'ot');
+  document.getElementById('diff-opt-lett')?.classList.toggle('selected', diffPendingLett === true);
+  document.getElementById('diff-opt-venjulegt')?.classList.toggle('selected', diffPendingLett === false);
+  const lettVal = diffPendingLett === null ? null : diffPendingLett ? 'lett' : 'venjulegt', buid = !!(diffPendingChoice && lettVal);
   if (descEl) {
-    descEl.innerHTML = diffPendingChoice
-      ? DIFF_DESCRIPTIONS[diffPendingChoice]
-      : 'Smelltu á <strong>Nýliði</strong> eða <strong>Iðjuþjálfi</strong> hér að ofan til að lesa stutta lýsingu og staðfesta.';
+    descEl.innerHTML = [diffPendingChoice, lettVal].filter(Boolean).map(k => `<p>${DIFF_DESCRIPTIONS[k]}</p>`).join('')
+      + `<p>${buid ? 'Þú getur breytt þessu hvenær sem er.' : 'Veldu eitt úr hvorri röð.'}</p>`;
   }
   if (confBtn) {
-    confBtn.disabled = !diffPendingChoice;
-    confBtn.textContent = !diffPendingChoice
-      ? 'VELDU ERFIÐLEIKASTIG'
-      : diffModalForStart
-      ? `▶ STAÐFESTA (${diffPendingChoice === 'novice' ? 'NÝLIÐI' : 'IÐJUÞJÁLFI'})`
-      : `✓ STAÐFESTA (${diffPendingChoice === 'novice' ? 'NÝLIÐI' : 'IÐJUÞJÁLFI'})`;
+    confBtn.disabled = !buid;
+    confBtn.textContent = !buid ? 'VELDU EITT ÚR HVORRI RÖÐ' : diffModalForStart ? '▶ BYRJA' : '✓ STAÐFESTA';
   }
 }
 
@@ -84,10 +104,11 @@ function closeDifficultyModal() {
 }
 
 function confirmDifficultySelection() {
-  if (!diffPendingChoice) return;
-  gameDifficulty = diffPendingChoice;
+  if (!diffPendingChoice || diffPendingLett === null) return;
+  gameDifficulty = diffPendingChoice; leikLett = diffPendingLett;
+  try { localStorage.setItem('skref_lett', leikLett ? '1' : '0'); } catch (e) {}
   try { localStorage.setItem('skref_diff', gameDifficulty); } catch (e) {}
-  if (S) S.difficulty = gameDifficulty;
+  if (S) { S.difficulty = gameDifficulty; S.lett = leikLett; }
   syncDifficultyUI();
   document.getElementById('diff-pop')?.classList.add('hidden');
   if (diffModalForStart) {
@@ -104,7 +125,7 @@ const DOM_META = {
   pat:  { icon:'🔄', short:'Mynstur',   pillar:'Vanamynstur',    full:'Iðjumynstur (Pattern of Occupation)',        cls:'dom-pat',  col:'#a855f7' },
   comm: { icon:'💬', short:'Samskipti', pillar:'Framkvæmdageta', full:'Samskiptafærni (Communication)',             cls:'dom-comm', col:'#f472b6' },
   proc: { icon:'🧩', short:'Úrvinnsla', pillar:'Framkvæmdageta', full:'Úrvinnslufærni (Process Skills)',            cls:'dom-proc', col:'#2dd4bf' },
-  mot:  { icon:'💪', short:'Hreyfing',  pillar:'Framkvæmdageta', full:'Hreyfifærni (Motor Skills)',                 cls:'dom-mot',  col:'#10b981' },
+  mot:  { icon:'🚶', short:'Hreyfing',  pillar:'Framkvæmdageta', full:'Hreyfifærni (Motor Skills)',                 cls:'dom-mot',  col:'#10b981' },
   env:  { icon:'🏠', short:'Umhverfi',  pillar:'Umhverfi',       full:'Umhverfi (Environment)',                     cls:'dom-env',  col:'#38bdf8' }
 };
 
@@ -135,6 +156,12 @@ function buildClientTraits() {
 
 function init() {
   HIST = []; histIdx = -1;
+  nyStada();
+  render();
+}
+
+// Ný og óskrifuð staða fyrir ACTIVE_CLIENT
+function nyStada() {
   const initM = { vol: 36, pat: 34, comm: 40, proc: 48, mot: 30, env: 30, ...(ACTIVE_CLIENT.mohostInit || {}) };
   const trueM = {};
   MOHOST_KEYS.forEach(k => {
@@ -142,7 +169,7 @@ function init() {
   });
 
   S = {
-    playerName: 'Iðjuþjálfi', difficulty: gameDifficulty, day: 1, maxDays: ACTIVE_CLIENT.maxDays, maxRelapses: ACTIVE_CLIENT.maxRelapses, phase: 'title',
+    playerName: 'Iðjuþjálfi', difficulty: gameDifficulty, lett: leikLett, day: 1, maxDays: ACTIVE_CLIENT.maxDays, maxRelapses: ACTIVE_CLIENT.maxRelapses, phase: 'title',
     refRejected: false,
     interviewSub: 'qa', askedIds: [], solvedIds: [], missedIds: [], clues: [], activeQId: null, activeReplyOrder: [0,1,2,3],
     dlgSpeaker: `${ACTIVE_CLIENT.name.toUpperCase()} (${ACTIVE_CLIENT.age})`, dlgSpeakerCls: '', dlgText: '', dlgFb: null, showPeer: false,
@@ -181,7 +208,7 @@ function init() {
     useOfSelf: { collaborative: 0, empathetic: 0, prescriptive: 0, directive: 0 },
     dayHistory: [],
 
-    relapseScenarioIdx: 0, relapseOptOrder: [0,1,2], relapseRejectedIdxs: [], relapseFb: null, relapseDone: false, relapseRewardCardId: null,
+    relapseScenarioIdx: 0, relapseOptOrder: [0,1,2], relapseRejectedIdxs: [], relapseFb: null, relapseDone: false, relapseRewardCardId: null, relapseToolId: null,
     firstRelapseChallengeDay: null,
     crisisUsed: false, crisisStep: 0, crisisOptOrder: [0,1,2], crisisSaved: false,
     tblBubble: null,
@@ -202,15 +229,15 @@ function init() {
     score: 0, target: 240, load: 18, turn: 1, maxTurns: 4,
     drawPile: [], hand: [], discard: [],
     selUid: null, busy: false, lastOutcome: 'none', hitZoneCount: 0, flowStreak: 0,
-    rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewSpinDone: false, rewEngagementPicked: false,
+    rewChoices: [], rewIsCoreUnlock: false, rewBoxDone: false, rewSpinDone: false,
     lastDaySummary: null,
     // Eflingartíminn: S.ef = staða kvöldsins (enablement.js), wsResult = niðurstaða áhrifafallanna
     // (executeAuto* í workshop.js), efTalpunktar = talpunktar Málsvarnar (3 stig) sem heyrast síðar,
     // efVogNotad = ♥-verk Samstarfs sem hafa komið (enablement_vogin.js)
     ef: null, wsResult: null, efTalpunktar: {}, efVogNotad: [],
-    adaptLog: [], coachLog: [], advocacyLog: [], endResult: null
+    adaptLog: [], coachLog: [], advocacyLog: [], endResult: null,
+    clientId: ACTIVE_CLIENT.id, vika: null          // vika: margir skjólstæðingar í einu, sjá vikan.js
   };
-  render();
 }
 
 function getActiveQ() {
@@ -283,6 +310,7 @@ function navHistory(dir) {
   if (next < 0 || next >= HIST.length) return;
   histIdx = next;
   S = JSON.parse(HIST[histIdx]);
+  if (S.clientId && S.clientId !== ACTIVE_CLIENT.id) setActiveClient(S.clientId);
   S.busy = false;
   SFX.tap();
   render(true);
@@ -310,10 +338,10 @@ function syncDeckFromDiagnosis() {
   const swaps = [];
   if (S.deck.length === 0) {
     slots.forEach((sl, idx) => {
-      S.deck.push({ uid: `st_${sl.slotKey}_${idx}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
+      S.deck.push({ uid: `st_${S.clientId}_${sl.slotKey}_${idx}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
     });
-    S.deck.push({ uid: 'st_base_breather', id: 'gen_breather', adapted: false, slotKey: 'base_breather' });
-    S.deck.push({ uid: 'st_base_steps', id: 'gen_steps', adapted: false, slotKey: 'base_steps' });
+    if (vikaVirk()) vikaSaekjaStokk(S.clientId);
+    [['breather', 'gen_breather'], ['steps', 'gen_steps']].forEach(([k, id]) => { if (!S.deck.some(d => d.id === id)) S.deck.push({ uid: `st_base_${k}`, id, adapted: false, slotKey: `base_${k}` }); });
     const sc = ACTIVE_CLIENT.starterCurses || ['curse_clutter', 'curse_clutter'];
     sc.forEach((cid, i) => S.deck.push({ uid: `cur_init_${i}_${Date.now()}`, id: cid, adapted: false }));
     if (S.pendingCurses && S.pendingCurses.length) {
@@ -333,7 +361,7 @@ function syncDeckFromDiagnosis() {
           existing.id = sl.id;
         }
       } else {
-        S.deck.push({ uid: `st_${sl.slotKey}_${Date.now()}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
+        S.deck.push({ uid: `st_${S.clientId}_${sl.slotKey}_${Date.now()}`, id: sl.id, adapted: false, slotKey: sl.slotKey });
         swaps.push(`+ ${CARDS[sl.id]?.name || sl.id}`);
       }
     });
@@ -351,13 +379,15 @@ function readPlayerName() {
 }
 
 function beginCareer() {
+  if (vantarKyn()) return;
   S.playerName = readPlayerName() || 'Iðjuþjálfi';
   openDifficultyModal(true);
 }
 
 function beginCareerAfterDifficulty() {
   S.playerName = readPlayerName() || S.playerName || 'Iðjuþjálfi';
-  S.difficulty = gameDifficulty;
+  S.difficulty = gameDifficulty; S.lett = leikLett;
+  hefjaViku();
   S.phase = 'referral'; S.refRejected = false;
   SFX.slam(); render();
 }
@@ -397,7 +427,7 @@ function acceptReferral() {
     S.dlgSpeakerCls = ''; S.dlgFb = null;
     S.dlgText = typeof ACTIVE_CLIENT.openingGreeting === 'function'
       ? ACTIVE_CLIENT.openingGreeting(S.playerName)
-      : `„Sæll ${S.playerName}… takk fyrir að taka á móti mér.“`;
+      : kyn(`„{Sæll|Sæl|Sælt} ${S.playerName}… takk fyrir að taka á móti mér.“`);
     render();
   };
   if (stamp) {
@@ -424,7 +454,7 @@ function rejectReferral() {
   }
 }
 
-function restart() { SFX.tap(); init(); }
+function restart() { SFX.tap(); setActiveClient(VIKA_KOMA[0].id); init(); }
 
 // FAIR kvarðinn úr MOHOST (Parkinson et al., 2006 — bók bls. 124–125)
 function riaf(v) { return v < 32 ? 'R' : v < 48 ? 'I' : v < 65 ? 'A' : 'F'; }
@@ -580,6 +610,7 @@ function getCopmTierInfo(gDef, tierKey) {
 }
 
 function evoNeededForStage(stage, goalState = null) {
+  if (bord4Virkt()) return (BORD4_TOLUR.kubbar[(goalState && goalState.tier) || 'balanced'] || BORD4_TOLUR.kubbar.balanced)[stage - 1] || 0;
   const gDef = goalState && goalState.id ? getGoalDef(goalState.id) : null;
   const tier = (goalState && goalState.tier) ? getCopmTierInfo(gDef, goalState.tier) : COPM_TIER_META.balanced;
   return stage === 1 ? tier.needS1 : stage === 2 ? tier.needS2 : 0;
@@ -623,6 +654,13 @@ function copmGainSat() { return +(S.copmSat - (S.copmInitSat ?? S.copmInit)).toF
 function copmGain() { return Math.max(0, +(S.copm - S.copmInit).toFixed(1)); }
 function copmGradOk() { return copmGainPerf() >= 2.0 && copmGainSat() >= 2.0; }
 
+// Full útskrift: MOHOST, COPM og nógu margir unnir dagar. Vanti eitthvað fær vikan opinn endi, aldrei tap.
+const UTSKRIFT_SIGRAR = 3;
+function dagarUnnir() {
+  return new Set((S.dayHistory || []).filter(h => h.outcome === 'zone_win' || h.outcome === 'win').map(h => h.day)).size;
+}
+function utskriftOk() { return mohostGradCheck().ok && copmGradOk() && dagarUnnir() >= UTSKRIFT_SIGRAR; }
+
 function allDiagConfirmed() {
   const mOk = MOHOST_KEYS.every(k => S.mohostRev[k]);
   const iOk = (ACTIVE_CLIENT.trueInterests || []).every(i => S.interestsRev.includes(i));
@@ -645,11 +683,11 @@ setInterval(() => {
   if ((S.phase === 'init_dlg' || S.phase === 'fu_dlg' || S.phase === 'crisis' || S.phase === 'copm') && !document.body.classList.contains('in-deduce')) {
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);
   }
-  if ((S.phase === 'reward' || S.phase === 'workshop') && (document.body.classList.contains('pc-mode') || (S.ef && S.ef.active))) {
+  if (S.phase === 'reward' || (S.phase === 'workshop' && (document.body.classList.contains('pc-mode') || (S.ef && S.ef.active)))) {
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);
   }
   if (S.phase === 'table') {
     if (typeof redrawActiveScenes === 'function') redrawActiveScenes(blink);
   }
-  if (S.phase === 'end') drawClientPortrait(document.getElementById('end-port'), S.endResult === 'graduated' ? 'interested' : 'tired', blink);
+  if (S.phase === 'end') drawClientPortrait(document.getElementById('end-port'), S.endResult === 'graduated' ? 'interested' : S.endResult === 'opinn' ? 'thinking' : 'tired', blink);
 }, 180);

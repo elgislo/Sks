@@ -6,9 +6,9 @@ try { const st = localStorage.getItem('skref_tut'); if (st !== null) tutorialOn 
 
 const TUTORIALS = {
   title: {
-    title: 'Velkomin(n) á Færibandið!',
-    doText: 'Skrifaðu nafnið þitt og stimplaðu þig inn á vakt. Þú færð 7 daga til að hjálpa skjólstæðingnum að útskrifast.<br><br>Til að ná útskrift þarftu tvennt: (1) koma öllum 6 MOHOST-sviðunum (R → I → A → F) upp í A eða F — með minnst 2 í F — og (2) hækka markmiðin hans (COPM) um +2,0 stig.',
-    doTextNovice: 'Skrifaðu nafnið þitt og stimplaðu þig inn á vakt! Þú hefur <strong>7 daga</strong> til að hjálpa skjólstæðingnum aftur af stað í daglegu lífi.<br><br>Til að hann útskrifist þarftu að lyfta öllum <strong>6 MOHOST-sviðunum</strong> hans (R → I → A → F — eins og levelin í leiknum).<br><br>Öll 6 þurfa að komast upp í <strong>A eða F</strong>, með <strong>minnst 2 í F</strong>, og <strong>markmiðin</strong> hans þurfa að hækka um <strong>+2 stig</strong>.',
+    title: '{Velkominn|Velkomin|Velkomið} á Færibandið!',
+    doText: 'Skrifaðu nafnið þitt og stimplaðu þig inn á vakt. Þú færð 7 daga með hverjum skjólstæðingi til að hjálpa honum að útskrifast.<br><br>Til að ná fullri útskrift þarftu þrennt: (1) koma öllum 6 MOHOST-sviðunum (R → I → A → F) upp í A eða F — með minnst 2 í F, (2) hækka markmiðin hans (COPM) um +2,0 stig og (3) vinna minnst 3 daga af 7. Náist það ekki er framhaldið óvíst.',
+    doTextNovice: 'Skrifaðu nafnið þitt og stimplaðu þig inn á vakt! Þú hefur <strong>7 daga</strong> með hverjum skjólstæðingi til að hjálpa honum aftur af stað í daglegu lífi.<br><br>Til að hann útskrifist þarftu að lyfta öllum <strong>6 MOHOST-sviðunum</strong> hans (R → I → A → F — eins og levelin í leiknum).<br><br>Öll 6 þurfa að komast upp í <strong>A eða F</strong>, með <strong>minnst 2 í F</strong>, <strong>markmiðin</strong> hans þurfa að hækka um <strong>+2 stig</strong> og þú þarft að vinna <strong>minnst 3 daga</strong>. Náist það ekki er framhaldið óvíst.',
     otText: 'Leikurinn byggir á raunverulegri blöndu iðjuþjálfunar: MOHO / MOHOST + CMOP-E (með COPM).'
   },
   referral: {
@@ -19,14 +19,14 @@ const TUTORIALS = {
   init_dlg: {
     title: '1. Viðtal — Hlustun & Traust',
     doText: 'Spurðu skjólstæðinginn 3 spurninga og veldu svör sem sýna að þú hlustir vel. Opin svör gefa vísbendingar fyrir matsblaðið og geta afhjúpað gildi, hlutverk og kjarnaverkefni — harkaleg svör lækka Traust og setja hindrunarspilið „Efi“ í stokkinn þinn.',
-    doTextNovice: 'Spurðu allra <strong>3 spurninganna</strong> og hlustaðu vel. Hvernig þú svarar hefur bein áhrif á <strong>traustið</strong> og <strong>frammistöðu</strong> skjólstæðingsins.<br><br>Í Nýliðaham fyllast <strong>6 MOHOST-sviðin</strong> sjálfkrafa inn þegar vel gengur — en taktu eftir vísbendingum um <strong>áhugamál</strong> og <strong>félagslegt umhverfi</strong> til að velja sjálf(ur) á næsta skrefi.',
+    doTextNovice: 'Spurðu allra <strong>3 spurninganna</strong> og hlustaðu vel. Hvernig þú svarar hefur bein áhrif á <strong>traustið</strong> og <strong>frammistöðu</strong> skjólstæðingsins.<br><br>Í Nýliðaham fyllast <strong>6 MOHOST-sviðin</strong> sjálfkrafa inn þegar vel gengur — en taktu eftir vísbendingum um <strong>áhugamál</strong> og <strong>félagslegt umhverfi</strong> til að velja {sjálfur|sjálf|sjálft} á næsta skrefi.',
     otText: 'Í CMOP-E er meðferðarleg notkun á sjálfinu (hlustun og jafningjasamband) lykillinn að því að skjólstæðingur opni sig um vilja, hlutverk og merkingu.'
   },
   deduce: {
     title: 'Matsblað — MOHOST & MOHO Áhugalisti',
-    doText: 'Hér skráirðu hvað þú heyrðir í viðtalinu: (1) stöðu 6 MOHOST-sviða (rétt mat sýnir styrk spilanna á borðinu, annars birtist ★?), (2) 2 áhugamál á MOHO Áhugalistanum (ákveða hvaða iðjuspil fara í stokkinn), og (3) félagslegt umhverfi (einvera vs. hópur). Þú mátt skilja óviss atriði eftir auð og uppfæra seinna!',
-    doTextNovice: 'Nú skráum við stöðu skjólstæðingsins og hvað skiptir hann máli.<br><br><strong>6 MOHOST-sviðin</strong> efst komu sjálfkrafa úr viðtalinu — þau eru levelin í leiknum (R → I → A → F) og stýra því hversu sterk spilin þín eru á borðinu.<br><br>Veldu nú <strong>2 áhugamál</strong> og hvort hann hleður betur í <strong>einveru eða hópi</strong> — þau ákveða hvaða spil fara í stokkinn, og vitlaus áhugamál þýða vitlaus spil fyrir skjólstæðinginn!',
-    otText: 'MOHO Áhugalistinn (Kielhofner) ákveður hvaða iðjur skipta skjólstæðinginn máli, en MOHOST (Parkinson et al.) mælir allar fjórar stoðir MOHO og ræður styrk spilanna.'
+    doText: 'Hér skráir þú það sem þú heyrðir í viðtalinu: (1) stöðuna á 6 MOHOST-sviðum, (2) 2 áhugamál á MOHO Áhugalistanum og (3) félagslegt umhverfi (einvera eða hópur). Áhugamálin og umhverfið ráða því hvaða spil fara í stokkinn. Spil sem hentar ekki gefur bara hálft XP. Þú mátt skilja óviss atriði eftir auð og uppfæra seinna!',
+    doTextNovice: 'Nú skráum við stöðu skjólstæðingsins og hvað skiptir hann máli.<br><br><strong>6 MOHOST-sviðin</strong> efst komu sjálfkrafa úr viðtalinu. Þú hækkar þau á spilaborðinu (R → I → A → F).<br><br>Veldu nú <strong>2 áhugamál</strong> og hvort hann hleður betur í <strong>einveru eða hópi</strong>. Það ræður því hvaða spil fara í stokkinn, og spil sem hentar honum ekki gefur bara hálft XP.',
+    otText: 'MOHO Áhugalistinn sýnir hvaða iðja skiptir skjólstæðinginn máli. MOHOST gefur yfirsýn yfir það sem styður eða hindrar þátttöku hans.'
   },
   copm: {
     title: 'Markmið skjólstæðings (COPM)',
@@ -41,24 +41,24 @@ const TUTORIALS = {
   },
   reward: {
     title: 'Dagsloka-uppgjör',
-    doText: 'Hér sérðu hversu mikið MOHOST-sviðin og markmiðin hækkuðu í dag! Ef þú vannst daginn snýrðu 3 verðlaunahjólum sem bæta 3 nýjum iðjuspilum úr MOHO beint í stokkinn — og ferð svo í kvöldsamtal og Eflingu.',
+    doText: 'Hér sérðu hvað MOHOST-sviðin og markmiðin hækkuðu í dag. Ef þú vannst daginn færðu 3 ný spil í stokkinn, og í fyrstu lotu næst þegar þið hittist telst <strong>Næstum</strong> sem <strong>Passar</strong>. Svo tekur kvöldið við.',
     otText: 'Í CMOP-E nær virk Þátttaka lengra en full Framkvæmd — góð upplifun og lærdómur á erfiðum degi er raunverulegur árangur.'
   },
   email: {
     title: 'Morgunpóstur — Bjargráð fyrir daginn',
-    doText: 'Skjólstæðingurinn sendir þér stuttan tölvupóst snemma um morguninn um það sem hann kvíðir fyrir í dag. Með opnum spurningum hjálpar þú honum að finna sitt eigið Bjargráð (tiltækt 1× á dag á spilaborðinu)!',
+    doText: 'Skjólstæðingurinn sendir þér stuttan póst um það sem hann kvíðir fyrir í dag. Með opnum spurningum hjálpar þú honum að finna sitt eigið <strong>bjargráð</strong>. Það fer í töskuna á spilaborðinu. Þar birtist það í dag og aðra daga þegar það á við, og má nota einu sinni á dag.',
     otText: 'Í raunverulegri iðjuþjálfun eiga skjólstæðingar oft stutt samskipti áður en erfiður dagur hefst — opnar spurningar hjálpa þeim að finna eigin lausnir.'
   },
   fu_dlg: {
     title: 'Kvöldsamtal & næsti dagur',
-    doText: 'Stutt kvöldspjall við skjólstæðinginn! Ef eitthvað er enn óstaðfest á matsblaðinu (t.d. spil sem sýna ★? eða vísbendingar sem vantaði) birtast nýjar spurningar til að kafa dýpra og uppfæra matið — ef allt er rétt staðfest ferðu beint áfram í Eflingartíma.',
+    doText: 'Stutt kvöldspjall við skjólstæðinginn! Ef eitthvað er enn óstaðfest á matsblaðinu birtast nýjar spurningar svo þú getir kafað dýpra og uppfært matið. Ef allt er rétt ferðu beint áfram í Eflingartíma.',
     doTextNovice: 'Stutt kvöldspjall um hvernig dagurinn leið!<br><br>Ef eitthvað vantar enn á matsblaðið geturðu kafað dýpra og uppfært það hér — annars ferðu beint í <strong>Eflingartíma</strong> til að undirbúa morgundaginn.',
     otText: 'Endurspeglun milli daga gerir iðjuþjálfanum kleift að læra af reynslu dagsins og stilla mat og íhlutun af.'
   },
   workshop: {
     title: 'Eflingartími — Kvöld við borðið',
-    doText: 'Á kvöldin sest þú við borð á móti skjólstæðingnum. Á borðinu liggja <strong>fjögur vandamál</strong> dagsins, eitt fyrir hverja leið eflingar: <strong>Aðlaga</strong>, <strong>Fræða &amp; þjálfa</strong>, <strong>Samstarf</strong> og <strong>Málsvörn</strong>. Tíminn dugar fyrir <strong>eitt</strong>. Hin bíða og það sést á morgun.<br><br>Lestu spilin og veldu það sem skiptir mestu máli núna, eða ýttu á <strong>Spyrja</strong> og leyfðu honum að benda. Hver leið er stuttur leikur með sínum reglum og endar á <strong>árangri 1–3</strong>. Árangurinn ræður því hvað breytist á morgun.',
-    doTextNovice: 'Á kvöldin sest þú við borð á móti skjólstæðingnum og þið vinnið úr deginum.<br><br>1. Á borðinu eru <strong>fjögur vandamál</strong>. Tíminn dugar fyrir <strong>eitt</strong>.<br>2. Færðu músina yfir spil (eða ýttu á það í síma) til að lesa það. Ýttu svo á <strong>Taka þetta fyrir</strong>.<br>3. Ef þú ert ekki viss geturðu ýtt á <strong>Spyrja</strong>. Þá bendir skjólstæðingurinn á það sem honum finnst mikilvægast.<br>4. Hver leið er stuttur leikur. Línan <strong>Næst:</strong> neðst segir alltaf hvað þú gerir næst. Þú færð <strong>árangur 1–3</strong> og sérð hvað breytist á morgun.',
+    doText: 'Á kvöldin sest þú við borð á móti skjólstæðingnum. Á borðinu liggja <strong>fjögur vandamál</strong> dagsins, eitt fyrir hverja leið eflingar: <strong>Aðlaga</strong>, <strong>Fræða &amp; þjálfa</strong>, <strong>Samstarf</strong> og <strong>Málsvörn</strong>. Tíminn dugar fyrir <strong>eitt</strong>. Hin bíða og það sést næst þegar þið hittist.<br><br>Lestu spilin og veldu það sem skiptir mestu máli núna, eða ýttu á <strong>Spyrja</strong> og leyfðu honum að benda. Hver leið er stuttur leikur með sínum reglum og endar á <strong>árangri 1–3</strong>. Árangurinn ræður því hvað breytist næst.',
+    doTextNovice: 'Á kvöldin sest þú við borð á móti skjólstæðingnum og þið vinnið úr deginum.<br><br>1. Á borðinu eru <strong>fjögur vandamál</strong>. Tíminn dugar fyrir <strong>eitt</strong>.<br>2. Færðu músina yfir spil (eða ýttu á það í síma) til að lesa það. Ýttu svo á <strong>Taka þetta fyrir</strong>.<br>3. Ef þú ert ekki viss geturðu ýtt á <strong>Spyrja</strong>. Þá bendir skjólstæðingurinn á það sem honum finnst mikilvægast.<br>4. Hver leið er stuttur leikur. Línan <strong>Næst:</strong> neðst segir alltaf hvað þú gerir næst. Þú færð <strong>árangur 1–3</strong> og sérð hvað breytist næst.',
     otText: 'Í CMOP-E er efling kjarninn í iðjuþjálfun og felur í sér m.a. að aðlaga, fræða og þjálfa, vinna í samstarfi og málsvörn. Skjólstæðingurinn á lokaorðið: hann veit best hvað var erfiðast, og góð efling byrjar á því að spyrja hann.'
   }
 };
@@ -104,7 +104,7 @@ const SPOTLIGHT_STEPS = [
   {
     sel: '#t3-thermo', pos: 'bottom',
     text: '<strong>4. Álagsmælirinn (Gullna svæðið):</strong> Reyndu að lenda á <strong>50–99%</strong>! Þar vaxa MOHOST-þrepin og markmiðin <strong>þrefalt hraðar (3×)</strong>.<br><br>En passaðu að fara <strong>ekki í 100%</strong> — þá verður ofálag og bakslag!',
-    otText: 'Þetta byggir á „Just-Right Challenge“ (Ayres) og flæði — passlega krefjandi áskorun skilar mestum framförum án ofálags.'
+    otText: 'Þetta byggir á hugmyndinni um flow (Csikszentmihalyi): iðja sem er hæfilega krefjandi skilar mestu.'
   },
   {
     sel: '#t3-hand', pos: 'top',
@@ -164,11 +164,13 @@ function renderSpotlightStep() {
   document.getElementById('spot-next-btn').textContent = spotIdx >= SPOTLIGHT_STEPS.length - 1 ? '✓ Byrja að spila!' : 'Næsta ▶';
 }
 function nextSpotlightStep() {
+  if (LEID.opin()) { LEID.naesta(); return; }
   spotIdx++; SFX.tap();
   if (spotIdx >= SPOTLIGHT_STEPS.length) closeSpotlight();
   else renderSpotlightStep();
 }
 function closeSpotlight(silent) {
+  if (LEID.opin()) { LEID.loka(silent); return; }
   spotIdx = -1; clearSpotlightHighlight();
   document.getElementById('spot-dim')?.classList.add('hidden');
   document.getElementById('spot-card')?.classList.add('hidden');
@@ -184,6 +186,7 @@ function closeSpotlightOutsideTable() {
 }
 function disableSpotlightTutorial() { closeSpotlight(); disableTutorial(); }
 function showTutorial(key) {
+  if (key === 'table' && bord4Virkt()) { LEID.hefja(); return; }   // dagbókin á sína eigin leiðsögn
   if (key === 'table') { startTableSpotlight(); return; }
   const t = TUTORIALS[key] || TUTORIALS.title;
   const novice = typeof isNoviceMode === 'function' && isNoviceMode();
@@ -202,6 +205,7 @@ function maybeShowTutorial(key) {
   if (!S.seenTut) S.seenTut = [];
   if (S.seenTut.includes(key)) return;
   S.seenTut.push(key);
+  if (key === 'table' && bord4Virkt()) { setTimeout(() => { if (tutorialOn) showTutorial(key); }, 900); return; }   // áskorunin fær að birtast fyrst
   showTutorial(key);
 }
 function openTutorialForCurrentPage() { showTutorial(getCurrentTutorialKey()); SFX.tap(); }

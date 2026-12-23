@@ -45,8 +45,31 @@ CLIENT_ARNAR.enablement = {
   },
 
   // Aðlaga (1.0b). Snið: sjá jonas/enablement.js (linsa, sart, svar, leidir, rettSkyring, merki, takk).
-  // Bráðabirgða: aðeins `svar`; leiðirnar og lokalínan nota almennan texta úr enablement_text.js.
+  // Ballettinn hefur aðeins `svar` og `merki`; leiðirnar og lokalínan nota almennan texta úr enablement_text.js.
   undirskref: {
+    // Stýrður göngutúr (COPM-markmiðið ar_walk). Verkið var vandinn
+    ar_walk: [
+      { texti: 'Reima skóna', linsa: 'person',
+        svar: '„Ekkert mál. Ég reimaði þá eins og fyrir úrslitaleik.“' },
+      { texti: 'Leggja af stað', linsa: 'env',
+        svar: '„Fínt. Fyrstu mínúturnar voru alveg rólegar.“' },
+      {
+        texti: 'Ganga í 15 mínútur',
+        linsa: 'occ',
+        sart: true,
+        svar: '„Þetta! Fimmtán mínútur í einu er of langt fyrir mig. Eftir fimm mínútur gleymi ég mér og er kominn á FULLT. Hnéð var orðið heitt áður en ég fattaði það.“',
+        leidir: {
+          occ: { n: 'Þrjár stuttar lotur', d: 'Gangan verður þrisvar fimm mínútur með stoppi á milli. Hann gleymir sér ekki á fimm mínútum.' },
+          env: { n: 'Slétt leið', d: 'Hann gengur slétta leið án brekku. Hjálpar aðeins, en hann gleymir sér jafnt eftir fimm mínútur.' },
+          person: { n: 'Muna að hægja á', d: 'Kenna honum að minna sig á að hægja á. Hjálpar aðeins, en eftir fimm mínútur er hann búinn að gleyma því.' }
+        },
+        rettSkyring: 'fimmtán mínútur í einu voru of langar fyrir hann: verkið var vandinn',
+        merki: 'Þrjár stuttar lotur',
+        takk: '„Fimm mínútur… stopp… fimm mínútur. Það er eins og leikhlé! ÞAÐ get ég!“'
+      },
+      { texti: 'Koma heim og kæla hnéð', linsa: 'person',
+        svar: '„Ég setti ís á hnéð. Það hjálpaði.“' }
+    ],
     arnar_ballet: [
       {
         texti: 'Mæta í salinn',
@@ -79,6 +102,85 @@ CLIENT_ARNAR.enablement = {
   // Fræða & þjálfa: Hugsanirnar koma (1.0b, skref 7). Snið eins og hjá Jónasi (sjá jonas/enablement.js
   // og kafla 5 í mechanic_plan.md). Bráðabirgða: stuttur texti sem textaspjallið skrifar upp á nýtt.
   hugsanir: {
+    // „Get þetta ekki“ (eftir bakslag). 3 stig → Ég get tekið eitt skref
+    curse_doubt: {
+      tegundir: [
+        { takn: 'verkur', nafn: 'VERKUR', stadreynd: 'Bakslag er algengt í endurhæfingu og þýðir ekki að allt sé ónýtt.',
+          hugsanir: ['„Hvað ef hnéð gefur sig aftur?“', '„Eitt rangt skref og allt er búið.“', '„Ég eyðilagði allt í dag.“'] },
+        { takn: 'folk', nafn: 'ÁLIT', stadreynd: 'Álit annarra ræður ekki hvað þú getur.',
+          hugsanir: ['„Strákarnir hlæja að mér.“', '„Allir halda að ég sé búinn.“', '„Ég er bara meiddi gaurinn núna.“'] },
+        { takn: 'tilgangur', nafn: 'TILGANGUR', stadreynd: 'Hægari leið er líka leið áfram.',
+          hugsanir: ['„Til hvers ef ég spila aldrei aftur?“', '„Þetta er bara tímasóun.“', '„Ég byrja alltaf aftur á núlli.“'] }
+      ],
+      kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND',
+        hugsun: '„Ef ég er ekki handboltamaður, hver er ég þá?“',
+        stadreynd: 'Þú ert meira en ein íþrótt.' },
+      byrja: '„Ég er að reyna að slaka á! EN HAUSINN Á MÉR ER Í FRAMLENGINGU!“',
+      nadi: '„…Æ. Þessi sat.“',
+      kjarniNadi: '„…Án boltans er ég bara… ekkert.“',
+      kjarniStodvud: '„…Ég er enn Arnar. Líka utan vallar.“',
+      stodvud: ['„Ókei… það er reyndar rétt.“', '„Já! VEL VARIÐ!“'],
+      ekki: '„Ha? Nei, það var ekki það sem ég var að hugsa!“',
+      anda: '„…Inn. Og út. …Má ég fara hraðar? Nei. Ókei.“',
+      lok: {
+        1: '„Eitthvað af þessu er farið. En það er enn hávaði þarna inni.“',
+        2: '„Púff. Þetta var ERFITT! En það versta er farið.“',
+        3: '„Get þetta ekki?… Nei. Ég get tekið EITT skref. Rólega.“'
+      }
+    },
+    // Ytri pressa (byrjunarhindrun og eftir fyrsta símtalið við Berg). 3 stig → Skýr mörk
+    curse_pressure: {
+      tegundir: [
+        { takn: 'folk', nafn: 'ÁLIT', stadreynd: 'Bergur getur verið stoltur af þér þótt þú spilir ekki strax.',
+          hugsanir: ['„Bergur verður svo svekktur.“', '„Strákarnir eru búnir að mála borða.“', '„Kapteinninn á að vera á vellinum.“'] },
+        { takn: 'klukka', nafn: 'TÍMI', stadreynd: 'Endurhæfing eftir krossbandsslit tekur oft marga mánuði, og það er eðlilegt.',
+          hugsanir: ['„Ég er búinn að vera allt of lengi frá.“', '„Tímabilið klárast án mín.“', '„Ég ætti að vera kominn lengra.“'] },
+        { takn: 'tilgangur', nafn: 'SKYLDA', stadreynd: 'Það er hægt að segja nei við Berg og þykja samt vænt um hann.',
+          hugsanir: ['„Ég get ekki sagt nei við Berg.“', '„Hann hefur staðið með mér síðan ég var sextán.“', '„Ef ég mæti ekki er ég að bregðast liðinu.“'] }
+      ],
+      kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND',
+        hugsun: '„Alvöru kapteinn harkar af sér.“',
+        stadreynd: 'Að hlusta á líkamann er hluti af því að vera góður íþróttamaður.' },
+      byrja: '„Ég heyri í Bergi… ‚ÚR STÁLI, ARNAR!‘ Hann er í hausnum á mér!“',
+      nadi: '„…Æ. Kannski á ég bara að harka þetta af mér.“',
+      kjarniNadi: '„…Kapteinn á kantinum er enginn kapteinn.“',
+      kjarniStodvud: '„…Ég er ekki úr stáli. Og það er allt í lagi.“',
+      stodvud: ['„Ókei… það er reyndar rétt.“', '„Já! VEL VARIÐ!“'],
+      ekki: '„Ha? Nei, það var ekki það sem ég var að hugsa!“',
+      anda: '„…Inn. Og út. …Má ég fara hraðar? Nei. Ókei.“',
+      lok: {
+        1: '„Pressan er minni. En ég heyri enn í Bergi.“',
+        2: '„Bergur má vera spenntur. Hann ræður ekki hnénu á mér.“',
+        3: '„Ytri pressa… nei. SKÝR MÖRK! Það er nýja leikkerfið mitt.“'
+      }
+    },
+    // Efi (iðjuþjálfinn missti Traust). 3 stig → Opið samtal
+    curse_efi: {
+      tegundir: [
+        { takn: 'folk', nafn: 'FÓLK', stadreynd: 'Það má segja iðjuþjálfanum þegar eitthvað er ekki rétt.',
+          hugsanir: ['„Þú hlustar ekki frekar en hinir.“', '„Ég átti ekki að segja þér neitt.“', '„Næst segi ég bara ‚ekkert mál‘.“'] },
+        { takn: 'tilgangur', nafn: 'TILGANGUR', stadreynd: 'Endurhæfing gengur best þegar þú segir hvað virkar og hvað ekki.',
+          hugsanir: ['„Gerir þetta eitthvað fyrir hnéð?“', '„Ég ætti frekar að vera í ræktinni.“', '„Þetta er ekki alvöru æfing.“'] },
+        { takn: 'hradi', nafn: 'HRAÐI', stadreynd: 'Það má biðja um aðra leið ef þessi hentar ekki.',
+          hugsanir: ['„Þetta er allt of hægt fyrir mig.“', '„Ég nenni ekki þessu dúlli.“', '„Ég er handboltamaður, ekki sjúklingur.“'] }
+      ],
+      kjarni: { takn: 'sjalfsmynd', nafn: 'SJÁLFSMYND',
+        hugsun: '„Ég brosi bara og segi ÆÐISLEGT. Það er auðveldast.“',
+        stadreynd: 'Hreinskilið svar hjálpar meira en peppað já.' },
+      byrja: '„HAHA, ekkert mál, sko! …Eða. Eitthvað sat í mér í dag.“',
+      nadi: '„…Gleymdu þessu. ALLT Í FÍNU!“',
+      kjarniNadi: '„…ÆÐISLEGT. Allt æðislegt. Eins og alltaf.“',
+      kjarniStodvud: '„…Ókei. Mér fannst þetta ekki geggjað í dag. Þarna. Ég sagði það.“',
+      stodvud: ['„Ókei… það er reyndar rétt.“', '„Já! VEL VARIÐ!“'],
+      ekki: '„Ha? Nei, það var ekki það sem ég var að hugsa!“',
+      anda: '„…Inn. Og út. …Má ég fara hraðar? Nei. Ókei.“',
+      lok: {
+        1: '„Ég er aðeins rólegri. En ég er ekki alveg sannfærður.“',
+        2: '„Það var gott að segja þetta upphátt. Án peppsins.“',
+        3: '„Opið samtal! Ekkert pepp, bara sannleikurinn. Það er líka liðsvinna.“'
+      }
+    },
+    // Aðrar hindranir (t.d. Óreiðukast) fá þennan texta
     _almennt: {
       tegundir: [
         { takn: 'verkur', nafn: 'VERKUR', stadreynd: 'Eymsli þýða ekki alltaf að eitthvað sé að rifna.',
@@ -112,24 +214,44 @@ CLIENT_ARNAR.enablement = {
   // honum mestu (nákvæmlega eitt), segir = þegar það fer á daginn, tekid = þegar það er tekið af
   // (valfrjálst). plass = laus pláss (valfrjálst, annars 3). lok: 3 = árangur 3, thungt/lett = vogin
   // hallar, hjarta = í jafnvægi en ♥ vantar ({verk} = heiti ♥-verksins).
-  // Tölurnar: með ♥-verkinu ganga aðeins um 3 af 10 samsetningum upp (sjá tölurnar hjá Jónasi).
-  // Bráðabirgða: stuttur texti kóðaspjallsins (sömu tölur og hjá Jónasi). Textaspjallið skrifar.
+  // Tölurnar: með hverju ♥ ganga nákvæmlega 3 af 10 samsetningum upp (skylda talin með).
   vogin: {
     skylda: { texti: 'Æfingar fyrir hnéð', alag: 3, ahugi: 0 },
-    verk: [
-      { id: 'ballett', texti: 'Ballettími', hjarta: true, alag: 5, ahugi: 4,
-        segir: '„JÁ!! Loksins eitthvað sem ég hlakka til!“',
+    // ♥-verkið eftir stöðu leiksins (kjarnaverkefnið eða COPM-markmið). Með hverju ♥ ganga 3 af 10 upp.
+    hjartaVerk: {
+      arnar_ballet: { texti: 'Ballettími', alag: 5, ahugi: 4,
+        segir: '„JÁ!!“',
         tekid: '„Ha? Á BALLETTINN að fara á bekkinn?!“' },
+      ar_walk: { texti: 'Göngutúr með stoppi', alag: 2, ahugi: 3,
+        segir: '„Fimm mínútur, stopp, fimm mínútur. LEIKHLÉ!“',
+        tekid: '„Ég fer bara út að hlaupa í staðinn… djók! …Hálfdjók.“' },
+      ar_knee: { texti: 'Mjúk liðkun fyrir hnéð', alag: 2, ahugi: 1,
+        segir: '„Mjúk liðkun. Ekkert 1000%. Ég lofa.“',
+        tekid: '„Hnéð lifir það alveg af. …Er það ekki?“' },
+      ar_sleep: { texti: 'Í rúmið fyrir miðnætti', alag: -1, ahugi: 2,
+        segir: '„Síminn fer fram klukkan ellefu. ÚFF.“',
+        tekid: '„Ég sef bara um helgina!“' },
+      ar_hall: { texti: 'Mæta á æfingu sem liðsfélagi', alag: 1, ahugi: 4,
+        segir: '„Á kantinum með skeiðklukku! Ég verð BESTI tímavörðurinn!“',
+        tekid: '„Ókei… strákarnir sakna mín samt örugglega.“' },
+      ar_bounds: { texti: 'Segja hreint út þegar ég er búinn', alag: 3, ahugi: 2,
+        segir: '„Ég segi það bara hreint út. …Ókei, ég æfi mig fyrst.“',
+        tekid: '„Það getur beðið. Allir eru svo spenntir núna.“' }
+    },
+    verk: [
       { id: 'leikur', texti: 'Horfa á handboltaleik', alag: 1, ahugi: 3,
         segir: '„Ég lofa að sitja kyrr! …Ég lofa að reyna.“' },
-      { id: 'raekt', texti: 'Lyftingar í ræktinni', alag: 3, ahugi: 2,
+      { id: 'raekt', texti: 'Lyftingar í ræktinni', alag: 3, ahugi: 1,
         segir: '„Bara efri hlutinn! Hnéð fær að horfa á.“' },
-      { id: 'elda', texti: 'Elda kvöldmat', alag: 2, ahugi: 1,
-        segir: '„Pasta. ALVÖRU KEPPNISMATUR!“' },
-      { id: 'ganga', texti: 'Róleg ganga', alag: 1, ahugi: 2,
+      { id: 'ganga', copm: 'ar_walk', texti: 'Róleg ganga', alag: 2, ahugi: 2,
         segir: '„Róleg. Ganga. Ókei… ég get það.“' },
+      { id: 'kikja', copm: 'ar_hall', texti: 'Kíkja á æfingu hjá strákunum', alag: 1, ahugi: 3,
+        segir: '„Bara að kíkja! Ég sest á bekkinn og held kjafti. …Næstum.“' },
       { id: 'hvild', texti: 'Hvíld eftir hádegi', alag: -2, ahugi: 0,
-        segir: '„Hvíld?! …Ókei. Leikhlé.“' }
+        segir: '„Hvíld?! …Ókei. Leikhlé.“' },
+      // Varaverk: kemur aðeins inn ef eitt verkanna hér að ofan víkur fyrir ♥
+      { id: 'elda', texti: 'Elda kvöldmat', alag: 2, ahugi: 2,
+        segir: '„Pasta. ALVÖRU KEPPNISMATUR!“' }
     ],
     byrja: '„Á morgun ætla ég að gera ALLT! Er það ekki planið?“',
     tekid: '„Ókei, út af með það!“',
@@ -137,9 +259,10 @@ CLIENT_ARNAR.enablement = {
       3: '„Hvorki á milljón né í sófanum. Þetta er gírinn sem mig vantaði!“',
       thungt: '„EKKERT MÁL! Ég keyri þetta bara í gegn! …Er það ekki?“',
       lett: '„Er þetta allt? Ég verð búinn með þetta fyrir hádegi!“',
-      hjarta: '„Ókei. En ballettinn situr þá á bekknum…“'
+      hjarta: '„Ókei. En {verk} situr þá á bekknum…“'
     }
   },
+
 
   // GAMALT (skref 4, ekki lengur í flæðinu). Fræða & þjálfa: Hindrunin talar (1.8). Fyrir hverja hindrun sem getur birst (Ytri pressa hér).
   // rett = staðreyndin sem svarar hugsuninni (byggð á glossary.js), rangt = hin.
@@ -325,7 +448,7 @@ CLIENT_ARNAR.enablement = {
 
   // Lok næsta dags þegar samningsmiðinn var á spilaborðinu (Samstarf, 3 stig)
   samningur: {
-    virtur: '[VANTAR TEXTA] „Við stóðum við samninginn í dag.“',
-    brotinn: '[VANTAR TEXTA] „Samningurinn hélt ekki alveg í dag.“'
+    virtur: '„Við héldum samkomulagið í dag! Ekki á milljón, ekki í sófanum. Á MILLI!“',
+    brotinn: '„Ókei… ég fór aðeins yfir. Á 1000%. Eins og alltaf. Fyrirgefðu.“'
   }
 };

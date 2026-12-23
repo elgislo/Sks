@@ -1,0 +1,119 @@
+/* Spilaborðið sem opin dagbók. Leggst ofan á table_v4.css. .pc = opin bók, .simi = ein síða, .ligg = opin bók í lágum glugga */
+.b4 .bok { --blek: #33241a; --dauft: #7a6550; --lina: #d8c9a4; --y: calc(var(--e) * .55); background: #16302a; }
+.b4 .bok .P { --cl: #335c3b; } .b4 .bok .G { --cl: #87431c; } .b4 .bok .H { --cl: #2a5576; }
+.b4 .bok #b4-rymi { position: absolute; image-rendering: pixelated; border: 4px solid #141210; box-shadow: 0 0 0 2px #35564c, 6px 7px 0 rgba(4,12,10,.45); box-sizing: content-box; }
+.b4 .bok #b4-haus, .b4 .bok #b4-moho, .b4 .bok #b4-mark, .b4 .bok .reitur { color: var(--blek); text-shadow: none; }
+.b4 .bok #b4-haus { z-index: 2; height: auto; padding: 0; display: block; }
+.b4 .bok #b4-haus h1 { position: absolute; margin: 0; color: #8f2430; text-shadow: none; white-space: nowrap; }
+.b4 .bok .traust { position: absolute; margin: 0; color: #a02a3c; text-shadow: none; }
+.b4 .bok .timar { position: absolute; }
+.b4 .bok .timar span { flex: 1; color: #a3917a; text-shadow: none; } .b4 .bok .timar span + span::before { display: none; }
+.b4 .bok .timar .nu { color: var(--blek); } .b4 .bok .timar .buid { color: var(--dauft); }
+.b4 .bok .timar canvas { filter: saturate(.35) opacity(.6); } .b4 .bok .timar .nu canvas { filter: none; }
+.b4 .bok .timar em { font-style: normal; padding: 1px 6px 2px; font-size: 16px; line-height: 1; border: 2px solid; transform: rotate(-3deg); }
+.b4 .bok .timar em.passar { color: #2f6a35; } .b4 .bok .timar em.naestum { color: #95560c; } .b4 .bok .timar em.lett { color: #2a5576; } .b4 .bok .timar em.thungt { color: #a5321f; }
+.b4 .bok .flipar { position: absolute; display: flex; flex-direction: column; gap: 4px; } .b4 .bok .flipar b { display: block; font-weight: 400; width: 30px; height: 34px; padding: 6px 0 0 8px; font-size: 21px; color: #6e5a45; background: #cdbb92; border: solid #1b0f0c; border-width: 2px 2px 2px 0; } .b4 .bok .flipar b.buid { background: #a9b58f; color: #45543a; } .b4 .bok .flipar b.nu { width: 38px; background: #b83a46; color: #fff3da; }
+.b4 .bok #b4-moho h2 { display: none; }
+.b4 .bok .svid .v { color: var(--dauft); } .b4 .bok .svid .v.p { color: #2f6a35; }
+.b4 .bok .st { text-shadow: none; } .b4 .bok .st.R { color: #a5321f; } .b4 .bok .st.I { color: #95560c; } .b4 .bok .st.A { color: #17695c; } .b4 .bok .st.F { color: #37701f; } .b4 .bok .svid.threp .st { color: #a5321f; }
+.b4 .bok .stika, .b4 .bok .merkin b { border-color: #35261f; background: #d5c6a2; } .b4 .bok .stika u { background: rgba(53,38,31,.45); }
+.b4 .bok .svid.fyllist .stika { border-color: #35261f; box-shadow: 0 0 0 2px #ffd95e; }
+.b4 .bok .merkin b.a { background: #c23b2c; } .b4 .bok .merkin b.h { background: repeating-linear-gradient(135deg, #c23b2c 0 4px, #d5c6a2 4px 8px); } .b4 .bok .kassi small { color: var(--dauft); }
+.b4 .bok #b4-askorun, .b4 .bok #b4-askorun h2 { text-shadow: none; } .b4 .bok #b4-askorun h2 { color: #f4e6c2; } .b4 .bok #b4-askorun .regla { color: #a9c0b4; }
+.b4 .bok .reitur .n { display: none; } .b4 .bok .reitur { justify-content: center; } .b4 .bok .reitur .heiti { color: var(--cl); text-shadow: none; }
+.b4 .bok .reitur .n.tom { display: block; position: absolute; left: 0; right: 0; bottom: 60px; color: #a08c6e; text-shadow: none; pointer-events: none; }
+.b4 .bok .bitar b { border-color: #35261f; } .b4 .bok .bitar:not(.passar) b:not(.p, .h, .pp, .gull2, .gat) { background: #d5c6a2; } .b4 .bok .bitar b.gat { background: repeating-linear-gradient(135deg, #c23b2c 0 3px, #d5c6a2 3px 7px); }
+.b4 .bok #b4-brutxt, .b4 .bok #b4-brutxt:is(.gott, .lett, .thungt, .naer) { text-shadow: none; color: var(--blek); } .b4 .bok #b4-brutxt.thungt { color: #a5321f; } .b4 .bok #b4-brutxt.gott { color: #2f6a35; }
+/* bjargráðataskan */
+.b4 .bok #b4-bjarg { color: #f4e6c2; } .b4 .bok #b4-bjarg small { color: #a9c0b4; } .b4 .bok #b4-bjarg:disabled { color: #7f948a; }
+.b4 .bok:not(.simi) #b4-bjarg { padding: 74px 0 0; line-height: .9; }
+
+.b4 .bok #b4-askorun strong { display: block; font-weight: 400; font-size: 19px; color: #ffd36b; letter-spacing: .03em; }
+/* PC */
+.b4 .pc #b4-rymi { left: 832px; top: calc(12px + var(--e) * .15); }
+.b4 .pc .bl { left: 842px; width: 262px; max-width: none; font-size: 21px; line-height: .95; padding: 13px 16px 15px; }
+.b4 .pc #b4-askorun { left: 30px; top: calc(14px + var(--e) * .15); width: 776px; height: 166px; padding: 4px 0 0 168px; font-size: 25px; }
+.b4 .pc #b4-askorun .andlit { left: 6px; top: 8px; width: 144px; height: 144px; }
+.b4 .pc #b4-askorun h2, .b4 .pc #b4-askorun.langt h2 { font-size: 46px; line-height: .86; } .b4 .pc #b4-askorun .regla, .b4 .pc #b4-askorun.langt .regla { min-height: 0; margin-top: 5px; }
+.b4 .pc #b4-lif, .b4 .pc #b4-askorun.langt #b4-lif { margin-left: 0; padding-top: 12px; gap: 16px; } .b4 .pc #b4-lif .kubbar { height: 40px; } .b4 .pc #b4-lif .tolur { width: 82px; font-size: 56px; } .b4 .pc #b4-lif .tolur small { font-size: 20px; margin-top: 5px; }
+.b4 .pc #b4-haus h1 { left: 64px; top: calc(210px + var(--e) * .35); font-size: 34px; }
+.b4 .pc .traust { left: auto; right: 682px; top: calc(214px + var(--e) * .35); font-size: 21px; }
+.b4 .pc .timar { left: 684px; width: 530px; top: calc(210px + var(--e) * .35); } .b4 .pc .timar span { font-size: 18px; gap: 5px; height: 30px; } .b4 .pc .timar canvas { width: 22px; height: 22px; } .b4 .pc .timar .nu canvas { width: 30px; height: 30px; }
+.b4 .pc .flipar { left: 1246px; top: calc(214px + var(--e) * .35); }
+.b4 .pc #b4-moho { left: 64px; top: calc(266px + var(--e) * .45); width: 534px; height: 156px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 34px; align-content: space-between; }
+.b4 .pc #b4-mark { left: 64px; width: 534px; top: calc(446px + var(--e) * .6); display: flex; align-items: center; gap: 16px; } .b4 .pc .kassi .l { margin: 0; gap: 12px; align-items: baseline; } .b4 .pc .merkin { flex: 1; } .b4 .pc .merkin b { height: 14px; }
+.b4 .pc #b4-reitir { left: 684px; width: 530px; gap: 0; top: calc(248px + var(--e) * .45); } .b4 .pc .reitur .heiti { font-size: 24px; margin-bottom: 4px; } .b4 .pc .reitur .n.tom { font-size: 17px; bottom: 66px; }
+.b4 .pc #b4-bru { left: 684px; width: 530px; top: calc(445px + var(--e) * .6); } .b4 .pc #b4-brutxt { font-size: 20px; margin-top: 7px; }
+.b4 .pc #b4-hond { left: 176px; width: 928px; top: calc(520px + var(--e) * .85); }
+.b4 .pc #b4-bjarg { left: 36px; width: 132px; height: 120px; top: calc(536px + var(--e) * .85); }
+.b4 .pc #b4-spila { left: 1112px; width: 140px; height: 74px; top: calc(556px + var(--e) * .85); font-size: 32px; }
+.b4 .pc .ord { left: 640px; } .b4 .pc .heild { left: 640px; }
+
+/* sími: ein síða, bókin heldur áfram út fyrir vinstri kant */
+.b4 .bok.simi #b4-inni { gap: 7px; padding: 8px 12px 10px; }
+.b4 .simi.bok #b4-inni > #b4-talbil { order: -2; flex: 0 0 146px; min-height: 146px; }
+.b4 .simi.bok #b4-inni > #b4-askorun { order: -3; position: relative; inset: auto; flex: none; margin: 0 2px 4px; padding-left: 104px; min-height: 96px; } .b4 .simi.bok #b4-askorun .andlit { left: 0; top: 0; width: 96px; height: 96px; } .b4 .simi.bok #b4-askorun strong { font-size: 16px; } .b4 .simi.bok #b4-askorun h2 { font-size: 26px; line-height: .88; } .b4 .simi.bok #b4-askorun.langt h2 { font-size: 23px; } .b4 .simi.bok #b4-askorun .regla { min-height: 0; } .b4 .simi.bok #b4-askorun #b4-lif { margin-left: 0; padding-top: 5px; } .b4 .simi.bok #b4-lif .kubbar { height: 26px; }
+.b4 .simi.bok #b4-inni > #b4-haus { order: -1; height: 28px; margin: 15px 20px 0 16px; padding: 0; }
+.b4 .simi.bok #b4-haus h1 { left: 0; top: 0; font-size: 25px; } .b4 .simi.bok .traust { left: auto; right: 86px; top: 3px; padding: 0; } .b4 .simi.bok .timar { right: 0; top: 0; } .b4 .simi.bok .timar span:not(.nu), .b4 .simi.bok .flipar, .b4 .simi.bok .timar em { display: none; }
+.b4 .simi.bok #b4-rymi { left: 0; top: 0; }
+.b4 .simi.bok .bl { left: 6px; width: 236px; }
+.b4 .simi.bok #b4-inni > :is(#b4-moho, #b4-mark, #b4-reitir, #b4-bru) { margin: 0 20px 0 16px; } .b4 .simi.bok #b4-inni > #b4-bru { margin-bottom: 20px; }
+.b4 .simi.bok .reitur { height: 110px; } .b4 .simi.bok .reitur .n.tom { font-size: 15px; bottom: 36px; }
+.b4 .simi.bok #b4-inni > #b4-hond { margin-top: auto; }
+.b4 .simi.bok #b4-bjarg { text-align: left; padding-left: 48px; line-height: .85; }
+
+/* sími á hlið */
+.b4 .ligg.bok #b4-rymi { left: 22px; top: 12px; }
+.b4 .ligg.bok .bl { left: 262px; top: 12px; width: 208px; max-width: none; margin: 0; }
+.b4 .ligg.bok #b4-haus h1 { display: none; } .b4 .ligg.bok .traust { left: 402px; right: auto; top: 146px; } .b4 .ligg.bok .timar { left: 276px; top: 142px; } .b4 .ligg.bok .timar span:not(.nu), .b4 .ligg.bok .flipar, .b4 .ligg.bok .timar em { display: none; }
+.b4 .ligg.bok #b4-moho { left: 22px; top: 172px; width: 442px; height: 66px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 20px; } .b4 .ligg.bok .svid { font-size: 18px; grid-template-columns: 20px 66px 1fr 12px; column-gap: 5px; } .b4 .ligg.bok .svid > canvas { width: 20px; height: 20px; } .b4 .ligg.bok .svid .v { display: none; } .b4 .ligg.bok .svid .stika { grid-column: 3; grid-row: 1; } .b4 .ligg.bok .svid .st { grid-column: 4; grid-row: 1; height: 20px; line-height: 20px; font-size: 19px; }
+.b4 .ligg.bok #b4-mark { left: 22px; top: 242px; width: 442px; display: flex; align-items: center; gap: 10px; } .b4 .ligg.bok .kassi .l { margin: 0; gap: 8px; } .b4 .ligg.bok .merkin { flex: 1; }
+.b4 .ligg.bok #b4-askorun { left: 506px; top: 10px; width: 440px; padding-left: 84px; } .b4 .ligg.bok #b4-askorun .andlit { width: 72px; height: 72px; top: 0; } .b4 .ligg.bok #b4-askorun strong { display: none; } .b4 .ligg.bok #b4-askorun h2 { font-size: 25px; line-height: .85; } .b4 .ligg.bok #b4-askorun h2 { color: var(--blek); } .b4 .ligg.bok #b4-askorun .regla { color: var(--dauft); min-height: 0; } .b4 .ligg.bok #b4-lif { margin-left: 0; padding-top: 3px; } .b4 .ligg.bok #b4-lif .tolur, .b4 .simi.bok #b4-lif .tolur { font-size: 28px; }
+.b4 .ligg.bok #b4-reitir { left: 506px; width: 440px; top: 86px; gap: 0; } .b4 .ligg.bok .reitur .heiti { margin-bottom: 2px; } .b4 .ligg.bok .reitur .n.tom { font-size: 15px; bottom: 34px; }
+.b4 .ligg.bok #b4-bru { left: 506px; width: 440px; top: 208px; }
+.b4 .ligg.bok #b4-hond { left: 118px; width: 734px; top: 270px; gap: 10px; } .b4 .ligg.bok .dalkur, .b4 .ligg.bok .dalkur.thrju { gap: 0; }
+.b4 .ligg.bok #b4-bjarg { left: 8px; width: 110px; height: 110px; top: 286px; font-size: 21px; } .b4 .ligg.bok #b4-spila { left: 856px; width: 106px; height: 66px; top: 306px; font-size: 27px; } .b4 .ligg.bok #b4-spila small { font-size: 15px; }
+.b4 .pc .timar span { flex: 1 1 0; } .b4 .pc #b4-hond { top: calc(524px + var(--e) * .85); }
+.b4 .ligg.bok #b4-spila small { font-size: 13px; }
+/* Blaðran hverfur eftir smástund svo herbergið sjáist; smellur á herbergið sýnir hana aftur */
+.b4 .bok:not(.ligg) .bl { animation: b4-hverfa .4s steps(4) forwards; animation-delay: var(--bid, 7s); } @keyframes b4-hverfa { to { opacity: 0; visibility: hidden; } } .b4 .bok #b4-rymi { cursor: pointer; }
+.b4 .simi.bok #b4-inni { gap: 5px; padding-top: 6px; }
+.b4 .simi.bok #b4-inni > #b4-talbil { flex-basis: 108px; min-height: 108px; } .b4 .simi.bok #b4-rymi { clip-path: inset(18px 0 18px 0); top: -18px; box-shadow: none; } .b4 .simi.bok #b4-talbil::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px; border: 4px solid #141210; pointer-events: none; }
+.b4 .simi.bok #b4-inni > #b4-moho { gap: 3px 16px; } .b4 .simi.bok #b4-inni > #b4-haus { margin-top: 13px; height: 25px; }
+.b4 .simi.bok #b4-inni > #b4-bru { margin-bottom: 17px; } .b4 .simi.bok #b4-inni > #b4-hond { height: 160px; margin-top: 0; } .b4 .simi.bok .dalkur { gap: 2px; } .b4 .simi.bok .dalkur.thrju { gap: 2px; }
+.b4 .simi.bok #b4-inni > #b4-spila { margin-top: auto; }
+/* bjargráðaglugginn sem blað úr dagbókinni */
+.b4 .bok #b4-spjald { background: #f7ecd4; border-color: #1b0f0c; box-shadow: inset 0 0 0 2px #d8c9a4, 6px 8px 0 rgba(4,12,10,.5); text-shadow: none; } .b4 .bok #b4-spjald h2 { color: #8f2430; font-size: 28px; } .b4 .bok #b4-spjald p { color: #7a6550; }
+.b4 .bok #b4-spjald .bjarg { background: #eadfc0; box-shadow: inset 0 0 0 2px #c4b28d; } .b4 .bok #b4-spjald .bjarg:hover:not(:disabled) { background: #fff8e4; } .b4 .bok #b4-spjald .bjarg b { color: #33241a; } .b4 .bok #b4-spjald .bjarg small { color: #5a4a40; } .b4 .bok #b4-spjald .bjarg i { color: #a5321f; } .b4 .bok #b4-spjald em, .b4 .bok #b4-spjald p.heilt { color: #2f6a35; }
+/* skoða síma í tölvu: læst símastærð */
+.b4 .bok .flipar b { clip-path: polygon(0 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 0 100%); box-shadow: inset -2px 2px 0 rgba(255,250,234,.4), inset 0 -3px 0 rgba(60,30,20,.2); }
+.b4 .pc.bok .timar span { flex: 0 1 auto; font-size: 17px; white-space: nowrap; } .b4 .pc.bok .timar { justify-content: space-between; }
+
+/* ===== Óvætturinn ===== striginn liggur undir öllu efni, tölurnar (.ov-lag) ofan á */
+.b4 .ov-cv, .b4 .ov-lag { position: absolute; left: 0; top: 0; pointer-events: none; image-rendering: pixelated; } .b4 .ov-lag { right: 0; bottom: 0; z-index: 6; }
+.b4 .ov-lag > * { position: absolute; font-weight: 400; line-height: 1; white-space: nowrap; -webkit-text-stroke: 6px #14100e; paint-order: stroke fill; }
+.b4 .ov-tala { transform-origin: 100% 100%; font-size: 34px; color: #ff7a5c; } .b4 .ov-sum { -webkit-text-stroke-width: 10px; z-index: 2; }
+.b4 .ov-undir { transform: translate(-100%, -100%); font-size: 20px; margin: 0 0 0 -36px; color: #ffd36b; }
+.b4 .ov-bordi { text-align: center; transform: translateY(-100%); font-size: 30px; color: #ffd36b; -webkit-text-stroke-width: 8px; } .b4 .ov-lag > [hidden] { display: none; }
+.b4 .ov-bordi span { display: inline-block; animation: ov-stafur .4s steps(8) backwards; } .b4 .ov-bordi.kyrr span { animation: none; } @keyframes ov-stafur { 0% { transform: translateY(40px) scale(0); } 60% { transform: translateY(-14px) scale(1.25); } 100% { transform: none; } }
+.b4 #b4-hreyf:has(.ov-bordi:not([hidden])) :is(#b4-askorun :is(strong, h2, .regla), .ov-tala, .ov-undir) { visibility: hidden; }
+.b4 .ov-tolva .ov-tala { font-size: 64px; } .b4 .ov-tolva .ov-undir { font-size: 30px; margin-left: -66px; } .b4 .ov-tolva .ov-bordi { font-size: 60px; }
+.b4 .pc #b4-askorun { left: 150px; top: calc(4px + var(--e) * .15); width: 660px; height: auto; padding: 0; } .b4 .pc #b4-askorun strong { font-size: 18px; line-height: .9; }
+.b4 .pc #b4-askorun h2, .b4 .pc #b4-askorun.langt h2 { font-size: 40px; line-height: .8; margin-top: 3px; white-space: nowrap; } .b4 .pc #b4-askorun.langt h2 { font-size: 30px; } .b4 .pc #b4-askorun .regla, .b4 .pc #b4-askorun.langt .regla { font-size: 22px; line-height: 1; margin-top: 4px; }
+.b4 .pc #b4-askorun #b4-lif, .b4 .pc #b4-askorun.langt #b4-lif { display: block; margin: 16px 0 0; padding: 0; height: 74px; }
+.b4 .simi.bok #b4-inni > #b4-askorun { padding-left: 78px; min-height: 0; height: 100px; margin: 0 0 2px; } .b4 .simi.bok #b4-askorun #b4-lif { position: absolute; left: 78px; right: 6px; bottom: 9px; height: 34px; margin: 0; padding: 0; }
+.b4 .simi.bok #b4-askorun h2, .b4 .simi.bok #b4-askorun.langt h2 { font-size: 23px; line-height: .8; } .b4 .simi.bok #b4-askorun.langt h2 { font-size: 19px; } .b4 .simi.bok #b4-askorun strong { font-size: 15px; line-height: .9; } .b4 .simi.bok #b4-askorun .regla { line-height: .9; margin-top: 1px; }
+.b4 .ligg.bok #b4-askorun, .b4 .ligg.bok #b4-askorun.langt { left: 562px; width: 384px; padding: 0; top: 11px; } .b4 .ligg.bok #b4-askorun #b4-lif, .b4 .ligg.bok #b4-askorun.langt #b4-lif { position: absolute; left: 0; right: 0; top: 43px; height: 27px; margin: 0; padding: 0; } .b4 .ligg.bok #b4-askorun h2 { font-size: 23px; line-height: .8; white-space: nowrap; } .b4 .ligg.bok #b4-askorun .regla { line-height: .9; }
+/* sími: herbergið alveg fyrir ofan bókina */
+.b4 .simi.bok #b4-inni > #b4-talbil { flex-basis: 102px; min-height: 102px; } .b4 .simi.bok #b4-rymi { clip-path: inset(22px 0 22px 0); top: -22px; } .b4 .simi.bok #b4-talbil::after { height: 102px; box-sizing: border-box; } .b4 .simi.bok #b4-inni > #b4-haus { margin-top: 18px; }
+/* á hlið: vinstri síðan færð upp svo þreytulínan sé inni á blaðinu */
+.b4 .ligg.bok .traust { top: 131px; } .b4 .ligg.bok .timar { top: 127px; } .b4 .ligg.bok #b4-moho { top: 156px; } .b4 .ligg.bok #b4-mark { top: 224px; }
+.b4 .pc #b4-askorun { width: 646px; } .b4 .pc #b4-askorun > :is(strong, h2, .regla) { padding-left: 24px; }
+.b4 .simi.bok #b4-askorun > :is(strong, h2, .regla) { padding-left: 9px; } .b4 .simi.bok #b4-askorun #b4-lif { right: 12px; }
+.b4 .ligg.bok #b4-askorun, .b4 .ligg.bok #b4-askorun.langt { left: 556px; top: 8px; } .b4 .ligg.bok #b4-askorun #b4-lif, .b4 .ligg.bok #b4-askorun.langt #b4-lif { top: 41px; }
+.b4 .simi.bok #b4-askorun.langt strong { display: none; } .b4 .simi.bok #b4-askorun.langt h2 { font-size: 19px; line-height: .84; margin-top: 2px; padding-right: 52px; } .b4 .ligg.bok #b4-askorun.langt h2 { font-size: 19px; line-height: .95; }
+.b4 .ov-lag:not(.ov-tolva .ov-lag) .ov-undir { margin: 0; transform: translate(-100%, -50%); font-size: 18px; } .b4 .ov-lag:not(.ov-tolva .ov-lag) .ov-undir.haegri { transform: translate(0, -50%); }
+.b4 .ov-tolva .ov-undir.thrir { margin-left: -92px; }
+
+/* Engin lífstala við stikuna, stikan sjálf segir til */
+.b4 .ov-lag :is(.ov-tala, .ov-undir) { display: none; }

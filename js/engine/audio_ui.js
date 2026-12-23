@@ -8,7 +8,7 @@ function detectViewMode() {
   if (typeof window === 'undefined') return 'pc';
   const w = window.innerWidth;
   const h = window.innerHeight;
-  if (w >= 960 || (w >= 820 && w > h)) return 'pc';
+  if (w >= 960 || (w >= 820 && w > h) || (w >= 600 && w > h && h < 500)) return 'pc';   // sími á hlið notar PC-útlitið
   if (w >= 600) return 'tablet';
   return 'mobile';
 }

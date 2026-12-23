@@ -424,9 +424,9 @@ function efRenderPanel() {
       r.waited.forEach(x => wb.appendChild(efEl('div', 'ef-res-line', x)));
       kids.push(wb);
     }
-    const next = efEl('button', 'cta-brass ef-res-next', S.pendingCopmReassess
+    const next = efEl('button', 'cta-brass ef-res-next', S.pendingCopmReassess && !vikaVirk()
       ? `📋 COPM ENDURMAT (DAGUR ${S.day + 1}) ▶`
-      : `☀️ ÁFRAM Í DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶`);
+      : vikaVirk() ? '🌙 LJÚKA DEGINUM ▶' : `☀️ ÁFRAM Í DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶`);
     next.type = 'button';
     next.dataset.efact = 'f:next';
     kids.push(next);

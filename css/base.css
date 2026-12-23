@@ -180,12 +180,12 @@ body.mobile-mode {
 body.mobile-mode .stage {
   width: 100%;
   max-width: 100%;
-  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 10px);
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 12px);
 }
 body.mobile-mode .game-frame {
   flex: 1 1 auto;
   height: auto;
-  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 54px);
+  min-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 62px);
   max-height: none;
   overflow: visible;
 }
@@ -319,6 +319,11 @@ body.mobile-mode .topbar-left, body.mobile-mode .topbar-right { flex-wrap: nowra
 body.mobile-mode .topbar-phase { font-size: 10px; max-width: 112px; }
 body.mobile-mode .topbar .mini-btn { min-height: 28px; padding: 3px 6px; font-size: 10px; }
 body.phase-table.mobile-mode #btn-ehr-top:not(.hidden) { display: inline-flex !important; }
+/* Takkarnir mega aldrei detta út fyrir stikuna: heitið gefur eftir, og leiðsögnin er „?“ á spilaborðinu */
+body.mobile-mode .topbar-right { flex-shrink: 0; }
+body.mobile-mode .topbar-left { flex: 1 1 0; overflow: hidden; }
+body.phase-table.mobile-mode #btn-tut-top { font-size: 0; }
+body.phase-table.mobile-mode #btn-tut-top::after { content: '?'; font-size: 13px; padding: 0 3px; }
 body.mobile-mode #boss-memo { display: none !important; }
 
 /* Tafla: Toppstika á EINNI hreinni línu án brots */
@@ -467,6 +472,14 @@ body.tablet-mode .deadline-pill { padding: 2px 5px; font-size: 9.5px; }
   white-space: nowrap;
 }
 .dev-quick-btn:hover { background: #5c1f28; }
+/* Prófunartakkar sjást ekki fyrr en Dev er opnað með lykilorði (dev_tools.js) */
+body.dev-laest :is(.dev-quick-btn, .mb-dev, .tal-dev, .email-dev-btns, #btn-eldur, button[onclick*="cheat"]) { display: none !important; }
+.dev-las-kort { max-width: 280px; }
+.dev-las-kort label { display: block; font-size: 14px; margin-bottom: 8px; }
+.dev-las-kort .desk-input { width: 100%; box-sizing: border-box; font-size: 16px; }
+.dev-villa { min-height: 20px; padding: 4px 0; font-size: 12px; font-weight: 800; color: var(--stamp-red); }
+.dev-las-rod { display: flex; gap: 8px; }
+.dev-las-rod .choice-btn { flex: 1; text-align: center; padding: 8px; }
 
 /* Valhnappar (Viðtal, svindl, íhlutun) */
 .btn-stack { display: flex; flex-direction: column; gap: 6px; }

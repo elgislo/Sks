@@ -963,7 +963,7 @@
   }
 
   function renderTableV3(oldRects = null) {
-    if (!S || !S.tv2) return;
+    if (!S || !S.tv2 || S.tv2.v4) return;   // v4: nýja borðið, table_v4.js
     bindInteractions();
 
     const tv = S.tv2;
@@ -1096,8 +1096,8 @@
     }
     const pcBubble = byId('t3-pc-bubble');
     if (pcBubble) {
-      if (needSupport) {
-        const quote = (ACTIVE_CLIENT.mohoProfile && ACTIVE_CLIENT.mohoProfile.lowCausationQuote)
+      if (needSupport || S.tblBubble) {
+        const quote = !needSupport ? S.tblBubble : (ACTIVE_CLIENT.mohoProfile && ACTIVE_CLIENT.mohoProfile.lowCausationQuote)
           || '„Ég treysti mér ekki beint í þetta einn og sér — getum við byrjað með smá undirbúningi eða ró fyrst?“';
         pcBubble.textContent = TALBLODRUR.an(quote);
         pcBubble.classList.remove('hidden');
@@ -1335,6 +1335,19 @@
   // ==========================================================================
   // INTERACTIONS: TAP, FOCUS, SLOT, DRAG-AND-DROP, UNDO
   // ==========================================================================
+  // Bíður í ms eða þar til smellt er á skjáinn
+  function waitForRead(ms) {
+    return new Promise(resolve => {
+      const done = () => {
+        clearTimeout(timi);
+        document.removeEventListener('pointerdown', done);
+        resolve();
+      };
+      const timi = setTimeout(done, ms);
+      document.addEventListener('pointerdown', done);
+    });
+  }
+
   // Velur stærsta letrið sem kemst fyrir í senunni. Letrið hleðst fyrst þegar það sést,
   // svo mælt er aftur þegar það er komið.
   function fitPcBubble(b) {
@@ -1532,7 +1545,7 @@
 
     // Flýtilyklar: Space/Enter spila, Backspace/Z tæma, örvar í spilaglugga, Esc loka
     document.addEventListener('keydown', e => {
-      if (!S || S.phase !== 'table') return;
+      if (!S || S.phase !== 'table' || (S.tv2 && S.tv2.v4)) return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'Escape') {
         if (focusUid) window.closeFocusV3();
@@ -1589,6 +1602,7 @@
     }
 
     S.busy = true;
+    S.tblBubble = null;
     focusUid = null;
 
     // 1. Bakslag (100% ofálag)
@@ -1791,6 +1805,11 @@
       if (ACTIVE_CLIENT.coreProject && c.def.id === ACTIVE_CLIENT.coreProject.cardId) {
         S.corePlaysCount = (S.corePlaysCount || 0) + 1;
         const cp = ACTIVE_CLIENT.coreProject;
+        // Línan við ★-spilið (steps[n].bubble) segir að skrefið hafi tekist: aðeins í Flæði eða sem trompspil
+        if (!c.mismatch && (S.coreProjectDone || ev.inFlow)) {
+          const skref = cp.steps[S.coreProjectDone ? cp.steps.length - 1 : (S.coreProjectSteps || 0)];
+          S.tblBubble = (skref && skref.bubble) || null;
+        }
         if (!S.coreProjectDone && ev.inFlow) {
           const prevStep = S.coreProjectSteps || 0;
           S.coreProjectSteps = Math.min(cp.maxSteps, prevStep + 1);
@@ -1858,7 +1877,11 @@
     S.mood = S.load >= 85 ? 'anxious' : mismatchCard ? 'gruff' : 'interested';
 
     const needsPause = levelUps.length > 0 || coreCompletedNow || tv.hp <= 0 || tv.playsLeft <= 0 || S.trust <= 10;
-    if (needsPause) {
+    if (needsPause && S.tblBubble) {
+      // Næsti skjár eða gluggi myndi fela blöðruna: gefa tíma til að lesa (smellur heldur áfram)
+      renderTableV3();
+      await waitForRead(Math.max(3000, S.tblBubble.length * 45));
+    } else if (needsPause) {
       renderTableV3();
       await wait(levelUps.length > 0 ? 420 : 220);
     }
@@ -1909,7 +1932,7 @@
       setHotSparks(false);
       if (S.day >= S.maxDays && mohostGradCheck().ok) {
         applyFinalCopmReassessment();
-        if (copmGradOk()) { startGradScene(); return; }
+        if (utskriftOk()) { ljukaViku(); return; }
       }
       openReward();
       return;
@@ -1929,7 +1952,6 @@
       await wait(550);
       S.busy = false;
       setHotSparks(false);
-      S.rewEngagementPicked = false;
       S.phase = 'reward';
       render();
       return;
