@@ -56,13 +56,13 @@ const EF_TEXT = {
     nastMus: 'Færðu músina yfir spilin til að lesa vandamálin. Smelltu á það sem þið takið fyrir.',
     nastSnerting: 'Ýttu á spil til að lesa vandamálið. Þar velurðu það.',
     nastTitill: 'Lestu reglurnar og ýttu á „Byrja“.',
-    aMorgun: 'Á MORGUN',
+    aMorgun: 'NÆST ÞEGAR ÞIÐ HITTIST',
     beid: 'BEIÐ',
     adapt: {
       what: '{spil} tók á',
       why: '{spil} tók mikla orku í dag.',
       whyPeak: 'Álagið fór í {alag}% við {spil} í dag.',
-      wait: 'Á morgun tekur {spil} jafn mikið á.'
+      wait: 'Næst tekur {spil} jafn mikið á.'
     },
     coach: {
       what: '{hindrun}',

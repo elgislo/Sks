@@ -97,7 +97,7 @@ const GLOSSARY = {
     tag: 'MOHO-KORT • VILJI & VANAMYNSTUR',
     title: 'MOHO-kort (Áhugi · Gildi · Hlutverk)',
     text: 'Þrjú MOHO-kort sýna staðfest áhugamál (Vilji), kjarnagildi (Vilji) og lykilhlutverk (Vanamynstur) skjólstæðingsins þegar þú uppgötvar þau í viðtölum og á matsblaði.',
-    game: '<strong>Í leiknum:</strong> Gefa skýran bónus (kraft og/eða Traust) á iðjuspil sem tengjast áhugamálum, gildum eða hlutverki skjólstæðings! Bakslag læsir einu korti þar til traustið batnar.'
+    game: '<strong>Í leiknum:</strong> Gefa skýran bónus (XP og stundum Traust) á iðjuspil sem tengjast áhugamálum, gildum eða hlutverki skjólstæðings! Bakslag læsir einu korti þar til traustið batnar.'
   },
   jrc: {
     tag: 'LYKILHUGTAK • CSIKSZENTMIHALYI (1990)',

@@ -154,6 +154,12 @@ function buildClientTraits() {
   ];
 }
 
+// Bónus MOHO-kortsins í orðum. Nýja borðið gefur XP (xpGildi í table_v4.js); t.rule lýsir gamla borðinu
+function traitRegla(t) {
+  if (!bord4Virkt()) return t.rule;
+  return { interests: 'Áhugaspil: +1 XP', value: 'Gildisspil: +1 XP & +1% Traust', role: 'Hlutverksspil: +1 XP' }[t.id] || t.rule;
+}
+
 function init() {
   HIST = []; histIdx = -1;
   nyStada();

@@ -45,7 +45,7 @@ const DAGSLOK = (() => {
     if (!S.momentumNext || S.day >= S.maxDays) return '';
     if (bord4Virkt()) return '<div class="dl-medbyr">Í fyrstu lotu næst telst Næstum sem PASSAR</div>';
     const n = getDailyChallenge(S.day + 1).ruleType === 'smallHand' ? 4 : 5;
-    return `<div class="dl-medbyr">🃏 Á morgun færðu ${n + 1} spil á hendi í stað ${n}</div>`;
+    return `<div class="dl-medbyr">🃏 Næst færðu ${n + 1} spil á hendi í stað ${n}</div>`;
   }
 
   // Allt sem skjólstæðingurinn segir: { t: texti, m: merki, r: rautt merki }
@@ -340,7 +340,7 @@ const DAGSLOK = (() => {
       if (S.relapseFb) hint = S.relapseFb.note;
     } else {
       const rod = (S.relapseOptOrder && S.relapseOptOrder.length === h.sc.options.length) ? S.relapseOptOrder : h.sc.options.map((_, i) => i);
-      svor = `<div class="dl-spurn"><span>🩺 Hvernig bregst þú við bakslaginu? Stingdu upp á 1 lausn:</span><button onclick="cheatPickBestRelapse()" title="Prófunartakki">⚡ Rétt svar</button></div>
+      svor = `<div class="dl-spurn"><span>🩺 Hvernig bregst þú við bakslaginu? Stingdu upp á 1 lausn:</span><button onclick="cheatPickBestRelapse()" title="Prófunartakki">⚡ Rétt svar</button><button onclick="cheatPickRelapse(true)" class="dev-next-ok" title="Prófunartakki: velur fyrsta og réttasta svarið">Next ▶</button><button onclick="cheatPickRelapse(false)" class="dev-next-bad" title="Prófunartakki: velur fyrsta og rangasta svarið">Next ▶</button></div>
         <div class="dl-svor">${rod.map(i => { const nei = (S.relapseRejectedIdxs || []).includes(i); return `<button class="dl-svar ${nei ? 'nei' : ''}" ${nei ? 'disabled' : ''} onclick="pickRelapseOption(${i})"><span>${nei ? '✖ ' : ''}${an(h.sc.options[i].label)}</span></button>`; }).join('')}</div>
         ${S.relapseFb ? `<div class="dl-hint neg">${S.relapseFb.note}</div>` : `<div class="dl-hint">Hlustaðu vel á hvað ${ACTIVE_CLIENT.name} segir: besta tillagan opnar bæði 🧰 bjargráð og sérstakt bjargráðaspil!</div>`}`;
     }

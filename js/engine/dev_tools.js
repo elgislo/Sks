@@ -2,7 +2,7 @@
 function renderCheatClientSwitcher() {
   const bar = document.getElementById('ch-client-bar');
   if (!bar || typeof CLIENTS === 'undefined') return;
-  if (bar.style) bar.style.gridTemplateColumns = `repeat(${Math.min(3, CLIENTS.length)}, 1fr)`;
+  if (bar.style) bar.style.gridTemplateColumns = `repeat(${CLIENTS.length === 4 ? 2 : Math.min(3, CLIENTS.length)}, 1fr)`;
   bar.innerHTML = CLIENTS.map(c => {
     const isAct = ACTIVE_CLIENT && ACTIVE_CLIENT.id === c.id;
     const cls = isAct ? 'choice-btn gold' : 'choice-btn';
@@ -28,6 +28,14 @@ function renderCheatClientSwitcher() {
     'ch-s5w': '📞 D5: Svara Gróu (Vel)', 'ch-s5r': '📞 D5: Svara Gróu (Illa)',
     'ch-s6w': '🧭 D6: Fyrir lokadag (Vel)', 'ch-s6r': '🧭 D6: Fyrir lokadag (Illa)',
     'ch-core': '📖 Opna Glæpasöguna'
+  } : cid === 'gunnar' ? {
+    'ch-s1w': '💬 D1: Geirþrúður (Vel)', 'ch-s1r': '💬 D1: Geirþrúður (Illa)',
+    'ch-s2w': '📞 D2: Steinn hringir (Vel)', 'ch-s2r': '📞 D2: Steinn hringir (Illa)',
+    'ch-s3w': '🍳 D3: Eldhúsið (Vel)', 'ch-s3r': '🍳 D3: Eldhúsið (Illa)',
+    'ch-s4w': '⚓ D4: Línuskútan (Vel)', 'ch-s4r': '⚓ D4: Línuskútan (Illa)',
+    'ch-s5w': '📞 D5: Svara Steini (Vel)', 'ch-s5r': '📞 D5: Svara Steini (Illa)',
+    'ch-s6w': '🧭 D6: Fyrir lokadag (Vel)', 'ch-s6r': '🧭 D6: Fyrir lokadag (Illa)',
+    'ch-core': '⚓ Opna Línuskútuna'
   } : {
     'ch-s1w': '💬 D1: Skömm/Vilji (Vel)', 'ch-s1r': '💬 D1: Skömm/Vilji (Illa)',
     'ch-s2w': '📞 D2: Gylfi hringir (Vel)', 'ch-s2r': '📞 D2: Gylfi hringir (Illa)',

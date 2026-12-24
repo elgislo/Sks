@@ -35,9 +35,10 @@ const TALBLODRUR = (() => {
       skorun: 2
     }
   };
-  // Jersey 20 er skarpast í nákvæmlega 20 px; ekki minnka það í síma
-  const PC = { u: 4, letur: 'Jersey 15', staerdir: [26, 24, 22, 20], stafir: 330, linur: 99 };
-  const SIMI = { u: 3, letur: 'Jersey 20', staerdir: [20], stafir: 165, linur: 4 };
+  // Jersey 20 er skarpast í nákvæmlega 20 px. Í litlum símum fækkar línum blöðrunnar fyrst (hún skiptist á fleiri
+  // síður) og letrið minnkar aðeins ef það dugar ekki. Skjárinn á aldrei að skruna
+  const PC = { u: 4, letur: 'Jersey 15', rod: [[99, 26], [99, 24], [99, 22], [99, 20], [99, 18]], stafir: 330 };
+  const SIMI = { u: 3, letur: 'Jersey 20', rod: [[4, 20], [3, 20], [2, 20], [2, 18], [2, 16]], stafir: 165 };
   const HRADI = 45;            // stafir á sekúndu
   const HUD = 46;              // hæð nafns og Trausts efst
   const KRISA_LYFT = 14;       // krísusamtal í síma: skjólstæðingurinn stendur, svo meira sést af bolnum yfir borðinu
@@ -112,9 +113,9 @@ const TALBLODRUR = (() => {
   const erPc = () => getSceneViewMode() === 'pc';
   // Hvirfillinn í síma: eins ofarlega og hægt er með plássi fyrir fjögurra línu blöðru
   // (á háum skjám færist hann aðeins niður svo borðið verði ekki autt)
-  const hvirfillSimi = () => 2 * Math.ceil((HUD + SIMI.linur * SIMI.staerdir[0] + 10 * SIMI.u + 5 * SIMI.u - 4
+  const hvirfillSimi = () => 2 * Math.ceil((HUD + hlutir.linur * 20 + 10 * SIMI.u + 5 * SIMI.u - 4
     + Math.max(leidHaed(), (skjar().clientHeight - 700) * 0.45)) / 2);
-  const leidHaed = () => (hlutir && hlutir.leid ? hlutir.leid.offsetHeight + 6 : 0);
+  const leidHaed = () => (hlutir && hlutir.leid && !hlutir.leidNidri ? hlutir.leid.offsetHeight + 6 : 0);
   const teiknadur = t => t.midja != null;
   const maeli = t => (teiknadur(t) ? 1 : 2);      // CSS px á hverja einingu teikningarinnar í síma
   function senuOpts() {
@@ -162,17 +163,26 @@ const TALBLODRUR = (() => {
     if (!framhald) lag.append(svor);
     const haus = document.querySelector('#dlg-choices .dlg-haus');
     if (haus) inni.append(el('p', 'tal-haus', hreinsa(haus.textContent)));
+    let devRad = null;
     document.querySelectorAll('#dlg-choices button').forEach(upp => {
       if (upp === framhald) return;
       const dev = upp.classList.contains('dev-quick-btn'), undir = upp.querySelector('.choice-sub');
       const adal = undir ? upp.textContent.replace(undir.textContent, '') : upp.textContent;
-      const b = el('button', dev ? 'dev-quick-btn tal-dev' : (upp.classList.contains('gold') ? 'tal-gull' : ''), dev ? upp.textContent : anGaesalappa(hreinsa(adal)));
+      const extraCls = dev
+        ? (upp.classList.contains('dev-next-ok') ? ' dev-next-ok' : upp.classList.contains('dev-next-bad') ? ' dev-next-bad' : '')
+        : '';
+      const b = el('button', dev ? `dev-quick-btn tal-dev${extraCls}` : (upp.classList.contains('gold') ? 'tal-gull' : ''), dev ? upp.textContent : anGaesalappa(hreinsa(adal)));
       if (undir) b.append(el('span', 'tal-undir', hreinsa(undir.textContent)));
       b.type = 'button';
       b.disabled = upp.disabled;
       if (upp.title) b.title = upp.title;
       b.onclick = () => upp.click();
-      (dev ? lag : inni).append(b);
+      if (dev) {
+        if (!devRad) { devRad = el('div', 'tal-dev-rad'); lag.append(devRad); }
+        devRad.append(b);
+      } else {
+        inni.append(b);
+      }
     });
 
     let fb = null;
@@ -203,7 +213,7 @@ const TALBLODRUR = (() => {
       leid.onclick = () => {
         S.talLeidLokad = leidStrengur;
         leid.remove();
-        if (hlutir) { hlutir.leid = null; stadsetja(); }
+        if (hlutir) { hlutir.leid = null; radaUpp(); }
         SFX.tap();
       };
       lag.append(leid);
@@ -211,7 +221,7 @@ const TALBLODRUR = (() => {
 
     const sami = talTexti() === sidastiTexti;
     sidastiTexti = talTexti();
-    hlutir = { lag, bladra, p, sed, osed, afram, svor, inni, framhald, fb, leid, nr: 0, n: 0, sidur: [''], lysingar: 0, stel: null, svorStel: null, buid: !!strax || sami || kyrrt() };
+    hlutir = { lag, bladra, p, sed, osed, afram, svor, inni, framhald, fb, leid, nr: 0, n: 0, sidur: [''], lysingar: 0, linur: 4, leidNidri: false, stel: null, svorStel: null, buid: !!strax || sami || kyrrt() };
     bladra.onclick = smellur;
     radaUpp();
     if (hlutir.buid) { hlutir.nr = hlutir.sidur.length - 1; klara(); }
@@ -232,7 +242,7 @@ const TALBLODRUR = (() => {
     const sidast = h.nr >= h.sidur.length - 1;
     h.buid = sidast;
     h.afram.hidden = sidast && !h.framhald;
-    h.svor.classList.toggle('bida', !sidast);
+    h.svor.classList.toggle('bida', !sidast || (h.leidNidri && !!h.leid));
     stadsetja();
   }
   function skrifa() {
@@ -273,15 +283,22 @@ const TALBLODRUR = (() => {
     h.svorStel.style.bottom = px(-5 * u - (h.bStel.h - KORT.bla.skorun * u));
 
     const { lysing, tal: texti } = sundur(talTexti()), vorBuin = h.buid;
-    for (const staerd of F.staerdir) {
+    // Sími: rúmist leiðbeiningarboxið ekki fyrir ofan fer það neðst, þar sem svörin koma þegar því er lokað
+    const rod = !pc && h.leid ? [F.rod[0], 'nidur', ...F.rod] : F.rod;
+    h.leidNidri = false;
+    for (const val of rod) {
+      if (val === 'nidur') { h.leidNidri = true; continue; }
+      const [linur, staerd] = val;
+      h.linur = linur;
       st('--tal-staerd', staerd + 'px');
       breiddir();
       let max = F.stafir;
-      const ofHa = t => { h.sed.textContent = t; h.osed.textContent = ''; return h.p.offsetHeight > F.linur * staerd + 2; };
+      const ofHa = t => { h.sed.textContent = t; h.osed.textContent = ''; return h.p.offsetHeight > linur * staerd + 2; };
       do {
         const l = lysing ? skipta(lysing, max) : [];
         h.lysingar = l.length; h.sidur = [...l, ...skipta(texti, max)]; max -= 10;
-      } while (max > 60 && h.sidur.some(ofHa));
+        if (!h.sidur.length) h.sidur = [''];
+      } while (max > 30 && h.sidur.some(ofHa));
       // Hæsta síðan ræður því hvort allt kemst fyrir
       const lengst = h.sidur.reduce((a, b) => (b.length > a.length ? b : a), '');
       h.sed.textContent = lengst; h.osed.textContent = '';
@@ -342,12 +359,13 @@ const TALBLODRUR = (() => {
     if (!h || !s.clientHeight) return;
     const pc = erPc(), u = pc ? PC.u : SIMI.u;
     breiddir();
-    // Of lítill skjár: senan lengist og skjárinn skrunar, svo ekkert svar týnist
+    // Varaleið ef ekkert í rod dugar: senan lengist, svo ekkert svar týnist
     const H = Math.max(s.clientHeight, thorf());
     h.lag.style.height = px(H);
     s.style.setProperty('--tal-h', px(H));
     const svorTop = H - NEDST - h.svor.offsetHeight, bh = h.bladra.offsetHeight;
     h.svor.style.top = px(svorTop);
+    if (h.leid) h.leid.style.top = h.leidNidri ? px(H - NEDST - h.leid.offsetHeight) : '';
     if (pc) {
       const munnur = hofudPc().munnur;
       const top = Math.max(h.efst, Math.min(munnur - bh * 0.6, svorTop - 14 - fbHaed() - bh));
@@ -387,5 +405,14 @@ const TALBLODRUR = (() => {
   // Gæsalappir utan um alla línuna eru óþarfar í talblöðru
   const an = t => String(t || '').trim().replace(/^„([^„“]*)“$/, '$1');
 
-  return { render, stoppa, senuOpts, an };
+  // Flettir yfir á næstu síðu í fjölsíðna talblöðru (fyrir græna/rauða Next-takkann)
+  function fletti() {
+    const h = hlutir;
+    if (!virkt || !h || h.nr >= h.sidur.length - 1) return false;
+    if (h.n < h.sidur[h.nr].length) klara();
+    else { h.nr++; klara(); }
+    return true;
+  }
+
+  return { render, stoppa, senuOpts, an, fletti };
 })();

@@ -20,6 +20,11 @@ function fmtCopmVal(v) {
 }
 
 // Bætir Evolution-reynslu á Markmiðsspil og þróar þegar stika fyllist (Stig III triggerar COPM Endurmat!)
+// Talan og XP-ið á markmiðsspili á nýja borðinu, eftir stigi (1–3) og þrepi (gentle/balanced/ambitious)
+function bord4MarkmidTolur(goalId, stig, tier) {
+  const g = BORD4.gerd({ id: `goal_${goalId}` }), m = BORD4_TOLUR.markmid[g];
+  return { ord: g === 'G' ? 'þyngd' : 'stuðningur', tala: m.tala[stig - 1], xp: m.xp[stig - 1] + (BORD4_TOLUR.threpXp[tier] || 0) };
+}
 function addGoalEvolutionXp(goalId, xpGain) {
   const gSt = getGoalState(goalId);
   if (!gSt || xpGain <= 0) return { evolved: false, goal: gSt };
@@ -184,7 +189,9 @@ function finalizeCopmTierPick(gDef, tierKey, tier) {
   S.mood = tierKey === 'gentle' ? 'interested' : 'happy';
   const react = (gDef.reactAccept && gDef.reactAccept[tierKey])
     || `„Já, þetta skref passar vel fyrir mig — förum í þetta saman.“`;
-  const comboTxt = `Stig II: +${tier.comboS2.toFixed(2).replace(/0$/, '').replace('.', ',')}× • Stig III: +${tier.comboS3.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndur (og triggerar COPM-endurmat!)`;
+  const b4Txt = stig => { const n = bord4MarkmidTolur(gDef.id, stig, tierKey); return `${n.ord} ${n.tala}, ${n.xp} XP`; };
+  const comboTxt = bord4Virkt() ? `Stig II: ${b4Txt(2)} • Stig III: ${b4Txt(3)} (og COPM-endurmat!)`
+    : `Stig II: +${tier.comboS2.toFixed(2).replace(/0$/, '').replace('.', ',')}× • Stig III: +${tier.comboS3.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndur (og triggerar COPM-endurmat!)`;
   S.copmLastResult = {
     chosenId: gDef.id,
     tierKey,
@@ -204,7 +211,14 @@ function finalizeCopmTierPick(gDef, tierKey, tier) {
   if (typeof checkAutoTrustCoreUnlock === 'function') checkAutoTrustCoreUnlock();
 }
 
+function passaCopm() {
+  const kort = document.querySelector('#scr-copm .copm-overlay-card');
+  if (kort && kort.offsetParent) passaISkja(kort, kort.parentElement);
+}
 function renderCopmScreen() {
+  teiknaCopm(); passaCopm();
+}
+function teiknaCopm() {
   // Stiginn tekur allan skjáinn á meðan markmiðið er sett; annars er pappírskortið sýnt
   const iStiga = S.copmMode === 'pick' && S.copmStep === 'stigi';
   document.getElementById('scr-copm').classList.toggle('stigi-on', iStiga);
@@ -224,7 +238,7 @@ function renderCopmScreen() {
   const bal = getOccupationalBalanceInfo();
   const balBadge = bal.count > 0
     ? `<div style="font-size:11.5px; margin-bottom:8px; padding:5px 8px; border-radius:8px; background:rgba(45,212,191,0.12); border:1px solid rgba(45,212,191,0.35);">
-        ⚖️ <strong>Iðjujafnvægi (CMOP-E):</strong> ${bal.areas.join(' + ')} ${bal.balanced ? '— <strong style="color:#4ade80;">✓ Jafnvægi virkt (+0,5 Ánægja & −4% upphafsálag)!</strong>' : '(veldu fleiri svið á D3/D5 fyrir jafnvægisbónus!)'}
+        ⚖️ <strong>Iðjujafnvægi (CMOP-E):</strong> ${bal.areas.join(' + ')} ${bal.balanced ? '— <strong style="color:#4ade80;">✓ Jafnvægi virkt (+0,5 Ánægja & ' + (bord4Virkt() ? '+1 XP á Gera-spil' : '−4% upphafsálag') + ')!</strong>' : '(veldu fleiri svið á D3/D5 fyrir jafnvægisbónus!)'}
       </div>`
     : '';
 
@@ -252,7 +266,7 @@ function renderCopmScreen() {
       `;
       if (evolved) {
         const previewRow = document.createElement('div');
-        previewRow.style.cssText = 'display:flex; justify-content:center; margin-top:10px;';
+        previewRow.className = 'copm-nyspil';
         previewRow.appendChild(makeCardEl({ uid:`ev_${gSt.id}`, id:`goal_${gSt.id}`, adapted:false }, () => {}));
         box.appendChild(previewRow);
       }
@@ -491,11 +505,18 @@ function showGoalEvolutionModal(evo) {
   const extras = [];
   if (newStage.draw && !oldStage.draw) extras.push(`+${newStage.draw} spil`);
   if (toCombo > 0) extras.push(`+${toCombo.toFixed(2).replace(/0$/, '').replace('.', ',')}× á blöndu`);
-  const reassessNote = evo.toStage >= 3 ? `<br><br>📋 <strong>Max stig náð!</strong> COPM Endurmat opnast við upphaf næsta dags.` : '';
+  let breyting;
+  if (bord4Virkt()) {
+    const fra = bord4MarkmidTolur(evo.goalId, evo.fromStage || 1, gSt.tier), til = bord4MarkmidTolur(evo.goalId, evo.toStage || 2, gSt.tier);
+    breyting = `${fra.ord[0].toUpperCase()}${fra.ord.slice(1)} <strong>${fra.tala} → ${til.tala}</strong> • XP <strong>${fra.xp} → ${til.xp}</strong>`;
+  } else {
+    breyting = `Kraftur <strong>★${oldStage.base} → ★${newStage.base}</strong> • Álag <strong>${fmtL(oldStage.load)} → ${fmtL(newStage.load)}</strong>${extras.length ? ` • Nýr bónus: <strong>${extras.join(' &amp; ')}</strong>` : ''}`;
+  }
+  const reassessNote = evo.toStage >= 3 ? `<br><br>📋 <strong>Max stig náð!</strong> COPM-endurmat opnast næst þegar þið hittist.` : '';
 
   bodyEl.className = 'core-cele-body evo-fade-block';
   bodyEl.innerHTML = `<strong>Þetta spil þróaðist út af því</strong> að ${ACTIVE_CLIENT.name} byggði upp raunverulega færni og öryggi í verkefninu „<em>${gDef.title}</em>“ í dag (COPM Framkvæmd: <strong>${fmtCopmVal(gSt.p)}/10</strong>).<br><br>
-    <strong>Breyting á spilinu:</strong> Kraftur <strong>★${oldStage.base} → ★${newStage.base}</strong> • Álag <strong>${fmtL(oldStage.load)} → ${fmtL(newStage.load)}</strong>${extras.length ? ` • Nýr bónus: <strong>${extras.join(' &amp; ')}</strong>` : ''}!${reassessNote}`;
+    <strong>Breyting á spilinu:</strong> ${breyting}!${reassessNote}`;
 
   const el = makeCardEl({ uid:`pop_evo_${evo.goalId}`, id:`goal_${evo.goalId}`, adapted:false }, () => {}, 'copm-card-pop');
   el.style.marginLeft = '0';

@@ -183,7 +183,8 @@ body.pc-mode .tal-leid { font-size: 0.85em; }
 .tal-leid:hover, .tal-leid:focus-visible { border-color: var(--brass-hi); background: #2b2520; outline: none; }
 
 /* Prófunartakkar (svindl) neðst til vinstri, undir svörunum */
-.tal-dev { position: absolute; z-index: 4; left: 10px; bottom: 2px; padding: 1px 7px; line-height: 14px; }
+.tal-dev-rad { position: absolute; z-index: 4; left: 10px; bottom: 2px; display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.tal-dev { padding: 1px 7px; line-height: 14px; }
 .tal-hljodlaust { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) { .tal-afram { animation: none; } }

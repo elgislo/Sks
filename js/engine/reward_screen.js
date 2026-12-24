@@ -66,10 +66,25 @@ function pickRelapseOption(origIdx) {
   renderReward();
 }
 
-function cheatPickBestRelapse() {
-  const sc = getRelapseScenario(); if (!sc) return;
-  const bestIdx = sc.options.findIndex(o => o.tier === 'best');
-  if (bestIdx >= 0) pickRelapseOption(bestIdx);
+function cheatPickBestRelapse() { cheatPickRelapse(true); }
+
+function cheatPickRelapse(ok) {
+  const sc = getRelapseScenario(); if (!sc || S.relapseDone) return;
+  const rej = S.relapseRejectedIdxs || [];
+  let idx = -1;
+  if (ok) {
+    idx = sc.options.findIndex((o, i) => !rej.includes(i) && o.tier === 'best');
+    if (idx < 0) idx = sc.options.findIndex((o, i) => !rej.includes(i) && o.tier === 'good');
+  } else {
+    idx = sc.options.findIndex((o, i) => !rej.includes(i) && o.tier === 'worst');
+    if (idx < 0) {
+      let worst = Infinity;
+      sc.options.forEach((o, i) => {
+        if (!rej.includes(i) && (o.trustDelta || 0) < worst) { worst = o.trustDelta || 0; idx = i; }
+      });
+    }
+  }
+  if (idx >= 0) pickRelapseOption(idx);
 }
 
 function maybeTriggerAutoEvoModal(sum) {

@@ -278,6 +278,16 @@
 .ef-pan-rules li::before { content: ''; position: absolute; left: 2px; top: 6px; width: 6px; height: 6px; background: var(--ink-black); }
 .ef-panel .ef-btn { flex: 0 0 auto; align-self: center; min-width: 180px; align-items: center; text-align: center; }
 
+/* Lokin: stikan og hnapparnir hafa lokið hlutverki sínu, svo spjaldið fær allan skjáinn */
+#scr-ef[data-stage="done"] .ef-bar, #scr-ef:is([data-stage="done"], [data-stage="titill"]) :is(.ef-hint, .ef-note, .ef-acts) { display: none; }
+.ef-res-dalkur { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ef-res-stig { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+body.pc-mode .ef-panel.result { width: min(820px, calc(100% - 24px)); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; }
+body.pc-mode .ef-panel.title { width: min(680px, calc(100% - 24px)); }
+body.pc-mode .ef-panel.title .ef-pan-goal { max-width: 600px; }
+body.pc-mode .ef-panel.result .ef-res-next { grid-column: 1 / -1; justify-self: center; }
+.ef-panel.thett { gap: 6px; padding: 9px 12px; }
+.ef-panel.thett .ef-res-dalkur { gap: 5px; }
 .ef-res-score { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 800; }
 .ef-res-pips { display: flex; gap: 5px; }
 .ef-pip { width: 16px; height: 16px; border: 3px solid var(--ink-black); background: #cfc3a7; }

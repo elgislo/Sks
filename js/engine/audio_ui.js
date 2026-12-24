@@ -118,7 +118,7 @@ function renderDiscoveryDrawer() {
   const revealedTraitsHtml = (S.traits || []).map(t => {
     if (!t.revealed) return `<span class="drawer-chip muted">? ? ?</span>`;
     if (t.locked) return `<span class="drawer-chip locked">🔒 ${t.code}</span>`;
-    return `<span class="drawer-chip ok">${t.code} (${t.rule})</span>`;
+    return `<span class="drawer-chip ok">${t.code} (${traitRegla(t)})</span>`;
   }).join('');
 
   const mohostSummary = revMohost.length

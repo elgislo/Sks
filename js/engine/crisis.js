@@ -61,16 +61,19 @@ function renderCrisisScreen() {
   if (typeof redrawActiveScenes === 'function') redrawActiveScenes(false);
   document.getElementById('dlg-text').textContent = stepObj.text;
   const order = (S.crisisOptOrder && S.crisisOptOrder.length === stepObj.opts.length) ? S.crisisOptOrder : [0,1,2];
-  chEl.innerHTML = `<button onclick="cheatPickCrisisAnswer()" class="dev-quick-btn" title="Prófunartakki: velur rétta svarið">⚡ Rétt svar</button>` +
+  chEl.innerHTML = `<button onclick="cheatPickCrisisAnswer()" class="dev-quick-btn" title="Prófunartakki: velur rétta svarið">⚡ Rétt svar</button><button onclick="cheatCrisisNext(true)" class="dev-quick-btn dev-next-ok" title="Prófunartakki: velur fyrsta og réttasta svarið">Next ▶</button><button onclick="cheatCrisisNext(false)" class="dev-quick-btn dev-next-bad" title="Prófunartakki: velur fyrsta og rangasta svarið">Next ▶</button>` +
     order.map(origIdx => `<button onclick="answerCrisisStep(${origIdx})" class="choice-btn">💬 ${stepObj.opts[origIdx].label}</button>`).join('');
   TALBLODRUR.render();
 }
 
-function cheatPickCrisisAnswer() {
+function cheatPickCrisisAnswer() { cheatCrisisNext(true); }
+
+function cheatCrisisNext(ok) {
+  if (typeof TALBLODRUR !== 'undefined' && TALBLODRUR.fletti && TALBLODRUR.fletti()) return;
   const steps = getCrisisSteps();
   const stepObj = steps[S.crisisStep]; if (!stepObj) return;
-  const okIdx = stepObj.opts.findIndex(o => o.ok);
-  if (okIdx >= 0) answerCrisisStep(okIdx);
+  const idx = stepObj.opts.findIndex(o => ok ? !!o.ok : !o.ok);
+  if (idx >= 0) answerCrisisStep(idx);
 }
 
 function answerCrisisStep(origIdx) {

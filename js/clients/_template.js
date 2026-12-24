@@ -3,16 +3,25 @@
 // ============================================================================
 // NOTKUN (þú eða gervigreind):
 //   1. Afritaðu þessa skrá í t.d. js/clients/sara/data.js
-//      og settu teikniföllin í js/clients/sara/art.js.
+//      og settu teikniföllin í js/clients/sara/art.js. Texti eflingartímans fer í
+//      js/clients/sara/enablement.js (snið í kafla 11 neðst í þessari skrá).
 //   2. Breyttu CLIENT_NAFN í t.d. CLIENT_SARA og fylltu út alla reiti hér að neðan.
-//   3. Bættu við script-tögum fyrir sara/art.js og svo sara/data.js í index.html
-//      (fyrir ofan registry.js).
+//   3. Bættu við þremur script-tögum í index.html fyrir ofan registry.js, í þessari röð:
+//      sara/art.js, sara/data.js, sara/enablement.js (með ?v=).
 //   4. Bættu CLIENT_SARA í CLIENTS-listann í js/clients/registry.js.
+//   5. Settu hana á dagatalið: { id: 'sara', dagur: 4 } í VIKA_KOMA í js/engine/vikan.js
+//      (dagur = dagurinn sem hún kemur fyrst). Án þess birtist hún aðeins í gegnum SVINDL.
+//   6. Bættu CLIENT_SARA í listann með CLIENT_JONAS í js/engine/kyn.js svo {karl|kona|kvár} virki.
+//
+// TEXTI: allt á íslensku. Orð sem beygist eftir kyni ÞESS SEM SPILAR er skrifað {karl|kona|kvár},
+// t.d. {Sæll|Sæl|Sælt}; aldrei „Sæl(l)“. Skjólstæðingarnir skiptast á dögum, svo dagurinn á eftir er
+// ekki „á morgun“ heldur „næst“. Bráðabirgðatexti er merktur eins og í `stigi` hér neðar.
 //
 // GILDAR TEIKNINGAR FYRIR `art` (úr js/art/card_icons.js):
-//   radio, tidy, coffee, stretch, walk, rest, blueprint, pacing, checklist,
-//   swim, code, paint, wood, garden, group, breath, music, book, event, cook,
-//   heart, shield, curse
+//   radio, tidy, coffee, stretch, walk, rest, blueprint, pacing, checklist, tools,
+//   swim, code, paint, wood, garden, group, breath, music, book, event, cook, meal,
+//   heart, shield, first_step, choice, ergo, lifting, headphones, quiet_corner,
+//   camera, workflow
 //
 // GILD MOHOST-SVIÐ FYRIR `domain` (6 svið):
 //   'vol' (Hvatning), 'pat' (Iðjumynstur), 'comm' (Samskiptafærni),
@@ -54,18 +63,26 @@ const CLIENT_NAFN = {
   followUpDayMap: {
     1: 'day1', 2: 'day2', 3: 'day3', 4: 'day4', 5: 'day5', 6: 'day6', 7: 'day7_grad'
   },
+  // getFollowUpDayMap: (S) => ({ ... }), // Valfrjálst: kemur í stað followUpDayMap ef röðin fer eftir stöðunni (t.d. S.coreProjectUnlocked)
   phoneDays: [],                        // Dagar sem byrja með símhringingarhljóði (t.d. [2, 5])
+  // getPhoneDays: (S) => [2, 5],       // Valfrjálst: kemur í stað phoneDays
+  // resolveDailyChallenge: (dayNum, S, list) => null, // Valfrjálst: önnur áskorun en dagurinn segir til um (null = venjuleg röð)
 
   openingGreeting: (playerName) =>
-    `„Sæll ${playerName}… [fyrsta setning skjólstæðings þegar tilvísun er samþykkt].“`,
+    `„{Sæll|Sæl|Sælt} ${playerName}… [fyrsta setning skjólstæðings þegar tilvísun er samþykkt].“`,
   crisisSavedLine: (playerName) =>
     `„…Allt í lagi ${playerName}. Ég gef þessu einn allra síðasta séns.“`,
   dropoutQuote: (playerName) =>
     `„Heyrðu ${playerName}… ég held þetta sé bara búið hjá mér.“`,
+  // Valfrjálst: línur á lokaskjánum. res = 'graduated' | 'opinn' | 'dropout'
+  // epilogue: (S) => '...',
+  // endBossMemo: (S, res) => '📩 YFIRMAÐUR: „...“',
 
   // --------------------------------------------------------------------------
   // 1. FALIÐ KJARNAVERKEFNI (Core Project — Brian Little, gullspjald)
   // Opnast ef spilarinn velur 'best' svar í spurningu merktri unlocksCoreProject: true
+  // ATH: base, load, draw, comboBonus og shortStat (hér, í markmiðum og í coreCards) eru tölur GAMLA
+  // borðsins (á rofa í SVINDL). Dagbókin notar tala og XP úr js/data/table_v4_tolur.js og `bord4` neðar.
   // --------------------------------------------------------------------------
   coreProject: {
     cardId: 'nafn_core_project',        // Verður að vera til í coreCards hér neðar (með isCoreProject: true)
@@ -113,11 +130,6 @@ const CLIENT_NAFN = {
       // 'kassar': nei (kassa ýtt burt), hvild (kassi lenti) • 'stopp': nei (stoppaði), hvild (ofhitnaði), snemma (ýtt of snemma)
     }
   },
-  // Ekki notað síðan Stiginn kom (dagur 1 verður smáleikur); textinn er geymdur.
-  copmDecline: {
-    balanced: '„Mér finnst þetta enn of stórt skref fyrir mig eins og staðan er núna — byrjum varlegar.“',
-    ambitious: '„Nei, ég treysti mér alls ekki í svona metnaðarfullt stökk ennþá — við þurfum meira traust áður en við förum svona hratt.“'
-  },
   copmPool: [
     {
       id: 'cg_1', firstGoal: true, area: 'Framleiðni', art: 'checklist', domain: 'proc', tag: '📖 Greining', fit: 'great', importance: 9, initP: 2, initS: 2,
@@ -126,15 +138,15 @@ const CLIENT_NAFN = {
       tiers: {
         gentle: {
           name: 'Varlegt skref – stutt lýsing á varlegu þrepi',
-          sub: 'Örugg byrjun — lægra álag og kemst hraðar upp í Stig III (endurmat). Hóflegur blöndubónus á Stig II–III.'
+          sub: 'Örugg byrjun: kemst hraðar upp í Stig III (endurmat).'   // sub sést ekki síðan Stiginn kom
         },
         balanced: {
           name: 'Passlegt skref – stutt lýsing á passlegu þrepi',
-          sub: 'Jafnvægi í áskorun — sterkur blöndubónus á Stig II (+0,25×) og Stig III (+0,5×).'
+          sub: 'Jafnvægi í áskorun: aðeins meira XP.'
         },
         ambitious: {
           name: 'Metnaðarfullt stökk – stutt lýsing á metnaðarfullu þrepi',
-          sub: 'Krefjandi markmið — þarf gott Traust til samþykkis, en skilar öflugasta blöndubónusnum á Stig II (+0,35×) & III (+0,7×)!'
+          sub: 'Krefjandi markmið: mest XP, en þarf að spila oftar til að þróast.'
         }
       },
       reactAccept: {
@@ -142,7 +154,6 @@ const CLIENT_NAFN = {
         balanced: '„Góð áætlun — þetta er á réttum hraða fyrir mig.“',
         ambitious: '„Ég treysti þér í þetta — látum slag standa!“'
       },
-      // Valfrjálst per-markmið reactDecline: { balanced: '...', ambitious: '...' } (annars notað copmDecline ofar)
       stages: [
         { name:'Markmið I',   base:18, load:12, shortStat:'★18 • Stig I', desc:'COPM-markmið (Stig I): Fyrstu skrefin.', roleHint:'prep' },
         { name:'Markmið II',  base:24, load:8,  draw:1, shortStat:'★24 • +1 & blanda', desc:'COPM-markmið (Stig II): Dregur +1 spil og styrkir blöndu!', roleHint:'prep' },
@@ -167,7 +178,7 @@ const CLIENT_NAFN = {
       code: 'GILDI: SJÁLFSTÆÐI',
       short: 'Sjálfstæði',
       full: 'Hvað skiptir skjólstæðinginn mestu máli í lífinu.',
-      rule: 'Gildisspil: +5 & +1% Traust',
+      rule: 'Gildisspil: +5 & +1% Traust',   // gamla borðið; dagbókin sýnir sinn eigin texta (traitRegla í state.js)
       matchGroups: ['copm', 'core'],
       matchInterests: ['adl']
     },
@@ -187,22 +198,29 @@ const CLIENT_NAFN = {
   // --------------------------------------------------------------------------
   // 4. BJARGRÁÐ (með CMOP-E linsu: 'person' | 'env' | 'occ'), MÁLSVÖRN & BAKSLAG
   // --------------------------------------------------------------------------
+  // 6 bjargráð, eitt með hvert `effect`; eitt er starter: true, hin opnast í morgunpóstum:
+  //   'zeroLoad' (lotan getur ekki orðið Of þung) | 'doubleDmg' (lotan hefur fjórðungi meiri áhrif) | 'muteRule' (regla
+  //   dagsins fellur niður) | 'cool' (eitt þreytumerki burt) | 'extraPlay' (stutt aukalota) | 'redraw' (ný spil á hendi)
+  // desc á að lýsa sömu áhrifum og BJARGRAD í js/engine/table_v4.js. Hvaða daga þau bjóðast ræðst af bord4.bjargrad;
+  // loadDelta og activeDays eru aðeins fyrir gamla borðið.
   copingTools: [
-    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, activeDays: [1, 3, 4, 7], desc: '🧠 Manneskja • -22% álag (1× á dag).', quote: '„Þetta hjálpaði strax.“' }
+    { id: 'cope_1', icon: '🌬️', art: 'breath', name: 'Öndunarpása', cmopLens: 'person', starter: true, effect: 'cool', loadDelta: -22, activeDays: [1, 3, 4, 7], desc: '🧠 Manneskja • Tekur burt eitt þreytumerki. Sé ekkert komið ver það gegn því næsta.', quote: '„Þetta hjálpaði strax.“' }
   ],
-  // 4-skrefa Morgunpóstar (D2–D6) — 1 einstakur morgunpóstur á hvern dag (3 svör: wrong / closed / open!)
+  // 4-skrefa Morgunpóstar (dagar 2–6): 5 póstar, einn á dag (3 svör: wrong / closed / open!). Þeir berast að
+  // morgni sama dags og tala um áskorun dagsins. forChallengeId ræður; forDays er varaleið ef röðin breytist.
   toolUnlockTalks: [
     {
       toolId: 'cope_2',
       forDays: [2],
-      topic: 'Áskorun morgundagsins',
+      forChallengeId: 'c_d2',
+      topic: 'Áskorun dagsins',
       steps: [
         {
           mood: 'anxious',
-          clientLine: '„Á morgun bíður mín erfið áskorun…“',
+          clientLine: '„Í dag bíður mín erfið áskorun…“',
           opts: [
             { kind:'wrong', label:'Rangt svar (lækkar traust & endar samtal).', resp:'„Nei takk…“' },
-            { kind:'closed', label:'Tæknilega rétt, gefur traust en lokað svar (endar samtal!).', resp:'„Takk, við sjáum til á morgun.“' },
+            { kind:'closed', label:'Tæknilega rétt, gefur traust en lokað svar (endar samtal!).', resp:'„Takk, við sjáum til hvernig þetta fer.“' },
             { kind:'open', label:'Opið könnandi svar (heldur samtalinu áfram í skref 2/4!).', resp:'„Satt best að segja…“' }
           ]
         }
@@ -210,8 +228,10 @@ const CLIENT_NAFN = {
       ]
     }
   ],
+  // Skjólstæðingurinn talar sjálfur fyrir sig; iðjuþjálfinn undirbýr hann (aefing í enablement.js, annars býðst hún ekki).
+  // targetChallengeId = áskorunin sem mildast (15% minna líf og reglan aðeins í fyrstu tveimur lotunum)
   advocacyOpts: [
-    { id:'adv_1', unlockDay:2, targetDay:5, icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Má ég tala við ...?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:3, env:3 } }
+    { id:'adv_1', unlockDay:2, targetDay:5, targetChallengeId:'c_d5', icon:'📢', title:'Málsvörn í umhverfi', sub:'Lýsing á málsvörn...', consentAsk:'„Viltu undirbúa samtalið við ... með mér?“', acceptResp:'„Já, takk.“', rejectResp:'„Ekki enn.“', minTrust:50, trustGain:6, mohoBoost:{ comm:3, env:3 } }
   ],
   // Nýja spilaborðið (js/engine/table_v4.js): eigin spil [reitur, tala] og markmið (reitur). P = Undirbúa, G = Gera, H = Hvílast.
   // Talan er stuðningur á P og H en þyngd á G. Spil sem vantar hér fá sjálfgefna tölu úr js/data/table_v4_tolur.js.
@@ -223,6 +243,9 @@ const CLIENT_NAFN = {
     erfidur: { svid: 'mot', plus: 3 }              // reglan needPrep (dagur 4): Gera-spil í sviðinu eru þyngri; { lotur: 2, plus: 2 } = öll, fyrstu loturnar
     // tal: { passar: ['...'], naestum: ['...'], lett: ['...'], thungt: ['...'] }   // valfrjálst: línur eftir lotu
   },
+  // 7 áskoranir. id verður að enda á _d1 … _d7 (bord4.bjargrad les númerið). ruleType: 'none' | 'needCalm' | 'noRush' |
+  // 'smallHand' | 'needPrep' | 'halfCool' | 'strainUp' | 'escalate'. Dagbókin skrifar regluna sjálf (reglaTexti í
+  // table_v4.js) og notar bord4.lif; hp, rule og tölur í sviga aftast í previewHint eru fyrir gamla borðið.
   dailyChallenges: [
     { id:'c_d1', day:1, name:'Fyrsti dagur', art:'tidy', hp:240, ruleType:'none', cmopLens:'occ', previewHint:'🛠️ Iðjuáskorun...', rule:'Engin mínus-regla.', intro:'„...“' }
   ],
@@ -292,28 +315,17 @@ const CLIENT_NAFN = {
   },
 
   // --------------------------------------------------------------------------
-  // 8. DAGSÓGNIR (1–3 ógnir á dag fyrir daga 1–7)
-  // type: 'clutter' | 'pain' | 'none'
+  // 8. SKILABOÐ YFIRMANNS (borðinn efst): fall sem skilar lista með 7 línum, einni á dag
   // --------------------------------------------------------------------------
-  threats: {
-    1: [
-      { icon:'📦', name:'Dæmi um ógn', desc:'Í lok lotu: +20% álag nema þú spilir ákveðinni tegund spils!', type:'clutter' },
-      { icon:'⚡', name:'Álagstoppur', desc:'Í lok lotu: +20% álag nema þú spilir kælispili!', type:'pain' },
-      { icon:'🏁', name:'Lokalota', desc:'Engin aukaógn — lokaðu deginum í Flæði!', type:'none' }
-    ]
-    // Dagar 2..7
-  },
-
-  // Skilaboð yfirmanns á hverjum degi (fyrir banner efst)
-  memos: {
-    1: (p) => `Velkomin(n) á Færibandið, ${p}! Þú færð 7 daga með nýjum skjólstæðingi.`,
-    2: () => 'Dagur 2 — fylgstu með álaginu!',
-    3: () => 'Dagur 3 — COPM endurmat í lok dags.',
-    4: () => 'Dagur 4 — hálfnað með vikuna.',
-    5: () => 'Dagur 5 — annað COPM endurmat.',
-    6: () => 'Dagur 6 — síðasti undirbúningur fyrir lokadag.',
-    7: () => 'Dagur 7 — LOKADAGUR!'
-  },
+  memos: (name, S) => [
+    `🏥 YFIRMAÐUR til ${name}: „{Velkominn|Velkomin|Velkomið} á Færibandið! Þú færð 7 daga með nýjum skjólstæðingi.“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 2 …“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 3 …“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 4 …“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 5 …“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 6 …“`,
+    `🏥 YFIRMAÐUR til ${name}: „Dagur 7, lokadagur …“`
+  ],
 
   // --------------------------------------------------------------------------
   // 9. FYRSTA VIÐTAL (3 spurningar = 2 MOHOST-svið á spurningu; 4 svör á spurningu:
@@ -372,8 +384,26 @@ const CLIENT_NAFN = {
   // --------------------------------------------------------------------------
   // 10. SÖGUSENUR MILLI DAGA (eftir spilaborð á hverjum degi)
   // --------------------------------------------------------------------------
+  // Opinn endir (dagur 7 búinn en útskriftarskilyrðin ekki): [það sem gekk, það sem er óvíst] fyrir hvert svið.
+  // opinnEndirVal() í dialogue.js velur línurnar. Vanti opinnEndir fer leikurinn beint á lokaskjáinn.
+  opinnEndirLinur: {
+    vol:  ['Mig langar aftur að gera hluti.', 'ég veit ekki hvort ég trúi þessu alveg.'],
+    pat:  ['Dagarnir eru komnir með takt.', 'ég veit ekki hvort rútínan heldur.'],
+    comm: ['Ég bað um hjálp.', 'ég á enn eftir að segja hvernig þetta er.'],
+    proc: ['Ég kann að skipta verkunum niður.', 'hausinn fer enn á flug.'],
+    mot:  ['Ég finn hvenær líkaminn er búinn að fá nóg.', 'líkaminn er ekki orðinn góður.'],
+    env:  ['Heimilið virkar betur fyrir mig.', 'ég veit ekki hvernig tekið verður á móti mér.']
+  },
+  opinnEndir(S) {
+    const { gott, ovist } = opinnEndirVal(S);
+    return {
+      isGraduation: true,
+      lines: [{ sp: `${this.name.toUpperCase()} (${this.age})`, cls: '', mood: 'thinking', text: `„${gott} En ${ovist}“` }],
+      choices: [{ label: `„Þú þarft ekki að vita það í dag. Gangi þér vel, ${this.name}.“ ▶`, finishGrad: true, gold: true }]
+    };
+  },
   getFollowUpScene(S) {
-    // S.fuScene kemur úr followUpDayMap[S.day]; S.lastOutcome er 'zone_win' | 'win' | 'safe_fail' | 'relapse'
+    // S.fuScene kemur úr followUpDayMap[S.day]; S.lastOutcome er 'zone_win' | 'win' | 'engagement' | 'safe_fail' | 'relapse'
     if (S.fuScene === 'day7_grad') {
       return {
         isGraduation: true,
@@ -400,11 +430,11 @@ const CLIENT_NAFN = {
 // 11. NÝI EFLINGARTÍMINN (sérstök skrá: js/clients/<nafn>/enablement.js)
 // ============================================================================
 // Hleðst á EFTIR data.js í index.html og bætir við CLIENT_NAFN.enablement.
-// Fullt snið er í kafla 5 í mechanic_plan.md. Kvöldið er endurhannað (1.0b):
-// fjögur vandamál, tími fyrir eitt, einn leikur á hverja leið. Aðlaga (skref 6),
-// Fræða & þjálfa (skref 7) og Samstarf (vogaskálin, skref 8) eru komin í nýja rammann.
-// Gömlu reitirnir (mynstur, vidbrogd, samstarf, hindranir, aefing.setningar) eru geymdir
-// þar til tiltektin í skrefi 10. Traust og gamla mynstrið bíða.
+// Fullt snið er í kafla 5 í mechanic_plan.md og reglur kvöldsins í kafla 1.3–1.8:
+// fjögur vandamál, tími fyrir eitt, einn leikur á hverja leið.
+// Þarf: fornofn, hlusta, undirskref, hugsanir, vogin, aefing (simtalid) og samningur (malsvorn er valfrjálst).
+// GAMALT, slepptu því í nýrri persónu: mynstur, vidbrogd, samstarf, hindranir og aefing.setningar
+// (geymt hjá þeim sem fyrir eru þar til tiltektin í skrefi 10).
 //
 // CLIENT_NAFN.enablement = {
 //   fornofn: { nf: 'hann', thf: 'hann', thgf: 'honum', ef: 'hans' },   // {hann} {Hann} {hannThf} {honum} {hans} í almennum texta (hún/hana/henni/hennar)
@@ -422,7 +452,7 @@ const CLIENT_NAFN = {
 //   samstarf: { '<goal id>': { heilagt: true, heilagtLina: '„…“', raunveruleg: '„…“' } },
 //   vidbrogd: { fullyrdaRett: ['„…“'], fullyrdaRangt: ['„…“'], leggjaTil: ['„…“'] },
 //   samningur: { virtur: '„…“', brotinn: '„…“' },   // lok næsta dags þegar samkomulagsmiðinn (Samstarf, 3 stig) var á borðinu
-//   // Aðlaga (1.0b): verkið brotið í skref (lykill = spil eða COPM-markmið). Önnur spil nota
+//   // Aðlaga (1.5): verkið brotið í skref (lykill = spil eða COPM-markmið). Önnur spil nota
 //   // almenn skref eftir hlutverki (EF_TEXT.undirskref). Alltaf 4 skref á borðinu (3 spurningar).
 //   // Nákvæmlega eitt skref er `sart: true` (það sem tók á). Aldrei falið svar: `svar` á sára
 //   // skrefinu segir AF HVERJU það tók á, svo hægt sé að álykta réttu linsuna.
@@ -436,7 +466,7 @@ const CLIENT_NAFN = {
 //     merki: '…',                       // merkið á spilinu eftir 3 stig (sára skrefið)
 //     takk: '„…“'                       // lokalína á 3 stigum (sára skrefið)
 //   }] },
-//   // Fræða & þjálfa (Hugsanirnar koma, skref 7). Lykill = hindrun (curse_doubt …); _almennt
+//   // Fræða & þjálfa (Hugsanirnar koma, 1.6). Lykill = hindrun (curse_doubt …); _almennt
 //   // gildir fyrir aðrar hindranir. 1–3 tegundir hugsana (litur og braut eftir röð). takn =
 //   // 'verkur' | 'hradi' | 'tilgangur' | 'folk' | 'klukka' | 'sjalfsmynd'. Staðreyndirnar eiga að
 //   // vera fræðilega réttar (regla 12). bylgja (valfrjálst) = eigin röð, sjá EF_HU_BYLGJA.
@@ -446,7 +476,7 @@ const CLIENT_NAFN = {
 //     byrja: '„…“', nadi: '„…“', kjarniNadi: '„…“', kjarniStodvud: '„…“',
 //     stodvud: ['„…“'], ekki: '„…“', anda: '„…“', lok: { 1: '„…“', 2: '„…“', 3: '„…“' }
 //   } },
-//   // Samstarf (vogaskálin, skref 8). skylda = fasta verkið (bara álag; null ef ekkert). verk = mest 6
+//   // Samstarf (vogaskálin, 1.7). skylda = fasta verkið (bara álag; null ef ekkert). verk = mest 6
 //   // verk; alag/ahugi = heiltölur (hvíld hefur neikvætt álag); nákvæmlega eitt hefur hjarta: true (það
 //   // sem skiptir hann mestu). Stillið tölurnar svo aðeins um 3 af 10 samsetningum með ♥ gangi upp.
 //   vogin: {
@@ -458,7 +488,7 @@ const CLIENT_NAFN = {
 //   // GAMALT (skref 4, utan flæðisins): Hindrunin talar.
 //   hindranir: { curse_doubt: { hugsanir: [{ texti: '„…“', rett: '…', rangt: '…' }],   // 3 hugsanir
 //                               hugrekki: ['…', '…', '…'], spyrja: '„…“', hlusta: '„…“' } }
-//   // Málsvörn (síminn á borðinu, skref 9): farið yfir fyrra símtal og næsta samtal undirbúið. Hann
+//   // Málsvörn (síminn á borðinu, 1.8): farið yfir fyrra símtal og næsta samtal undirbúið. Hann
 //   // talar sjálfur fyrir sig; iðjuþjálfinn hefur ALDREI samband við þriðja aðilann. Lykill = id í
 //   // advocacyOpts. Málsvörn án æfingar býðst ekki í eflingartímanum. simtal/fyrir = senur úr
 //   // getFollowUpDayMap; málsvörnin býðst frá degi `simtal` og þar til `fyrir` gerist. skilyrdi

@@ -28,7 +28,7 @@ function kynja(o, sed = new WeakSet()) {
   }
   return o;
 }
-[CLIENT_JONAS, CLIENT_ARNAR, CLIENT_SIGRUN, TUTORIALS].forEach(o => kynja(o));
+[CLIENT_JONAS, CLIENT_ARNAR, CLIENT_SIGRUN, CLIENT_GUNNAR, TUTORIALS].forEach(o => kynja(o));
 
 function veljaKyn(k) {
   leikKyn = k;

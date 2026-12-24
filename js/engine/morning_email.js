@@ -97,13 +97,19 @@ function answerMorningEmailStep(origIdx) {
   renderMorningEmail();
 }
 
-function cheatPickOpenEmailStep() {
+function cheatPickOpenEmailStep() { cheatEmailNext(true); }
+
+function cheatEmailNext(ok) {
   const talk = getActiveMorningEmail();
   if (!talk || S.emailDone) return;
   const stepObj = talk.steps[S.emailStep];
   if (!stepObj) return;
-  const idx = stepObj.opts.findIndex(o => o.kind === 'open');
-  if (idx >= 0) answerMorningEmailStep(idx);
+  let idx = ok
+    ? stepObj.opts.findIndex(o => o.kind === 'open')
+    : stepObj.opts.findIndex(o => o.kind === 'wrong');
+  if (idx < 0 && !ok) idx = stepObj.opts.findIndex(o => o.kind === 'closed');
+  if (idx < 0) idx = 0;
+  answerMorningEmailStep(idx);
 }
 
 function cheatFinishEmailTalk() {
@@ -152,7 +158,7 @@ function renderMorningEmail() {
   const devEl = document.getElementById('email-dev-btns');
   if (devEl) {
     devEl.innerHTML = !S.emailDone
-      ? `<button onclick="cheatPickOpenEmailStep()" class="dev-quick-btn" title="Prófunartakki: velur opna svarið">⚡ Rétt svar</button><button onclick="cheatFinishEmailTalk()" class="dev-quick-btn" title="Prófunartakki: opnar bjargráðið strax">⚡ Opna bjargráð</button>`
+      ? `<button onclick="cheatPickOpenEmailStep()" class="dev-quick-btn" title="Prófunartakki: velur opna svarið">⚡ Rétt svar</button><button onclick="cheatFinishEmailTalk()" class="dev-quick-btn" title="Prófunartakki: opnar bjargráðið strax">⚡ Opna bjargráð</button><button onclick="cheatEmailNext(true)" class="dev-quick-btn dev-next-ok" title="Prófunartakki: velur fyrsta og réttasta svarið">Next ▶</button><button onclick="cheatEmailNext(false)" class="dev-quick-btn dev-next-bad" title="Prófunartakki: velur fyrsta og rangasta svarið">Next ▶</button>`
       : '';
   }
 

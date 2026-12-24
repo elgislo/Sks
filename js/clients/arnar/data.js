@@ -407,7 +407,7 @@ const CLIENT_ARNAR = {
           clientLine: '„…{Sæll|Sæl|Sælt}. Ég sit á eldhúsgólfinu í skuggahorninu. Ég vaknaði klukkan sex eftir símtalið við Berg um daginn, öskraði ‚ÉG SKAL SÝNA HONUM!!‘ og tók tuttugu hnébeygjur í stofunni — og nú er hægra hnéð jafnheitt og ofn og ég eyðilagði allt. Ferillinn er búinn.“',
           opts: [
             { kind: 'wrong', label: '„Var ekki óþarfi að fara í hnébeygjur einn heima þegar þú veist vel að þú mátt ekki ofkeyra þig?“', resp: '„…Já takk fyrir að staðfesta það. Hendið bara Henson-gallanum mínum út á svalir. Gleymum þessu.“' },
-            { kind: 'closed', label: '„Ætlarðu ekki bara að hvíla hnéð algjörlega í dag fyrst það er orðið svona þungt?“', resp: '„Jæja… ég ligg þá bara hreyfingarlaus á gólfinu til sunnudags. Takk.“' },
+            { kind: 'closed', label: '„Ætlarðu ekki bara að hvíla hnéð algjörlega í dag fyrst það er orðið svona þungt?“', resp: '„Jæja… ég ligg þá bara hreyfingarlaus á gólfinu næstu daga. Takk.“' },
             { kind: 'open', label: '„Hvað fór í gegnum hausinn á þér í morgun áður en þú fórst í hnébeygjurnar — og hvað er hnéð að segja þér núna?“', resp: '„Röddin hans Bergs um Seoul ’88 bergmálaði í hausnum á mér eins og gjallarhorn og ég vildi sanna að ég væri enn ósigrandi… en hnéð er bara strax orðið stíft, heitt og hundfúlt út í mig!“' }
           ]
         },
@@ -843,7 +843,7 @@ const CLIENT_ARNAR = {
       { id: 'final', icon: '⏳', title: 'Lokahönd Dags 3!', desc: 'Byggðu upp bremsuna fyrir miðvikuna!', dmgLoad: 0 }
     ],
     4: [
-      { id: 'clutter', icon: '🏥', title: 'Miðvikuúttekt á Færibandinu!', desc: 'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad: 28 },
+      { id: 'clutter', icon: '🏥', title: 'Áfangaúttekt á Færibandinu!', desc: 'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad: 28 },
       { id: 'pain', icon: '🧊', title: 'Ryðgaður stífleiki í krossbandi!', desc: 'Í lok lotu: +30% álag nema þú spilir Ró- eða undirbúningsspili!', dmgLoad: 30 },
       { id: 'final', icon: '⏳', title: 'Lokahönd Dags 4!', desc: 'Hálfnaður með vikuna — finndu flæðið!', dmgLoad: 0 }
     ],
@@ -868,9 +868,9 @@ const CLIENT_ARNAR = {
     `🏥 YFIRMAÐUR til ${name}: „Biðlistinn stækkar — passaðu að Arnar sprengi ekki krossbandið á biðstofunni áður en tölurnar ná upp!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Hann peppaði þrjá aðra skjólstæðinga á ganginum eins og fyrir bikarúrslit — en af hverju er Úrvinnslufærnin samt ennþá rauð í skýrslunni?“`,
     (S && S.coreProjectUnlocked)
-      ? `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Heyrði ég rétt að handboltamaðurinn sé farinn að æfa ballett og kalla sig ‚mjúkan svan‘ í meðferðinni?! Vertu viss um að tölurnar skili sér!“`
-      : `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — vertu viss um að framfarirnar skili sér í skýrsluna.“`,
-    `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Arnari. Næsti skjólstæðingur er þegar bókaður á mánudaginn!“`,
+      ? `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Heyrði ég rétt að handboltamaðurinn sé farinn að æfa ballett og kalla sig ‚mjúkan svan‘ í meðferðinni?! Vertu viss um að tölurnar skili sér!“`
+      : `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Hálfnaður með dagana sjö — vertu viss um að framfarirnar skili sér í skýrsluna.“`,
+    `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Arnari. Næsti skjólstæðingur er þegar bókaður!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Til útskriftar þarf MOHOST A/F (≥2 F), COPM +2,0 og minnst 3 unna daga. Annars veit enginn hvernig þetta fer.“`,
     `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR ARNARS (7/7)! Í dag ræðst hvort hann útskrifast eða fer heim með framhaldið óskrifað!“`
   ],
@@ -1252,7 +1252,7 @@ const CLIENT_ARNAR = {
     return {
       isGraduation: true,
       lines: [
-        { sp: 'ARNAR (24 • LOKADAGUR)', cls: '', mood: 'happy', text: `„SÆL(L), ${S.playerName}!! Lokadagur!! … Ég hélt að ég yrði orðinn 100% núna.“` },
+        { sp: 'ARNAR (24 • LOKADAGUR)', cls: '', mood: 'happy', text: `„{SÆLL|SÆL|SÆLT}, ${S.playerName}!! Lokadagur!! … Ég hélt að ég yrði orðinn 100% núna.“` },
         { sp: '🦵 HÆGRA HNÉÐ', cls: '', mood: 'thinking', text: '(Arnar sest og réttir varlega úr hægra hnénu.)' },
         { sp: 'ARNAR (24)', cls: '', mood: 'thinking', text: `„${gott} En ${ovist}“` },
         { sp: 'ARNAR (24)', cls: '', mood: 'interested', text: '„Ég veit ekki hvenær ég spila aftur. Vanalega myndi ég bara öskra eitthvað núna. En það er allt í lagi að vita það ekki.“' }
@@ -1360,7 +1360,7 @@ const CLIENT_ARNAR = {
           { sp: 'ARNAR (24)', cls: '', mood: 'thinking', text: '„Ég fann alveg rafstrauminn í hnénu í dag eftir Seoul-ræðu Bergs um daginn — mig langaði svo brjálæðislega að taka einn sprett fyrir framan hann, EN ÉG STOPPAÐI SAMT!! Er það ekki galið hvað maður getur orðið stressaður yfir því að gera MINNA?“' }
         ],
         choices: [
-          { label: '„Gott mál, en við verðum samt að bæta við meira álagi næst ef þú ætlar að ná öllum markmiðunum fyrir sunnudag.“', trust: -9, mood: 'gruff', resp: '„Já… einmitt. Rétt að ná andanum og strax komin pressa aftur.“' },
+          { label: '„Gott mál, en við verðum samt að bæta við meira álagi næst ef þú ætlar að ná öllum markmiðunum fyrir lokadaginn.“', trust: -9, mood: 'gruff', resp: '„Já… einmitt. Rétt að ná andanum og strax komin pressa aftur.“' },
           { label: '„Alls ekki skrítið — þú ert vanur að mæla þig á fullum hraða, en það þarf meiri aga til að stoppa í tæka tíð.“', trust: 8, pat: 4, unlockTraits: true, mood: 'happy', resp: '„MEIRI AGA TIL AÐ STOPPA!! BÍDDU — ÞÁ ER BREMSAN MÍN BÓKSTAFLEGA STERKASTA VOPNIÐ MITT!! …ókei, rólegur Arnar, en VÁ!!“' },
           { label: '„Af hverju fórstu ekki bara heim í miðri æfingu fyrst Bergur var svona erfiður við þig?“', trust: -4, mood: 'thinking', resp: '„Ég vil ekki flýja út — ég vil bara geta verið með strákunum án þess að sprengja mig!“' },
           { label: '„Eigum við að halda símanum á þögult í kvöld svo þú fáir alvöru svefn og hvíld fyrir morgundaginn?“', trust: 7, env: 4, unlockTraits: true, mood: 'interested', resp: '„JÁ!! Síminn fer á þögult klukkan tíu og ég ætla að SOFA EINS OG HEIMSMEISTARI Í NÓTT!!“' }
@@ -1533,7 +1533,7 @@ const CLIENT_ARNAR = {
       return {
         isGraduation: true,
         lines: [
-          { sp: 'ARNAR (24 • MEÐ BALLETTSKÓNA)', cls: '', mood: 'happy', text: `„SÆL(L) ${p}!! Ég kom með smá sýnishorn með mér á útskriftardaginn — og í þetta sinn eru þeir EKKI faldir neðst undir blautu handboltaskónum!!“` },
+          { sp: 'ARNAR (24 • MEÐ BALLETTSKÓNA)', cls: '', mood: 'happy', text: `„{SÆLL|SÆL|SÆLT} ${p}!! Ég kom með smá sýnishorn með mér á útskriftardaginn — og í þetta sinn eru þeir EKKI faldir neðst undir blautu handboltaskónum!!“` },
           { sp: '🩰 BALLETTSKÓRNIR Á BORÐINU', cls: '', mood: 'interested', text: '(Arnar dregur hvíta ballettskó hátíðlega upp úr Henson-töskunni eins og meistarabikar og leggur þá á borðið með breiðu, afslöppuðu brosi.)' },
           { sp: 'ARNAR (24)', cls: '', mood: 'happy', text: `„Veistu hvað? Mér er ORÐIÐ ALVEG SAMA þótt allt Ísland viti það!! Ég fór í ballett fyrir hnéð, hélt áfram af því ég elska tónlistina, jafnvægið og hópinn — ég er 100% MJÚKUR SVANUR í Henson-galla og ég þarf aldrei aftur í skuggahornið! Takk fyrir mig, ${p}!!“` }
         ],

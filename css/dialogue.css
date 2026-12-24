@@ -135,7 +135,18 @@
 /* ================================================================== */
 /* 5.5 COPM: KVÖLDROÐASENA + PAPPÍRSKORT MEÐ 10-REITA STIKUM          */
 /* ================================================================== */
-.copm-overlay-wrap { max-height: 78%; }
+.copm-overlay-wrap { max-height: calc(100% - 56px); }
+.copm-nyspil { display: flex; justify-content: center; margin-top: 10px; }
+/* Þéttara þegar plássið er lítið (passaISkja í dialogue.js) */
+.thett .copm-head-sub { margin-bottom: 5px; line-height: 1.3; }
+.thett .copm-goal-card { padding: 5px 9px; margin-bottom: 5px; }
+.thett .copm-goal-card > :first-child { margin-bottom: 2px !important; }
+.thett .copm-goal-card .copm-bar-row { margin-top: 2px; }
+.thett .copm-goal-card.evolved { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; }
+.thett .copm-goal-card.evolved > :first-child { grid-column: 1; }
+.thett .copm-goal-card.evolved .copm-bar-row { grid-column: 1; }
+.thett .copm-nyspil { grid-column: 2; grid-row: 1 / span 3; margin: 0; align-self: center; zoom: 0.62; }
+body.pc-mode .thett .copm-nyspil { zoom: 0.5; }
 .copm-overlay-card {
   background: rgba(236, 228, 207, 0.97);
   color: var(--paper-ink);

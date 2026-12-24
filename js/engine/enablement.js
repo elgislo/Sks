@@ -385,7 +385,14 @@ function efRenderActs() {
 }
 
 // Titilspjaldið og lokin
+function efPassaSpjald() {
+  const box = document.getElementById('ef-panel');
+  if (box && !box.classList.contains('hidden')) passaISkja(box);
+}
 function efRenderPanel() {
+  efTeiknaSpjald(); efPassaSpjald();
+}
+function efTeiknaSpjald() {
   const box = document.getElementById('ef-panel');
   if (!box) return;
   const ef = S.ef, g = efLeikur(), T = EF_TEXT.val;
@@ -413,24 +420,26 @@ function efRenderPanel() {
     const tom = efEl('div', 'ef-res-box');
     tom.appendChild(efEl('div', 'ef-res-lbl', T.aMorgun));
     (r.tomorrow || []).forEach(x => tom.appendChild(efEl('div', 'ef-res-line', x)));
-    const kids = [efEl('div', 'ef-pan-kicker', efFill(T.lokKicker, { leid: EF_TEXT.leidir[r.path].toLocaleUpperCase('is') })),
-      efEl('div', 'ef-res-score', `Árangur: ${ef.score} af 3`), pips, checks];
+    const stig = efEl('div', 'ef-res-stig');
+    stig.append(efEl('div', 'ef-res-score', `Árangur: ${ef.score} af 3`), pips);
+    // Tveir dálkar á breiðum skjá: hvernig gekk | hvað tekur við
+    const gekk = efEl('div', 'ef-res-dalkur'), naest = efEl('div', 'ef-res-dalkur');
+    gekk.append(efEl('div', 'ef-pan-kicker', efFill(T.lokKicker, { leid: EF_TEXT.leidir[r.path].toLocaleUpperCase('is') })), stig, checks);
     // Talblaðran er falin á bak við spjaldið (CSS), svo lokalína skjólstæðingsins fer hingað
-    if (ef.say) kids.push(efEl('div', 'ef-res-say', efFill('{nafn}: ') + ef.say));
-    kids.push(tom);
+    if (ef.say) gekk.append(efEl('div', 'ef-res-say', efFill('{nafn}: ') + ef.say));
+    naest.append(tom);
     if ((r.waited || []).length) {
       const wb = efEl('div', 'ef-res-box waited');
       wb.appendChild(efEl('div', 'ef-res-lbl', T.beid));
       r.waited.forEach(x => wb.appendChild(efEl('div', 'ef-res-line', x)));
-      kids.push(wb);
+      naest.append(wb);
     }
     const next = efEl('button', 'cta-brass ef-res-next', S.pendingCopmReassess && !vikaVirk()
       ? `📋 COPM ENDURMAT (DAGUR ${S.day + 1}) ▶`
       : vikaVirk() ? '🌙 LJÚKA DEGINUM ▶' : `☀️ ÁFRAM Í DAG ${S.day + 1} (${S.maxDays - S.day} d. eftir) ▶`);
     next.type = 'button';
     next.dataset.efact = 'f:next';
-    kids.push(next);
-    box.replaceChildren(...kids);
+    box.replaceChildren(gekk, naest, next);
     box.className = 'ef-panel result';
     return;
   }

@@ -472,8 +472,13 @@ body.tablet-mode .deadline-pill { padding: 2px 5px; font-size: 9.5px; }
   white-space: nowrap;
 }
 .dev-quick-btn:hover { background: #5c1f28; }
+.dev-quick-btn.dev-next-ok { background: #143d2b; border-color: #4ade80; color: #bbf7d0; }
+.dev-quick-btn.dev-next-ok:hover { background: #1b543b; }
+.dev-quick-btn.dev-next-bad { background: #4c141d; border-color: #f87171; color: #fecaca; }
+.dev-quick-btn.dev-next-bad:hover { background: #6b1d2a; }
+.dev-btn-row { display: inline-flex; gap: 5px; align-items: center; flex-wrap: wrap; }
 /* Prófunartakkar sjást ekki fyrr en Dev er opnað með lykilorði (dev_tools.js) */
-body.dev-laest :is(.dev-quick-btn, .mb-dev, .tal-dev, .email-dev-btns, #btn-eldur, button[onclick*="cheat"]) { display: none !important; }
+body.dev-laest :is(.dev-quick-btn, .mb-dev, .tal-dev, .tal-dev-rad, .email-dev-btns, #btn-eldur, button[onclick*="cheat"]) { display: none !important; }
 .dev-las-kort { max-width: 280px; }
 .dev-las-kort label { display: block; font-size: 14px; margin-bottom: 8px; }
 .dev-las-kort .desk-input { width: 100%; box-sizing: border-box; font-size: 16px; }

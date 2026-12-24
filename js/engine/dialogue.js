@@ -91,13 +91,27 @@ function render(skipHist = false) {
   if (!skipHist) pushHistory();
 }
 
+// Minnkar el þar til það kemst fyrir í rammanum. Skjáirnir eiga aldrei að skruna (regla 16 í AGENTS.md)
+function passaISkja(el, rammi = el, minnst = 0.6) {
+  el.classList.remove('thett'); el.style.zoom = '';
+  const yfir = () => rammi.scrollHeight > rammi.clientHeight + 1;
+  if (!yfir()) return;
+  el.classList.add('thett');                     // fyrst minna loft, svo minna letur
+  for (let z = 0.98; yfir() && z >= minnst; z -= 0.02) el.style.zoom = z.toFixed(2);
+}
+window.addEventListener('resize', () => {
+  if (!S) return;
+  if (S.phase === 'copm') passaCopm();
+  else if (S.phase === 'workshop' && S.ef) efPassaSpjald();
+});
+
 function renderTraits(cid, highlightIds = []) {
   const el = document.getElementById(cid);
   if (!el) return;
   el.innerHTML = S.traits.map(t => {
     if (!t.revealed) return `<div id="tr-${cid}-${t.id}" onclick="openHelp('${t.help}')" class="trait-card mystery" title="Smelltu fyrir útskýringu"><div class="t-code px">? ? ?</div><div class="t-rule">Greindu í viðtali</div></div>`;
     if (t.locked) return `<div id="tr-${cid}-${t.id}" onclick="openHelp('einkenniskort')" class="trait-card locked"><div class="t-code px">🔒 ${t.code}</div><div class="t-rule">Læst (traust!)</div></div>`;
-    return `<div id="tr-${cid}-${t.id}" onclick="openHelp('${t.help}')" class="trait-card ${t.kind} ${highlightIds.includes(t.id) ? 'will-trigger' : ''}" title="Smelltu fyrir útskýringu"><div class="t-code px">${t.code}</div><div class="t-rule">${t.rule}</div></div>`;
+    return `<div id="tr-${cid}-${t.id}" onclick="openHelp('${t.help}')" class="trait-card ${t.kind} ${highlightIds.includes(t.id) ? 'will-trigger' : ''}" title="Smelltu fyrir útskýringu"><div class="t-code px">${t.code}</div><div class="t-rule">${traitRegla(t)}</div></div>`;
   }).join('');
 }
 
@@ -158,7 +172,7 @@ function renderDlg(skipHist = false) {
       chEl.innerHTML = `<div class="reply-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (veldu 1 af 4):</span>
-          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>
+          <span class="dev-btn-row"><button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>${devNextBtnsHtml()}</span>
         </div>
         ${order.map(origIdx => `<button onclick="answerInterviewReply(${origIdx})" class="choice-btn reply-opt">${activeQ.replies[origIdx].label}</button>`).join('')}
       </div>`;
@@ -170,7 +184,7 @@ function renderDlg(skipHist = false) {
       const unaskedCount = INTERVIEW_QS.filter(q => !S.askedIds.includes(q.id)).length;
       let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
         <span class="dlg-leid" style="font-size:12.5px; color:var(--muted);"><strong>Aðal-matsviðtal.</strong> Það sem þú lærir hér mun hjálpa þér að greina og meta þarfirnar ${efFornofn().hans}.</span>
-        ${unaskedCount > 0 ? `<button onclick="cheatFinishInitInterview()" class="dev-quick-btn" title="Prófunartakki: svarar öllum spurningum rétt og fer á matsblaðið">⚡ Svara öllu rétt</button>` : ''}
+        <span class="dev-btn-row">${unaskedCount > 0 ? `<button onclick="cheatFinishInitInterview()" class="dev-quick-btn" title="Prófunartakki: svarar öllum spurningum rétt og fer á matsblaðið">⚡ Svara öllu rétt</button>` : ''}${devNextBtnsHtml()}</span>
       </div>`;
       html += INTERVIEW_QS.map(q => {
         const asked = S.askedIds.includes(q.id);
@@ -420,6 +434,74 @@ function cheatFinishInitInterview() {
   S.dlgFb = { kind: 'pos', text: `⚡ Öllum viðtalsspurningum svarað rétt (+${trustGain}% Traust • ${S.clues.length} vísbendingar skráðar${unlockedCore ? ' • ✨ Kjarnaverkefni opnað!' : ''}).` };
   SFX.win();
   renderDlg();
+}
+
+function devNextBtnsHtml(fn = 'cheatDlgNext') {
+  return `<button onclick="${fn}(true)" class="dev-quick-btn dev-next-ok" title="Prófunartakki: velur fyrsta og réttasta svarið (eða fyrstu óopnuðu spurningu)">Next ▶</button><button onclick="${fn}(false)" class="dev-quick-btn dev-next-bad" title="Prófunartakki: velur fyrsta og rangasta svarið (eða fyrstu óopnuðu spurningu)">Next ▶</button>`;
+}
+
+function pickReplyIdxByCorrectness(replies, ok) {
+  if (!Array.isArray(replies) || !replies.length) return -1;
+  if (ok) {
+    const bi = replies.findIndex(r => r.tier === 'best');
+    if (bi >= 0) return bi;
+    let idx = 0, best = -Infinity;
+    replies.forEach((r, i) => { const v = r.trust || 0; if (v > best) { best = v; idx = i; } });
+    return idx;
+  }
+  const vw = replies.findIndex(r => r.tier === 'very_wrong');
+  if (vw >= 0) return vw;
+  const w = replies.findIndex(r => r.tier === 'wrong');
+  if (w >= 0) return w;
+  let idx = 0, worst = Infinity;
+  replies.forEach((r, i) => { const v = r.trust || 0; if (v < worst) { worst = v; idx = i; } });
+  return idx;
+}
+
+// Grænn (ok=true) / rauður (ok=false) Next-svindltakki til að hoppa hratt í gegnum samræður
+function cheatDlgNext(ok) {
+  if (typeof TALBLODRUR !== 'undefined' && TALBLODRUR.fletti && TALBLODRUR.fletti()) return;
+  if (S.phase === 'init_dlg') {
+    const activeQ = getActiveQ();
+    if (S.interviewSub === 'reply_q' && activeQ) {
+      const idx = pickReplyIdxByCorrectness(activeQ.replies, ok);
+      if (idx >= 0) answerInterviewReply(idx);
+      return;
+    }
+    const nextQ = INTERVIEW_QS.find(q => !S.askedIds.includes(q.id));
+    if (nextQ) { askInitQ(nextQ.id); return; }
+    setInterviewSub('deduce');
+    return;
+  }
+  if (S.phase === 'fu_dlg') {
+    const sc = getFuScript();
+    if (!S.fuChoiceDone) {
+      if (!sc) return;
+      if (S.fuLineIdx < sc.lines.length - 1) { nextFuLine(); return; }
+      const choices = sc.choices || [];
+      if (!choices.length) return;
+      if (choices.length === 1) { pickFuChoice(0); return; }
+      let pick = 0, edge = ok ? -Infinity : Infinity;
+      choices.forEach((c, i) => {
+        const score = (c.trust || 0) + (c.vol || 0) + (c.env || 0) + (c.pat || 0) + (c.mot || 0) + (c.comm || 0) + (c.proc || 0) + (c.finishGrad ? 100 : 0);
+        if (ok ? score > edge : score < edge) { edge = score; pick = i; }
+      });
+      pickFuChoice(pick);
+      return;
+    }
+    const activeQ = getActiveQ();
+    if (S.fuSub === 'retry_reply' && activeQ) {
+      const idx = pickReplyIdxByCorrectness(activeQ.replies, ok);
+      if (idx >= 0) answerInterviewReply(idx);
+      return;
+    }
+    if (S.fuSub === 'retry_list') {
+      const avail = getAvailableFollowUpQs();
+      if (avail.length) { askFollowUpClueQ(avail[0].id); return; }
+      if (!allDiagConfirmed() && S.fuDiagDoneDay < S.day) { S.fuSub = 'deduce'; S.dlgFb = null; renderDlg(); return; }
+      if (S.lastOutcome === 'relapse') startNextDay(); else openWs('hub');
+    }
+  }
 }
 
 function cheatPickBestReply() {
@@ -674,7 +756,7 @@ function renderPhoneChatIfActive() {
     footer.innerHTML = `
       <div class="phone-footer-row">
         <span class="phone-tap-hint">${hintTxt}</span>
-        <button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button>
+        <span class="dev-btn-row"><button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button>${devNextBtnsHtml()}</span>
       </div>
       ${block.hasMorePhone ? '' : '<button onclick="nextFuLine()" class="choice-btn gold">LJÚKA SÍMTALI ▶</button>'}
     `;
@@ -770,7 +852,7 @@ function renderFollowUpScene(chEl) {
       chEl.innerHTML = `<div class="reply-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
           <span style="font-size:12.5px; color:var(--accent); font-weight:800;">↳ Svara ${clientName('dat')} (veldu 1 af 4):</span>
-          <button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>
+          <span class="dev-btn-row"><button onclick="cheatPickBestReply()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>${devNextBtnsHtml()}</span>
         </div>
         ${order.map(origIdx => `<button onclick="answerInterviewReply(${origIdx})" class="choice-btn reply-opt">${activeQ.replies[origIdx].label}</button>`).join('')}
       </div>`;
@@ -782,7 +864,7 @@ function renderFollowUpScene(chEl) {
       return;
     }
     if (S.fuSub === 'retry_list') {
-      let html = `<div class="dlg-haus" style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og uppfærðu svo MOHOST &amp; Áhugamat:</div>`;
+      let html = `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;"><div class="dlg-haus" style="font-size:12.5px; color:var(--muted);">Framhaldsviðtal — veldu spurningu og uppfærðu svo MOHOST &amp; Áhugamat:</div><span class="dev-btn-row">${devNextBtnsHtml()}</span></div>`;
       html += availQs.slice(0, 3).map(q => `<button onclick="askFollowUpClueQ('${q.id}')" class="choice-btn">💬 ${q.q}</button>`).join('');
       if (canRediagnose) {
         html += `<button onclick="S.fuSub='deduce'; S.dlgFb=null; renderDlg();" class="choice-btn teal">📋 Uppfæra MOHOST &amp; Áhugalista ▶</button>`;
@@ -829,8 +911,8 @@ function renderFollowUpScene(chEl) {
     chEl.innerHTML = html;
     return;
   }
-  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button><button onclick="nextFuLine()" class="choice-btn gold dlg-afram">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
-  else chEl.innerHTML = (sc.choices.length > 1 ? `<button onclick="cheatPickBestFu()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>` : '') +
+  if (S.fuLineIdx < sc.lines.length - 1) chEl.innerHTML = `<button onclick="cheatSkipAndPickBestFu()" class="dev-quick-btn" title="Prófunartakki: sleppir og velur besta svarið">⚡ Svara öllu rétt</button>${devNextBtnsHtml()}<button onclick="nextFuLine()" class="choice-btn gold dlg-afram">ÁFRAM (${S.fuLineIdx + 1}/${sc.lines.length}) ▶</button>`;
+  else chEl.innerHTML = (sc.choices.length > 1 ? `<button onclick="cheatPickBestFu()" class="dev-quick-btn" title="Prófunartakki: velur besta svarið">⚡ Rétt svar</button>` : '') + devNextBtnsHtml() +
     sc.choices.map((ch, idx) => `<button onclick="pickFuChoice(${idx})" class="choice-btn ${ch.gold ? 'gold' : ''}">${ch.label}</button>`).join('');
 }
 

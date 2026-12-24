@@ -115,7 +115,6 @@ body.tablet-mode .crt-unit, body.tablet-mode .stamp-bar { max-width: 580px; widt
 body.tablet-mode .crt-top-split { grid-template-columns: 116px 1fr; gap: 10px; }
 body.tablet-mode .crt-portrait-box canvas { width: 102px; height: 102px; }
 body.tablet-mode .vn-bottom-overlay { left: 4%; right: 4%; bottom: 3%; max-height: 60%; }
-body.tablet-mode .copm-overlay-wrap { max-height: 76%; }
 body.tablet-mode .office-banner { height: 120px; }
 
 /* ================================================================== */
@@ -188,7 +187,6 @@ body.mobile-mode:not(.in-deduce) #scr-dlg .vn-phone-call {
   order: 2;
 }
 body.mobile-mode .choice-btn { padding: 8px 9px; font-size: 12px; }
-body.mobile-mode .copm-overlay-wrap { max-height: 64%; }
 body.mobile-mode #scr-copm { min-height: calc(100dvh - 62px); overflow: hidden; }
 body.mobile-mode .copm-overlay-card { padding: 10px; }
 body.mobile-mode .office-banner { height: 86px; }

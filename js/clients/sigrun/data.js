@@ -854,7 +854,7 @@ const CLIENT_SIGRUN = {
       { id: 'final', icon: '⏳', title: 'Lokahönd Dags 3!', desc: 'Byggðu upp hvíldarvenjuna fyrir miðvikuna!', dmgLoad: 0 }
     ],
     4: [
-      { id: 'clutter', icon: '🏥', title: 'Miðvikuúttekt á Færibandinu!', desc: 'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad: 28 },
+      { id: 'clutter', icon: '🏥', title: 'Áfangaúttekt á Færibandinu!', desc: 'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad: 28 },
       { id: 'pain', icon: '🌧️', title: 'Þyngsli í bílnum í heimkeyrslunni!', desc: 'Í lok lotu: +30% álag nema þú spilir Ró- eða undirbúningsspili!', dmgLoad: 30 },
       { id: 'final', icon: '⏳', title: 'Lokahönd Dags 4!', desc: 'Hálfnuð með vikuna — finndu flæðið!', dmgLoad: 0 }
     ],
@@ -879,9 +879,9 @@ const CLIENT_SIGRUN = {
     `🏥 YFIRMAÐUR til ${name}: „Biðlistinn stækkar — passaðu að Sigrún fari ekki að spjalla tímann í burtu við þig!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Hún virkar alveg frábær á ganginum — af hverju eru MOHOST-tölurnar hennar ekki komnar hærra?“`,
     (S && S.coreProjectUnlocked)
-      ? `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Heyrði ég rétt að hún sé að skrifa einhverja glæpasögu í meðferðinni?! Vertu viss um að tölurnar skili sér!“`
-      : `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnuð með vikuna — vertu viss um að framfarirnar skili sér í skýrsluna.“`,
-    `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Sigrúnu. Næsti skjólstæðingur er þegar bókaður á mánudaginn!“`,
+      ? `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Heyrði ég rétt að hún sé að skrifa einhverja glæpasögu í meðferðinni?! Vertu viss um að tölurnar skili sér!“`
+      : `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Hálfnuð með dagana sjö — vertu viss um að framfarirnar skili sér í skýrsluna.“`,
+    `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Sigrúnu. Næsti skjólstæðingur er þegar bókaður!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Til útskriftar þarf MOHOST A/F (≥2 F), COPM +2,0 og minnst 3 unna daga. Annars veit enginn hvernig þetta fer.“`,
     `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR SIGRÚNAR (7/7)! Í dag ræðst hvort hún útskrifast eða fer heim með framhaldið óskrifað!“`
   ],
@@ -1372,7 +1372,7 @@ const CLIENT_SIGRUN = {
           { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: '„Fyrstu þrjár mínúturnar skalf ég af samviskubiti og heyrði röddina hennar í hausnum — en á sjöundu mínútu slöknuðu axlirnar og það kom… léttir. Er það eðlilegt?“' }
         ],
         choices: [
-          { label: '„Gott mál, en við verðum samt að auka hraðann ef þú ætlar að ná öllum markmiðunum fyrir sunnudag.“', trust: -9, mood: 'gruff', resp: '„Já… auðvitað. Ég var rétt að ná andanum og strax er pressan mætt aftur.“' },
+          { label: '„Gott mál, en við verðum samt að auka hraðann ef þú ætlar að ná öllum markmiðunum fyrir lokadaginn.“', trust: -9, mood: 'gruff', resp: '„Já… auðvitað. Ég var rétt að ná andanum og strax er pressan mætt aftur.“' },
           { label: '„Algjörlega eðlilegt — samviskubitið er bara gömul venja að mótmæla, en léttirinn á sjöundu mínútu sýnir hvað þú þurftir á þessu að halda.“', trust: 8, pat: 4, unlockTraits: true, mood: 'interested', resp: '„Gömul venja að mótmæla… mikið er gott að horfa á það þannig! Skoðum hvernig við höldum þessu áfram!“' },
           { label: '„Af hverju lokaðirðu ekki bara hurðinni í heilan klukkutíma fyrst þú varst komin af stað?“', trust: -3, mood: 'thinking', resp: '„Heilan klukkutíma?! Tíu mínútur voru alveg nóg stökk fyrir mig í dag.“' },
           { label: '„Stórt skref, Sigrún — eigum við að halda símanum á þögult í kvöld líka svo friðurinn haldist?“', trust: 7, env: 4, unlockTraits: true, mood: 'interested', resp: '„Já! Ég set símann fram í eldhús í kvöld og læt engan ná í mig.“' }
@@ -1423,7 +1423,7 @@ const CLIENT_SIGRUN = {
           { label: '„Frábært! Reyndu þá bara að vaka í kvöld og klára alla bókina á meðan þú ert í svona góðu stuði!“', trust: -5, mood: 'anxious', resp: '„Bíddu… ef ég vaki í alla nótt og keyri mig út þá fer svefninn aftur í klessu!“' },
           { label: '„Þetta er nákvæmlega ástæðan fyrir því að við opnuðum skúffuna — í fyrsta sinn í marga mánuði ertu að skemmta þér bara fyrir sjálfa þig.“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: '„Haha, og enginn einasti sem þarf að græða á þessu nema ég! Skoðum næsta skref fyrir morgundaginn!“' },
           { label: '„Stórkostlegt — höldum skrifunum í stuttum, nærandi lotum svo þú njótir þeirra áfram án pressu.“', trust: 8, pat: 3, unlockTraits: true, mood: 'interested', resp: '„Sammála, {elsku vinur|elsku vinkona|elskan mín} — tuttugu mínútur í senn og engin skylda!“' },
-          { label: '„Gaman að heyra, en gleymum ekki að miðvikuúttektin snýst líka um að hækka MOHO-tölurnar — ertu viss um að sagan hjálpi því?“', trust: -8, mood: 'gruff', resp: '„Já einmitt… tölurnar. Stundum finnst mér Færibandið bara horfa á reitina á blaðinu.“' }
+          { label: '„Gaman að heyra, en gleymum ekki að áfangaúttektin snýst líka um að hækka MOHO-tölurnar — ertu viss um að sagan hjálpi því?“', trust: -8, mood: 'gruff', resp: '„Já einmitt… tölurnar. Stundum finnst mér Færibandið bara horfa á reitina á blaðinu.“' }
         ]
       };
     }
@@ -1473,7 +1473,7 @@ const CLIENT_SIGRUN = {
       return {
         lines: [
           { sp: 'SIGRÚN (46)', cls: '', mood: S.lastOutcome === 'relapse' ? 'anxious' : 'interested', text: outcomeIntro },
-          { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Næst er Dagur 7 — síðasti dagurinn minn á Færibandinu, elsku ${S.playerName}. Ég trúi varla hversu öðruvísi mér líður en á mánudaginn.“` },
+          { sp: 'SIGRÚN (46)', cls: '', mood: 'interested', text: `„Næst er Dagur 7 — síðasti dagurinn minn á Færibandinu, elsku ${S.playerName}. Ég trúi varla hversu öðruvísi mér líður en fyrsta daginn.“` },
           { sp: 'SIGRÚN (46)', cls: '', mood: 'thinking', text: bookLine }
         ],
         choices: [

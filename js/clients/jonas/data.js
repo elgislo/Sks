@@ -796,7 +796,7 @@ const CLIENT_JONAS = {
       { id:'final', icon:'⏳', title:'Lokahönd Dags 3!', desc:'Byggðu upp venjurnar fyrir miðvikuna!', dmgLoad:0 }
     ],
     4: [
-      { id:'clutter', icon:'🏥', title:'Miðvikuúttekt á Færibandinu!', desc:'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad:28 },
+      { id:'clutter', icon:'🏥', title:'Áfangaúttekt á Færibandinu!', desc:'Í lok lotu: +28% álag nema þú haldir skýru skipulagi!', dmgLoad:28 },
       { id:'pain', icon:'💥', title:'Stingur í öxl við lóðun!', desc:'Í lok lotu: +30% álag nema þú verjir öxlina!', dmgLoad:30 },
       { id:'final', icon:'⏳', title:'Lokahönd Dags 4!', desc:'Hálfnaður með vikuna — komdu þér í flæði!', dmgLoad:0 }
     ],
@@ -821,8 +821,8 @@ const CLIENT_JONAS = {
     `🏥 YFIRMAÐUR til ${name}: „Við sinnum álagi á við tíu úrræði — haltu taktinum uppi!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 3: Biðlistinn lengist — vertu viss um að Jónas sé að skila tölum.“`,
     (S && S.coreProjectUnlocked)
-      ? `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — ertu viss um að þetta útvarpsvesen sé að borga sig?“`
-      : `🏥 YFIRMAÐUR til ${name}: „Miðvikuúttekt! Hálfnaður með vikuna — vertu viss um að framfarirnar skili sér í tölunum.“`,
+      ? `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Hálfnaður með dagana sjö — ertu viss um að þetta útvarpsvesen sé að borga sig?“`
+      : `🏥 YFIRMAÐUR til ${name}: „Áfangaúttekt! Hálfnaður með dagana sjö — vertu viss um að framfarirnar skili sér í tölunum.“`,
     `🏥 YFIRMAÐUR til ${name}: „Bara 3 dagar eftir á Jónasi. Næsti skjólstæðingur er þegar bókaður!“`,
     `🏥 YFIRMAÐUR til ${name}: „Dagur 6 af 7! Til útskriftar þarf MOHOST A/F (≥2 F), COPM +2,0 og minnst 3 unna daga. Annars veit enginn hvernig þetta fer.“`,
     `🚨 YFIRMAÐUR til ${name}: „SÍÐASTI DAGUR JÓNASAR (7/7)! Í dag ræðst hvort hann útskrifast eða fer heim með framhaldið óskrifað!“`
@@ -1201,7 +1201,7 @@ const CLIENT_JONAS = {
         { sp: 'JÓNAS (34 • LOKADAGUR)', cls: '', mood: 'thinking', text: `„Jæja, ${S.playerName}. Vikan búin. Ég hélt að ég yrði með þetta allt á hreinu núna.“` },
         { sp: '📋 ÁÆTLUN SEM ER EKKI UNDIRRITUÐ', cls: '', mood: 'thinking', text: '(Jónas er með vinnuáætlunina frá Gylfa í hendinni. Það er ekki búið að skrifa undir hana.)' },
         { sp: 'JÓNAS (34)', cls: '', mood: 'thinking', text: `„${gott} En ${ovist}“` },
-        { sp: 'JÓNAS (34)', cls: '', mood: 'interested', text: '„Ég veit ekki hvernig mánudagurinn fer. En ég veit allavega hvað ég geri ef þetta verður of mikið. Það vissi ég ekki fyrir viku.“' }
+        { sp: 'JÓNAS (34)', cls: '', mood: 'interested', text: '„Ég veit ekki hvernig mánudagurinn fer. En ég veit allavega hvað ég geri ef þetta verður of mikið. Það vissi ég ekki þegar ég kom hingað fyrst.“' }
       ],
       choices: [{ label: '„Þú þarft ekki að vita það í dag. Gangi þér vel, Jónas.“ ▶', finishGrad: true, gold: true }]
     };
@@ -1305,7 +1305,7 @@ const CLIENT_JONAS = {
           { sp:'JÓNAS (34)', cls:'', mood:'interested', text: '„Þetta er kannski það sem þið kallið umhverfisaðlögun? Í stað þess að kenna sjálfum mér um, þá lagaði ég borðið!“' }
         ],
         choices: [
-          { label: '„Já, gott mál, en við verðum að auka hraðann ef við ætlum að klára fyrir sunnudag.“', trust: -9, mood: 'gruff', resp: '„Jæja… ég var rétt að ná andanum og strax byrjar pressan aftur.“' },
+          { label: '„Já, gott mál, en við verðum að auka hraðann ef við ætlum að klára fyrir lokadaginn.“', trust: -9, mood: 'gruff', resp: '„Jæja… ég var rétt að ná andanum og strax byrjar pressan aftur.“' },
           { label: '„Nákvæmlega! Þegar umhverfið vinnur með þér spararðu orku fyrir það sem skiptir þig máli.“', trust: 8, env: 4, unlockTraits: true, mood: 'interested', resp: '„Þetta meikar fáránlega mikið sens. Skoðum hvernig við aðlögum morgundaginn enn betur!“' },
           { label: '„Þú hefðir líka átt að henda öllu gamla draslinu í leiðinni svo borðið sé alveg tómt.“', trust: -3, mood: 'thinking', resp: '„Henda verkfærunum mínum?! Nei takk, ég vil ráða því sjálfur hvað fer og hvað verður.“' },
           { label: '„Frábært framtak hjá þér — eigum við líka að festa kvöldhvíldina svo venjan haldist alla vikuna?“', trust: 7, pat: 4, unlockTraits: true, mood: 'interested', resp: '„Rétt hjá þér. Ég set símann frá mér fyrr í kvöld.“' }
@@ -1353,7 +1353,7 @@ const CLIENT_JONAS = {
           { label: '„Það er frábært! Reyndu þá bara að klára allt útvarpið í kvöld á meðan þú ert í gírnum.“', trust: -5, mood: 'anxious', resp: '„Bíddu… ef ég reyni að klára það allt í einu í kvöld þá sprengi ég öxlina aftur.“' },
           { label: '„Þetta er ástæðan fyrir því að við byrjuðum á útvarpinu en ekki bara teygjum — þetta skiptir þig raunverulegu máli.“', trust: 10, vol: 4, copm: 0.3, unlockTraits: true, mood: 'interested', resp: '„Takk fyrir að berjast fyrir þessu við yfirmanninn á Færibandinu. Skoðum næsta skref!“' },
           { label: '„Stórt augnablik — höldum áfram í stuttum lotum svo öxlin þoli lóðunina næst.“', trust: 8, mot: 3, unlockTraits: true, mood: 'interested', resp: '„Sammála. Ég ætla ekki að klúðra þessu með flumbrugangi núna.“' },
-          { label: '„Gaman að heyra, en gleymum ekki að miðvikuúttektin snýst líka um MOHO-tölurnar.“', trust: -8, mood: 'gruff', resp: '„Já einmitt… tölurnar. Stundum finnst mér þessi stofa bara hugsa um Excel-skjöl.“' }
+          { label: '„Gaman að heyra, en gleymum ekki að áfangaúttektin snýst líka um MOHO-tölurnar.“', trust: -8, mood: 'gruff', resp: '„Já einmitt… tölurnar. Stundum finnst mér þessi stofa bara hugsa um Excel-skjöl.“' }
         ]
       };
     }
@@ -1401,7 +1401,7 @@ const CLIENT_JONAS = {
       return {
         lines: [
           { sp:'JÓNAS (34)', cls:'', mood: S.lastOutcome==='relapse'?'anxious':'interested', text: outcomeIntro },
-          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Næst er Dagur 7 — síðasti dagurinn minn hér á Færibandinu, ${S.playerName}. Ég trúi varla hversu langt við erum komin síðan á mánudaginn.“` },
+          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Næst er Dagur 7 — síðasti dagurinn minn hér á Færibandinu, ${S.playerName}. Ég trúi varla hversu langt við erum komin síðan fyrsta daginn.“` },
           { sp:'JÓNAS (34)', cls:'', mood:'thinking', text: radioLine }
         ],
         choices: [
@@ -1418,7 +1418,7 @@ const CLIENT_JONAS = {
         lines: [
           { sp:'JÓNAS (34 • MEÐ GAMLA ÚTVARPIÐ)', cls:'', mood:'interested', text: `„Heyrðu ${S.playerName}… ég kom með eitt með mér á skrifstofuna til þín í dag.“` },
           { sp:'📻 GAMLA ÚTVARPIÐ Á BORÐINU', cls:'', mood:'interested', text: '(Jónas setur gamla viðarútvarpið frá afa sínum á borðið og snýr kopartakkanum. Suðið hverfur og hlý, skýr tónlist fyllir litlu iðjuþjálfastofuna.)' },
-          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Þegar ég labbaði hingað inn á Færibandið fyrir viku hélt ég að lífið mitt sem rafvirki væri búið. Þú sást manneskjuna, ekki bara öxlina. Takk fyrir mig, ${S.playerName}.“` }
+          { sp:'JÓNAS (34)', cls:'', mood:'interested', text: `„Þegar ég labbaði fyrst hingað inn á Færibandið hélt ég að lífið mitt sem rafvirki væri búið. Þú sást manneskjuna, ekki bara öxlina. Takk fyrir mig, ${S.playerName}.“` }
         ],
         choices: [
           { label: '🏆 „Til hamingju með gull-útskriftina, Jónas — þú byggðir þetta upp sjálfur!“ ▶', finishGrad: true, gold: true }
